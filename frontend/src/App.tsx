@@ -11,9 +11,13 @@ function App() {
   }, []);
 
   return (
-    <div>
-      <h1>Frontend</h1>
-      <p>Message from Backend: {message}</p>
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100">
+      <div className="p-8 bg-white rounded-lg shadow-md">
+        <h1 className="text-3xl font-bold text-blue-600 mb-4">Frontend</h1>
+        <p className="text-gray-700">
+          Message from Backend: <span className="font-semibold">{message}</span>
+        </p>
+      </div>
     </div>
   );
 }

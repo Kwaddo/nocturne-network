@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 )
 
@@ -34,5 +35,6 @@ func main() {
 	// Wrap the router with CORS middleware
 	handler := corsMiddleware(mux)
 
+	log.Println("Server is running on port :8080")
 	http.ListenAndServe(":8080", handler)
 }
