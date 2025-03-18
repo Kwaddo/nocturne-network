@@ -32,7 +32,6 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/data", dataHandler)
 
-	// Wrap the router with CORS middleware
 	handler := corsMiddleware(mux)
 
 	log.Println("Server is running on port :8080")
