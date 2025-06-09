@@ -1,0 +1,14 @@
+-- +migrate Up
+CREATE TABLE group_members (
+    id INT PRIMARY KEY,
+    group_id INT NOT NULL,
+    user_id INT NOT NULL,
+    role TEXT CHECK(role IN ('LEADER', 'CO-LEADER', 'MODERATOR', 'MEMBER', 'PENDING')) DEFAULT 'MEMBER',
+    joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    UNIQUE (group_id, user_id)
+);
+
+-- +migrate Down
+DROP TABLE IF EXISTS `group_members`;

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	mig "socialnetwork/internal"
 )
 
 type Data struct {
@@ -29,6 +30,18 @@ func corsMiddleware(next http.Handler) http.Handler {
 }
 
 func main() {
+	db, err := mig.ConnectDB("internal/app.db")
+	if err != nil {
+		log.Printf("Failed to connect to database: %v", err)
+		return
+	}
+	defer db.Close()
+
+	if err := mig.ApplyMigrations(db); err != nil {
+		log.Printf("Migration failed: %v", err)
+		return
+	}
+
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/data", dataHandler)
 
