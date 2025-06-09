@@ -18,7 +18,7 @@ func ConnectDB(path string) (*sql.DB, error) {
 
 func ApplyMigrations(db *sql.DB) error {
 	migrations := &migrate.FileMigrationSource{
-		Dir: "internal/database/migrations",
+		Dir: "migrations",
 	}
 
 	n, err := migrate.Exec(db, "sqlite3", migrations, migrate.Up)
