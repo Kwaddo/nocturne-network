@@ -6,7 +6,7 @@ import (
 )
 
 func InitServer() {
-	db, err := mig.ConnectDB("../database/app.db")
+	db, err := mig.ConnectDB("../database/db/app.db")
 	if err != nil {
 		log.Printf("Failed to connect to database: %v", err)
 		return

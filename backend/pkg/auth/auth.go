@@ -3,6 +3,10 @@ package auth
 import (
 	"encoding/json"
 	"net/http"
+	dbFuncs "socialnetwork/internal/database/db_funcs"
+	"socialnetwork/internal/models"
+	utils "socialnetwork/internal/utils"
+	"strings"
 	"time"
 
 	"github.com/gofrs/uuid"
@@ -12,17 +16,17 @@ import (
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == "POST" {
 		if err := r.ParseForm(); err != nil {
-			WriteJSONError(w, "Invalid form data", http.StatusBadRequest)
+			utils.WriteJSONError(w, "Invalid form data", http.StatusBadRequest)
 			return
 		}
 
 		loginInput, password := r.FormValue("username"), r.FormValue("password")
 		if len(loginInput) > 50 || len(password) > 50 || len(loginInput) < 3 || len(password) < 8 {
-			WriteJSONError(w, "Username/email must be between 3-50 characters and password between 8-50 characters", http.StatusBadRequest)
+			utils.WriteJSONError(w, "Username/email must be between 3-50 characters and password between 8-50 characters", http.StatusBadRequest)
 			return
 		}
 		if loginInput == "" || password == "" {
-			WriteJSONError(w, "All fields are required", http.StatusBadRequest)
+			utils.WriteJSONError(w, "All fields are required", http.StatusBadRequest)
 			return
 		}
 
@@ -30,24 +34,24 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		var err error
 
 		// Try to fetch by email or username
-		username, storedHashedPassword, err = GetUser(loginInput)
+		username, storedHashedPassword, err = dbFuncs.GetUserForLogin(loginInput)
 		if err != nil {
-			WriteJSONError(w, "Invalid Credentials", http.StatusUnauthorized)
+			utils.WriteJSONError(w, "Invalid Credentials", http.StatusUnauthorized)
 			return
 		}
 		if err != nil || bcrypt.CompareHashAndPassword([]byte(storedHashedPassword), []byte(password)) != nil {
-			WriteJSONError(w, "Invalid username/email or password", http.StatusUnauthorized)
+			utils.WriteJSONError(w, "Invalid username/email or password", http.StatusUnauthorized)
 			return
 		}
 
 		sessionToken, err := uuid.NewV4()
 		if err != nil {
-			WriteJSONError(w, "Error creating session", http.StatusInternalServerError)
+			utils.WriteJSONError(w, "Error creating session", http.StatusInternalServerError)
 			return
 		}
-		err = StoreSessionToken(username, sessionToken.String())
+		err = dbFuncs.StoreSessionToken(username, sessionToken.String())
 		if err != nil {
-			WriteJSONError(w, "Error storing session", http.StatusInternalServerError)
+			utils.WriteJSONError(w, "Error storing session", http.StatusInternalServerError)
 			return
 		}
 
@@ -65,11 +69,100 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		json.NewEncoder(w).Encode(map[string]string{"message": "Login successful"})
 	} else {
-		WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
 	}
 }
 
-func RegisterHandler(w *http.ResponseWriter, r *http.Request) {
+func RegisterHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Header.Get("Content-Type") != "application/json" {
+		utils.WriteJSONError(w, "Content-Type must be application/json", http.StatusBadRequest)
+		return
+	}
+
+	if r.Method != "POST" {
+		utils.WriteJSONError(w, "Only POST method is allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	// 2. Request struct
+	var req struct {
+		Email     string    `json:"email"`
+		Password  string    `json:"password"`
+		Firstname string    `json:"first_name"`
+		Lastname  string    `json:"last_name"`
+		Birthdate time.Time `json:"date_of_birth"`
+		Username  string    `json:"username"`
+		Nickname  string    `json:"nickname"`
+		Aboutme   string    `json:"about_me"`
+		Avatar    string    `json:"avatar"`
+		Gender    string    `json:"gender"`
+		Type      string    `json:"type"`
+		CreatedAt time.Time `json:"created_at"`
+	}
+
+	// 3. JSON decoding
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		utils.WriteJSONError(w, "Malformed JSON payload", http.StatusBadRequest)
+		return
+	}
+
+	req.Gender = strings.ToLower(strings.TrimSpace(req.Gender))
+	if req.Gender == "male" {
+		req.Gender = "MALE"
+	} else if req.Gender == "female" {
+		req.Gender = "FEMALE"
+	} else {
+		utils.WriteJSONError(w, "Gender must be 'male' or 'female'", http.StatusBadRequest)
+		return
+	}
+	// 5. Validation
+	if req.Username == "" || req.Password == "" || req.Firstname == "" ||
+		req.Lastname == "" || req.Email == "" || req.Gender == "" {
+		utils.WriteJSONError(w, "All fields are required", http.StatusBadRequest)
+		return
+	}
+
+	if len(req.Password) < 8 {
+		utils.WriteJSONError(w, "Password must be at least 8 characters", http.StatusBadRequest)
+		return
+	} else if strings.Contains(req.Password, " ") {
+		utils.WriteJSONError(w, "Password Cannot Contain Spaces", http.StatusBadRequest)
+		return
+	}
+
+	// 6. Email validation
+	if !strings.Contains(req.Email, "@") || !strings.Contains(req.Email, ".") {
+		utils.WriteJSONError(w, "Please provide a valid email", http.StatusBadRequest)
+		return
+	}
+
+	// 7. Password hashing
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+	if err != nil {
+		utils.WriteJSONError(w, "Failed to secure password", http.StatusInternalServerError)
+		return
+	}
+
+	user := models.User{
+		Email:       req.Email,
+		Password:    string(hashedPassword),
+		LastName:    req.Lastname,
+		DateOfBirth: req.Birthdate,
+		Avatar:      req.Avatar,
+		Gender:      req.Gender,
+		Username:    req.Username,
+		Nickname:    req.Nickname,
+		Aboutme:     req.Aboutme,
+		Type:        req.Type,
+		CreatedAt:   req.CreatedAt,
+	}
+
+	dbFuncs.SaveUserInRegister(user)
+
+	// 13. Success response
+	utils.RespondWithJSON(w, http.StatusCreated, map[string]interface{}{
+		"message": "Registration successful",
+	})
 
 }
 
@@ -81,71 +174,4 @@ func ValidateSessionHandler(w *http.ResponseWriter, r *http.Request) {
 
 }
 
-type ErrorResponse struct {
-	Message string `json:"message,omitempty"`
-	Code    int    `json:"code"`
-}
-
-func WriteJSONError(w http.ResponseWriter, message string, code int) {
-	// Create response without writing headers
-	errResponse := ErrorResponse{
-		Message: message,
-		Code:    code,
-	}
-
-	// Marshal first
-	response, err := json.Marshal(errResponse)
-	if err != nil {
-		// Fallback to simple error if marshaling fails
-		w.Header().Set("Content-Type", "text/plain")
-		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte("Internal server error"))
-		return
-	}
-
-	// Set headers and write
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(code)
-	w.Write(response)
-}
-
 // GetUser retrieves the username and hashed password for a given email.
-func GetUser(loginInput string) (string, string, error) {
-	var username, passwordHash string
-	err := db.QueryRow("SELECT username, password_hash FROM users WHERE email = ? OR username = ?", loginInput, loginInput).Scan(&username, &passwordHash)
-	if err != nil {
-		return "", "", err
-	}
-	return username, passwordHash, nil
-}
-
-// FetchUserIDBySessionToken retrieves the user ID for a given session token
-func FetchUsernameByUserID(id int) (string, error) {
-	var username string
-	err := db.QueryRow("SELECT username FROM users WHERE id = ?", id).Scan(&username)
-	if err != nil {
-		return "", err
-	}
-	return username, nil
-}
-
-func FetchUserByUsername(username string) (string, error) {
-	var userID int
-	var passwordHash string
-	err := db.QueryRow("SELECT id, password_hash FROM users WHERE username = ?", username).Scan(&userID, &passwordHash)
-	if err != nil {
-		return "", err
-	}
-	return passwordHash, nil
-}
-
-func StoreSessionToken(username string, token string) error {
-	// Prepare the SQL query to update the user's session token in the users table
-	stmt, err := db.Prepare("UPDATE users SET cookies = ? WHERE username = ?")
-	if err != nil {
-		return err
-	}
-	// Execute the prepared statement with the session token and username
-	_, err = stmt.Exec(token, username)
-	return err
-}

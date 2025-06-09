@@ -3,6 +3,8 @@ package db
 import (
 	"database/sql"
 	"fmt"
+	"os"
+	"path/filepath"
 
 	_ "github.com/mattn/go-sqlite3"
 	migrate "github.com/rubenv/sql-migrate"
@@ -17,9 +19,23 @@ func ConnectDB(path string) (*sql.DB, error) {
 }
 
 func ApplyMigrations(db *sql.DB) error {
-	migrations := &migrate.FileMigrationSource{
-		Dir: "migrations",
+	// Get the absolute path to migrations
+	baseDir, err := os.Getwd()
+	if err != nil {
+		return err
 	}
+
+	migrationsPath := filepath.Join(baseDir, "internal", "database", "db", "migrations")
+
+	fmt.Println("📁 Migrations path:", migrationsPath)
+
+	migrations := &migrate.FileMigrationSource{
+		Dir: migrationsPath,
+	}
+
+	// 	Dir: "backend/internal/database/db/migrations",
+	// migrations := &migrate.FileMigrationSource{
+	// }
 
 	n, err := migrate.Exec(db, "sqlite3", migrations, migrate.Up)
 	if err != nil {
