@@ -6,7 +6,7 @@ import {
 } from "../../types/dto/auth.dto";
 import { User } from "../../types/entities/auth.entity";
 
-const API_BASE_URL = "http://localhost:8080/api";
+const API_BASE_URL = "http://localhost:8080";
 
 class LoginService {
   private api = axios.create({
