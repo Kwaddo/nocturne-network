@@ -13,7 +13,6 @@ export interface RegisterRequest {
   nickname?: string;
   gender: string;
   about_me?: string;
-  race?: string;
 }
 
 export interface AuthResponse {
@@ -28,6 +27,7 @@ export interface AuthResponse {
     nickname?: string;
     avatar?: string;
     gender: string;
+    date_of_birth: Date;
     about_me?: string;
     type: "USER" | "ADMIN";
     created_at: string;
