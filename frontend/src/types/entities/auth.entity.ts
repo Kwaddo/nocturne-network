@@ -7,6 +7,7 @@ export interface User {
   nickname?: string;
   avatar?: string;
   about_me?: string;
+  gender: string;
   type: "USER" | "ADMIN";
   created_at: string;
 }

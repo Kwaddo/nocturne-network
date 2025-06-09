@@ -22,11 +22,13 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
 
   const initializeAuth = async () => {
     try {
-      const token = loginService.getToken();
-      if (token) {
-        const isValid = await loginService.validateToken();
+      const wasAuthenticated = loginService.isAuthenticated();
+
+      if (wasAuthenticated) {
+        const isValid = await loginService.validateSession();
+
         if (isValid) {
-          const currentUser = loginService.getCurrentUser();
+          const currentUser = await loginService.getCurrentUserFromServer();
           setUser(currentUser);
         } else {
           loginService.logout();
@@ -70,14 +72,19 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
-  const logout = () => {
-    loginService.logout();
+  const logout = async () => {
+    await loginService.logout();
     setUser(null);
   };
 
-  const refreshUser = () => {
-    const currentUser = loginService.getCurrentUser();
-    setUser(currentUser);
+  const refreshUser = async () => {
+    try {
+      const currentUser = await loginService.getCurrentUserFromServer();
+      setUser(currentUser);
+    } catch (error) {
+      console.error("Error refreshing user:", error);
+      logout();
+    }
   };
 
   const value: AuthContextType = {

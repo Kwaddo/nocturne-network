@@ -14,15 +14,12 @@ class LoginService {
     headers: {
       "Content-Type": "application/json",
     },
+    withCredentials: true,
   });
 
   constructor() {
     this.api.interceptors.request.use(
       (config) => {
-        const token = localStorage.getItem("authToken");
-        if (token) {
-          config.headers.Authorization = `Bearer ${token}`;
-        }
         return config;
       },
       (error) => {
@@ -48,9 +45,9 @@ class LoginService {
         credentials
       );
 
-      if (response.data.success && response.data.token) {
-        localStorage.setItem("authToken", response.data.token);
+      if (response.data.success && response.data.user) {
         localStorage.setItem("user", JSON.stringify(response.data.user));
+        localStorage.setItem("isAuthenticated", "true");
       }
 
       return response.data;
@@ -67,9 +64,9 @@ class LoginService {
         userData
       );
 
-      if (response.data.success && response.data.token) {
-        localStorage.setItem("authToken", response.data.token);
+      if (response.data.success && response.data.user) {
         localStorage.setItem("user", JSON.stringify(response.data.user));
+        localStorage.setItem("isAuthenticated", "true");
       }
 
       return response.data;
@@ -85,17 +82,31 @@ class LoginService {
     } catch (error) {
       console.error("Logout error:", error);
     } finally {
-      localStorage.removeItem("authToken");
       localStorage.removeItem("user");
+      localStorage.removeItem("isAuthenticated");
     }
   }
 
-  async validateToken(): Promise<boolean> {
+  async validateSession(): Promise<boolean> {
     try {
       const response = await this.api.get("/auth/validate");
       return response.data.valid;
     } catch {
       return false;
+    }
+  }
+
+  async getCurrentUserFromServer(): Promise<User | null> {
+    try {
+      const response = await this.api.get("/auth/me");
+      if (response.data.success && response.data.user) {
+        localStorage.setItem("user", JSON.stringify(response.data.user));
+        return response.data.user;
+      }
+      return null;
+    } catch (error) {
+      console.error("Error fetching current user:", error);
+      return null;
     }
   }
 
@@ -112,12 +123,15 @@ class LoginService {
     return null;
   }
 
-  getToken(): string | null {
-    return localStorage.getItem("authToken");
+  isAuthenticated(): boolean {
+    return localStorage.getItem("isAuthenticated") === "true";
   }
 
-  isAuthenticated(): boolean {
-    return !!this.getToken();
+  async refreshUserData(): Promise<void> {
+    const freshUser = await this.getCurrentUserFromServer();
+    if (!freshUser) {
+      this.logout();
+    }
   }
 }
 
