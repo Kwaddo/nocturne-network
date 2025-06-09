@@ -1,0 +1,35 @@
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface RegisterRequest {
+  email: string;
+  password: string;
+  first_name: string;
+  last_name: string;
+  date_of_birth: string;
+  username: string;
+  nickname?: string;
+  about_me?: string;
+  race?: string;
+}
+
+export interface AuthResponse {
+  success: boolean;
+  message: string;
+  user?: {
+    id: number;
+    email: string;
+    first_name: string;
+    last_name: string;
+    username: string;
+    nickname?: string;
+    avatar?: string;
+    about_me?: string;
+    race?: string;
+    type: "USER" | "ADMIN";
+    created_at: string;
+  };
+  token?: string;
+}
