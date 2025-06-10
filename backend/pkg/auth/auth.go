@@ -2,7 +2,6 @@ package auth
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	dbFuncs "socialnetwork/internal/database/db_funcs"
 	"socialnetwork/internal/models"
@@ -158,7 +157,6 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		Type:        req.Type,
 		CreatedAt:   req.CreatedAt,
 	}
-
 
 	if err := dbFuncs.SaveUserInRegister(user); err != nil {
 		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
