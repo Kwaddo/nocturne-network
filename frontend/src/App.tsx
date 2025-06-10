@@ -1,24 +1,71 @@
-import { useEffect, useState } from "react";
+import { FC, ReactNode } from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import AuthProvider from "./providers/AuthProvider";
+import { useAuth } from "./contexts/AuthContext";
+import HomePage from "./pages/Home";
+import AuthPage from "./pages/Auth";
+
+// const ProtectedRoute: FC<{ children: ReactNode }> = ({ children }) => {
+//   const { isAuthenticated, isLoading } = useAuth();
+
+//   if (isLoading) {
+//     return (
+//       <div className="flex items-center justify-center min-h-screen bg-[#1D1D1D]">
+//         <div className="text-white text-xl">Loading...</div>
+//       </div>
+//     );
+//   }
+
+//   return isAuthenticated ? <>{children}</> : <Navigate to="/auth" replace />;
+// };
+
+const PublicRoute: FC<{ children: ReactNode }> = ({ children }) => {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-[#1D1D1D]">
+        <div className="text-white text-xl">Loading...</div>
+      </div>
+    );
+  }
+
+  return !isAuthenticated ? <>{children}</> : <Navigate to="/" replace />;
+};
+
+const AppRoutes: React.FC = () => {
+  return (
+    <Routes>
+      <Route
+        path="/"
+        element={
+          <PublicRoute>
+            <HomePage />
+          </PublicRoute>
+        }
+      />
+
+      <Route
+        path="/auth"
+        element={
+          <PublicRoute>
+            <AuthPage />
+          </PublicRoute>
+        }
+      />
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+};
 
 function App() {
-  const [message, setMessage] = useState("");
-
-  useEffect(() => {
-    fetch("http://localhost:8080/api/data")
-      .then((response) => response.json())
-      .then((data) => setMessage(data.message))
-      .catch((error) => console.error("Error fetching data:", error));
-  }, []);
-
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100">
-      <div className="p-8 bg-white rounded-lg shadow-md">
-        <h1 className="text-3xl font-bold text-blue-600 mb-4">Frontend</h1>
-        <p className="text-gray-700">
-          Message from Backend: <span className="font-semibold">{message}</span>
-        </p>
-      </div>
-    </div>
+    <BrowserRouter>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
 
