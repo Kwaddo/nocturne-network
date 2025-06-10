@@ -1,9 +1,20 @@
 package main
 
-import serve "socialnetwork/internal/server"
+import (
+	"log"
+	dbfuncs "socialnetwork/internal/database/db_funcs"
+	serve "socialnetwork/internal/server"
+)
 
 func main() {
-	serve.InitServer()
+	if err := serve.InitServer(); err != nil {
+		log.Fatal(err)
+	}
+	defer func() {
+		if err := dbfuncs.DB.Close(); err != nil {
+			log.Printf("DB close error: %v", err)
+		}
+	}()
 
-	serve.RoutesHandler()
+	serve.RoutesHandler() // Will block until killed
 }

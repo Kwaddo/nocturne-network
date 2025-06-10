@@ -1,8 +1,8 @@
 -- +migrate Up
 CREATE TABLE connections (
-    id INT PRIMARY KEY,
-    from_user_id INT NOT NULL,
-    to_user_id INT NOT NULL,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    from_user_id INTEGER NOT NULL,
+    to_user_id INTEGER NOT NULL,
     status TEXT CHECK(status IN ('PENDING', 'FOLLOWING', 'BLOCKED')) DEFAULT 'PENDING',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (from_user_id) REFERENCES users(id) ON DELETE CASCADE,

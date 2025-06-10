@@ -1,9 +1,9 @@
 -- +migrate Up
 CREATE TABLE media (
-    id INT PRIMARY KEY,
-    post_id INT DEFAULT NULL,
-    comment_id INT DEFAULT NULL,
-    message_id INT DEFAULT NULL,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    post_id INTEGER DEFAULT NULL,
+    comment_id INTEGER DEFAULT NULL,
+    message_id INTEGER DEFAULT NULL,
     type TEXT CHECK(type IN ('IMAGE', 'VIDEO')) NOT NULL,
     url VARCHAR(255) NOT NULL,
     uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

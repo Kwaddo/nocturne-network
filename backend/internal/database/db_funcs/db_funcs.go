@@ -8,9 +8,11 @@ import (
 	"strings"
 )
 
-var (
-	DB *sql.DB
-)
+var DB *sql.DB
+
+func SetDB(db *sql.DB) {
+	DB = db
+}
 
 func GetUserForLogin(loginInput string) (string, string, error) {
 	var username, passwordHash string
@@ -26,24 +28,19 @@ func GetUserForLogin(loginInput string) (string, string, error) {
 
 func SaveUserInRegister(user models.User) error {
 	_, err := DB.Exec(
-		`INSERT INTO users (username, firstname, lastname, birthdate, gender, email, password) 
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-		user.Username, user.FirstName, user.LastName, user.DateOfBirth,
-		user.Gender, user.Email, user.Password,
+		`INSERT INTO users (email, password, first_name, last_name, date_of_birth, avatar, username, nickname, about_me, gender, type, created_at) 
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		user.Email, user.Password, user.FirstName, user.LastName, user.DateOfBirth, user.Avatar, user.Username, user.Nickname, user.Aboutme, user.Gender, user.Type, user.CreatedAt,
 	)
-	if err != nil {
-		return err
-	}
 
-	// 10. Handle DB errors
 	if err != nil {
 		if strings.Contains(err.Error(), "UNIQUE constraint failed: USERS.username") {
 			return fmt.Errorf("Username already taken")
-		}
-		if strings.Contains(err.Error(), "UNIQUE constraint failed: USERS.email") {
+		} else if strings.Contains(err.Error(), "UNIQUE constraint failed: USERS.email") {
 			return fmt.Errorf("Email already registered")
+		} else {
+			return fmt.Errorf("Registration failed: ",err.Error())
 		}
-		return fmt.Errorf("Registration failed")
 	}
 
 	return nil

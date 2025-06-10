@@ -1,20 +1,22 @@
 package server
 
 import (
-	"log"
+	"fmt"
 	mig "socialnetwork/internal/database/db"
+	dbfuncs "socialnetwork/internal/database/db_funcs"
 )
 
-func InitServer() {
+func InitServer() error {
 	// db, err := mig.ConnectDB("../database/db/app.db")
 	db, err := mig.ConnectDB("internal/database/db/app.db")
 	if err != nil {
-		log.Printf("Failed to connect to database: %v", err)
-		return
+		return fmt.Errorf("Failed to connect to database: %v", err)
 	}
-	defer db.Close()
+
 	if err := mig.ApplyMigrations(db); err != nil {
-		log.Printf("Migration failed: %v", err)
-		return
+		return fmt.Errorf("Migration failed: %v", err)
 	}
+
+	dbfuncs.SetDB(db)
+	return nil
 }
