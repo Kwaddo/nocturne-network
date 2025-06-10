@@ -33,7 +33,7 @@ const PublicRoute: FC<{ children: ReactNode }> = ({ children }) => {
   return !isAuthenticated ? <>{children}</> : <Navigate to="/" replace />;
 };
 
-const AppRoutes: React.FC = () => {
+const AppRoutes: FC = () => {
   return (
     <Routes>
       <Route
