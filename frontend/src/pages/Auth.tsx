@@ -67,6 +67,20 @@ const AuthPage: FC = () => {
           />
         </svg>
       </div>
+
+      <div className="absolute bottom-0 left-0 w-full overflow-hidden leading-none">
+        <svg
+          className="relative block w-[700%] h-48 animate-wave"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 3600 120"
+          preserveAspectRatio="none"
+        >
+          <path
+            d="M0,60 Q300,30 600,60 T1200,60 T1800,60 T2400,60 T3000,60 T3600,60 L3600,120 L0,120 Z"
+            className="fill-[#00334d]"
+          />
+        </svg>
+      </div>
     </div>
   );
 };
