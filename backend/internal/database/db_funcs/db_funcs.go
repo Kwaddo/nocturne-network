@@ -69,7 +69,7 @@ func SaveUserInRegister(user models.User) error {
 }
 
 // FetchUserIDBySessionToken retrieves the user ID for a given session token
-func GetUserIDFromSession(r *http.Request) (int, string, error) {
+func GetUserFromSession(r *http.Request) (int, string, error) {
 	cookie, err := r.Cookie("session_token")
 	if err != nil {
 		return 0, "", err
@@ -94,5 +94,16 @@ func StoreSessionToken(username string, token string) error {
 	}
 	// Execute the prepared statement with the session token and username
 	_, err = stmt.Exec(token, username)
+	return err
+}
+
+func DeleteSessionToken(username string) error {
+	// Prepare the SQL query to update the user's session token in the users table
+	stmt, err := DB.Prepare("UPDATE users SET session = NULL WHERE username = ?")
+	if err != nil {
+		return err
+	}
+	// Execute the prepared statement with the session token and username
+	_, err = stmt.Exec(username)
 	return err
 }

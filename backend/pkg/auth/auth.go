@@ -170,12 +170,42 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 
 }
 
-func LogoutHandler(w *http.ResponseWriter, r *http.Request) {
+func LogoutHandler(w http.ResponseWriter, r *http.Request) {
+	_, username, err := dbFuncs.GetUserFromSession(r)
 
+	if err != nil {
+		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	if err = dbFuncs.DeleteSessionToken(username); err != nil {
+		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	http.SetCookie(w, &http.Cookie{
+		Name:     "session_token",
+		Value:    "",
+		Expires:  time.Now().Add(-1 * time.Hour),
+		Path:     "/",
+		HttpOnly: true,
+		Secure:   true,
+	})
 }
 
-func ValidateSessionHandler(w *http.ResponseWriter, r *http.Request) {
+func ValidateSessionHandler(w http.ResponseWriter, r *http.Request) { // for now this should be good we can check it later togather
+	_, _, err := dbFuncs.GetUserFromSession(r)
 
+	if err != nil {
+		utils.RespondWithJSON(w, http.StatusUnauthorized, map[string]any {
+			"valid" : false,
+		})
+		return
+	}
+
+	utils.RespondWithJSON(w, http.StatusOK, map[string]any{
+		"valid" : true,
+	})
 }
 
 // GetUser retrieves the username and hashed password for a given email.
