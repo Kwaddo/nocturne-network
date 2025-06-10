@@ -1,4 +1,4 @@
-import { useEffect, useState, FC } from "react";
+import { useEffect, useState, useCallback, FC } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import Post from "../components/posts/Post";
@@ -7,6 +7,8 @@ const HomePage: FC = () => {
   const { user, logout, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [message, setMessage] = useState("");
+  const [currentPostIndex, setCurrentPostIndex] = useState(0);
+  const [isNavigating, setIsNavigating] = useState(false);
 
   const posts = [
     {
@@ -58,6 +60,53 @@ const HomePage: FC = () => {
       .catch((error) => console.error("Error fetching data:", error));
   }, []);
 
+  const nextPost = useCallback(() => {
+    if (isNavigating) return;
+    setIsNavigating(true);
+    setCurrentPostIndex((prev) => (prev + 1) % posts.length);
+    setTimeout(() => {
+      setIsNavigating(false);
+    }, 300);
+  }, [posts.length, isNavigating]);
+
+  const prevPost = useCallback(() => {
+    if (isNavigating) return;
+    setIsNavigating(true);
+    setCurrentPostIndex((prev) => (prev - 1 + posts.length) % posts.length);
+    setTimeout(() => {
+      setIsNavigating(false);
+    }, 300);
+  }, [posts.length, isNavigating]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (isNavigating) return;
+      if (event.key === "ArrowLeft") {
+        prevPost();
+      } else if (event.key === "ArrowRight") {
+        nextPost();
+      }
+    };
+
+    const handleWheel = (event: WheelEvent) => {
+      if (isNavigating) return;
+      event.preventDefault();
+      if (event.deltaY > 0) {
+        nextPost();
+      } else if (event.deltaY < 0) {
+        prevPost();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("wheel", handleWheel, { passive: false });
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("wheel", handleWheel);
+    };
+  }, [nextPost, prevPost, isNavigating]);
+
   const handleLoginClick = () => {
     navigate("/auth");
   };
@@ -99,30 +148,53 @@ const HomePage: FC = () => {
           Recent Posts
         </h2>
 
-        <div className="w-full max-w-7xl mx-auto">
-          <div className="flex gap-6 overflow-x-auto pb-4 px-4 scrollbar-thin scrollbar-thumb-[#00527A] scrollbar-track-gray-700">
-            {posts.map((post, index) => (
-              <div
-                key={`${post.id}-${index}`}
-                className="flex-shrink-0 w-80 min-w-[320px]"
-              >
-                <Post
-                  username={post.username}
-                  content={post.content}
-                  timestamp={post.timestamp}
-                />
-              </div>
-            ))}
+        <div className="w-full max-w-2xl mx-auto">
+          <div className="relative flex items-center justify-center">
+            <button
+              onClick={prevPost}
+              className="absolute left-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors"
+            >
+              ←
+            </button>
+
+            <div className="w-80 min-w-[320px] h-64 mx-12">
+              <Post
+                username={posts[currentPostIndex].username}
+                content={posts[currentPostIndex].content}
+                timestamp={posts[currentPostIndex].timestamp}
+              />
+            </div>
+
+            <button
+              onClick={nextPost}
+              className="absolute right-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors"
+            >
+              →
+            </button>
           </div>
 
-          <p className="text-center text-[#BFBFBF]/70 text-sm mt-2">
-            ← Scroll horizontally to see more posts →
+          <p className="text-center text-[#BFBFBF]/70 text-sm mt-4">
+            Post {currentPostIndex + 1} of {posts.length}
           </p>
+
+          <div className="flex justify-center space-x-2 mt-2">
+            {posts.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => setCurrentPostIndex(index)}
+                className={`w-2 h-2 rounded-full transition-colors ${
+                  index === currentPostIndex ? "bg-[#00527A]" : "bg-gray-400"
+                }`}
+              />
+            ))}
+          </div>
         </div>
 
         {message && (
-          <div className="mt-8 p-4 bg-white bg-opacity-10 rounded-md text-white max-w-4xl mx-auto">
-            <p className="text-lg">Message from Backend: {message}</p>
+          <div className="mt-8 p-4 bg-[#818181] bg-opacity-10 rounded-md text-white max-w-4xl mx-auto">
+            <p className="text-lg text-center">
+              Message from Backend: {message}
+            </p>
           </div>
         )}
       </div>
