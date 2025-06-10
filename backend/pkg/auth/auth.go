@@ -14,63 +14,62 @@ import (
 )
 
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method == "POST" {
-		if err := r.ParseForm(); err != nil {
-			utils.WriteJSONError(w, "Invalid form data", http.StatusBadRequest)
-			return
-		}
-
-		loginInput, password := r.FormValue("username"), r.FormValue("password")
-		if len(loginInput) > 50 || len(password) > 50 || len(loginInput) < 3 || len(password) < 8 {
-			utils.WriteJSONError(w, "Username/email must be between 3-50 characters and password between 8-50 characters", http.StatusBadRequest)
-			return
-		}
-		if loginInput == "" || password == "" {
-			utils.WriteJSONError(w, "All fields are required", http.StatusBadRequest)
-			return
-		}
-
-		var username, storedHashedPassword string
-		var err error
-
-		// Try to fetch by email or username
-		username, storedHashedPassword, err = dbFuncs.GetUserForLogin(loginInput)
-		if err != nil {
-			utils.WriteJSONError(w, "Invalid Credentials", http.StatusUnauthorized)
-			return
-		}
-		if err != nil || bcrypt.CompareHashAndPassword([]byte(storedHashedPassword), []byte(password)) != nil {
-			utils.WriteJSONError(w, "Invalid username/email or password", http.StatusUnauthorized)
-			return
-		}
-
-		sessionToken, err := uuid.NewV4()
-		if err != nil {
-			utils.WriteJSONError(w, "Error creating session", http.StatusInternalServerError)
-			return
-		}
-		err = dbFuncs.StoreSessionToken(username, sessionToken.String())
-		if err != nil {
-			utils.WriteJSONError(w, "Error storing session", http.StatusInternalServerError)
-			return
-		}
-
-		http.SetCookie(w, &http.Cookie{
-			Name:     "session_token",
-			Value:    sessionToken.String(),
-			Expires:  time.Now().Add(1 * time.Hour),
-			Path:     "/",
-			HttpOnly: true,
-			Secure:   true, // Set Secure flag for HTTPS
-		})
-
-		// Return success response
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusOK)
-		json.NewEncoder(w).Encode(map[string]string{"message": "Login successful"})
-	} else {
+	if r.Method != "POST" {
 		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
 	}
+
+	var req struct {
+		UsernameOrEmail string `json:"email"`
+		Password        string `json:"password"`
+	}
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		utils.WriteJSONError(w, "Malformed JSON payload", http.StatusBadRequest)
+		return
+	}
+
+	if req.UsernameOrEmail == "" || req.Password == "" {
+		utils.WriteJSONError(w, "All fields are required", http.StatusBadRequest)
+		return
+	}
+
+	// Try to fetch by email or username
+	userInfo, err := dbFuncs.GetUserInfo(req.UsernameOrEmail)
+	if err != nil {
+		utils.WriteJSONError(w, "Invalid Username/Email", http.StatusUnauthorized)
+		return
+	}
+
+	if err != nil || bcrypt.CompareHashAndPassword([]byte(userInfo.Password), []byte(req.Password)) != nil {
+		utils.WriteJSONError(w, "Invalid Password", http.StatusUnauthorized)
+		return
+	}
+
+	sessionToken, err := uuid.NewV4()
+	if err != nil {
+		utils.WriteJSONError(w, "Error creating session", http.StatusInternalServerError)
+		return
+	}
+
+	if err := dbFuncs.StoreSessionToken(userInfo.Username, sessionToken.String()); err != nil {
+		utils.WriteJSONError(w, "Error storing session", http.StatusInternalServerError)
+		return
+	}
+
+	http.SetCookie(w, &http.Cookie{
+		Name:     "session_token",
+		Value:    sessionToken.String(),
+		Expires:  time.Now().Add(1 * time.Hour),
+		Path:     "/",
+		HttpOnly: true,
+		Secure:   true, // Set Secure flag for HTTPS
+	})
+
+	// Return success response
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(map[string]any{"success": true, "message": "Login successful", "user": userInfo})
 }
 
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
@@ -153,7 +152,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		Gender:      req.Gender,
 		Username:    req.Username,
 		Nickname:    req.Nickname,
-		Aboutme:     req.Aboutme,
+		AboutMe:     req.Aboutme,
 		Type:        req.Type,
 		CreatedAt:   req.CreatedAt,
 	}
@@ -164,7 +163,8 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// 13. Success response
-	utils.RespondWithJSON(w, http.StatusCreated, map[string]interface{}{
+	utils.RespondWithJSON(w, http.StatusCreated, map[string]any{
+		"success": true,
 		"message": "Registration successful",
 	})
 

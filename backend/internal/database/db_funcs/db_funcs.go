@@ -14,23 +14,45 @@ func SetDB(db *sql.DB) {
 	DB = db
 }
 
-func GetUserForLogin(loginInput string) (string, string, error) {
-	var username, passwordHash string
+func GetUserInfo(loginInput string) (*models.User, error) {
+	var user models.User
 
-	err := DB.QueryRow("SELECT username, password_hash FROM users WHERE email = ? OR username = ?", loginInput, loginInput).Scan(&username, &passwordHash)
+	err := DB.QueryRow(`
+        SELECT 
+            id, email, password, first_name, last_name, 
+            date_of_birth, avatar, username, nickname, about_me, 
+            gender, type, created_at
+        FROM users 
+        WHERE email = ? OR username = ?`,
+		loginInput, loginInput).Scan(
+		&user.ID,
+		&user.Email,
+		&user.Password,
+		// &user.Session,
+		&user.FirstName,
+		&user.LastName,
+		&user.DateOfBirth,
+		&user.Avatar,
+		&user.Username,
+		&user.Nickname,
+		&user.AboutMe,
+		&user.Gender,
+		&user.Type,
+		&user.CreatedAt,
+	)
 
 	if err != nil {
-		return "", "", err
+		return nil, err
 	}
 
-	return username, passwordHash, nil
+	return &user, nil
 }
 
 func SaveUserInRegister(user models.User) error {
 	_, err := DB.Exec(
 		`INSERT INTO users (email, password, first_name, last_name, date_of_birth, avatar, username, nickname, about_me, gender, type, created_at) 
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		user.Email, user.Password, user.FirstName, user.LastName, user.DateOfBirth, user.Avatar, user.Username, user.Nickname, user.Aboutme, user.Gender, user.Type, user.CreatedAt,
+		user.Email, user.Password, user.FirstName, user.LastName, user.DateOfBirth, user.Avatar, user.Username, user.Nickname, user.AboutMe, user.Gender, user.Type, user.CreatedAt,
 	)
 
 	if err != nil {
@@ -39,7 +61,7 @@ func SaveUserInRegister(user models.User) error {
 		} else if strings.Contains(err.Error(), "UNIQUE constraint failed: USERS.email") {
 			return fmt.Errorf("Email already registered")
 		} else {
-			return fmt.Errorf("Registration failed: ",err.Error())
+			return fmt.Errorf("Registration failed: ", err.Error())
 		}
 	}
 
@@ -66,7 +88,7 @@ func GetUserIDFromSession(r *http.Request) (int, string, error) {
 
 func StoreSessionToken(username string, token string) error {
 	// Prepare the SQL query to update the user's session token in the users table
-	stmt, err := DB.Prepare("UPDATE users SET cookies = ? WHERE username = ?")
+	stmt, err := DB.Prepare("UPDATE users SET session = ? WHERE username = ?")
 	if err != nil {
 		return err
 	}
