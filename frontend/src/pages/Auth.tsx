@@ -56,7 +56,7 @@ const AuthPage: FC = () => {
 
       <div className="absolute bottom-0 left-0 w-full overflow-hidden leading-none">
         <svg
-          className="relative block w-[500%] h-48 animate-wave"
+          className="relative block w-[500%] h-44 animate-wave"
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 3600 120"
           preserveAspectRatio="none"
