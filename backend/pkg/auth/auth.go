@@ -107,8 +107,6 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	fmt.Println(req)
-
 	req.Gender = strings.ToLower(strings.TrimSpace(req.Gender))
 	if req.Gender == "male" {
 		req.Gender = "MALE"
@@ -161,14 +159,11 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		CreatedAt:   req.CreatedAt,
 	}
 
-	fmt.Println(user)
 
 	if err := dbFuncs.SaveUserInRegister(user); err != nil {
 		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-
-	fmt.Println("Goes here?")
 
 	// 13. Success response
 	utils.RespondWithJSON(w, http.StatusCreated, map[string]interface{}{
