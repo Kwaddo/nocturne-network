@@ -48,11 +48,14 @@ class LoginService {
       if (response.data.success && response.data.user) {
         localStorage.setItem("user", JSON.stringify(response.data.user));
         localStorage.setItem("isAuthenticated", "true");
+      } else {
+        throw new Error(response.data.message);
       }
 
       return response.data;
     } catch (error) {
       const axiosError = error as Error;
+      console.error("Login error:", axiosError);
       throw axiosError;
     }
   }
@@ -67,11 +70,14 @@ class LoginService {
       if (response.data.success && response.data.user) {
         localStorage.setItem("user", JSON.stringify(response.data.user));
         localStorage.setItem("isAuthenticated", "true");
+      } else {
+        throw new Error(response.data.message);
       }
 
       return response.data;
     } catch (error) {
       const axiosError = error as Error;
+      console.error("Registration error:", axiosError);
       throw axiosError;
     }
   }

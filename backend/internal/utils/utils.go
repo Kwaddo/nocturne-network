@@ -38,7 +38,7 @@ func ValidateInput(username, email, password string) (bool, string) {
 func WriteJSONError(w http.ResponseWriter, message string, code int) {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
-	// w.WriteHeader(code) // Set status code once //for some reason it wont make me use this because else where is setting the header so..
+	w.WriteHeader(code) // Set status code once //for some reason it wont make me use this because else where is setting the header so..
 
 	err := json.NewEncoder(w).Encode(ErrorResponse{
 		Success: false,

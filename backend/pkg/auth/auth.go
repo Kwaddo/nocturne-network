@@ -2,6 +2,7 @@ package auth
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	dbFuncs "socialnetwork/internal/database/db_funcs"
 	"socialnetwork/internal/models"
@@ -34,15 +35,17 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	log.Println("Login attempt for:", req.UsernameOrEmail)
+
 	// Try to fetch by email or username
 	password, userInfo, err := dbFuncs.GetUserInfo(req.UsernameOrEmail)
 	if err != nil {
-		utils.WriteJSONError(w, "Invalid Username/Email", http.StatusUnauthorized)
+		utils.WriteJSONError(w, "Invalid Username/Email", http.StatusNotFound)
 		return
 	}
 
 	if bcrypt.CompareHashAndPassword([]byte(password), []byte(req.Password)) != nil {
-		utils.WriteJSONError(w, "Invalid Password", http.StatusUnauthorized)
+		utils.WriteJSONError(w, "Invalid Password", http.StatusNotFound)
 		return
 	}
 
@@ -99,11 +102,15 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		CreatedAt time.Time `json:"created_at"`
 	}
 
+	log.Println("Received registration request")
+
 	// 3. JSON decoding
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		utils.WriteJSONError(w, "Malformed JSON payload", http.StatusBadRequest)
 		return
 	}
+
+	log.Println("Registration attempt for:", req.Username)
 
 	req.Gender = strings.ToLower(strings.TrimSpace(req.Gender))
 	if req.Gender == "male" {
@@ -197,14 +204,14 @@ func ValidateSessionHandler(w http.ResponseWriter, r *http.Request) { // for now
 	_, _, err := dbFuncs.GetUserFromSession(r)
 
 	if err != nil {
-		utils.RespondWithJSON(w, http.StatusUnauthorized, map[string]any {
-			"valid" : false,
+		utils.RespondWithJSON(w, http.StatusUnauthorized, map[string]any{
+			"valid": false,
 		})
 		return
 	}
 
 	utils.RespondWithJSON(w, http.StatusOK, map[string]any{
-		"valid" : true,
+		"valid": true,
 	})
 }
 
@@ -219,7 +226,7 @@ func GetUserInfoHandler(w http.ResponseWriter, r *http.Request) {
 
 	utils.RespondWithJSON(w, 200, map[string]any{
 		"success": true,
-		"user": userInfo,
+		"user":    userInfo,
 	})
 }
 

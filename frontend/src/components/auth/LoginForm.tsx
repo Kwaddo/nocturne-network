@@ -20,7 +20,6 @@ const LoginForm: FC = () => {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
-    console.log("Form Data:", formData);
 
     try {
       const response = await login(formData);
