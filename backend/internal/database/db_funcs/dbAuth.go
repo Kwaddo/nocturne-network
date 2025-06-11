@@ -3,9 +3,11 @@ package dbfuncs
 import (
 	"database/sql"
 	"fmt"
+	"log"
 	"net/http"
 	"socialnetwork/internal/models"
 	"strings"
+	"time"
 )
 
 var DB *sql.DB
@@ -14,8 +16,9 @@ func SetDB(db *sql.DB) {
 	DB = db
 }
 
-func GetUserInfo(loginInput string) (*models.User, error) {
+func GetUserInfo(loginInput string) (string, *models.User, error) {
 	var user models.User
+	var password string
 
 	err := DB.QueryRow(`
         SELECT 
@@ -27,7 +30,7 @@ func GetUserInfo(loginInput string) (*models.User, error) {
 		loginInput, loginInput).Scan(
 		&user.ID,
 		&user.Email,
-		&user.Password,
+		&password,
 		// &user.Session,
 		&user.FirstName,
 		&user.LastName,
@@ -42,10 +45,10 @@ func GetUserInfo(loginInput string) (*models.User, error) {
 	)
 
 	if err != nil {
-		return nil, err
+		return "", nil, err
 	}
 
-	return &user, nil
+	return password, &user, nil
 }
 
 func SaveUserInRegister(user models.User) error {
@@ -61,7 +64,7 @@ func SaveUserInRegister(user models.User) error {
 		} else if strings.Contains(err.Error(), "UNIQUE constraint failed: USERS.email") {
 			return fmt.Errorf("Email already registered")
 		} else {
-			return fmt.Errorf("Registration failed: ", err.Error())
+			return fmt.Errorf("Registration failed: %v", err.Error())
 		}
 	}
 
@@ -88,12 +91,14 @@ func GetUserFromSession(r *http.Request) (int, string, error) {
 
 func StoreSessionToken(username string, token string) error {
 	// Prepare the SQL query to update the user's session token in the users table
-	stmt, err := DB.Prepare("UPDATE users SET session = ? WHERE username = ?")
+	stmt, err := DB.Prepare("UPDATE users SET session = ?, session_time = ? WHERE username = ?")
 	if err != nil {
 		return err
 	}
+
+	sessionTime := time.Now().Add(1 * time.Hour) // just to test
 	// Execute the prepared statement with the session token and username
-	_, err = stmt.Exec(token, username)
+	_, err = stmt.Exec(token, sessionTime, username)
 	return err
 }
 
@@ -106,4 +111,19 @@ func DeleteSessionToken(username string) error {
 	// Execute the prepared statement with the session token and username
 	_, err = stmt.Exec(username)
 	return err
+}
+
+func CleanupExpiredSessions() {
+	for {
+		_, err := DB.Exec(
+			`UPDATE users SET session = NULL, session_time = NULL 
+				WHERE session_time < ?`,
+			time.Now(),
+		)
+		if err != nil {
+			log.Printf("Session cleanup error: %v", err)
+		}
+
+		time.Sleep(1 * time.Minute)
+	}
 }

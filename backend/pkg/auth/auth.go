@@ -35,13 +35,13 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Try to fetch by email or username
-	userInfo, err := dbFuncs.GetUserInfo(req.UsernameOrEmail)
+	password, userInfo, err := dbFuncs.GetUserInfo(req.UsernameOrEmail)
 	if err != nil {
 		utils.WriteJSONError(w, "Invalid Username/Email", http.StatusUnauthorized)
 		return
 	}
 
-	if err != nil || bcrypt.CompareHashAndPassword([]byte(userInfo.Password), []byte(req.Password)) != nil {
+	if bcrypt.CompareHashAndPassword([]byte(password), []byte(req.Password)) != nil {
 		utils.WriteJSONError(w, "Invalid Password", http.StatusUnauthorized)
 		return
 	}
@@ -205,6 +205,21 @@ func ValidateSessionHandler(w http.ResponseWriter, r *http.Request) { // for now
 
 	utils.RespondWithJSON(w, http.StatusOK, map[string]any{
 		"valid" : true,
+	})
+}
+
+func GetUserInfoHandler(w http.ResponseWriter, r *http.Request) {
+	_, username, err := dbFuncs.GetUserFromSession(r)
+
+	_, userInfo, err := dbFuncs.GetUserInfo(username)
+	if err != nil {
+		utils.WriteJSONError(w, "Invalid Username/Email", http.StatusUnauthorized)
+		return
+	}
+
+	utils.RespondWithJSON(w, 200, map[string]any{
+		"success": true,
+		"user": userInfo,
 	})
 }
 
