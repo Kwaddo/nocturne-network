@@ -10,11 +10,11 @@ import (
 func RoutesHandler() {
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("/auth/login", auth.LoginHandler)
-	mux.HandleFunc("/auth/logout", auth.LogoutHandler)
-	mux.HandleFunc("/auth/register", auth.RegisterHandler)
-	mux.HandleFunc("/auth/validate", auth.ValidateSessionHandler)
-	mux.HandleFunc("/auth/me", auth.GetUserInfoHandler)
+	mux.HandleFunc("/api/auth/login", auth.LoginHandler)
+	mux.HandleFunc("/api/auth/logout", auth.LogoutHandler)
+	mux.HandleFunc("/api/auth/register", auth.RegisterHandler)
+	mux.HandleFunc("/api/auth/validate", auth.ValidateSessionHandler)
+	mux.HandleFunc("/api/auth/me", auth.GetUserInfoHandler)
 	// mux.HandleFunc("/api/data", dataHandler)
 
 	handler := mid.CorsMiddleware(mux)

@@ -86,7 +86,7 @@ class LoginService {
       console.log("Sending registration data:", requestData);
 
       const response = await this.api.post<AuthResponse>(
-        "/auth/register",
+        "/api/auth/register",
         requestData
       );
 
@@ -104,7 +104,7 @@ class LoginService {
 
   async logout(): Promise<void> {
     try {
-      await this.api.post("/auth/logout");
+      await this.api.post("/api/auth/logout");
     } catch (error) {
       console.error("Logout error:", error);
     } finally {
@@ -130,7 +130,7 @@ class LoginService {
 
   private async _performValidation(): Promise<boolean> {
     try {
-      const response = await this.api.get("/auth/validate");
+      const response = await this.api.get("/api/auth/validate");
       return response.data.valid;
     } catch {
       return false;
@@ -139,7 +139,7 @@ class LoginService {
 
   async getCurrentUserFromServer(): Promise<User | null> {
     try {
-      const response = await this.api.get("/auth/me");
+      const response = await this.api.get("/api/auth/me");
       if (response.data.success && response.data.user) {
         localStorage.setItem("user", JSON.stringify(response.data.user));
         return response.data.user;

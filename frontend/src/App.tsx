@@ -16,23 +16,26 @@ const AppRoutes: FC = () => {
     );
   }
 
-  // Define routes based on authentication status
-  if (!isAuthenticated) {
-    return (
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/auth" element={<AuthPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    );
-  }
-
   return (
     <Routes>
+      {/* Home page - always accessible */}
       <Route path="/" element={<HomePage />} />
-      <Route path="/profile" element={<div>Profile Page</div>} />
-      <Route path="/dashboard" element={<div>Dashboard</div>} />
-      <Route path="/auth" element={<Navigate to="/" replace />} />
+
+      {/* Auth page - accessible when not authenticated */}
+      <Route
+        path="/auth"
+        element={isAuthenticated ? <Navigate to="/" replace /> : <AuthPage />}
+      />
+
+      {/* Protected routes - only when authenticated */}
+      {isAuthenticated && (
+        <>
+          <Route path="/profile" element={<div>Profile Page</div>} />
+          <Route path="/dashboard" element={<div>Dashboard</div>} />
+        </>
+      )}
+
+      {/* Catch all - redirect to home */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

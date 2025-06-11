@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState, ChangeEvent, FormEvent } from "react";
 import { useAuth } from "../../contexts/AuthContext";
 import { RegisterRequest } from "../../types/dto/auth.dto";
 
@@ -18,17 +18,32 @@ const RegisterForm: React.FC = () => {
   const [error, setError] = useState<string>("");
 
   const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    if (name === "date_of_birth") {
+      if (value) {
+        const isoDate = new Date(value + "T00:00:00").toISOString();
+        setFormData({
+          ...formData,
+          [name]: isoDate,
+        });
+      } else {
+        setFormData({
+          ...formData,
+          [name]: "",
+        });
+      }
+    } else {
+      setFormData({
+        ...formData,
+        [name]: value,
+      });
+    }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
 
@@ -137,7 +152,13 @@ const RegisterForm: React.FC = () => {
           <input
             type="date"
             name="date_of_birth"
-            value={new Date(formData.date_of_birth).toISOString()}
+            value={
+              formData.date_of_birth && formData.date_of_birth !== ""
+                ? formData.date_of_birth.includes("T")
+                  ? formData.date_of_birth.split("T")[0]
+                  : formData.date_of_birth
+                : ""
+            }
             onChange={handleChange}
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500"
             required
