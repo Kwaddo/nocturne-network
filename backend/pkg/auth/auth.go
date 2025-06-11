@@ -180,6 +180,8 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 	_, username, err := dbFuncs.GetUserFromSession(r)
 
+	log.Println("Logout attempt for:", username)
+
 	if err != nil {
 		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
 		return

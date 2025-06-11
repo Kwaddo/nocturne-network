@@ -62,15 +62,29 @@ class LoginService {
 
   async register(userData: RegisterRequest): Promise<AuthResponse> {
     try {
+      const requestData = {
+        email: userData.email,
+        password: userData.password,
+        first_name: userData.first_name,
+        last_name: userData.last_name,
+        date_of_birth: userData.date_of_birth,
+        username: userData.username,
+        nickname: userData.nickname || "",
+        about_me: userData.about_me || "",
+        avatar: userData.avatar || "",
+        gender: userData.gender,
+        type: userData.type || "USER",
+        created_at: new Date().toISOString(),
+      };
+
+      console.log("Sending registration data:", requestData);
+
       const response = await this.api.post<AuthResponse>(
         "/auth/register",
-        userData
+        requestData
       );
 
-      if (response.data.success && response.data.user) {
-        localStorage.setItem("user", JSON.stringify(response.data.user));
-        localStorage.setItem("isAuthenticated", "true");
-      } else {
+      if (!response.data.success) {
         throw new Error(response.data.message);
       }
 

@@ -13,6 +13,8 @@ export interface RegisterRequest {
   nickname?: string;
   gender: string;
   about_me?: string;
+  avatar?: string;
+  type?: "USER" | "ADMIN";
 }
 
 export interface AuthResponse {
