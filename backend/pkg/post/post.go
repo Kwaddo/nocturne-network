@@ -8,6 +8,7 @@ import (
 	dbfuncs "socialnetwork/internal/database/db_funcs"
 	"socialnetwork/internal/models"
 	"socialnetwork/internal/utils"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -81,7 +82,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		Image:      imagePath,
 	}
 
-	post_id, err := dbfuncs.Create(post)
+	post_id, err := dbfuncs.CreatePost(post)
 	if err != nil {
 		utils.WriteJSONError(w, "Unable to create post", http.StatusInternalServerError)
 		return
@@ -90,8 +91,63 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	post.PostID = post_id
 
 	utils.RespondWithJSON(w, 200, map[string]any{
-		"success" : true,
-		"post" : post,
+		"success": true,
+		"post":    post,
 	})
 
+}
+
+func DeletePostHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodDelete {
+		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	postIDStr := r.URL.Query().Get("post_id")
+	if postIDStr == "" {
+		utils.WriteJSONError(w, "missing user_id", http.StatusBadRequest)
+		return
+	}
+
+	postID, err := strconv.Atoi(postIDStr)
+	if err != nil {
+		utils.WriteJSONError(w, "Invalid post_id", http.StatusBadRequest)
+		return
+	}
+
+	userID, _, err := dbfuncs.GetUserFromSession(r)
+	if err != nil {
+		utils.WriteJSONError(w, "User is Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	err = dbfuncs.DeletePost(postID, userID)
+	if err != nil {
+		utils.WriteJSONError(w, err.Error(), 500)
+		return
+	}
+
+	utils.RespondWithJSON(w, 200, map[string]any{
+		"success": true,
+		"message": "Deleted post successfully!",
+	})
+}
+
+func GetAllPostsHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		utils.WriteJSONError(w, "Invalid request method", http.StatusMethodNotAllowed)
+		return
+	}
+
+	posts, err := dbfuncs.GetAllPosts()
+
+	if err != nil {
+		utils.WriteJSONError(w, "Error getting all posts", http.StatusInternalServerError)
+		return
+	}
+
+	utils.RespondWithJSON(w, 200, map[string]any{
+		"success": true,
+		"posts":   posts,
+	})
 }
