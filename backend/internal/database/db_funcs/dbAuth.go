@@ -81,7 +81,7 @@ func GetUserFromSession(r *http.Request) (int, string, error) {
 	var username string
 	var userID int
 
-	err = DB.QueryRow(`SELECT user_id, username FROM SESSIONS WHERE cookie_value = ?`, cookie.Value).Scan(&userID, &username)
+	err = DB.QueryRow(`SELECT id, username FROM users WHERE session = ?`, cookie.Value).Scan(&userID, &username)
 	if err != nil {
 		return 0, "", err
 	}

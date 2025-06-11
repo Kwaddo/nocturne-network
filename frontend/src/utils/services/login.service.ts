@@ -17,6 +17,8 @@ class LoginService {
     withCredentials: true,
   });
 
+  private validationPromise: Promise<boolean> | null = null;
+
   constructor() {
     this.api.interceptors.request.use(
       (config) => {
@@ -30,7 +32,11 @@ class LoginService {
     this.api.interceptors.response.use(
       (response) => response,
       (error) => {
-        if (error.response?.status === 401) {
+        const isAuthEndpoint =
+          error.config?.url?.includes("/auth/login") ||
+          error.config?.url?.includes("/auth/register");
+
+        if (error.response?.status === 401 && !isAuthEndpoint) {
           this.logout();
         }
         return Promise.reject(error);
@@ -108,6 +114,21 @@ class LoginService {
   }
 
   async validateSession(): Promise<boolean> {
+    if (this.validationPromise) {
+      return this.validationPromise;
+    }
+
+    this.validationPromise = this._performValidation();
+
+    try {
+      const result = await this.validationPromise;
+      return result;
+    } finally {
+      this.validationPromise = null;
+    }
+  }
+
+  private async _performValidation(): Promise<boolean> {
     try {
       const response = await this.api.get("/auth/validate");
       return response.data.valid;

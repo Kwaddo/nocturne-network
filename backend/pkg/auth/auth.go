@@ -66,7 +66,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		Expires:  time.Now().Add(1 * time.Hour),
 		Path:     "/",
 		HttpOnly: true,
-		Secure:   true, // Set Secure flag for HTTPS
+		Secure:   false, // Set Secure flag for HTTPS
 	})
 
 	// Return success response
@@ -206,6 +206,7 @@ func ValidateSessionHandler(w http.ResponseWriter, r *http.Request) { // for now
 	_, _, err := dbFuncs.GetUserFromSession(r)
 
 	if err != nil {
+		log.Println("Session validation failed:", err)
 		utils.RespondWithJSON(w, http.StatusUnauthorized, map[string]any{
 			"valid": false,
 		})
@@ -219,6 +220,10 @@ func ValidateSessionHandler(w http.ResponseWriter, r *http.Request) { // for now
 
 func GetUserInfoHandler(w http.ResponseWriter, r *http.Request) {
 	_, username, err := dbFuncs.GetUserFromSession(r)
+	if err != nil {
+		utils.WriteJSONError(w, "User cannot be found from session", http.StatusNotFound)
+		return
+	}
 
 	_, userInfo, err := dbFuncs.GetUserInfo(username)
 	if err != nil {

@@ -17,30 +17,30 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    const initializeAuth = async () => {
+      try {
+        const wasAuthenticated = loginService.isAuthenticated();
+
+        if (wasAuthenticated) {
+          const isValid = await loginService.validateSession();
+
+          if (isValid) {
+            const currentUser = await loginService.getCurrentUserFromServer();
+            setUser(currentUser);
+          } else {
+            loginService.logout();
+          }
+        }
+      } catch (error) {
+        console.error("Auth initialization error:", error);
+        loginService.logout();
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
     initializeAuth();
   }, []);
-
-  const initializeAuth = async () => {
-    try {
-      const wasAuthenticated = loginService.isAuthenticated();
-
-      if (wasAuthenticated) {
-        const isValid = await loginService.validateSession();
-
-        if (isValid) {
-          const currentUser = await loginService.getCurrentUserFromServer();
-          setUser(currentUser);
-        } else {
-          loginService.logout();
-        }
-      }
-    } catch (error) {
-      console.error("Auth initialization error:", error);
-      loginService.logout();
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const login = async (credentials: LoginRequest): Promise<AuthResponse> => {
     try {
