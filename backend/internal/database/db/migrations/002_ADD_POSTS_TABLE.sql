@@ -1,7 +1,7 @@
 -- +migrate Up
 CREATE TABLE posts (
-    id INT PRIMARY KEY,
-    user_id INT NOT NULL,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
     content TEXT NOT NULL,
     category VARCHAR(50) DEFAULT 'General',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

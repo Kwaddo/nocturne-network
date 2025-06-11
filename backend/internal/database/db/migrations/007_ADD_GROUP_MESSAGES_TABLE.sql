@@ -1,8 +1,8 @@
 -- +migrate Up
 CREATE TABLE group_messages (
-    id INT PRIMARY KEY,
-    group_id INT NOT NULL,
-    user_id INT NOT NULL,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    group_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
     content TEXT NOT NULL,
     media_url VARCHAR(255) DEFAULT NULL,
     sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

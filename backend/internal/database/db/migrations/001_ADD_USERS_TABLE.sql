@@ -1,6 +1,6 @@
 -- +migrate Up
 CREATE TABLE users (
-    id INT PRIMARY KEY,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
     email VARCHAR(255) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL,
     session TEXT DEFAULT NULL,
@@ -11,6 +11,7 @@ CREATE TABLE users (
     username VARCHAR(100) UNIQUE NOT NULL,
     nickname VARCHAR(100) DEFAULT NULL,
     about_me TEXT DEFAULT NULL,
+    gender CHECK(gender IN ('MALE', 'FEMALE')) NOT NULL,
     type TEXT CHECK(type IN ('USER', 'ADMIN')) DEFAULT 'USER',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
