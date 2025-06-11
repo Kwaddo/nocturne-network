@@ -104,7 +104,7 @@ func StoreSessionToken(username string, token string) error {
 
 func DeleteSessionToken(username string) error {
 	// Prepare the SQL query to update the user's session token in the users table
-	stmt, err := DB.Prepare("UPDATE users SET session = NULL WHERE username = ?")
+	stmt, err := DB.Prepare("UPDATE users SET session = NULL, session_time = NULL WHERE username = ?")
 	if err != nil {
 		return err
 	}

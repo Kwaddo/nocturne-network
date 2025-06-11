@@ -200,6 +200,11 @@ func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 		HttpOnly: true,
 		Secure:   true,
 	})
+
+	utils.RespondWithJSON(w, 200, map[string]any{
+		"success": true,
+		"message": "Logout Successful!",
+	})
 }
 
 func ValidateSessionHandler(w http.ResponseWriter, r *http.Request) { // for now this should be good we can check it later togather
