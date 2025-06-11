@@ -1,0 +1,129 @@
+package dbfuncs
+
+import (
+	"database/sql"
+	"fmt"
+	"log"
+	"net/http"
+	"socialnetwork/internal/models"
+	"strings"
+	"time"
+)
+
+var DB *sql.DB
+
+func SetDB(db *sql.DB) {
+	DB = db
+}
+
+func GetUserInfo(loginInput string) (string, *models.User, error) {
+	var user models.User
+	var password string
+
+	err := DB.QueryRow(`
+        SELECT 
+            id, email, password, first_name, last_name, 
+            date_of_birth, avatar, username, nickname, about_me, 
+            gender, type, created_at
+        FROM users 
+        WHERE email = ? OR username = ?`,
+		loginInput, loginInput).Scan(
+		&user.ID,
+		&user.Email,
+		&password,
+		// &user.Session,
+		&user.FirstName,
+		&user.LastName,
+		&user.DateOfBirth,
+		&user.Avatar,
+		&user.Username,
+		&user.Nickname,
+		&user.AboutMe,
+		&user.Gender,
+		&user.Type,
+		&user.CreatedAt,
+	)
+
+	if err != nil {
+		return "", nil, err
+	}
+
+	return password, &user, nil
+}
+
+func SaveUserInRegister(user models.User) error {
+	_, err := DB.Exec(
+		`INSERT INTO users (email, password, first_name, last_name, date_of_birth, avatar, username, nickname, about_me, gender, type, created_at) 
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		user.Email, user.Password, user.FirstName, user.LastName, user.DateOfBirth, user.Avatar, user.Username, user.Nickname, user.AboutMe, user.Gender, user.Type, user.CreatedAt,
+	)
+
+	if err != nil {
+		if strings.Contains(err.Error(), "UNIQUE constraint failed: USERS.username") {
+			return fmt.Errorf("Username already taken")
+		} else if strings.Contains(err.Error(), "UNIQUE constraint failed: USERS.email") {
+			return fmt.Errorf("Email already registered")
+		} else {
+			return fmt.Errorf("Registration failed: %v", err.Error())
+		}
+	}
+
+	return nil
+}
+
+// FetchUserIDBySessionToken retrieves the user ID for a given session token
+func GetUserFromSession(r *http.Request) (int, string, error) {
+	cookie, err := r.Cookie("session_token")
+	if err != nil {
+		return 0, "", err
+	}
+
+	var username string
+	var userID int
+
+	err = DB.QueryRow(`SELECT user_id, username FROM SESSIONS WHERE cookie_value = ?`, cookie.Value).Scan(&userID, &username)
+	if err != nil {
+		return 0, "", err
+	}
+
+	return userID, username, nil
+}
+
+func StoreSessionToken(username string, token string) error {
+	// Prepare the SQL query to update the user's session token in the users table
+	stmt, err := DB.Prepare("UPDATE users SET session = ?, session_time = ? WHERE username = ?")
+	if err != nil {
+		return err
+	}
+
+	sessionTime := time.Now().Add(1 * time.Hour) // just to test
+	// Execute the prepared statement with the session token and username
+	_, err = stmt.Exec(token, sessionTime, username)
+	return err
+}
+
+func DeleteSessionToken(username string) error {
+	// Prepare the SQL query to update the user's session token in the users table
+	stmt, err := DB.Prepare("UPDATE users SET session = NULL WHERE username = ?")
+	if err != nil {
+		return err
+	}
+	// Execute the prepared statement with the session token and username
+	_, err = stmt.Exec(username)
+	return err
+}
+
+func CleanupExpiredSessions() {
+	for {
+		_, err := DB.Exec(
+			`UPDATE users SET session = NULL, session_time = NULL 
+				WHERE session_time < ?`,
+			time.Now(),
+		)
+		if err != nil {
+			log.Printf("Session cleanup error: %v", err)
+		}
+
+		time.Sleep(1 * time.Minute)
+	}
+}

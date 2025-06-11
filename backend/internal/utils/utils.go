@@ -2,11 +2,13 @@ package utils
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"regexp"
 )
 
 type ErrorResponse struct {
+	Success bool   `json:"success"`
 	Message string `json:"message,omitempty"`
 	Code    int    `json:"code"`
 }
@@ -34,26 +36,19 @@ func ValidateInput(username, email, password string) (bool, string) {
 }
 
 func WriteJSONError(w http.ResponseWriter, message string, code int) {
-	// Create response without writing headers
-	errResponse := ErrorResponse{
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	// w.WriteHeader(code) // Set status code once //for some reason it wont make me use this because else where is setting the header so..
+
+	err := json.NewEncoder(w).Encode(ErrorResponse{
+		Success: false,
 		Message: message,
 		Code:    code,
-	}
+	})
 
-	// Marshal first
-	response, err := json.Marshal(errResponse)
 	if err != nil {
-		// Fallback to simple error if marshaling fails
-		w.Header().Set("Content-Type", "text/plain")
-		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte("Internal server error"))
-		return
+		log.Printf("Failed to write error response: %v", err)
 	}
-
-	// Set headers and write
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(code)
-	w.Write(response)
 }
 
 func RespondWithJSON(w http.ResponseWriter, statusCode int, payload interface{}) {
