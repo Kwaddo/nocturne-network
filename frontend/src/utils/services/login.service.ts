@@ -47,7 +47,7 @@ class LoginService {
   async login(credentials: LoginRequest): Promise<AuthResponse> {
     try {
       const response = await this.api.post<AuthResponse>(
-        "/auth/login",
+        "/api/auth/login",
         credentials
       );
 
