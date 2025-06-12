@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, FC } from "react";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
-import Post from "../components/posts/Post";
+import Post from "@/components/posts/Post";
 
 const HomePage: FC = () => {
   const { user, logout, isAuthenticated } = useAuth();
@@ -14,7 +14,7 @@ const HomePage: FC = () => {
     {
       id: 1,
       username: "user123",
-      content: "Just discovered this amazing social network called SOCIOPORT!",
+      content: "Just discovered this amazing social network called Nightglide!",
       timestamp: "2 hours ago",
     },
     {
@@ -34,7 +34,7 @@ const HomePage: FC = () => {
     {
       id: 1,
       username: "user123",
-      content: "Just discovered this amazing social network called SOCIOPORT!",
+      content: "Just discovered this amazing social network called Nightglide!",
       timestamp: "2 hours ago",
     },
     {
@@ -114,7 +114,7 @@ const HomePage: FC = () => {
   return (
     <div className="flex flex-col w-full min-h-screen bg-[#1D1D1D]">
       <div className="w-full h-[100px] bg-[#00527A] flex items-center justify-between px-6">
-        <h1 className="text-3xl font-bold text-[#BFBFBF]">SOCIOPORT</h1>
+        <h1 className="text-3xl font-bold text-[#BFBFBF]">Nightglide</h1>
 
         <div className="flex items-center space-x-4">
           {isAuthenticated ? (

@@ -33,55 +33,82 @@ const LoginForm: FC = () => {
   };
 
   return (
-    <div className="w-full max-w-md">
+    <div className="relative w-full max-w-md mx-auto">
       <form
         onSubmit={handleSubmit}
-        className="bg-white p-8 rounded-lg shadow-md"
+        className="p-8 rounded-xl z-10 relative bg-[#0c1924cc]"
+        style={{
+          minWidth: 320,
+          minHeight: 0,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+        }}
       >
-        <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">
-          Login to SOCIOPORT
-        </h2>
-
         {error && (
-          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+          <div className="bg-[#2a1a1a] text-red-400 border border-red-500/30 px-4 py-2 rounded mb-4 text-sm">
             {error}
           </div>
         )}
 
-        <div className="mb-4">
-          <label className="block text-gray-700 text-sm font-bold mb-2">
-            Email
-          </label>
+        {/* Email Field */}
+        <div className="mb-6 relative w-full">
           <input
+            id="email"
             type="email"
             name="email"
             value={formData.email}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500"
+            placeholder=" "
+            className={`peer w-full bg-transparent text-white p-3.5 border rounded-2xl focus:outline-none transition-all
+          ${formData.email ? "border-blue-400" : "border-gray-600"}
+          focus:border-blue-400`}
             required
           />
+          <label
+            htmlFor="email"
+            className={`absolute text-sm left-4 top-[-10px] transition-all px-1
+          peer-placeholder-shown:top-4 peer-placeholder-shown:text-base
+          peer-focus:top-[-10px] peer-focus:text-sm
+          ${formData.email ? "text-blue-400" : "text-gray-400"}
+          peer-placeholder-shown:text-gray-500 peer-focus:text-blue-400 cursor-text bg-[#0c1924]`}
+          >
+            Enter email or username
+          </label>
         </div>
 
-        <div className="mb-6">
-          <label className="block text-gray-700 text-sm font-bold mb-2">
-            Password
-          </label>
+        {/* Password Field */}
+        <div className="mb-6 relative w-full">
           <input
+            id="password"
             type="password"
             name="password"
             value={formData.password}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500"
+            placeholder=" "
+            className={`peer w-full bg-transparent text-white p-3.5 border rounded-2xl focus:outline-none transition-all
+          ${formData.password ? "border-blue-400" : "border-gray-600"}
+          focus:border-blue-400`}
             required
           />
+          <label
+            htmlFor="password"
+            className={`absolute text-sm left-4 top-[-10px] transition-all px-1
+          peer-placeholder-shown:top-4 peer-placeholder-shown:text-base
+          peer-focus:top-[-10px] peer-focus:text-sm
+          ${formData.password ? "text-blue-400" : "text-gray-400"}
+          peer-placeholder-shown:text-gray-500 peer-focus:text-blue-400 cursor-text bg-[#0c1924]`}
+          >
+            Enter password
+          </label>
         </div>
 
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full bg-[#00527A] text-white py-2 px-4 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="bg-button w-1/2 text-white py-2 px-4 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all font-semibold shadow"
         >
-          {isLoading ? "Logging in..." : "Login"}
+          {isLoading ? "Logging in..." : "Submit"}
         </button>
       </form>
     </div>

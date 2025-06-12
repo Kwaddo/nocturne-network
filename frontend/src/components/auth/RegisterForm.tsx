@@ -65,7 +65,7 @@ const RegisterForm: React.FC = () => {
         className="bg-white p-8 rounded-lg shadow-md"
       >
         <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">
-          Join SOCIOPORT
+          Join Nightglide
         </h2>
 
         {error && (
