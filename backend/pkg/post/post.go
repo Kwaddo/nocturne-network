@@ -19,7 +19,13 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err := r.ParseMultipartForm(10 << 20)
+	userID, username, err := dbfuncs.GetUserFromSession(r)
+	if err != nil {
+		utils.WriteJSONError(w, "Error getting UserID", http.StatusUnauthorized)
+		return
+	}
+
+	err = r.ParseMultipartForm(10 << 20)
 	if err != nil {
 		http.Error(w, "Failed to parse form: "+err.Error(), http.StatusBadRequest)
 		return
@@ -28,35 +34,6 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	content := r.FormValue("content")
 	if strings.TrimSpace(content) == "" {
 		utils.WriteJSONError(w, "Post cannot be empty", http.StatusBadRequest)
-		return
-	}
-
-	var imagePath string
-
-	file, handler, err := r.FormFile("image")
-	if err == nil {
-		defer file.Close()
-		timestamp := time.Now().UnixNano()
-		fileName := fmt.Sprintf("%d_%s", timestamp, handler.Filename)
-		savePath := fmt.Sprintf("./internal/database/uploads/%s", fileName)
-		dst, err := os.Create(savePath)
-		if err != nil {
-			http.Error(w, "Error saving image", http.StatusInternalServerError)
-			return
-		}
-		defer dst.Close()
-		_, err = io.Copy(dst, file)
-		if err != nil {
-			http.Error(w, "Error saving image", http.StatusInternalServerError)
-			return
-		}
-
-		imagePath = fmt.Sprintf("./internal/database/uploads/%s", fileName)
-	}
-
-	userID, username, err := dbfuncs.GetUserFromSession(r)
-	if err != nil {
-		utils.WriteJSONError(w, "Error getting UserID", http.StatusUnauthorized)
 		return
 	}
 
@@ -79,7 +56,6 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		Content:    content,
 		CreatedAt:  time.Now(),
 		Categories: categories,
-		Image:      imagePath,
 	}
 
 	post_id, err := dbfuncs.CreatePost(post)
@@ -88,7 +64,39 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	var mediaPath string
+
+	file, handler, err := r.FormFile("media")
+	if err == nil {
+		defer file.Close()
+		timestamp := time.Now().UnixNano()
+		fileName := fmt.Sprintf("%d_%s", timestamp, handler.Filename)
+		savePath := fmt.Sprintf("./internal/database/uploads/%s", fileName)
+		dst, err := os.Create(savePath)
+		if err != nil {
+			utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
+			return
+		}
+		defer dst.Close()
+		_, err = io.Copy(dst, file)
+		if err != nil {
+			utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
+			return
+		}
+		mediaPath = fmt.Sprintf("./internal/database/uploads/%s", fileName)
+	}else if mediaPath == "" {
+		mediaPath = "./internal/database/uploads/error.png"
+	}
+
+	media := dbfuncs.InsertMedia(post_id, mediaPath, handler.Header.Get("Content-Type"))
+	if media != nil {
+		utils.WriteJSONError(w, "Error inserting media into database", http.StatusInternalServerError)
+		return
+	}
+
 	post.PostID = post_id
+
+	post.Media = mediaPath
 
 	utils.RespondWithJSON(w, 200, map[string]any{
 		"success": true,

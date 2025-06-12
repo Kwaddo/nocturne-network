@@ -28,7 +28,7 @@ type Post struct {
 	CommentCount int       `json:"comment_count"`
 	CreatedAt    time.Time `json:"created_at"`
 	Categories   []string  `json:"categories"`
-	Image        string    `json:"image"`
+	Media        string    `json:"image"`
 }
 
 

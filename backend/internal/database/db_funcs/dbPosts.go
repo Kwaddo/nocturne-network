@@ -9,9 +9,9 @@ import (
 )
 
 func CreatePost(post models.Post) (int, error) {
-	stmt := `INSERT INTO posts (username, content, categories, user_id, image_path) VALUES (?, ?, ?, ?, ?)`
+	stmt := `INSERT INTO posts (content, categories, user_id) VALUES (?, ?, ?)`
 
-	result, err := DB.Exec(stmt, post.Username, post.Content, strings.Join(post.Categories, ", "), post.UserID, post.Image)
+	result, err := DB.Exec(stmt, post.Content, strings.Join(post.Categories, ", "), post.UserID)
 	if err != nil {
 		return 0, err
 	}
@@ -22,6 +22,15 @@ func CreatePost(post models.Post) (int, error) {
 	}
 
 	return int(postID), nil
+}
+
+func InsertMedia(postID int, filePath, fileType string) error {
+	stmt, err := DB.Prepare("INSERT INTO media (post_id, file_path, file_type) VALUES (?, ?, ?)")
+	if err != nil {
+		return err
+	}
+	_, err = stmt.Exec(postID, filePath, fileType)
+	return err
 }
 
 func DeletePost(postID, userID int) error {
@@ -57,11 +66,10 @@ func GetAllPosts() ([]models.Post, error) {
 	SELECT 
 		posts.id, 
 		posts.user_id, 
-		posts.username, 
 		posts.content, 
 		posts.created_at,
 		posts.categories, 
-		posts.image_path,
+		posts,
 		(SELECT COUNT(*) FROM comments WHERE comments.post_id = posts.id) AS comment_count
 	FROM posts 
 	ORDER BY posts.created_at DESC`)
@@ -92,9 +100,9 @@ func GetAllPosts() ([]models.Post, error) {
 		)
 
 		if imagePath.Valid {
-			post.Image = imagePath.String
+			post.Media = imagePath.String
 		} else {
-			post.Image = "" // or "uploads/default.jpg" if you want a default image
+			post.Media = "" // or "uploads/default.jpg" if you want a default image
 		}
 
 		if err != nil {
