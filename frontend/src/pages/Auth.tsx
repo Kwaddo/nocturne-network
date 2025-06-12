@@ -19,7 +19,7 @@ const AuthPage: FC = () => {
       <div className="flex-1 flex items-center justify-center p-4 z-10 relative">
         <div className="w-full max-w-md bg-[#0c1924] p-10 rounded-2xl z-10 shadow-md">
           <h2 className="text-2xl font-semibold text-center text-gray-100 tracking-wide">
-            {isLogin? 'Login' : 'Sign Up'}
+            {isLogin ? "Login" : "Sign Up"}
           </h2>
           {isLogin ? <LoginForm /> : <RegisterForm />}
           <div className="text-center mt-4">
@@ -45,39 +45,49 @@ const AuthPage: FC = () => {
       </div>
 
       {/* Enhanced Horizon Fog Layer */}
-      <div className="absolute bottom-5 w-full h-20 z-0 pointer-events-none">
-        <div
-          className="w-full h-full bg-gradient-to-t from-[#00060a] via-[#0d3149b2] to-transparent blur-md"
-        />
+      <div className="absolute bottom-0 w-full h-28 z-0 pointer-events-none">
+        <div className="w-full h-full bg-gradient-to-t from-[#001a2e] via-[#003d5c] to-transparent opacity-80 blur-sm" />
       </div>
-      
 
       {/* Waves */}
-      {waves.map(({ opacity, offset, width, colors, smallWave, speed, amplitude }, index) => (
-        <div
-          key={index}
-          className="absolute bottom-0 left-0 w-full overflow-hidden leading-none pointer-events-none"
-          style={{ bottom: `${offset}px`, opacity }}
-        >
-          <svg
-            className={`relative block w-[${width}] h-44 ${index % 2 === 0 ? `animate-wave-${index}` : `animate-wave-slower-${index}`
-              }`}
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 3600 120"
-            preserveAspectRatio="none"
+      {waves.map(
+        (
+          { opacity, offset, width, colors, smallWave, speed, amplitude },
+          index
+        ) => (
+          <div
+            key={index}
+            className="absolute bottom-0 left-0 w-full overflow-hidden leading-none pointer-events-none"
+            style={{ bottom: `${offset}px`, opacity }}
           >
-            <defs>
-              <linearGradient id={`waveGradient${index}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={colors[0]} stopOpacity="0.6" />
-                <stop offset="100%" stopColor={colors[1]} stopOpacity="0.3" />
-              </linearGradient>
-            </defs>
-            <path
-              d={getWavePath(index, smallWave, amplitude || 16)}
-              fill={`url(#waveGradient${index})`}
-            />
-          </svg>
-          <style>{`
+            <svg
+              className={`relative block w-[${width}] h-44 ${
+                index % 2 === 0
+                  ? `animate-wave-${index}`
+                  : `animate-wave-slower-${index}`
+              }`}
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 3600 120"
+              preserveAspectRatio="none"
+            >
+              <defs>
+                <linearGradient
+                  id={`waveGradient${index}`}
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="1"
+                >
+                  <stop offset="0%" stopColor={colors[0]} stopOpacity="0.6" />
+                  <stop offset="100%" stopColor={colors[1]} stopOpacity="0.3" />
+                </linearGradient>
+              </defs>
+              <path
+                d={getWavePath(index, smallWave, amplitude || 16)}
+                fill={`url(#waveGradient${index})`}
+              />
+            </svg>
+            <style>{`
             @keyframes wave-${index} {
               0% { transform: translateX(0); }
               100% { transform: translateX(-30%); }
@@ -90,11 +100,14 @@ const AuthPage: FC = () => {
               animation: wave-${index} ${speed}s linear infinite alternate;
             }
             .animate-wave-slower-${index} {
-              animation: wave-slower-${index} ${speed * 1.6}s linear infinite alternate;
+              animation: wave-slower-${index} ${
+              speed * 1.6
+            }s linear infinite alternate;
             }
           `}</style>
-        </div>
-      ))}
+          </div>
+        )
+      )}
     </div>
   );
 };

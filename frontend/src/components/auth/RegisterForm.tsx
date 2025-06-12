@@ -60,10 +60,7 @@ const RegisterForm: React.FC = () => {
 
   return (
     <div className="w-full max-w-md">
-      <form
-        onSubmit={handleSubmit}
-        className="bg-white p-8 rounded-lg shadow-md"
-      >
+      <form onSubmit={handleSubmit} className="p-8 rounded-lg bg-[#0c1924cc]">
         <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">
           Join Nightglide
         </h2>
