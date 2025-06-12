@@ -71,57 +71,54 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	var mediaPath string
 
 	file, handler, err := r.FormFile("media")
-	if err != nil {
-		utils.WriteJSONError(w, "Invalid Form", http.StatusBadRequest)
-		return
-	}
+	if err == nil {
+		defer file.Close()
+		timestamp := time.Now().UnixNano()
+		fileName := fmt.Sprintf("%d_%s", timestamp, handler.Filename)
+		savePath := fmt.Sprintf("./internal/database/uploads/postsMedia/%s", fileName)
+		dst, err := os.Create(savePath)
+		if err != nil {
+			utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
+			return
+		}
+		defer dst.Close()
+		_, err = io.Copy(dst, file)
+		if err != nil {
+			utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
+			return
+		}
+		mediaPath = fmt.Sprintf("./internal/database/uploads/postsMedia/%s", fileName)
 
-	defer file.Close()
-	timestamp := time.Now().UnixNano()
-	fileName := fmt.Sprintf("%d_%s", timestamp, handler.Filename)
-	savePath := fmt.Sprintf("./internal/database/uploads/postsMedia/%s", fileName)
-	dst, err := os.Create(savePath)
-	if err != nil {
-		utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
-		return
-	}
-	defer dst.Close()
-	_, err = io.Copy(dst, file)
-	if err != nil {
-		utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
-		return
-	}
-	mediaPath = fmt.Sprintf("./internal/database/uploads/postsMedia/%s", fileName)
+		fileExtension := filepath.Ext(handler.Filename)
+		fmt.Println(fileExtension)
+		// Check file extension
+		validExtensions := map[string]string{
+			".jpg":  "IMAGE",
+			".jpeg": "IMAGE",
+			".png":  "IMAGE",
+			".svg":  "IMAGE",
+			".gif":  "IMAGE",
+			".webp": "IMAGE",
+			".mp4":  "VIDEO",
+			".mov":  "VIDEO",
+			".avi":  "VIDEO",
+		}
+		fileType, valid := validExtensions[fileExtension]
+		if !valid {
+			utils.WriteJSONError(w, "Invalid File Type", http.StatusSeeOther)
+			return
+		}
 
-	fileExtension := filepath.Ext(handler.Filename)
-	fmt.Println(fileExtension)
-	// Check file extension
-	validExtensions := map[string]string{
-		".jpg":  "IMAGE",
-		".jpeg": "IMAGE",
-		".png":  "IMAGE",
-		".svg":  "IMAGE",
-		".gif":  "IMAGE",
-		".webp": "IMAGE",
-		".mp4":  "VIDEO",
-		".mov":  "VIDEO",
-		".avi":  "VIDEO",
-	}
-	fileType, valid := validExtensions[fileExtension]
-	if !valid {
-		utils.WriteJSONError(w, "Invalid File Type", http.StatusSeeOther)
-		return
-	}
+		media := dbfuncs.InsertMedia(post_id, mediaPath, fileType, "post")
+		if media != nil {
+			utils.WriteJSONError(w, "Error inserting media into database", http.StatusInternalServerError)
+			return
+		}
 
-	media := dbfuncs.InsertMedia(post_id, mediaPath, fileType, "post")
-	if media != nil {
-		utils.WriteJSONError(w, "Error inserting media into database", http.StatusInternalServerError)
-		return
+		post.PostID = post_id
+
+		post.Media = mediaPath
 	}
-
-	post.PostID = post_id
-
-	post.Media = mediaPath
 
 	utils.RespondWithJSON(w, 200, map[string]any{
 		"success": true,
@@ -235,7 +232,6 @@ func AddReactionHandler(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-
 func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != "POST" {
 		utils.WriteJSONError(w, "Invalid Request Method", http.StatusBadRequest)
@@ -284,53 +280,50 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 	var mediaPath string
 
 	file, handler, err := r.FormFile("media")
-	if err != nil {
-		utils.WriteJSONError(w, "Invalid Form", http.StatusBadRequest)
-		return
-	}
+	if err == nil {
+		defer file.Close()
+		timestamp := time.Now().UnixNano()
+		fileName := fmt.Sprintf("%d_%s", timestamp, handler.Filename)
+		savePath := fmt.Sprintf("./internal/database/uploads/commentsMedia/%s", fileName)
+		dst, err := os.Create(savePath)
+		if err != nil {
+			utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
+			return
+		}
+		defer dst.Close()
+		_, err = io.Copy(dst, file)
+		if err != nil {
+			utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
+			return
+		}
+		mediaPath = fmt.Sprintf("./internal/database/uploads/commentsMedia/%s", fileName)
 
-	defer file.Close()
-	timestamp := time.Now().UnixNano()
-	fileName := fmt.Sprintf("%d_%s", timestamp, handler.Filename)
-	savePath := fmt.Sprintf("./internal/database/uploads/commentsMedia/%s", fileName)
-	dst, err := os.Create(savePath)
-	if err != nil {
-		utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
-		return
-	}
-	defer dst.Close()
-	_, err = io.Copy(dst, file)
-	if err != nil {
-		utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
-		return
-	}
-	mediaPath = fmt.Sprintf("./internal/database/uploads/commentsMedia/%s", fileName)
+		fileExtension := filepath.Ext(handler.Filename)
+		fmt.Println(fileExtension)
+		// Check file extension
+		validExtensions := map[string]string{
+			".jpg":  "IMAGE",
+			".jpeg": "IMAGE",
+			".png":  "IMAGE",
+			".svg":  "IMAGE",
+			".gif":  "IMAGE",
+			".webp": "IMAGE",
+			".mp4":  "VIDEO",
+			".mov":  "VIDEO",
+			".avi":  "VIDEO",
+		}
 
-	fileExtension := filepath.Ext(handler.Filename)
-	fmt.Println(fileExtension)
-	// Check file extension
-	validExtensions := map[string]string{
-		".jpg":  "IMAGE",
-		".jpeg": "IMAGE",
-		".png":  "IMAGE",
-		".svg":  "IMAGE",
-		".gif":  "IMAGE",
-		".webp": "IMAGE",
-		".mp4":  "VIDEO",
-		".mov":  "VIDEO",
-		".avi":  "VIDEO",
-	}
+		fileType, valid := validExtensions[fileExtension]
+		if !valid {
+			utils.WriteJSONError(w, "Invalid File Type", http.StatusSeeOther)
+			return
+		}
 
-	fileType, valid := validExtensions[fileExtension]
-	if !valid {
-		utils.WriteJSONError(w, "Invalid File Type", http.StatusSeeOther)
-		return
-	}
-
-	err = dbfuncs.InsertMedia(commentID, mediaPath, fileType, "comment")
-	if err != nil {
-		utils.WriteJSONError(w, "Error inserting media into database", http.StatusInternalServerError)
-		return
+		err = dbfuncs.InsertMedia(commentID, mediaPath, fileType, "comment")
+		if err != nil {
+			utils.WriteJSONError(w, "Error inserting media into database", http.StatusInternalServerError)
+			return
+		}
 	}
 
 	comment.Media = mediaPath
