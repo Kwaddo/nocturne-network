@@ -34,10 +34,10 @@ func InsertMedia(postID int, filePath, fileType string) error {
 }
 
 func DeletePost(postID, userID int) error {
-	var imagePath string
+	var mediaPath string
 
-	query := `SELECT image_path FROM posts WHERE id = ? AND user_id = ?`
-	err := DB.QueryRow(query, postID, userID).Scan(&imagePath)
+	query := `SELECT url FROM media WHERE post_id = ? AND user_id = ?`
+	err := DB.QueryRow(query, postID, userID).Scan(&mediaPath)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return fmt.Errorf("post not found or unauthorized")
@@ -51,8 +51,8 @@ func DeletePost(postID, userID int) error {
 		return err
 	}
 
-	if imagePath != "" {
-		err = os.Remove(imagePath)
+	if mediaPath != "" {
+		err = os.Remove(mediaPath)
 		if err != nil && !os.IsNotExist(err) {
 			return fmt.Errorf("failed to delete image: %v", err)
 		}

@@ -111,21 +111,21 @@ func DeletePostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	userID, _, err := dbfuncs.GetUserFromSession(r)
+	if err != nil {
+		utils.WriteJSONError(w, "User is Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
 	postIDStr := r.URL.Query().Get("post_id")
 	if postIDStr == "" {
-		utils.WriteJSONError(w, "missing user_id", http.StatusBadRequest)
+		utils.WriteJSONError(w, "missing post_id", http.StatusBadRequest)
 		return
 	}
 
 	postID, err := strconv.Atoi(postIDStr)
 	if err != nil {
 		utils.WriteJSONError(w, "Invalid post_id", http.StatusBadRequest)
-		return
-	}
-
-	userID, _, err := dbfuncs.GetUserFromSession(r)
-	if err != nil {
-		utils.WriteJSONError(w, "User is Unauthorized", http.StatusUnauthorized)
 		return
 	}
 
@@ -137,7 +137,7 @@ func DeletePostHandler(w http.ResponseWriter, r *http.Request) {
 
 	utils.RespondWithJSON(w, 200, map[string]any{
 		"success": true,
-		"message": "Deleted post successfully!",
+		"message": "Post Deleted Successfully!",
 	})
 }
 
