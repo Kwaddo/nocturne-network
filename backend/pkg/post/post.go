@@ -63,36 +63,61 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "Unable to create post", http.StatusInternalServerError)
 		return
 	}
+	
 
 	var mediaPath string
 
 	file, handler, err := r.FormFile("media")
-	if err == nil {
-		defer file.Close()
-		timestamp := time.Now().UnixNano()
-		fileName := fmt.Sprintf("%d_%s", timestamp, handler.Filename)
-		savePath := fmt.Sprintf("./internal/database/uploads/%s", fileName)
-		dst, err := os.Create(savePath)
-		if err != nil {
-			utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
-			return
-		}
-		defer dst.Close()
-		_, err = io.Copy(dst, file)
-		if err != nil {
-			utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
-			return
-		}
-		mediaPath = fmt.Sprintf("./internal/database/uploads/%s", fileName)
-	}else if mediaPath == "" {
-		mediaPath = "./internal/database/uploads/error.png"
+	if err != nil {
+		utils.WriteJSONError(w, "Invalid Form", http.StatusBadRequest)
+		return
 	}
 
-	media := dbfuncs.InsertMedia(post_id, mediaPath, handler.Header.Get("Content-Type"))
+	defer file.Close()
+	timestamp := time.Now().UnixNano()
+	fileName := fmt.Sprintf("%d_%s", timestamp, handler.Filename)
+	savePath := fmt.Sprintf("./internal/database/uploads/%s", fileName)
+	dst, err := os.Create(savePath)
+	if err != nil {
+		utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
+		return
+	}
+	defer dst.Close()
+	_, err = io.Copy(dst, file)
+	if err != nil {
+		utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
+		return
+	}
+	mediaPath = fmt.Sprintf("./internal/database/uploads/%s", fileName)
+
+	fileExtension := mediaPath.Ext(handler.Filename)
+	// Check file extension
+	validExtensions := map[string]string{
+		".jpg":  "IMAGE",
+		".jpeg": "IMAGE",
+		".png":  "IMAGE",
+		".svg":  "IMAGE",
+		".gif":  "IMAGE",
+		".webp": "IMAGE",
+		".mp4":  "VIDEO",
+		".mov":  "VIDEO",
+		".avi":  "VIDEO",
+	}
+	_, valid := validExtensions[fileExtension]
+	if !valid {
+		http.Redirect(w, r, "/400", http.StatusSeeOther)
+		return
+	}
+
+	fmt.Println("error1")
+
+	media := dbfuncs.InsertMedia(post_id, mediaPath, fileExtension)
 	if media != nil {
+		fmt.Println("error2")
 		utils.WriteJSONError(w, "Error inserting media into database", http.StatusInternalServerError)
 		return
 	}
+	fmt.Println("error3")
 
 	post.PostID = post_id
 

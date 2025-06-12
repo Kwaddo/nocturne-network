@@ -3,6 +3,7 @@ package dbfuncs
 import (
 	"database/sql"
 	"fmt"
+	"log"
 	"os"
 	"socialnetwork/internal/models"
 	"strings"
@@ -25,11 +26,12 @@ func CreatePost(post models.Post) (int, error) {
 }
 
 func InsertMedia(postID int, filePath, fileType string) error {
-	stmt, err := DB.Prepare("INSERT INTO media (post_id, file_path, file_type) VALUES (?, ?, ?)")
+	stmt, err := DB.Prepare("INSERT INTO media (post_id, type, url) VALUES (?, ?, ?)")
 	if err != nil {
 		return err
 	}
-	_, err = stmt.Exec(postID, filePath, fileType)
+	_, err = stmt.Exec(postID, fileType, filePath)
+	log.Println(err)
 	return err
 }
 
