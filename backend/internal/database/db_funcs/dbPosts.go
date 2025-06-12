@@ -137,3 +137,38 @@ func GetAllPosts() ([]models.Post, error) {
 	}
 	return posts, nil
 }
+
+func AddReactionToPost(postID int, userID int, reaction string) error {
+    var existingReaction string
+    err := DB.QueryRow(`SELECT reaction FROM post_reactions WHERE post_id = ? AND user_id = ?`, 
+        postID, userID).Scan(&existingReaction)
+
+    if err == nil {
+        _, err = DB.Exec(`UPDATE post_reactions SET reaction = ? WHERE post_id = ? AND user_id = ?`,
+            reaction, postID, userID)
+        return err
+    } else if err != sql.ErrNoRows {
+        return err
+    }
+    _, err = DB.Exec(`INSERT INTO post_reactions (post_id, user_id, reaction) VALUES (?, ?, ?)`,
+        postID, userID, reaction)
+    return err
+}
+
+func AddReactionToComment(commentID int, userID int, reaction string) error {
+    var existingReaction string
+    err := DB.QueryRow(`SELECT reaction FROM comment_reactions WHERE comment_id = ? AND user_id = ?`, 
+        commentID, userID).Scan(&existingReaction)
+
+    if err == nil {
+        _, err = DB.Exec(`UPDATE comment_reactions SET reaction = ? WHERE comment_id = ? AND user_id = ?`,
+            reaction, commentID, userID)
+        return err
+    } else if err != sql.ErrNoRows {
+        return err
+    }
+
+    _, err = DB.Exec(`INSERT INTO comment_reactions (comment_id, user_id, reaction) VALUES (?, ?, ?)`,
+        commentID, userID, reaction)
+    return err
+}

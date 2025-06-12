@@ -23,6 +23,7 @@ func RoutesHandler() {
 	mux.HandleFunc("/api/post/create", post.CreatePostHandler)
 	mux.HandleFunc("/api/post/get-posts", post.GetAllPostsHandler)
 	mux.HandleFunc("/api/post/delete", post.DeletePostHandler)
+	mux.HandleFunc("/api/post/add-reaction", post.AddReactionHandler)
 
 	handler := mid.CorsMiddleware(mux)
 

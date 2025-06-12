@@ -1,6 +1,7 @@
 package post
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -115,7 +116,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "Error inserting media into database", http.StatusInternalServerError)
 		return
 	}
-	
+
 	post.PostID = post_id
 
 	post.Media = mediaPath
@@ -179,5 +180,55 @@ func GetAllPostsHandler(w http.ResponseWriter, r *http.Request) {
 	utils.RespondWithJSON(w, 200, map[string]any{
 		"success": true,
 		"posts":   posts,
+	})
+}
+
+func AddReactionHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	userID, _, err := dbfuncs.GetUserFromSession(r)
+	if err != nil {
+		utils.WriteJSONError(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	var req models.ReactionRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		utils.WriteJSONError(w, "Invalid request body", http.StatusBadRequest)
+		return
+	}
+
+	// Validate reaction type
+	validReactions := map[string]bool{
+		"LIKE": true, "LOVE": true, "HAHA": true,
+		"WOW": true, "SAD": true, "ANGRY": true,
+	}
+
+	if !validReactions[req.Reaction] {
+		utils.WriteJSONError(w, "Invalid reaction type", http.StatusBadRequest)
+		return
+	}
+
+	switch req.Type {
+	case "post":
+		err = dbfuncs.AddReactionToPost(req.ID, userID, req.Reaction)
+	case "comment":
+		err = dbfuncs.AddReactionToComment(req.ID, userID, req.Reaction)
+	default:
+		utils.WriteJSONError(w, "Invalid type: must be 'post' or 'comment'", http.StatusBadRequest)
+		return
+	}
+
+	if err != nil {
+		utils.WriteJSONError(w, "Failed to add reaction", http.StatusInternalServerError)
+		return
+	}
+
+	utils.RespondWithJSON(w, http.StatusOK, map[string]any{
+		"success": true,
+		"message": fmt.Sprintf("Reaction added successfully to %s", req.Type),
 	})
 }
