@@ -2,8 +2,8 @@ import { useState, FC } from "react";
 import { useNavigate } from "react-router-dom";
 import LoginForm from "@/components/auth/LoginForm";
 import RegisterForm from "@/components/auth/RegisterForm";
-import { getWavePath } from "@/utils/helpers";
-import { waves } from "@/utils/constants";
+import { getWavePath } from "@/lib/utils";
+import { waves } from "@/lib/constants";
 
 const AuthPage: FC = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -45,11 +45,12 @@ const AuthPage: FC = () => {
       </div>
 
       {/* Enhanced Horizon Fog Layer */}
-      <div className="absolute bottom-0 w-full h-30 z-0 pointer-events-none">
+      <div className="absolute bottom-5 w-full h-20 z-0 pointer-events-none">
         <div
-          className="w-full h-full bg-gradient-to-t from-[#001118cc] via-[#143750aa] to-transparent blur-md"
+          className="w-full h-full bg-gradient-to-t from-[#00060a] via-[#0d3149b2] to-transparent blur-md"
         />
       </div>
+      
 
       {/* Waves */}
       {waves.map(({ opacity, offset, width, colors, smallWave, speed, amplitude }, index) => (

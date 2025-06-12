@@ -5,7 +5,7 @@ import {
   LoginRequest,
   RegisterRequest,
   AuthResponse,
-} from "../utils/services/login.service";
+} from "../lib/services/login.service";
 import { AuthContext, AuthContextType } from "../contexts/AuthContext";
 
 interface AuthProviderProps {
