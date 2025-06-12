@@ -22,6 +22,7 @@ func RoutesHandler() {
 	// post related routes
 	mux.HandleFunc("/api/post/create", post.CreatePostHandler)
 	mux.HandleFunc("/api/post/get-posts", post.GetAllPostsHandler)
+	mux.HandleFunc("/api/post/get-comments", post.GetAllCommentsHandler)
 	mux.HandleFunc("/api/post/delete", post.DeletePostHandler)
 	mux.HandleFunc("/api/post/add-reaction", post.AddReactionHandler)
 	mux.HandleFunc("/api/post/comment", post.CreateCommentHandler)

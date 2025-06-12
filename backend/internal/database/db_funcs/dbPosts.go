@@ -148,39 +148,115 @@ func GetAllPosts() ([]models.Post, error) {
 	return posts, nil
 }
 
-func AddReactionToPost(postID int, userID int, reaction string) error {
-    var existingReaction string
-    err := DB.QueryRow(`SELECT reaction FROM post_reactions WHERE post_id = ? AND user_id = ?`, 
-        postID, userID).Scan(&existingReaction)
+func GetAllComment(postID int) ([]models.Comment, error) {
+	rows, err := DB.Query(`
+	SELECT 
+		c.id, 
+		c.post_id,
+		c.user_id,
+		u.username,
+		c.content, 
+		c.created_at,
+		m.url AS media_url,
+		(SELECT COUNT(*) FROM comment_reactions WHERE comment_id = c.id AND reaction = 'LIKE') AS like_count,
+		(SELECT COUNT(*) FROM comment_reactions WHERE comment_id = c.id AND reaction = 'LOVE') AS love_count,
+		(SELECT COUNT(*) FROM comment_reactions WHERE comment_id = c.id AND reaction = 'HAHA') AS haha_count,
+		(SELECT COUNT(*) FROM comment_reactions WHERE comment_id = c.id AND reaction = 'WOW') AS wow_count,
+		(SELECT COUNT(*) FROM comment_reactions WHERE comment_id = c.id AND reaction = 'SAD') AS sad_count,
+		(SELECT COUNT(*) FROM comment_reactions WHERE comment_id = c.id AND reaction = 'ANGRY') AS angry_count
+	FROM comments c
+	LEFT JOIN users u ON c.user_id = u.id
+	LEFT JOIN media m ON c.id = m.comment_id  -- Optional: only if you allow media on comments
+	WHERE c.post_id = ?
+	ORDER BY c.created_at DESC
+	`, postID)
 
-    if err == nil {
-        _, err = DB.Exec(`UPDATE post_reactions SET reaction = ? WHERE post_id = ? AND user_id = ?`,
-            reaction, postID, userID)
-        return err
-    } else if err != sql.ErrNoRows {
-        return err
-    }
-    _, err = DB.Exec(`INSERT INTO post_reactions (post_id, user_id, reaction) VALUES (?, ?, ?)`,
-        postID, userID, reaction)
-    return err
+	if err != nil {
+		fmt.Println("Error executing query: ", err)
+		return nil, err
+	}
+	defer rows.Close()
+
+	var comments []models.Comment
+
+	for rows.Next() {
+		var comment models.Comment
+		var mediaURL sql.NullString
+		var likeCount, loveCount, hahaCount, wowCount, sadCount, angryCount int
+
+		err := rows.Scan(
+			&comment.ID,
+			&comment.PostID,
+			&comment.UserID,
+			&comment.Username,
+			&comment.Content,
+			&comment.CreatedAt,
+			&mediaURL,
+			&likeCount,
+			&loveCount,
+			&hahaCount,
+			&wowCount,
+			&sadCount,
+			&angryCount,
+		)
+
+		if err != nil {
+			fmt.Println("Error scanning row:", err)
+			return nil, err
+		}
+
+		if mediaURL.Valid {
+			comment.Media = mediaURL.String
+		}
+
+		comment.Reactions = map[string]int{
+			"LIKE":  likeCount,
+			"LOVE":  loveCount,
+			"HAHA":  hahaCount,
+			"WOW":   wowCount,
+			"SAD":   sadCount,
+			"ANGRY": angryCount,
+		}
+
+		comments = append(comments, comment)
+	}
+
+	return comments, nil
+}
+
+func AddReactionToPost(postID int, userID int, reaction string) error {
+	var existingReaction string
+	err := DB.QueryRow(`SELECT reaction FROM post_reactions WHERE post_id = ? AND user_id = ?`,
+		postID, userID).Scan(&existingReaction)
+
+	if err == nil {
+		_, err = DB.Exec(`UPDATE post_reactions SET reaction = ? WHERE post_id = ? AND user_id = ?`,
+			reaction, postID, userID)
+		return err
+	} else if err != sql.ErrNoRows {
+		return err
+	}
+	_, err = DB.Exec(`INSERT INTO post_reactions (post_id, user_id, reaction) VALUES (?, ?, ?)`,
+		postID, userID, reaction)
+	return err
 }
 
 func AddReactionToComment(commentID int, userID int, reaction string) error {
-    var existingReaction string
-    err := DB.QueryRow(`SELECT reaction FROM comment_reactions WHERE comment_id = ? AND user_id = ?`, 
-        commentID, userID).Scan(&existingReaction)
+	var existingReaction string
+	err := DB.QueryRow(`SELECT reaction FROM comment_reactions WHERE comment_id = ? AND user_id = ?`,
+		commentID, userID).Scan(&existingReaction)
 
-    if err == nil {
-        _, err = DB.Exec(`UPDATE comment_reactions SET reaction = ? WHERE comment_id = ? AND user_id = ?`,
-            reaction, commentID, userID)
-        return err
-    } else if err != sql.ErrNoRows {
-        return err
-    }
+	if err == nil {
+		_, err = DB.Exec(`UPDATE comment_reactions SET reaction = ? WHERE comment_id = ? AND user_id = ?`,
+			reaction, commentID, userID)
+		return err
+	} else if err != sql.ErrNoRows {
+		return err
+	}
 
-    _, err = DB.Exec(`INSERT INTO comment_reactions (comment_id, user_id, reaction) VALUES (?, ?, ?)`,
-        commentID, userID, reaction)
-    return err
+	_, err = DB.Exec(`INSERT INTO comment_reactions (comment_id, user_id, reaction) VALUES (?, ?, ?)`,
+		commentID, userID, reaction)
+	return err
 }
 
 func CreateComment(userID int, comment models.Comment) (int, error) {

@@ -38,11 +38,12 @@ type ReactionRequest struct {
 }
 
 type Comment struct {
-	CommentID int            `json:"id"`
+	ID        int            `json:"id"`
 	PostID    int            `json:"post_id"`
+	UserID    int            `json:"user_id"`
 	Username  string         `json:"username"`
 	Content   string         `json:"content"`
-	Media     string         `json:"media"`
+	CreatedAt time.Time         `json:"created_at"`
+	Media     string         `json:"media,omitempty"`
 	Reactions map[string]int `json:"reactions"`
-	CreatedAt time.Time      `json:"created_at"`
 }

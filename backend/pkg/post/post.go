@@ -182,6 +182,37 @@ func GetAllPostsHandler(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func GetAllCommentsHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		utils.WriteJSONError(w, "Invalid request method", http.StatusMethodNotAllowed)
+		return
+	}
+
+	postIDStr := r.URL.Query().Get("post_id")
+	if postIDStr == "" {
+		utils.WriteJSONError(w, "missing post_id", http.StatusBadRequest)
+		return
+	}
+
+	postID, err := strconv.Atoi(postIDStr)
+	if err != nil {
+		utils.WriteJSONError(w, "Invalid post_id", http.StatusBadRequest)
+		return
+	}
+
+	comments, err := dbfuncs.GetAllComment(postID)
+
+	if err != nil {
+		utils.WriteJSONError(w, "Error getting all posts", http.StatusInternalServerError)
+		return
+	}
+
+	utils.RespondWithJSON(w, 200, map[string]any{
+		"success":  true,
+		"comments": comments,
+	})
+}
+
 func AddReactionHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
@@ -275,7 +306,7 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	comment.CommentID = commentID
+	comment.ID = commentID
 
 	var mediaPath string
 
