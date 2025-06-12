@@ -34,20 +34,20 @@ func InsertMedia(postID int, filePath, fileType string) error {
 }
 
 func DeletePost(postID, userID int) error {
-	var mediaPath string
-
-	query := `SELECT url FROM media WHERE post_id = ? AND user_id = ?`
-	err := DB.QueryRow(query, postID, userID).Scan(&mediaPath)
+	deletePostStmt := `DELETE FROM posts WHERE id = ? AND user_id = ?`
+	_, err := DB.Exec(deletePostStmt, postID, userID)
 	if err != nil {
-		if err == sql.ErrNoRows {
-			return fmt.Errorf("post not found or unauthorized")
-		}
 		return err
 	}
 
-	deletePostStmt := `DELETE FROM posts WHERE id = ? AND user_id = ?`
-	_, err = DB.Exec(deletePostStmt, postID, userID)
+	var mediaPath string
+
+	query := `SELECT url FROM media WHERE post_id = ?`
+	err = DB.QueryRow(query, postID).Scan(&mediaPath)
 	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil
+		}
 		return err
 	}
 
