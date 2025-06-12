@@ -40,9 +40,11 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	categories := r.Form["categories"]
-	if len(categories) == 1 && categories[0] == "" {
+	if len(categories) == 0 {
+		categories = append(categories, "general")
+	} else if len(categories) == 1 && categories[0] == "" {
 		categories[0] = "general"
-	} else {
+	} else if len(categories) > 1 {
 		categories = strings.Split(categories[0], ",")
 		for i := 0; i < len(categories); i++ {
 			if categories[i] != "music" && categories[i] != "art" && categories[i] != "games" && categories[i] != "sports" && categories[i] != "general" {
@@ -77,7 +79,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	defer file.Close()
 	timestamp := time.Now().UnixNano()
 	fileName := fmt.Sprintf("%d_%s", timestamp, handler.Filename)
-	savePath := fmt.Sprintf("./internal/database/uploads/%s", fileName)
+	savePath := fmt.Sprintf("./internal/database/uploads/postsMedia/%s", fileName)
 	dst, err := os.Create(savePath)
 	if err != nil {
 		utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
@@ -89,7 +91,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
 		return
 	}
-	mediaPath = fmt.Sprintf("./internal/database/uploads/%s", fileName)
+	mediaPath = fmt.Sprintf("./internal/database/uploads/postsMedia/%s", fileName)
 
 	fileExtension := filepath.Ext(handler.Filename)
 	fmt.Println(fileExtension)
@@ -111,7 +113,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	media := dbfuncs.InsertMedia(post_id, mediaPath, fileType)
+	media := dbfuncs.InsertMedia(post_id, mediaPath, fileType, "post")
 	if media != nil {
 		utils.WriteJSONError(w, "Error inserting media into database", http.StatusInternalServerError)
 		return
@@ -183,6 +185,7 @@ func GetAllPostsHandler(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+<<<<<<< Updated upstream
 func AddReactionHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
@@ -230,5 +233,109 @@ func AddReactionHandler(w http.ResponseWriter, r *http.Request) {
 	utils.RespondWithJSON(w, http.StatusOK, map[string]any{
 		"success": true,
 		"message": fmt.Sprintf("Reaction added successfully to %s", req.Type),
+=======
+func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "POST" {
+		utils.WriteJSONError(w, "Invalid Request Method", http.StatusBadRequest)
+		return
+	}
+
+	userID, username, err := dbfuncs.GetUserFromSession(r)
+	if err != nil {
+		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
+		return
+	}
+
+	content := r.FormValue("content")
+	if strings.TrimSpace(content) == "" {
+		utils.WriteJSONError(w, "comment cannot be empty", http.StatusBadRequest)
+		return
+	}
+
+	postIDStr := r.FormValue("post_id")
+	if strings.TrimSpace(postIDStr) == "" {
+		utils.WriteJSONError(w, "post_id is missing", http.StatusBadRequest)
+		return
+	}
+
+	postID, err := strconv.Atoi(postIDStr)
+	if err != nil {
+		utils.WriteJSONError(w, "Invalid post_id", http.StatusBadRequest)
+		return
+	}
+
+	var comment = models.Comment{
+		PostID:    postID,
+		Content:   content,
+		CreatedAt: time.Now(),
+		Username:  username,
+	}
+
+	commentID, err := dbfuncs.CreateComment(userID, comment)
+	if err != nil {
+		utils.WriteJSONError(w, "Failed to create comment", http.StatusInternalServerError)
+		return
+	}
+
+	comment.CommentID = commentID
+
+	var mediaPath string
+
+	file, handler, err := r.FormFile("media")
+	if err != nil {
+		utils.WriteJSONError(w, "Invalid Form", http.StatusBadRequest)
+		return
+	}
+
+	defer file.Close()
+	timestamp := time.Now().UnixNano()
+	fileName := fmt.Sprintf("%d_%s", timestamp, handler.Filename)
+	savePath := fmt.Sprintf("./internal/database/uploads/commentsMedia/%s", fileName)
+	dst, err := os.Create(savePath)
+	if err != nil {
+		utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
+		return
+	}
+	defer dst.Close()
+	_, err = io.Copy(dst, file)
+	if err != nil {
+		utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
+		return
+	}
+	mediaPath = fmt.Sprintf("./internal/database/uploads/commentsMedia/%s", fileName)
+
+	fileExtension := filepath.Ext(handler.Filename)
+	fmt.Println(fileExtension)
+	// Check file extension
+	validExtensions := map[string]string{
+		".jpg":  "IMAGE",
+		".jpeg": "IMAGE",
+		".png":  "IMAGE",
+		".svg":  "IMAGE",
+		".gif":  "IMAGE",
+		".webp": "IMAGE",
+		".mp4":  "VIDEO",
+		".mov":  "VIDEO",
+		".avi":  "VIDEO",
+	}
+
+	fileType, valid := validExtensions[fileExtension]
+	if !valid {
+		utils.WriteJSONError(w, "Invalid File Type", http.StatusSeeOther)
+		return
+	}
+
+	err = dbfuncs.InsertMedia(commentID, mediaPath, fileType, "comment")
+	if err != nil {
+		utils.WriteJSONError(w, "Error inserting media into database", http.StatusInternalServerError)
+		return
+	}
+
+	comment.Media = mediaPath
+
+	utils.RespondWithJSON(w, 200, map[string]any{
+		"success": true,
+		"comment": comment,
+>>>>>>> Stashed changes
 	})
 }

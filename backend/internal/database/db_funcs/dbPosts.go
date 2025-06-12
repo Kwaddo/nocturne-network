@@ -24,12 +24,22 @@ func CreatePost(post models.Post) (int, error) {
 	return int(postID), nil
 }
 
-func InsertMedia(postID int, filePath, fileType string) error {
-	stmt, err := DB.Prepare("INSERT INTO media (post_id, type, url) VALUES (?, ?, ?)")
+func InsertMedia(ID int, filePath, fileType, idType string) error {
+	var query string
+
+	if idType == "comment" {
+		query = "INSERT INTO media (comment_id, type, url) VALUES (?, ?, ?)"
+	} else if idType == "post" {
+		query = "INSERT INTO media (post_id, type, url) VALUES (?, ?, ?)"
+	} else if idType == "message" {
+		query = "INSERT INTO media (message_id, type, url) VALUES (?, ?, ?)"
+	}
+
+	stmt, err := DB.Prepare(query)
 	if err != nil {
 		return err
 	}
-	_, err = stmt.Exec(postID, fileType, filePath)
+	_, err = stmt.Exec(ID, fileType, filePath)
 	return err
 }
 
@@ -138,6 +148,7 @@ func GetAllPosts() ([]models.Post, error) {
 	return posts, nil
 }
 
+<<<<<<< Updated upstream
 func AddReactionToPost(postID int, userID int, reaction string) error {
     var existingReaction string
     err := DB.QueryRow(`SELECT reaction FROM post_reactions WHERE post_id = ? AND user_id = ?`, 
@@ -172,3 +183,19 @@ func AddReactionToComment(commentID int, userID int, reaction string) error {
         commentID, userID, reaction)
     return err
 }
+=======
+func CreateComment(userID int, comment models.Comment) (int, error) {
+	result, err := DB.Exec(`INSERT INTO COMMENTS (post_id, user_id, content) VALUES (?, ?, ?)`, comment.PostID, userID, comment.Username, comment.Content, comment.CreatedAt)
+	if err != nil {
+		return 0, err
+	}
+
+	commentID, err := result.LastInsertId()
+
+	if err != nil {
+		return 0, err
+	}
+
+	return int(commentID), nil
+}
+>>>>>>> Stashed changes

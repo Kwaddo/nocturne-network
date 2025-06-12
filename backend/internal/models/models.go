@@ -25,14 +25,31 @@ type Post struct {
 	Username     string         `json:"username"`
 	Content      string         `json:"content"`
 	CommentCount int            `json:"comment_count"`
+<<<<<<< Updated upstream
 	CreatedAt    time.Time      `json:"created_at"`
 	Categories   []string       `json:"categories"`
 	Media        string         `json:"image"`
+=======
+	Categories   []string       `json:"categories"`
+	Media        string         `json:"media"`
+>>>>>>> Stashed changes
 	Reactions    map[string]int `json:"reactions"`
+	CreatedAt    time.Time      `json:"created_at"`
 }
 
+<<<<<<< Updated upstream
 type ReactionRequest struct {
     ID         int    `json:"id"`           
     Type       string `json:"type"`         
     Reaction   string `json:"reaction"`    
+=======
+type Comment struct {
+	CommentID int            `json:"id"`
+	PostID    int            `json:"post_id"`
+	Username  string         `json:"username"`
+	Content   string         `json:"content"`
+	Media     string         `json:"media"`
+	Reactions map[string]int `json:"reactions"`
+	CreatedAt time.Time      `json:"created_at"`
+>>>>>>> Stashed changes
 }
