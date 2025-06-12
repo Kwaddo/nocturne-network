@@ -1,8 +1,9 @@
+@import url('https://fonts.googleapis.com/css2?family=Megrim&family=Neonderthaw&family=Tilt+Neon&display=swap');
 @import "tailwindcss";
 
+
 @theme {
-  --color-background: #242424;
-  --color-button: #1e4f71;
+  --color-neonBlue: #00eaff;
 }
 
 :root {
@@ -20,6 +21,63 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+h2 {
+  font-family: 'Megrim';
+  animation: neonFlicker 1.5s infinite alternate;
+}
+
+@keyframes neonFlicker {
+  0% {
+    opacity: 0.9;
+    text-shadow: 0 0 2px #0088aa, 0 0 6px #0088aa;
+  }
+  5% {
+    opacity: 0.7;
+    text-shadow: 0 0 1px #006677;
+  }
+  20% {
+    opacity: 0.85;
+    text-shadow: 0 0 3px #007799, 0 0 6px #007799;
+  }
+  100% {
+    opacity: 0.9;
+    text-shadow: 0 0 2px #0088aa, 0 0 5px #0088aa;
+  }
+}
+
+.hanging-n {
+  display: inline-block;
+  animation: fallAndSwing 3s ease-in-out forwards;
+  animation-delay: 1s;
+  transform-origin: top center;
+}
+
+@keyframes fallAndSwing {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.55, 0.2);
+  }
+  30% {
+    transform: translateY(1.2rem) rotate(-12deg);
+    animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  }
+  50% {
+    transform: translateY(1.2rem) rotate(10deg);
+  }
+  65% {
+    transform: translateY(1.2rem) rotate(-7deg);
+  }
+  80% {
+    transform: translateY(1.2rem) rotate(4deg);
+  }
+  90% {
+    transform: translateY(1.2rem) rotate(-2deg);
+  }
+  100% {
+    transform: translateY(1.2rem) rotate(0deg);
+  }
+}
+
 html,
 body,
 #root {
@@ -28,15 +86,7 @@ body,
   margin: 0;
   padding: 0;
   max-width: none;
-}
-
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
+  overflow: hidden;
 }
 
 body {
@@ -45,30 +95,6 @@ body {
   place-items: center;
   min-width: 100vw;
   min-height: 100vh;
-}
-
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
-}
-
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
 }
 
 @media (prefers-color-scheme: light) {

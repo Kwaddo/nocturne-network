@@ -1,6 +1,6 @@
 import { useState, ChangeEvent, FormEvent } from "react";
-import { useAuth } from "../../contexts/AuthContext";
-import { RegisterRequest } from "../../types/dto/auth.dto";
+import { useAuth } from "@/contexts/AuthContext";
+import { RegisterRequest } from "@/types/dto/auth.dto";
 
 const RegisterForm: React.FC = () => {
   const { register, isLoading } = useAuth();

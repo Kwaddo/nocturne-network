@@ -1,6 +1,8 @@
 import { useState, FormEvent, FC } from "react";
-import { useAuth } from "../../contexts/AuthContext";
-import { LoginRequest } from "../../types/dto/auth.dto";
+import { useAuth } from "@/contexts/AuthContext";
+import { LoginRequest } from "@/types/dto/auth.dto";
+import Button from "@/components/ui/button";
+import Input from "../ui/input";
 
 const LoginForm: FC = () => {
   const { login, isLoading } = useAuth();
@@ -8,7 +10,6 @@ const LoginForm: FC = () => {
     email: "",
     password: "",
   });
-  const [error, setError] = useState<string>("");
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
@@ -19,99 +20,58 @@ const LoginForm: FC = () => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setError("");
 
     try {
       const response = await login(formData);
       if (!response.success) {
-        setError(response.message);
+        // Handle login error
       }
     } catch (error) {
-      const LoginError = error as Error;
-      setError(LoginError.message || "Login failed");
+      // Handle unexpected error
     }
   };
 
   return (
-    <div className="relative w-full max-w-md mx-auto">
+    <>
       <form
         onSubmit={handleSubmit}
-        className="p-8 rounded-xl z-10 relative bg-[#0c1924cc]"
-        style={{
-          minWidth: 320,
-          minHeight: 0,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-        }}
+        className="flex flex-col w-full p-6 px-1 rounded-xl z-10 relative"
       >
-        {error && (
-          <div className="bg-[#2a1a1a] text-red-400 border border-red-500/30 px-4 py-2 rounded mb-4 text-sm">
-            {error}
-          </div>
-        )}
-
         {/* Email Field */}
-        <div className="mb-6 relative w-full">
-          <input
-            id="email"
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            placeholder=" "
-            className={`peer w-full bg-transparent text-white p-3.5 border rounded-2xl focus:outline-none transition-all
-          ${formData.email ? "border-blue-400" : "border-gray-600"}
-          focus:border-blue-400`}
-            required
-          />
-          <label
-            htmlFor="email"
-            className={`absolute text-sm left-4 top-[-10px] transition-all px-1
-          peer-placeholder-shown:top-4 peer-placeholder-shown:text-base
-          peer-focus:top-[-10px] peer-focus:text-sm
-          ${formData.email ? "text-blue-400" : "text-gray-400"}
-          peer-placeholder-shown:text-gray-500 peer-focus:text-blue-400 cursor-text bg-[#0c1924]`}
-          >
-            Enter email or username
-          </label>
-        </div>
+        <Input
+          id="email"
+          type="email"
+          name="email"
+          value={formData.email}
+          onChange={handleChange}
+          label="Enter email or username"
+          className={`${formData.email ? "border-neonBlue" : "border-gray-600"} focus:border-neonBlue`}
+          labelClassName={`${formData.email ? "text-neonBlue" : "text-gray-400"} peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`}
+          required
+        />
 
         {/* Password Field */}
-        <div className="mb-6 relative w-full">
-          <input
-            id="password"
-            type="password"
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
-            placeholder=" "
-            className={`peer w-full bg-transparent text-white p-3.5 border rounded-2xl focus:outline-none transition-all
-          ${formData.password ? "border-blue-400" : "border-gray-600"}
-          focus:border-blue-400`}
-            required
-          />
-          <label
-            htmlFor="password"
-            className={`absolute text-sm left-4 top-[-10px] transition-all px-1
-          peer-placeholder-shown:top-4 peer-placeholder-shown:text-base
-          peer-focus:top-[-10px] peer-focus:text-sm
-          ${formData.password ? "text-blue-400" : "text-gray-400"}
-          peer-placeholder-shown:text-gray-500 peer-focus:text-blue-400 cursor-text bg-[#0c1924]`}
-          >
-            Enter password
-          </label>
-        </div>
+        <Input
+          id="password"
+          type="password"
+          name="password"
+          value={formData.password}
+          onChange={handleChange}
+          label="Enter password"
+          className={`${formData.password ? "border-neonBlue" : "border-gray-600"} focus:border-neonBlue`}
+          labelClassName={`${formData.password ? "text-neonBlue" : "text-gray-400"} peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`}
+          required
+        />
 
-        <button
+        <Button
           type="submit"
           disabled={isLoading}
-          className="bg-button w-1/2 text-white py-2 px-4 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all font-semibold shadow"
+          className="bg-transparent my-2 scale-99 hover:scale-100 focus:scale-100 border focus:font-bold border-gray-400 hover:font-bold hover:border-gray-100 focus:border-gray-100 cursor-pointer w-1/2 text-white py-2 self-center rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all"
         >
           {isLoading ? "Logging in..." : "Submit"}
-        </button>
+        </Button>
       </form>
-    </div>
+    </>
   );
 };
 
