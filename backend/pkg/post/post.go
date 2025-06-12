@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"path/filepath"
 	dbfuncs "socialnetwork/internal/database/db_funcs"
 	"socialnetwork/internal/models"
 	"socialnetwork/internal/utils"
@@ -63,7 +64,6 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "Unable to create post", http.StatusInternalServerError)
 		return
 	}
-	
 
 	var mediaPath string
 
@@ -90,7 +90,8 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	mediaPath = fmt.Sprintf("./internal/database/uploads/%s", fileName)
 
-	fileExtension := mediaPath.Ext(handler.Filename)
+	fileExtension := filepath.Ext(handler.Filename)
+	fmt.Println(fileExtension)
 	// Check file extension
 	validExtensions := map[string]string{
 		".jpg":  "IMAGE",
@@ -103,22 +104,18 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		".mov":  "VIDEO",
 		".avi":  "VIDEO",
 	}
-	_, valid := validExtensions[fileExtension]
+	fileType, valid := validExtensions[fileExtension]
 	if !valid {
-		http.Redirect(w, r, "/400", http.StatusSeeOther)
+		utils.WriteJSONError(w, "Invalid File Type", http.StatusSeeOther)
 		return
 	}
 
-	fmt.Println("error1")
-
-	media := dbfuncs.InsertMedia(post_id, mediaPath, fileExtension)
+	media := dbfuncs.InsertMedia(post_id, mediaPath, fileType)
 	if media != nil {
-		fmt.Println("error2")
 		utils.WriteJSONError(w, "Error inserting media into database", http.StatusInternalServerError)
 		return
 	}
-	fmt.Println("error3")
-
+	
 	post.PostID = post_id
 
 	post.Media = mediaPath

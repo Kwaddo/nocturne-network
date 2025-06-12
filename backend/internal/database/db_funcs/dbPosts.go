@@ -3,7 +3,6 @@ package dbfuncs
 import (
 	"database/sql"
 	"fmt"
-	"log"
 	"os"
 	"socialnetwork/internal/models"
 	"strings"
@@ -31,7 +30,6 @@ func InsertMedia(postID int, filePath, fileType string) error {
 		return err
 	}
 	_, err = stmt.Exec(postID, fileType, filePath)
-	log.Println(err)
 	return err
 }
 
