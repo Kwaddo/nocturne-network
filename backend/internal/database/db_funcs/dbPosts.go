@@ -148,7 +148,6 @@ func GetAllPosts() ([]models.Post, error) {
 	return posts, nil
 }
 
-<<<<<<< Updated upstream
 func AddReactionToPost(postID int, userID int, reaction string) error {
     var existingReaction string
     err := DB.QueryRow(`SELECT reaction FROM post_reactions WHERE post_id = ? AND user_id = ?`, 
@@ -183,7 +182,7 @@ func AddReactionToComment(commentID int, userID int, reaction string) error {
         commentID, userID, reaction)
     return err
 }
-=======
+
 func CreateComment(userID int, comment models.Comment) (int, error) {
 	result, err := DB.Exec(`INSERT INTO COMMENTS (post_id, user_id, content) VALUES (?, ?, ?)`, comment.PostID, userID, comment.Username, comment.Content, comment.CreatedAt)
 	if err != nil {
@@ -198,4 +197,3 @@ func CreateComment(userID int, comment models.Comment) (int, error) {
 
 	return int(commentID), nil
 }
->>>>>>> Stashed changes

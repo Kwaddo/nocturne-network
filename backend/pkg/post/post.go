@@ -185,7 +185,6 @@ func GetAllPostsHandler(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-<<<<<<< Updated upstream
 func AddReactionHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
@@ -233,7 +232,10 @@ func AddReactionHandler(w http.ResponseWriter, r *http.Request) {
 	utils.RespondWithJSON(w, http.StatusOK, map[string]any{
 		"success": true,
 		"message": fmt.Sprintf("Reaction added successfully to %s", req.Type),
-=======
+	})
+}
+
+
 func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != "POST" {
 		utils.WriteJSONError(w, "Invalid Request Method", http.StatusBadRequest)
@@ -336,6 +338,5 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 	utils.RespondWithJSON(w, 200, map[string]any{
 		"success": true,
 		"comment": comment,
->>>>>>> Stashed changes
 	})
 }
