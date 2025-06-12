@@ -24,11 +24,11 @@ type Post struct {
 	UserID       int       `json:"user_id"`
 	Username     string    `json:"username"`
 	Content      string    `json:"content"`
-	LikeCount    int       `json:"like_count"`
 	CommentCount int       `json:"comment_count"`
 	CreatedAt    time.Time `json:"created_at"`
 	Categories   []string  `json:"categories"`
 	Media        string    `json:"image"`
+	Reactions    map[string]int `json:"reactions"`
 }
 
 

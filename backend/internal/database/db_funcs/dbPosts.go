@@ -64,15 +64,24 @@ func DeletePost(postID, userID int) error {
 func GetAllPosts() ([]models.Post, error) {
 	rows, err := DB.Query(`
 	SELECT 
-		posts.id, 
-		posts.user_id, 
-		posts.content, 
-		posts.created_at,
-		posts.categories, 
-		posts,
-		(SELECT COUNT(*) FROM comments WHERE comments.post_id = posts.id) AS comment_count
-	FROM posts 
-	ORDER BY posts.created_at DESC`)
+		p.id, 
+		p.user_id,
+		u.username,
+		p.content, 
+		p.created_at,
+		p.categories,
+		m.url AS media_url,
+		(SELECT COUNT(*) FROM comments WHERE post_id = p.id) AS comment_count,
+		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'LIKE') AS like_count,
+		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'LOVE') AS love_count,
+		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'HAHA') AS haha_count,
+		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'WOW') AS wow_count,
+		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'SAD') AS sad_count,
+		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'ANGRY') AS angry_count
+	FROM posts p
+	LEFT JOIN users u ON p.user_id = u.id
+	LEFT JOIN media m ON p.id = m.post_id
+	ORDER BY p.created_at DESC`)
 
 	if err != nil {
 		fmt.Println("Error executing query: ", err)
@@ -80,13 +89,14 @@ func GetAllPosts() ([]models.Post, error) {
 	}
 	defer rows.Close()
 
-	var cat string
-
 	var posts []models.Post
 
 	for rows.Next() {
 		var post models.Post
-		var imagePath sql.NullString
+		var mediaURL sql.NullString
+		var cat string
+		var likeCount, loveCount, hahaCount, wowCount, sadCount, angryCount int
+
 		err := rows.Scan(
 			&post.PostID,
 			&post.UserID,
@@ -94,23 +104,34 @@ func GetAllPosts() ([]models.Post, error) {
 			&post.Content,
 			&post.CreatedAt,
 			&cat,
-			&imagePath,
+			&mediaURL,
 			&post.CommentCount,
-			// &post.DislikeCount,
+			&likeCount,
+			&loveCount,
+			&hahaCount,
+			&wowCount,
+			&sadCount,
+			&angryCount,
 		)
-
-		if imagePath.Valid {
-			post.Media = imagePath.String
-		} else {
-			post.Media = "" // or "uploads/default.jpg" if you want a default image
-		}
 
 		if err != nil {
 			fmt.Println("Error scanning row:", err)
 			return nil, err
 		}
 
+		if mediaURL.Valid {
+			post.Media = mediaURL.String
+		}
+
 		post.Categories = strings.Split(cat, ", ")
+		post.Reactions = map[string]int{
+			"LIKE":  likeCount,
+			"LOVE":  loveCount,
+			"HAHA":  hahaCount,
+			"WOW":   wowCount,
+			"SAD":   sadCount,
+			"ANGRY": angryCount,
+		}
 
 		posts = append(posts, post)
 	}
