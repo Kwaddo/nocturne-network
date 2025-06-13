@@ -4,6 +4,7 @@ import AuthProvider from "./providers/AuthProvider";
 import { useAuth } from "./contexts/AuthContext";
 import HomePage from "./pages/Home";
 import AuthPage from "./pages/Auth";
+import { Toaster } from "@/components/ui/sonner";
 
 const AppRoutes: FC = () => {
   const { isAuthenticated, isLoading } = useAuth();
@@ -45,6 +46,7 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <Toaster richColors />
         <AppRoutes />
       </AuthProvider>
     </BrowserRouter>

@@ -4,6 +4,11 @@ export function cn(...inputs: (string | undefined | false)[]) {
   return twMerge(inputs.filter(Boolean).join(" "));
 }
 
+export const inputColor = (val: string) =>
+    `${val ? "border-neonBlue" : "border-gray-600"} focus:border-neonBlue`;
+export const labelColor = (val: string) =>
+    `${val ? "text-neonBlue" : "text-gray-400"} peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`;
+
 export const getWavePath = (
   index: number,
   smallWave = false,
@@ -35,3 +40,12 @@ export const getWavePath = (
   path += ` L${segmentLength * segments},120 L0,120 Z`;
   return path;
 };
+
+export const flattenZodErrors = (errorObj: any) =>
+  Object.values(errorObj).flatMap((e) =>
+    Array.isArray(e)
+      ? e
+      : typeof e === "object" && e !== null && "_errors" in e && Array.isArray((e as any)._errors)
+      ? (e as any)._errors
+      : []
+  );

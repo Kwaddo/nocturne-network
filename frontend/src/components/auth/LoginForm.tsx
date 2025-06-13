@@ -1,10 +1,11 @@
-import { useState, FormEvent, FC } from "react";
+import { useState, FormEvent } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { LoginRequest } from "@/types/dto/auth.dto";
 import Button from "@/components/ui/button";
-import Input from "../ui/input";
+import Input from "@/components/ui/input";
+import { toast } from "sonner";
 
-const LoginForm: FC = () => {
+const LoginForm = () => {
   const { login, isLoading } = useAuth();
   const [formData, setFormData] = useState<LoginRequest>({
     email: "",
@@ -24,15 +25,14 @@ const LoginForm: FC = () => {
     try {
       const response = await login(formData);
       if (!response.success) {
-        // Handle login error
+        toast.error("Invalid login credentials");
       }
     } catch (error) {
-      // Handle unexpected error
+      toast.error("Internal server error");
     }
   };
 
   return (
-    <>
       <form
         onSubmit={handleSubmit}
         className="flex flex-col w-full p-6 px-1 rounded-xl z-10 relative"
@@ -40,7 +40,7 @@ const LoginForm: FC = () => {
         {/* Email Field */}
         <Input
           id="email"
-          type="email"
+          type="text"
           name="email"
           value={formData.email}
           onChange={handleChange}
@@ -66,12 +66,11 @@ const LoginForm: FC = () => {
         <Button
           type="submit"
           disabled={isLoading}
-          className="bg-transparent my-2 scale-99 hover:scale-100 focus:scale-100 border focus:font-bold border-gray-400 hover:font-bold hover:border-gray-100 focus:border-gray-100 cursor-pointer w-1/2 text-white py-2 self-center rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+          className="bg-transparent my-2 scale-99 hover:scale-100 focus:scale-100 border focus:font-bold border-gray-400 w-1/2 text-white py-2 self-center rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all"
         >
           {isLoading ? "Logging in..." : "Submit"}
         </Button>
       </form>
-    </>
   );
 };
 

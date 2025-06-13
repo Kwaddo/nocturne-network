@@ -1,9 +1,9 @@
-import { useEffect, useState, useCallback, FC } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import Post from "@/components/posts/Post";
 
-const HomePage: FC = () => {
+const HomePage = () => {
   const { user, logout, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [message, setMessage] = useState("");

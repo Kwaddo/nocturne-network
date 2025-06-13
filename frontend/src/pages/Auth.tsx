@@ -1,88 +1,63 @@
-import { useState, FC, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import LoginForm from "@/components/auth/LoginForm";
 import RegisterForm from "@/components/auth/RegisterForm";
 import { getWavePath } from "@/lib/utils";
 import { waves } from "@/lib/constants";
 import Button from "@/components/ui/button";
+import AuthHeader from "@/components/auth/authHeader"
 
-const AuthPage: FC = () => {
+const AuthPage = () => {
   const [isLogin, setIsLogin] = useState(true);
   const [nSwing, setNSwing] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Trigger the fall and swing after mount
     const timer = setTimeout(() => setNSwing(true), 400);
     return () => clearTimeout(timer);
   }, []);
-
-  const handleReturnHome = () => {
-    navigate("/");
-  };
 
   return (
     <div className="min-h-screen flex flex-col relative overflow-hidden bg-gradient-to-b from-[#00060a] via-[#001523] to-[#002535] text-center">
       {/* Main Content */}
       <div className="flex-1 flex items-center justify-center p-4 z-10 relative">
-        <div className="w-full max-w-md p-10 h-max rounded-2xl z-10 shadow-lg bg-white/6 backdrop-blur-md relative overflow-hidden">
-          <h2 className="text-5xl mb-7 font-semibold text-center tracking-wide text-neonBlue drop-shadow-[0_0_5px_#00eaff,0_0_20px_#00eaff]">
-            {isLogin ? (
-              <>
-                logi
-                <span
-                  className={`inline-block hanging-n${nSwing ? " hanging-n-animate" : ""}`}
-                  style={{
-                    display: "inline-block",
-                    transformOrigin: "top center",
-                    color: "#00eaff",
-                    textShadow: "0 0 8px #00eaff, 0 0 20px #00eaff",
-                  }}
-                >
-                  n
-                </span>
-              </>
-            ) : (
-              <>
-                sign{" "}
-                <span
-                  className="inline-block"
-                  style={{
-                    display: "inline-block",
-                    transform: "rotate(12deg) scale(1.1)",
-                    color: "#00eaff",
-                    textShadow: "0 0 8px #00eaff, 0 0 20px #00eaff",
-                  }}
-                >
-                  up
-                </span>
-              </>
-            )}
-          </h2>
+        <div className="w-full max-w-md p-10 h-max rounded-2xl z-10 shadow-lg bg-white/6 backdrop-blur-md overflow-hidden">
+          
+          {/* Header */}
+          <AuthHeader isLogin={isLogin} nSwing={nSwing}/>
+
+          {/* Body */}
           {isLogin ? <LoginForm /> : <RegisterForm />}
-            <div className="flex flex-col items-center gap-4">
+          <div className="flex flex-col items-center gap-4">
             <div className="flex items-center text-base text-gray-300">
               {isLogin ? "Don't have an account?" : "Already have an account?"}
               <Button
-              type="button"
-              onClick={() => setIsLogin(!isLogin)}
-              className="text-neonBlue px-1.5 outline-none font-semibold focus:underline focus:font-bold transition-colors hover:underline cursor-pointer hover:font-bold"
+                type="button"
+                onClick={e => {
+                  setIsLogin(!isLogin);
+                  (e.target as HTMLButtonElement).blur();
+                }}
+                className="text-neonBlue border-none px-1.5 outline-none font-semibold focus:underline focus:font-bold transition-colors hover:underline cursor-pointer hover:font-bold"
               >
-              {isLogin ? "Sign up" : "Log in"}
+                {isLogin ? "Sign up" : "Log in"}
               </Button>
             </div>
-            <div className="flex items-center w-full my-2">
-              <span className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-400/40 to-transparent" />
-              <span className="mx-3 text-gray-400 font-medium text-xs tracking-widest select-none">OR</span>
-              <span className="flex-1 h-px bg-gradient-to-l from-transparent via-gray-400/40 to-transparent" />
-            </div>
-            <Button
-              onClick={handleReturnHome}
-              className="text-sm text-gray-400 mt-1 hover:text-white transition-colors border px-4 py-2 rounded hover:border-gray-300 focus:border-gray-300 focus:text-white bg-whitesmoke cursor-pointer"
-            >
-              Continue as Guest
-            </Button>
-            </div>
+            {isLogin && (
+              <>
+                <div className="flex items-center w-full my-2">
+                  <span className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-400/40 to-transparent" />
+                  <span className="mx-3 text-gray-400 font-medium text-xs tracking-widest select-none">OR</span>
+                  <span className="flex-1 h-px bg-gradient-to-l from-transparent via-gray-400/40 to-transparent" />
+                </div>
+                <Button
+                  onClick={() => navigate('/')}
+                  className="text-sm text-gray-400 mt-1 hover:text-white transition-colors border px-4 py-2 rounded hover:border-gray-300 focus:border-gray-300 focus:text-white bg-whitesmoke cursor-pointer"
+                >
+                  Continue as Guest
+                </Button>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
