@@ -2,34 +2,80 @@ import { useState, useEffect } from "react";
 import LoginForm from "@/components/auth/LoginForm";
 import RegisterForm from "@/components/auth/RegisterForm";
 import { getWavePath } from "@/lib/utils";
-import { waves } from "@/lib/constants";
-import AuthHeader from "@/components/auth/authHeader"
-import AuthFooter from "@/components/auth/authFooter"
+import { waves, flipVariants } from "@/lib/constants";
+import AuthHeader from "@/components/auth/authHeader";
+import AuthFooter from "@/components/auth/authFooter";
+import { motion, AnimatePresence } from "framer-motion";
+import Stars from "@/components/ui/stars";
 
 const AuthPage = () => {
   const [isLogin, setIsLogin] = useState(true);
   const [nSwing, setNSwing] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => setNSwing(true), 400);
     return () => clearTimeout(timer);
   }, []);
 
+  const handleToggle = () => {
+    if (isAnimating) return;
+    setIsAnimating(true);
+    setTimeout(() => {
+      setIsLogin((prev) => !prev);
+      setIsAnimating(false);
+    });
+  };
+
   return (
     <div className="min-h-screen flex flex-col relative overflow-hidden bg-gradient-to-b from-[#00060a] via-[#001523] to-[#002535] text-center">
+      <Stars />
+
       {/* Main Content */}
       <div className="flex-1 flex items-center justify-center p-4 z-10 relative">
-        <div className="w-full max-w-md p-10 h-max rounded-2xl z-10 shadow-lg bg-white/6 backdrop-blur-md overflow-hidden">
-          
-          {/* Header */}
-          <AuthHeader isLogin={isLogin} nSwing={nSwing}/>
-
-          {/* Body */}
-          {isLogin ? <LoginForm /> : <RegisterForm />}
-          
-          {/* Footer */}
-          <AuthFooter isLogin={isLogin} setIsLogin={setIsLogin}/>
-
+        <div
+          className="relative w-full max-w-md h-max"
+          style={{ perspective: "1500px" }}
+        >
+          <AnimatePresence mode="wait">
+            {isLogin ? (
+              <motion.div
+                key="login"
+                className="rounded-2xl bg-white/5 backdrop-blur-md p-10 overflow-hidden"
+                style={{
+                  transformStyle: "preserve-3d",
+                  boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.3)",
+                  backfaceVisibility: "hidden",
+                }}
+                variants={flipVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+              >
+                <AuthHeader isLogin={true} nSwing={nSwing} />
+                <LoginForm />
+                <AuthFooter isLogin={true} setIsLogin={handleToggle} />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="register"
+                className="rounded-2xl bg-white/5 backdrop-blur-md p-10 overflow-hidden"
+                style={{
+                  transformStyle: "preserve-3d",
+                  boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.3)",
+                  backfaceVisibility: "hidden",
+                }}
+                variants={flipVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+              >
+                <AuthHeader isLogin={false} nSwing={nSwing} />
+                <RegisterForm />
+                <AuthFooter isLogin={false} setIsLogin={handleToggle} />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
@@ -50,10 +96,11 @@ const AuthPage = () => {
             style={{ bottom: `${offset}px`, opacity }}
           >
             <svg
-              className={`relative block w-[${width}] h-44 ${index % 2 === 0
-                ? `animate-wave-${index}`
-                : `animate-wave-slower-${index}`
-                }`}
+              className={`relative block w-[${width}] h-44 ${
+                index % 2 === 0
+                  ? `animate-wave-${index}`
+                  : `animate-wave-slower-${index}`
+              }`}
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 3600 120"
               preserveAspectRatio="none"
@@ -76,22 +123,21 @@ const AuthPage = () => {
               />
             </svg>
             <style>{`
-            @keyframes wave-${index} {
-              0% { transform: translateX(0); }
-              100% { transform: translateX(-30%); }
-            }
-            @keyframes wave-slower-${index} {
-              0% { transform: translateX(0); }
-              100% { transform: translateX(-30%); }
-            }
-            .animate-wave-${index} {
-              animation: wave-${index} ${speed}s linear infinite alternate;
-            }
-            .animate-wave-slower-${index} {
-              animation: wave-slower-${index} ${speed * 1.6
-              }s linear infinite alternate;
-            }
-          `}</style>
+              @keyframes wave-${index} {
+                0% { transform: translateX(0); }
+                100% { transform: translateX(-30%); }
+              }
+              @keyframes wave-slower-${index} {
+                0% { transform: translateX(0); }
+                100% { transform: translateX(-30%); }
+              }
+              .animate-wave-${index} {
+                animation: wave-${index} ${speed}s linear infinite alternate;
+              }
+              .animate-wave-slower-${index} {
+                animation: wave-slower-${index} ${speed * 1.6}s linear infinite alternate;
+              }
+            `}</style>
           </div>
         )
       )}

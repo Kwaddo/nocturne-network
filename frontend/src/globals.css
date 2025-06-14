@@ -21,63 +21,6 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-h2 {
-  font-family: 'Megrim';
-  animation: neonFlicker 1.5s infinite alternate;
-}
-
-@keyframes neonFlicker {
-  0% {
-    opacity: 0.9;
-    text-shadow: 0 0 2px #0088aa, 0 0 6px #0088aa;
-  }
-  5% {
-    opacity: 0.7;
-    text-shadow: 0 0 1px #006677;
-  }
-  20% {
-    opacity: 0.85;
-    text-shadow: 0 0 3px #007799, 0 0 6px #007799;
-  }
-  100% {
-    opacity: 0.9;
-    text-shadow: 0 0 2px #0088aa, 0 0 5px #0088aa;
-  }
-}
-
-.hanging-n {
-  display: inline-block;
-  animation: fallAndSwing 3s ease-in-out forwards;
-  animation-delay: 1s;
-  transform-origin: top center;
-}
-
-@keyframes fallAndSwing {
-  0% {
-    transform: translateY(0) rotate(0deg);
-    animation-timing-function: cubic-bezier(0.55, 0, 0.55, 0.2);
-  }
-  30% {
-    transform: translateY(1.2rem) rotate(-12deg);
-    animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95);
-  }
-  50% {
-    transform: translateY(1.2rem) rotate(10deg);
-  }
-  65% {
-    transform: translateY(1.2rem) rotate(-7deg);
-  }
-  80% {
-    transform: translateY(1.2rem) rotate(4deg);
-  }
-  90% {
-    transform: translateY(1.2rem) rotate(-2deg);
-  }
-  100% {
-    transform: translateY(1.2rem) rotate(0deg);
-  }
-}
-
 html,
 body,
 #root {
@@ -97,14 +40,100 @@ body {
   min-height: 100vh;
 }
 
+h2 {
+  font-family: 'Megrim';
+  animation: neonFlicker 1.5s infinite alternate;
+}
+
+@keyframes neonFlicker {
+  0% {
+    opacity: 0.9;
+    text-shadow: 0 0 2px #0088aa, 0 0 6px #0088aa;
+  }
+
+  5% {
+    opacity: 0.7;
+    text-shadow: 0 0 1px #006677;
+  }
+
+  20% {
+    opacity: 0.85;
+    text-shadow: 0 0 3px #007799, 0 0 6px #007799;
+  }
+
+  100% {
+    opacity: 0.9;
+    text-shadow: 0 0 2px #0088aa, 0 0 5px #0088aa;
+  }
+}
+
+.hanging-n {
+  display: inline-block;
+  animation: fallAndSwing 3s ease-in-out forwards;
+  animation-delay: 1s;
+  transform-origin: top center;
+}
+
+@keyframes twinkle {
+
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+}
+
+.animate-twinkle {
+  animation: twinkle 3s infinite ease-in-out;
+}
+
+@keyframes fallAndSwing {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.55, 0.2);
+  }
+
+  30% {
+    transform: translateY(1.2rem) rotate(-12deg);
+    animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  }
+
+  50% {
+    transform: translateY(1.2rem) rotate(10deg);
+  }
+
+  65% {
+    transform: translateY(1.2rem) rotate(-7deg);
+  }
+
+  80% {
+    transform: translateY(1.2rem) rotate(4deg);
+  }
+
+  90% {
+    transform: translateY(1.2rem) rotate(-2deg);
+  }
+
+  100% {
+    transform: translateY(1.2rem) rotate(0deg);
+  }
+}
+
 @media (prefers-color-scheme: light) {
   :root {
     color: #f57f8e;
     background-color: #ffffff;
   }
+
   a:hover {
     color: #747bff;
   }
+
   button {
     background-color: #f9f9f9;
   }
@@ -114,6 +143,7 @@ body {
   0% {
     transform: translateX(0);
   }
+
   100% {
     transform: translateX(-33.33%);
   }

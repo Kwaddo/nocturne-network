@@ -108,7 +108,10 @@ const RegisterForm = () => {
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="flex flex-col gap-[0.5rem]">
+        
+        {/* Inputs */}
         {renderStepInputs()}
+
         <span className="h-px bg-gradient-to-r from-transparent via-gray-400/40 to-transparent" />
         <div className="flex justify-between mt-4">
           {step > 0 && (
@@ -127,7 +130,7 @@ const RegisterForm = () => {
               disabled={isLoading}
               className="border-gray-400 hover:border-gray-300 focus:border-gray-300 focus:font-bold transition-all"
             >
-              {isLoading ? "Creating Account..." : "Create Account"}
+              {isLoading ? "Creating..." : "Create"}
             </Button>
           )}
         </div>
