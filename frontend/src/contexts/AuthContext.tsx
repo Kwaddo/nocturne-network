@@ -4,7 +4,7 @@ import {
   LoginRequest,
   RegisterRequest,
   AuthResponse,
-} from "../lib/services/login.service";
+} from "@/lib/services/login.service";
 
 export interface AuthContextType {
   user: User | null;

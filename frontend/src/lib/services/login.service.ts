@@ -3,8 +3,8 @@ import {
   LoginRequest,
   RegisterRequest,
   AuthResponse,
-} from "../../types/dto/auth.dto";
-import { User } from "../../types/entities/auth.entity";
+} from "@/types/dto/auth.dto";
+import { User } from "@/types/entities/auth.entity";
 
 const API_BASE_URL = "http://localhost:8080";
 

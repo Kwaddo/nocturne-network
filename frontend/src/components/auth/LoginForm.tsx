@@ -4,9 +4,14 @@ import { LoginRequest } from "@/types/dto/auth.dto";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
 import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
+import { AnimatePresence } from "framer-motion";
+import FlyingTransition from "./flyingTransition";
 
 const LoginForm = () => {
   const { login, isLoading } = useAuth();
+  const navigate = useNavigate();
+  const [isFlying, setIsFlying] = useState(false);
   const [formData, setFormData] = useState<LoginRequest>({
     email: "",
     password: "",
@@ -25,19 +30,28 @@ const LoginForm = () => {
     try {
       const response = await login(formData);
       if (!response.success) {
-        toast.error("Invalid login credentials");
+        toast.error("Invalid Login Credentials");
+        return;
       }
+
+      toast.success("Login Successful!");
+      setIsFlying(true); // Trigger fly animation
+      setTimeout(() => {
+        navigate("/"); // Navigate after animation
+      }, 2500);
     } catch (error) {
-      toast.error("Internal server error");
+      toast.error("Internal Server Error");
     }
   };
 
   return (
+    <>
+      <AnimatePresence>{isFlying && <FlyingTransition />}</AnimatePresence>
+
       <form
         onSubmit={handleSubmit}
         className="flex flex-col w-full p-6 px-1 rounded-xl z-10 relative"
       >
-        {/* Email Field */}
         <Input
           id="email"
           type="text"
@@ -50,7 +64,6 @@ const LoginForm = () => {
           required
         />
 
-        {/* Password Field */}
         <Input
           id="password"
           type="password"
@@ -71,6 +84,7 @@ const LoginForm = () => {
           {isLoading ? "Logging in..." : "Submit"}
         </Button>
       </form>
+    </>
   );
 };
 
