@@ -4,11 +4,12 @@ import { LoginRequest } from "@/types/dto/auth.dto";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
-import { AnimatePresence } from "framer-motion";
-import FlyingTransition from "./flyingTransition";
 
-const LoginForm = () => {
+const LoginForm = ({
+  handleLoginSuccess,
+}: {
+  handleLoginSuccess: () => void;
+}) => {
   const { login, isLoading } = useAuth();
   const [formData, setFormData] = useState<LoginRequest>({
     email: "",
@@ -32,12 +33,10 @@ const LoginForm = () => {
         return;
       }
       toast.success("Login Successful!");
-      setIsFlying(true); // Trigger fly animation
-      setTimeout(() => {
-        navigate("/"); // Navigate after animation
-      }, 2500);
-    } catch {
-      toast.error("Internal Server Error");
+      handleLoginSuccess();
+    } catch (error) {
+      const errorMessage = error as Error;
+      toast.error(errorMessage.message);
     }
   };
 
