@@ -5,9 +5,11 @@ export function cn(...inputs: (string | undefined | false)[]) {
 }
 
 export const inputColor = (val: string) =>
-    `${val ? "border-neonBlue" : "border-gray-600"} focus:border-neonBlue`;
+  `${val ? "border-neonBlue" : "border-gray-600"} focus:border-neonBlue`;
 export const labelColor = (val: string) =>
-    `${val ? "text-neonBlue" : "text-gray-400"} peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`;
+  `${
+    val ? "text-neonBlue" : "text-gray-400"
+  } peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`;
 
 export const getWavePath = (
   index: number,
@@ -19,7 +21,7 @@ export const getWavePath = (
   const segments = smallWave ? 24 : 9;
 
   let path = `M0,${baseY}`;
-  const frequency = smallWave ? 2 : 1; 
+  const frequency = smallWave ? 2 : 1;
 
   for (let i = 0; i < segments; i++) {
     const startX = segmentLength * i;
@@ -27,12 +29,9 @@ export const getWavePath = (
 
     const controlX = startX + segmentLength / 2;
     const controlY =
-      baseY +
-      Math.sin(((i + 0.5) * Math.PI) / frequency) * amplitude;
+      baseY + Math.sin(((i + 0.5) * Math.PI) / frequency) * amplitude;
 
-    const endY =
-      baseY +
-      Math.sin(((i + 1) * Math.PI) / frequency) * amplitude;
+    const endY = baseY + Math.sin(((i + 1) * Math.PI) / frequency) * amplitude;
 
     path += ` Q${controlX},${controlY} ${endX},${endY}`;
   }
@@ -45,7 +44,10 @@ export const flattenZodErrors = (errorObj: Record<string, unknown>) =>
   Object.values(errorObj).flatMap((e) =>
     Array.isArray(e)
       ? e
-      : typeof e === "object" && e !== null && "_errors" in e && Array.isArray((e as Record<string, unknown>)._errors)
+      : typeof e === "object" &&
+        e !== null &&
+        "_errors" in e &&
+        Array.isArray((e as Record<string, unknown>)._errors)
       ? (e as Record<string, unknown>)._errors
       : []
   );

@@ -143,7 +143,9 @@ const AuthPage = ({ triggerAnimation }: { triggerAnimation: () => void }) => {
                 animation: wave-${index} ${speed}s linear infinite alternate;
               }
               .animate-wave-slower-${index} {
-                animation: wave-slower-${index} ${speed * 1.6}s linear infinite alternate;
+                animation: wave-slower-${index} ${
+              speed * 1.6
+            }s linear infinite alternate;
               }
             `}</style>
           </div>

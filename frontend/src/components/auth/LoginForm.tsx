@@ -4,8 +4,11 @@ import { LoginRequest } from "@/types/dto/auth.dto";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
 import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
+import { AnimatePresence } from "framer-motion";
+import FlyingTransition from "./flyingTransition";
 
-const LoginForm = ({ handleLoginSuccess }: {handleLoginSuccess: () => void }) => {
+const LoginForm = () => {
   const { login, isLoading } = useAuth();
   const [formData, setFormData] = useState<LoginRequest>({
     email: "",
@@ -29,10 +32,12 @@ const LoginForm = ({ handleLoginSuccess }: {handleLoginSuccess: () => void }) =>
         return;
       }
       toast.success("Login Successful!");
-      handleLoginSuccess();
-    } catch (error) {
-      const errorMessage = error as Error
-      toast.error(errorMessage.message);
+      setIsFlying(true); // Trigger fly animation
+      setTimeout(() => {
+        navigate("/"); // Navigate after animation
+      }, 2500);
+    } catch {
+      toast.error("Internal Server Error");
     }
   };
 
@@ -49,8 +54,12 @@ const LoginForm = ({ handleLoginSuccess }: {handleLoginSuccess: () => void }) =>
           value={formData.email}
           onChange={handleChange}
           label="Enter email or username"
-          className={`${formData.email ? "border-neonBlue" : "border-gray-600"} focus:border-neonBlue`}
-          labelClassName={`${formData.email ? "text-neonBlue" : "text-gray-400"} peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`}
+          className={`${
+            formData.email ? "border-neonBlue" : "border-gray-600"
+          } focus:border-neonBlue`}
+          labelClassName={`${
+            formData.email ? "text-neonBlue" : "text-gray-400"
+          } peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`}
           required
         />
 
@@ -61,8 +70,12 @@ const LoginForm = ({ handleLoginSuccess }: {handleLoginSuccess: () => void }) =>
           value={formData.password}
           onChange={handleChange}
           label="Enter password"
-          className={`${formData.password ? "border-neonBlue" : "border-gray-600"} focus:border-neonBlue`}
-          labelClassName={`${formData.password ? "text-neonBlue" : "text-gray-400"} peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`}
+          className={`${
+            formData.password ? "border-neonBlue" : "border-gray-600"
+          } focus:border-neonBlue`}
+          labelClassName={`${
+            formData.password ? "text-neonBlue" : "text-gray-400"
+          } peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`}
           required
         />
 

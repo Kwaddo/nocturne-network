@@ -108,7 +108,6 @@ const RegisterForm = () => {
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="flex flex-col gap-[0.5rem]">
-        
         {/* Inputs */}
         {renderStepInputs()}
 
