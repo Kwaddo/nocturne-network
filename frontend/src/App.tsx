@@ -1,13 +1,15 @@
-import { FC } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import AuthProvider from "./providers/AuthProvider";
 import { useAuth } from "./contexts/AuthContext";
 import HomePage from "./pages/Home";
 import AuthPage from "./pages/Auth";
+import FlyingTransition from "@/components/auth/flyingTransition";
 import { Toaster } from "@/components/ui/sonner";
+import { useState } from "react";
 
-const AppRoutes: FC = () => {
+const AppRoutes = ({ triggerAnimation }: { triggerAnimation: () => void }) => {
   const { isAuthenticated, isLoading } = useAuth();
+  const location = useLocation();
 
   if (isLoading) {
     return (
@@ -18,36 +20,45 @@ const AppRoutes: FC = () => {
   }
 
   return (
-    <Routes>
-      {/* Home page - always accessible */}
+    <Routes location={location}>
       <Route path="/" element={<HomePage />} />
-
-      {/* Auth page - accessible when not authenticated */}
       <Route
         path="/auth"
-        element={isAuthenticated ? <Navigate to="/" replace /> : <AuthPage />}
+        element={
+          isAuthenticated ? (
+            <Navigate to="/" replace />
+          ) : (
+            <AuthPage triggerAnimation={triggerAnimation} />
+          )
+        }
       />
-
-      {/* Protected routes - only when authenticated */}
       {isAuthenticated && (
         <>
           <Route path="/profile" element={<div>Profile Page</div>} />
           <Route path="/dashboard" element={<div>Dashboard</div>} />
         </>
       )}
-
-      {/* Catch all - redirect to home */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 };
 
 function App() {
+  const [showTransition, setShowTransition] = useState(false);
+
+  const triggerAnimation = () => {
+    setShowTransition(true);
+    setTimeout(() => {
+      setShowTransition(false);
+    }, 10000);
+  };
+
   return (
     <BrowserRouter>
       <AuthProvider>
         <Toaster richColors />
-        <AppRoutes />
+        {showTransition && <FlyingTransition />}
+        <AppRoutes triggerAnimation={triggerAnimation} />
       </AuthProvider>
     </BrowserRouter>
   );

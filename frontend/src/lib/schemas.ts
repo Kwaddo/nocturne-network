@@ -12,6 +12,7 @@ export const registerSchema = z.object({
   nickname: z.string().optional(),
   gender: z.string().min(1, { message: "Gender is required" }),
   date_of_birth: z.string().min(1, { message: "Date of birth is required" }),
+  about_me: z.string().optional(),
   avatar: z
   .any()
   .refine(

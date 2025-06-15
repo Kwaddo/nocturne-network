@@ -41,11 +41,11 @@ export const getWavePath = (
   return path;
 };
 
-export const flattenZodErrors = (errorObj: any) =>
+export const flattenZodErrors = (errorObj: Record<string, unknown>) =>
   Object.values(errorObj).flatMap((e) =>
     Array.isArray(e)
       ? e
-      : typeof e === "object" && e !== null && "_errors" in e && Array.isArray((e as any)._errors)
-      ? (e as any)._errors
+      : typeof e === "object" && e !== null && "_errors" in e && Array.isArray((e as Record<string, unknown>)._errors)
+      ? (e as Record<string, unknown>)._errors
       : []
   );

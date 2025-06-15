@@ -7,16 +7,25 @@ import AuthHeader from "@/components/auth/authHeader";
 import AuthFooter from "@/components/auth/authFooter";
 import { motion, AnimatePresence } from "framer-motion";
 import Stars from "@/components/ui/stars";
+import { useNavigate } from "react-router-dom";
 
-const AuthPage = () => {
+const AuthPage = ({ triggerAnimation }: { triggerAnimation: () => void }) => {
   const [isLogin, setIsLogin] = useState(true);
   const [nSwing, setNSwing] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const timer = setTimeout(() => setNSwing(true), 400);
     return () => clearTimeout(timer);
   }, []);
+
+  const handleLoginSuccess = () => {
+    triggerAnimation();
+    setTimeout(() => {
+      navigate("/");
+    }, 10000);
+  };
 
   const handleToggle = () => {
     if (isAnimating) return;
@@ -53,7 +62,7 @@ const AuthPage = () => {
                 exit="exit"
               >
                 <AuthHeader isLogin={true} nSwing={nSwing} />
-                <LoginForm />
+                <LoginForm handleLoginSuccess={handleLoginSuccess}/>
                 <AuthFooter isLogin={true} setIsLogin={handleToggle} />
               </motion.div>
             ) : (
@@ -96,11 +105,10 @@ const AuthPage = () => {
             style={{ bottom: `${offset}px`, opacity }}
           >
             <svg
-              className={`relative block w-[${width}] h-44 ${
-                index % 2 === 0
+              className={`relative block w-[${width}] h-44 ${index % 2 === 0
                   ? `animate-wave-${index}`
                   : `animate-wave-slower-${index}`
-              }`}
+                }`}
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 3600 120"
               preserveAspectRatio="none"
