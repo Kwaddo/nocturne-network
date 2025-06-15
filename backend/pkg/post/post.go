@@ -87,11 +87,10 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 			utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
 			return
 		}
-		mediaPath = fmt.Sprintf("./internal/database/uploads/postsMedia/%s", fileName)
+		mediaPath = fmt.Sprintf("/uploads/postsMedia/%s", fileName)
 
 		fileExtension := filepath.Ext(handler.Filename)
 		fmt.Println(fileExtension)
-		// Check file extension
 		validExtensions := map[string]string{
 			".jpg":  "IMAGE",
 			".jpeg": "IMAGE",
@@ -327,7 +326,9 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 			utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
 			return
 		}
-		mediaPath = fmt.Sprintf("./internal/database/uploads/commentsMedia/%s", fileName)
+		mediaPath = fmt.Sprintf("/uploads/commentsMedia/%s", fileName)
+
+		// mediaPath = fmt.Sprintf("./internal/database/uploads/commentsMedia/%s", fileName)
 
 		fileExtension := filepath.Ext(handler.Filename)
 		fmt.Println(fileExtension)

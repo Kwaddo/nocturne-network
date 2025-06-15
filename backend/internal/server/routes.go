@@ -11,7 +11,6 @@ import (
 func RoutesHandler() {
 	mux := http.NewServeMux()
 
-
 	// auth routes
 	mux.HandleFunc("/api/auth/login", auth.LoginHandler)
 	mux.HandleFunc("/api/auth/logout", auth.LogoutHandler)
@@ -26,6 +25,8 @@ func RoutesHandler() {
 	mux.HandleFunc("/api/post/delete", post.DeletePostHandler)
 	mux.HandleFunc("/api/post/add-reaction", post.AddReactionHandler)
 	mux.HandleFunc("/api/post/comment", post.CreateCommentHandler)
+
+	mux.Handle("/uploads/", http.StripPrefix("/uploads/", http.FileServer(http.Dir("./internal/database/uploads/"))))
 
 	handler := mid.CorsMiddleware(mux)
 
