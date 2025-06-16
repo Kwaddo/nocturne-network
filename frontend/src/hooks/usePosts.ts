@@ -1,166 +1,116 @@
-import { useState, useEffect, useCallback } from "react";
-import { postsService } from "@/lib/services/posts.service";
+import { postsClient } from "@/lib/api/clients";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { Post, Comment } from "@/types/entities/posts.entity";
 import {
   CreatePostRequest,
   CreateCommentRequest,
   ReactionRequest,
 } from "@/types/dto/posts.dto";
-import { toast } from "sonner";
 
 interface UsePostsReturn {
   posts: Post[];
   isLoading: boolean;
   error: string | null;
-  refreshPosts: () => Promise<void>;
-  createPost: (postData: CreatePostRequest) => Promise<boolean>;
-  deletePost: (postId: number) => Promise<boolean>;
-  addReaction: (reactionData: ReactionRequest) => Promise<boolean>;
+  refreshPosts: () => void;
+  createPost: (postData: CreatePostRequest) => void;
+  deletePost: (postId: number) => void;
+  addReaction: (reactionData: ReactionRequest) => void;
   getComments: (postId: number) => Promise<Comment[]>;
-  createComment: (commentData: CreateCommentRequest) => Promise<boolean>;
+  createComment: (commentData: CreateCommentRequest) => void;
+  isCreatingPost: boolean;
+  isDeletingPost: boolean;
+  isAddingReaction: boolean;
 }
 
 export const usePosts = (): UsePostsReturn => {
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
-  const refreshPosts = useCallback(async () => {
-    try {
-      setIsLoading(true);
-      setError(null);
-      const fetchedPosts = await postsService.getAllPosts();
-      setPosts(fetchedPosts);
-    } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Failed to fetch posts";
-      setError(errorMessage);
-      toast.error(errorMessage);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+  const {
+    data: postsData,
+    isLoading,
+    error,
+    refetch,
+  } = postsClient.getAllPosts.useQuery(["posts"], {});
 
-  const createPost = useCallback(
-    async (postData: CreatePostRequest): Promise<boolean> => {
-      try {
-        const newPost = await postsService.createPost(postData);
-        setPosts((prev) => [newPost, ...prev]);
-        toast.success("Post created successfully!");
-        return true;
-      } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Failed to create post";
-        toast.error(errorMessage);
-        return false;
-      }
+  const posts = postsData?.body?.posts || [];
+
+  const createPostMutation = postsClient.createPost.useMutation({
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["posts"] });
+      toast.success("Post created successfully!");
     },
-    []
-  );
+    onError: (error) => {
+      console.error("Create post error:", error);
+      toast.error("Failed to create post");
+    },
+  });
 
-  const deletePost = useCallback(async (postId: number): Promise<boolean> => {
-    try {
-      await postsService.deletePost(postId);
-      setPosts((prev) => prev.filter((post) => post.id !== postId));
+  const deletePostMutation = postsClient.deletePost.useMutation({
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["posts"] });
       toast.success("Post deleted successfully!");
-      return true;
-    } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Failed to delete post";
-      toast.error(errorMessage);
-      return false;
+    },
+    onError: (error) => {
+      console.error("Delete post error:", error);
+      toast.error("Failed to delete post");
+    },
+  });
+
+  const addReactionMutation = postsClient.addReaction.useMutation({
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["posts"] });
+    },
+    onError: (error) => {
+      console.error("Add reaction error:", error);
+      toast.error("Failed to add reaction");
+    },
+  });
+
+  const createCommentMutation = postsClient.createComment.useMutation({
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["posts"] });
+      toast.success("Comment created successfully!");
+    },
+    onError: (error) => {
+      console.error("Create comment error:", error);
+      toast.error("Failed to create comment");
+    },
+  });
+
+  const getComments = async (postId: number): Promise<Comment[]> => {
+    try {
+      const result = await postsClient.getComments.mutation({
+        body: { post_id: postId },
+      });
+      return result.body as Comment[];
+    } catch (error) {
+      console.error("Get comments error:", error);
+      toast.error("Failed to fetch comments");
+      return [];
     }
-  }, []);
+  };
 
-  const addReaction = useCallback(
-    async (reactionData: ReactionRequest): Promise<boolean> => {
-      try {
-        await postsService.addReaction(reactionData);
-
-        setPosts((prev) =>
-          prev.map((post) => {
-            if (post.id === reactionData.id && reactionData.type === "post") {
-              return {
-                ...post,
-                reactions: {
-                  ...post.reactions,
-                  [reactionData.reaction]:
-                    (post.reactions[reactionData.reaction] || 0) + 1,
-                },
-              };
-            }
-            return post;
-          })
-        );
-
-        return true;
-      } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Failed to add reaction";
-        toast.error(errorMessage);
-        return false;
-      }
-    },
-    []
-  );
-
-  const getComments = useCallback(
-    async (postId: number): Promise<Comment[]> => {
-      try {
-        const comments = await postsService.getComments(postId);
-        return comments;
-      } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Failed to fetch comments";
-        toast.error(errorMessage);
-        return [];
-      }
-    },
-    []
-  );
-
-  const createComment = useCallback(
-    async (commentData: CreateCommentRequest): Promise<boolean> => {
-      try {
-        await postsService.createComment(commentData);
-
-        setPosts((prev) =>
-          prev.map((post) => {
-            if (post.id === commentData.post_id) {
-              return {
-                ...post,
-                comment_count: post.comment_count + 1,
-              };
-            }
-            return post;
-          })
-        );
-
-        toast.success("Comment added successfully!");
-        return true;
-      } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Failed to create comment";
-        toast.error(errorMessage);
-        return false;
-      }
-    },
-    []
-  );
-
-  useEffect(() => {
-    refreshPosts();
-  }, [refreshPosts]);
+  const refreshPosts = () => {
+    refetch();
+  };
 
   return {
     posts,
     isLoading,
-    error,
+    error: (error?.body as string) || null,
     refreshPosts,
-    createPost,
-    deletePost,
-    addReaction,
+    createPost: (postData: CreatePostRequest) =>
+      createPostMutation.mutate({ body: postData }),
+    deletePost: (postId: number) =>
+      deletePostMutation.mutate({ body: { post_id: postId } }),
+    addReaction: (reactionData: ReactionRequest) =>
+      addReactionMutation.mutate({ body: reactionData }),
     getComments,
-    createComment,
+    createComment: (commentData: CreateCommentRequest) =>
+      createCommentMutation.mutate({ body: commentData }),
+    isCreatingPost: createPostMutation.isPending,
+    isDeletingPost: deletePostMutation.isPending,
+    isAddingReaction: addReactionMutation.isPending,
   };
 };

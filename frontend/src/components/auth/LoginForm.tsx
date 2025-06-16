@@ -30,17 +30,17 @@ const LoginForm = () => {
     try {
       const response = await login(formData);
       if (!response.success) {
-        toast.error("Invalid Login Credentials");
+        toast.error(response.message);
         return;
       }
 
       toast.success("Login Successful!");
-      setIsFlying(true); // Trigger fly animation
+      setIsFlying(true);
       setTimeout(() => {
-        navigate("/"); // Navigate after animation
+        navigate("/");
       }, 2500);
-    } catch {
-      toast.error("Internal Server Error");
+    } catch (error) {
+      toast.error(error as string);
     }
   };
 

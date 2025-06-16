@@ -1,0 +1,108 @@
+import { initContract } from "@ts-rest/core";
+import { Post, Comment } from "@/types/entities/posts.entity";
+import {
+  ReactionRequest,
+  CreatePostRequest,
+  CreateCommentRequest,
+  GetCommentsRequest,
+  DeletePostRequest,
+  GetPostsRequest,
+} from "@/types/dto/posts.dto";
+import {
+  LoginRequest,
+  RegisterRequest,
+  AuthResponse,
+} from "@/types/dto/auth.dto";
+
+const c = initContract();
+
+export const authContract = c.router({
+  login: {
+    method: "POST",
+    path: "/api/auth/login",
+    body: c.type<LoginRequest>(),
+    responses: {
+      200: c.type<AuthResponse>(),
+    },
+  },
+  register: {
+    method: "POST",
+    path: "/api/auth/register",
+    body: c.type<RegisterRequest>(),
+    responses: {
+      200: c.type<AuthResponse>(),
+    },
+  },
+  logout: {
+    method: "POST",
+    path: "/api/auth/logout",
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
+  validate: {
+    method: "GET",
+    path: "/api/auth/validate",
+    responses: {
+      200: c.type<{ valid: boolean }>(),
+    },
+  },
+  me: {
+    method: "GET",
+    path: "/api/auth/me",
+    responses: {
+      200: c.type<AuthResponse>(),
+    },
+  },
+});
+
+export const postsContract = c.router({
+  getAllPosts: {
+    method: "GET",
+    path: "/api/post/get-posts",
+    responses: {
+      200: c.type<GetPostsRequest>(),
+    },
+  },
+  createPost: {
+    method: "POST",
+    path: "/api/post/create",
+    body: c.type<CreatePostRequest>(),
+    responses: {
+      200: c.type<Post>(),
+    },
+  },
+  deletePost: {
+    method: "POST",
+    path: "/api/post/delete",
+    body: c.type<DeletePostRequest>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
+  addReaction: {
+    method: "POST",
+    path: "/api/post/add-reaction",
+    body: c.type<ReactionRequest>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
+  getComments: {
+    method: "POST",
+    path: "/api/post/get-comments",
+    body: c.type<GetCommentsRequest>(),
+    responses: {
+      200: c.type<Comment[]>(),
+    },
+  },
+  createComment: {
+    method: "POST",
+    path: "/api/post/comment",
+    body: c.type<CreateCommentRequest>(),
+    responses: {
+      200: c.type<Comment>(),
+    },
+  },
+});
