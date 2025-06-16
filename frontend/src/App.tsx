@@ -1,5 +1,6 @@
 import { FC } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { QueryProvider } from "./providers/QueryProvider";
 import AuthProvider from "./providers/AuthProvider";
 import { useAuth } from "./contexts/AuthContext";
 import HomePage from "./pages/Home";
@@ -45,10 +46,12 @@ const AppRoutes: FC = () => {
 function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <Toaster richColors />
-        <AppRoutes />
-      </AuthProvider>
+      <QueryProvider>
+        <AuthProvider>
+          <Toaster richColors />
+          <AppRoutes />
+        </AuthProvider>
+      </QueryProvider>
     </BrowserRouter>
   );
 }

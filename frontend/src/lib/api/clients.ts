@@ -1,0 +1,14 @@
+import { initQueryClient } from "@ts-rest/react-query";
+import { authContract, postsContract } from "./contracts";
+
+const API_BASE_URL = "http://localhost:8080";
+
+export const authClient = initQueryClient(authContract, {
+  baseUrl: API_BASE_URL,
+  credentials: "include",
+});
+
+export const postsClient = initQueryClient(postsContract, {
+  baseUrl: API_BASE_URL,
+  credentials: "include",
+});
