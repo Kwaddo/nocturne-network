@@ -74,7 +74,7 @@ export const postsContract = c.router({
     },
   },
   deletePost: {
-    method: "POST",
+    method: "DELETE",
     path: "/api/post/delete",
     body: c.type<DeletePostRequest>(),
     responses: {

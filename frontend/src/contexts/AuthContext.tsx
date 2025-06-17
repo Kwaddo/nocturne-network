@@ -1,10 +1,10 @@
 import { createContext, useContext } from "react";
+import { User } from "@/types/entities/auth.entity";
 import {
-  User,
   LoginRequest,
   RegisterRequest,
   AuthResponse,
-} from "@/lib/services/login.service";
+} from "@/types/dto/auth.dto";
 
 export interface AuthContextType {
   user: User | null;
