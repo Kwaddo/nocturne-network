@@ -22,13 +22,11 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
       try {
         if (authService.isAuthenticated()) {
           const response = (await authClient.validate.query()) as {
-            status: 200;
             body: { valid: boolean };
           };
           const { body } = response;
           if (body.valid) {
             const userResponse = (await authClient.me.query()) as {
-              status: 200;
               body: AuthResponse;
             };
             if (userResponse.body.success && userResponse.body.user) {
@@ -53,7 +51,6 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
     const response = (await authClient.login.mutation({
       body: credentials,
     })) as {
-      status: 200;
       body: AuthResponse;
     };
     const { body } = response;
@@ -68,7 +65,6 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
     const response = (await authClient.register.mutation({
       body: userData,
     })) as {
-      status: 200;
       body: AuthResponse;
     };
 
@@ -92,7 +88,6 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
   const refreshUser = async () => {
     try {
       const response = (await authClient.me.query()) as {
-        status: 200;
         body: AuthResponse;
       };
       const { body } = response;
