@@ -32,10 +32,10 @@ const LoginForm = ({
         toast.error("Invalid Login Credentials");
         return;
       }
-      toast.success("Login Successful!");
       handleLoginSuccess();
+      toast.success("Login Successful!");
     } catch (error) {
-      const errorMessage = error as Error;
+      const errorMessage = error as { message: string };
       toast.error(errorMessage.message);
     }
   };

@@ -3,6 +3,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { usePosts } from "@/hooks/usePosts";
 import PostDisplay from "@/components/posts/Post";
+import Stars from "@/components/ui/stars";
 
 const HomePage = () => {
   const { user, logout, isAuthenticated } = useAuth();
@@ -16,7 +17,7 @@ const HomePage = () => {
       id: 1,
       user_id: 1,
       username: "user123",
-      content: "Just discovered this amazing social network called Nightglide!",
+      content: "Just discovered this amazing social network called Nocturne!",
       comment_count: 5,
       categories: ["general"],
       media: "",
@@ -106,16 +107,17 @@ const HomePage = () => {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-[#1D1D1D]">
-        <div className="text-white text-xl">Loading posts...</div>
+      <div className="flex items-center justify-center min-h-screen bg-[#00060a]">
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col w-full min-h-screen bg-[#1D1D1D]">
+    <div className="flex flex-col w-full min-h-screen bg-[#00060a]">
+      <Stars topValue={600}/>
+      <Stars topValue={1100}/>
       <div className="w-full h-[100px] bg-[#00527A] flex items-center justify-between px-6">
-        <h1 className="text-3xl font-bold text-[#BFBFBF]">Nightglide</h1>
+        <h1 className="text-3xl font-bold text-[#BFBFBF]">Nocturne</h1>
 
         <div className="flex items-center space-x-4">
           {isAuthenticated ? (

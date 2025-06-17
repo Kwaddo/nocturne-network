@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios, {AxiosError} from "axios";
 import {
   LoginRequest,
   RegisterRequest,
@@ -60,9 +60,7 @@ class LoginService {
 
       return response.data;
     } catch (error) {
-      const axiosError = error as Error;
-      console.error("Login error:", axiosError);
-      throw axiosError;
+      throw ((error as AxiosError).response?.data) as {message: string};
     }
   }
 

@@ -7,36 +7,28 @@ import FlyingTransition from "@/components/auth/flyingTransition";
 import { Toaster } from "@/components/ui/sonner";
 import { useState } from "react";
 
-const AppRoutes = ({ triggerAnimation }: { triggerAnimation: () => void }) => {
-  const { isAuthenticated, isLoading } = useAuth();
+const AppRoutes = ({ triggerAnimation, startNavigation }: { triggerAnimation: () => void, startNavigation: boolean }) => {
+  const { isAuthenticated } = useAuth();
   const location = useLocation();
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-[#1D1D1D]">
-        <div className="text-white text-xl">Loading...</div>
-      </div>
-    );
-  }
-
+  
   return (
     <Routes location={location}>
       <Route path="/" element={<HomePage />} />
       <Route
-        path="/auth"
-        element={
-          isAuthenticated ? (
-            <Navigate to="/" replace />
-          ) : (
-            <AuthPage triggerAnimation={triggerAnimation} />
-          )
-        }
+      path="/auth"
+      element={
+        isAuthenticated ? (
+          startNavigation ? <Navigate to="/" replace /> : <AuthPage triggerAnimation={triggerAnimation} startNavigation={startNavigation} />
+        ) : (
+          <AuthPage triggerAnimation={triggerAnimation} startNavigation={startNavigation} />
+        )
+      }
       />
       {isAuthenticated && (
         <>
-          <Route path="/profile" element={<div>Profile Page</div>} />
-          <Route path="/dashboard" element={<div>Dashboard</div>} />
-        </>
+        <Route path="/profile" element={<div>Profile Page</div>} />
+        <Route path="/dashboard" element={<div>Dashboard</div>} />
+      </>
       )}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
@@ -45,12 +37,20 @@ const AppRoutes = ({ triggerAnimation }: { triggerAnimation: () => void }) => {
 
 function App() {
   const [showTransition, setShowTransition] = useState(false);
+  const [startNavigation, setStartNavigation] = useState(false);
 
   const triggerAnimation = () => {
     setShowTransition(true);
+
+    // (matches duration in AuthPage)
+    setTimeout(() => {
+      setStartNavigation(true); // tells AuthPage it iz ok to navigate
+    }, 5000); // adjust to match fade out duration
+
     setTimeout(() => {
       setShowTransition(false);
-    }, 10000);
+      setStartNavigation(false);
+    }, 5000); 
   };
 
   return (
@@ -58,7 +58,7 @@ function App() {
       <AuthProvider>
         <Toaster richColors />
         {showTransition && <FlyingTransition />}
-        <AppRoutes triggerAnimation={triggerAnimation} />
+        <AppRoutes triggerAnimation={triggerAnimation} startNavigation={startNavigation} />
       </AuthProvider>
     </BrowserRouter>
   );

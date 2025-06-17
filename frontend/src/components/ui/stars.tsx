@@ -2,11 +2,11 @@ import { useState } from "react";
 
 const NUM_STARS = 50;
 
-const Stars = () => {
+const Stars = ({ topValue = 280 }: { topValue?: number }) => {
   // smaller sizes and subtler glow
   const [stars] = useState(() =>
     Array.from({ length: NUM_STARS }).map(() => ({
-      top: Math.random() * 280,
+      top: Math.random() * topValue,
       left: Math.random() * 100,
       size: 0.5 + Math.random() * 0.7,
       delay: Math.random() * 3,

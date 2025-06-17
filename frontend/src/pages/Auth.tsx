@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Stars from "@/components/ui/stars";
 import { useNavigate } from "react-router-dom";
 
-const AuthPage = ({ triggerAnimation }: { triggerAnimation: () => void }) => {
+const AuthPage = ({ triggerAnimation, startNavigation }: { triggerAnimation: () => void, startNavigation: boolean }) => {
   const [isLogin, setIsLogin] = useState(true);
   const [nSwing, setNSwing] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -21,14 +21,19 @@ const AuthPage = ({ triggerAnimation }: { triggerAnimation: () => void }) => {
     return () => clearTimeout(timer);
   }, []);
 
-  const handleLoginSuccess = () => {
-    setFadeOut(true);
+  useEffect(() => {
     setTimeout(() => {
-      setTimeout(() => {
-      triggerAnimation();
+      if (fadeOut) {
         navigate("/");
-      }, 10000);
-    }, 1000);
+      }
+    }, 5000);
+  }, [fadeOut, startNavigation, navigate]);
+
+  const handleLoginSuccess = () => {
+    setFadeOut(true); // Step 1: fade out content
+    setTimeout(() => {
+      triggerAnimation(); // Step 2: trigger animation after fade
+    }, 1000); // Match the fadeOut animation duration
   };
 
   const handleToggle = () => {
