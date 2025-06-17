@@ -101,54 +101,38 @@ const HomePage = () => {
     };
   }, [nextPost, prevPost, isNavigating]);
 
-  const handleLoginClick = () => {
-    navigate("/auth");
-  };
+  if (!isAuthenticated && !user) {
+    navigate("/auth", { replace: true });
+    return null;
+  }
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-[#00060a]">
-      </div>
+      <div className="flex items-center justify-center min-h-screen bg-[#00060a]"></div>
     );
   }
 
   return (
     <div className="flex flex-col w-full min-h-screen bg-[#00060a]">
-      <Stars topValue={600}/>
-      <Stars topValue={1100}/>
+      <Stars topValue={600} />
+      <Stars topValue={1100} />
       <div className="w-full h-[100px] bg-[#00527A] flex items-center justify-between px-6">
         <h1 className="text-3xl font-bold text-[#BFBFBF]">Nocturne</h1>
 
         <div className="flex items-center space-x-4">
-          {isAuthenticated ? (
-            <>
-              <span className="text-[#BFBFBF]">
-                Welcome, {user?.first_name}!
-              </span>
-              <button
-                onClick={refreshPosts}
-                className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors"
-              >
-                Refresh
-              </button>
-              <button
-                onClick={logout}
-                className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition-colors"
-              >
-                Logout
-              </button>
-            </>
-          ) : (
-            <>
-              <span className="text-[#BFBFBF]">Browsing as Guest</span>
-              <button
-                onClick={handleLoginClick}
-                className="bg-[#00527A] text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors border border-[#BFBFBF]"
-              >
-                Login / Sign Up
-              </button>
-            </>
-          )}
+          <span className="text-[#BFBFBF]">Welcome, {user?.first_name}!</span>
+          <button
+            onClick={refreshPosts}
+            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors"
+          >
+            Refresh
+          </button>
+          <button
+            onClick={logout}
+            className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition-colors"
+          >
+            Logout
+          </button>
         </div>
       </div>
 
