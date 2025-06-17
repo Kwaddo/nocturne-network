@@ -29,14 +29,13 @@ const LoginForm = ({
     try {
       const response = await login(formData);
       if (!response.success) {
-        toast.error("Invalid Login Credentials");
+        toast.error(response.message);
         return;
       }
       handleLoginSuccess();
       toast.success("Login Successful!");
     } catch (error) {
-      const errorMessage = error as { message: string };
-      toast.error(errorMessage.message);
+      toast.error(error as string);
     }
   };
 
