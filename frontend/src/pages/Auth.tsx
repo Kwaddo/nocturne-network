@@ -13,6 +13,7 @@ const AuthPage = ({ triggerAnimation }: { triggerAnimation: () => void }) => {
   const [isLogin, setIsLogin] = useState(true);
   const [nSwing, setNSwing] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [fadeOut, setFadeOut] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -21,10 +22,13 @@ const AuthPage = ({ triggerAnimation }: { triggerAnimation: () => void }) => {
   }, []);
 
   const handleLoginSuccess = () => {
-    triggerAnimation();
+    setFadeOut(true);
     setTimeout(() => {
-      navigate("/");
-    }, 10000);
+      setTimeout(() => {
+      triggerAnimation();
+        navigate("/");
+      }, 10000);
+    }, 1000);
   };
 
   const handleToggle = () => {
@@ -41,7 +45,11 @@ const AuthPage = ({ triggerAnimation }: { triggerAnimation: () => void }) => {
       <Stars />
 
       {/* Main Content */}
-      <div className="flex-1 flex items-center justify-center p-4 z-10 relative">
+      <motion.div
+        className="flex-1 flex items-center justify-center p-4 z-10 relative"
+        animate={{ opacity: fadeOut ? 0 : 1 }}
+        transition={{ duration: 1 }}
+      >
         <div
           className="relative w-full max-w-md h-max"
           style={{ perspective: "1500px" }}
@@ -50,6 +58,7 @@ const AuthPage = ({ triggerAnimation }: { triggerAnimation: () => void }) => {
             {isLogin ? (
               <motion.div
                 key="login"
+                id="login"
                 className="rounded-2xl bg-white/5 backdrop-blur-md p-10 overflow-hidden"
                 style={{
                   transformStyle: "preserve-3d",
@@ -62,12 +71,13 @@ const AuthPage = ({ triggerAnimation }: { triggerAnimation: () => void }) => {
                 exit="exit"
               >
                 <AuthHeader isLogin={true} nSwing={nSwing} />
-                <LoginForm handleLoginSuccess={handleLoginSuccess}/>
+                <LoginForm handleLoginSuccess={handleLoginSuccess} />
                 <AuthFooter isLogin={true} setIsLogin={handleToggle} />
               </motion.div>
             ) : (
               <motion.div
                 key="register"
+                id="register"
                 className="rounded-2xl bg-white/5 backdrop-blur-md p-10 overflow-hidden"
                 style={{
                   transformStyle: "preserve-3d",
@@ -86,7 +96,7 @@ const AuthPage = ({ triggerAnimation }: { triggerAnimation: () => void }) => {
             )}
           </AnimatePresence>
         </div>
-      </div>
+      </motion.div>
 
       {/* Fog */}
       <div className="absolute bottom-0 w-full h-28 z-0 pointer-events-none">
@@ -106,8 +116,8 @@ const AuthPage = ({ triggerAnimation }: { triggerAnimation: () => void }) => {
           >
             <svg
               className={`relative block w-[${width}] h-44 ${index % 2 === 0
-                  ? `animate-wave-${index}`
-                  : `animate-wave-slower-${index}`
+                ? `animate-wave-${index}`
+                : `animate-wave-slower-${index}`
                 }`}
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 3600 120"
