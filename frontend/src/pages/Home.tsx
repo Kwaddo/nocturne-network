@@ -101,17 +101,18 @@ const HomePage = () => {
     };
   }, [nextPost, prevPost, isNavigating]);
 
+  useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      navigate("/auth", { replace: true });
+    }
+  }, [authLoading, isAuthenticated, navigate]);
+
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-[#00060a]">
         <p className="text-white text-xl">Loading...</p>
       </div>
     );
-  }
-
-  if (!isAuthenticated) {
-    navigate("/auth", { replace: true });
-    return null;
   }
 
   if (postsLoading) {
