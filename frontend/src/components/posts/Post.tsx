@@ -20,12 +20,6 @@ const PostDisplay = (post: Post) => {
   );
   const hasContent = validCategories.length > 0 || activeReactions.length > 0;
 
-  // const updatedPath = post.media.replace(
-  //   /^\.\/internal/,
-  //   "../../backend/internal"
-  // );
-  // console.log(updatedPath);
-
   return (
     <div className="w-full bg-[#00527A] rounded-md p-4 transform hover:scale-105 transition-transform duration-300 h-full flex flex-col justify-between">
       <div className="flex justify-between items-center mb-2">

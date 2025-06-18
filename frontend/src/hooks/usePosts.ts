@@ -2,18 +2,14 @@ import { postsClient } from "@/lib/api/clients";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Post, Comment } from "@/types/entities/posts.entity";
-import {
-  CreatePostRequest,
-  CreateCommentRequest,
-  ReactionRequest,
-} from "@/types/dto/posts.dto";
+import { CreateCommentRequest, ReactionRequest } from "@/types/dto/posts.dto";
 
 interface UsePostsReturn {
   posts: Post[];
   isLoading: boolean;
   error: string | null;
   refreshPosts: () => void;
-  createPost: (postData: CreatePostRequest) => void;
+  createPost: (formData: FormData) => void;
   deletePost: (postId: number) => void;
   addReaction: (reactionData: ReactionRequest) => void;
   getComments: (postId: number) => Promise<Comment[]>;
@@ -83,7 +79,12 @@ export const usePosts = (): UsePostsReturn => {
       const result = await postsClient.getComments.mutation({
         body: { post_id: postId },
       });
-      return result.body as Comment[];
+
+      if (result.status === 200) {
+        return result.body as Comment[];
+      } else {
+        throw new Error(`Failed to fetch comments: ${result.status}`);
+      }
     } catch (error) {
       console.error("Get comments error:", error);
       toast.error("Failed to fetch comments");
@@ -100,8 +101,9 @@ export const usePosts = (): UsePostsReturn => {
     isLoading,
     error: (error?.body as string) || null,
     refreshPosts,
-    createPost: (postData: CreatePostRequest) =>
-      createPostMutation.mutate({ body: postData }),
+    createPost: (formData) => {
+      createPostMutation.mutate({ body: formData });
+    },
     deletePost: (postId: number) =>
       deletePostMutation.mutate({ body: { post_id: postId } }),
     addReaction: (reactionData: ReactionRequest) =>

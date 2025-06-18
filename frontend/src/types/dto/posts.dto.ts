@@ -14,7 +14,7 @@ export interface ReactionRequest {
 export interface CreatePostRequest {
   content: string;
   categories: string[];
-  media?: string;
+  media?: File;
 }
 
 export interface CreateCommentRequest {

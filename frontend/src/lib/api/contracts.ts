@@ -2,7 +2,6 @@ import { initContract } from "@ts-rest/core";
 import { Post, Comment } from "@/types/entities/posts.entity";
 import {
   ReactionRequest,
-  CreatePostRequest,
   CreateCommentRequest,
   GetCommentsRequest,
   DeletePostRequest,
@@ -68,7 +67,8 @@ export const postsContract = c.router({
   createPost: {
     method: "POST",
     path: "/api/post/create",
-    body: c.type<CreatePostRequest>(),
+    body: c.type<FormData>(),
+    contentType: "multipart/form-data",
     responses: {
       200: c.type<Post>(),
     },
