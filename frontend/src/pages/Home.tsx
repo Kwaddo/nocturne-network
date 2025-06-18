@@ -6,8 +6,8 @@ import PostDisplay from "@/components/posts/Post";
 import Stars from "@/components/ui/stars";
 
 const HomePage = () => {
-  const { user, logout, isAuthenticated } = useAuth();
-  const { posts, isLoading, error, refreshPosts } = usePosts();
+  const { user, logout, isAuthenticated, isLoading: authLoading } = useAuth();
+  const { posts, isLoading: postsLoading, error, refreshPosts } = usePosts();
   const navigate = useNavigate();
   const [currentPostIndex, setCurrentPostIndex] = useState(0);
   const [isNavigating, setIsNavigating] = useState(false);
@@ -101,14 +101,24 @@ const HomePage = () => {
     };
   }, [nextPost, prevPost, isNavigating]);
 
-  if (!isAuthenticated && !user) {
+  if (authLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-[#00060a]">
+        <p className="text-white text-xl">Loading...</p>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
     navigate("/auth", { replace: true });
     return null;
   }
 
-  if (isLoading) {
+  if (postsLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-[#00060a]"></div>
+      <div className="flex items-center justify-center min-h-screen bg-[#00060a]">
+        <p className="text-white text-xl">Loading posts...</p>
+      </div>
     );
   }
 
