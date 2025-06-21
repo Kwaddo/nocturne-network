@@ -25,9 +25,8 @@ const AppRoutes = ({
   const { isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
 
-  // Show loading while checking authentication
   if (isLoading) {
-    return <div>Loading...</div>; // You can replace this with a proper loading component
+    return <div>Loading...</div>;
   }
 
   return (
@@ -69,9 +68,8 @@ function App() {
   const triggerAnimation = () => {
     setShowTransition(true);
 
-    // (matches duration in AuthPage)
     setTimeout(() => {
-      setStartNavigation(true); // tells AuthPage it iz ok to navigate
+      setStartNavigation(true);
     }, 1500);
 
     setTimeout(() => {
