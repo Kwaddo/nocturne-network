@@ -1,56 +1,98 @@
-import { FC } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { QueryProvider } from "./providers/QueryProvider";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+} from "react-router-dom";
 import AuthProvider from "./providers/AuthProvider";
 import { useAuth } from "./contexts/AuthContext";
+import { StarsProvider } from "./providers/StarsProvider";
 import HomePage from "./pages/Home";
 import AuthPage from "./pages/Auth";
+import FlyingTransition from "@/components/auth/flyingTransition";
 import { Toaster } from "@/components/ui/sonner";
+import { useState } from "react";
 
-const AppRoutes: FC = () => {
+const AppRoutes = ({
+  triggerAnimation,
+  startNavigation,
+}: {
+  triggerAnimation: () => void;
+  startNavigation: boolean;
+}) => {
   const { isAuthenticated, isLoading } = useAuth();
+  const location = useLocation();
 
+  // Show loading while checking authentication
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-[#1D1D1D]">
-        <div className="text-white text-xl">Loading...</div>
-      </div>
-    );
+    return <div>Loading...</div>; // You can replace this with a proper loading component
   }
 
   return (
-    <Routes>
-      {/* Home page - always accessible */}
-      <Route path="/" element={<HomePage />} />
-
-      {/* Auth page - accessible when not authenticated */}
+    <Routes location={location}>
+      <Route
+        path="/"
+        element={
+          isAuthenticated ? <HomePage /> : <Navigate to="/auth" replace />
+        }
+      />
       <Route
         path="/auth"
-        element={isAuthenticated ? <Navigate to="/" replace /> : <AuthPage />}
+        element={
+          isAuthenticated && startNavigation ? (
+            <Navigate to="/" replace />
+          ) : (
+            <AuthPage triggerAnimation={triggerAnimation} />
+          )
+        }
       />
-
-      {/* Protected routes - only when authenticated */}
       {isAuthenticated && (
         <>
           <Route path="/profile" element={<div>Profile Page</div>} />
           <Route path="/dashboard" element={<div>Dashboard</div>} />
         </>
       )}
-
-      {/* Catch all - redirect to home */}
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route
+        path="*"
+        element={<Navigate to={isAuthenticated ? "/" : "/auth"} replace />}
+      />
     </Routes>
   );
 };
 
 function App() {
+  const [showTransition, setShowTransition] = useState(false);
+  const [startNavigation, setStartNavigation] = useState(false);
+
+  const triggerAnimation = () => {
+    setShowTransition(true);
+
+    // (matches duration in AuthPage)
+    setTimeout(() => {
+      setStartNavigation(true); // tells AuthPage it iz ok to navigate
+    }, 1500);
+
+    setTimeout(() => {
+      setShowTransition(false);
+      setStartNavigation(false);
+    }, 1500);
+  };
+
   return (
     <BrowserRouter>
       <QueryProvider>
-        <AuthProvider>
-          <Toaster richColors />
-          <AppRoutes />
-        </AuthProvider>
+        <StarsProvider>
+          <AuthProvider>
+            <Toaster richColors />
+            {showTransition && <FlyingTransition />}
+            <AppRoutes
+              triggerAnimation={triggerAnimation}
+              startNavigation={startNavigation}
+            />
+          </AuthProvider>
+        </StarsProvider>
       </QueryProvider>
     </BrowserRouter>
   );

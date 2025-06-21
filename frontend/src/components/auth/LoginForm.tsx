@@ -4,14 +4,13 @@ import { LoginRequest } from "@/types/dto/auth.dto";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
-import { AnimatePresence } from "framer-motion";
-import FlyingTransition from "./flyingTransition";
 
-const LoginForm = () => {
+const LoginForm = ({
+  handleLoginSuccess,
+}: {
+  handleLoginSuccess: () => void;
+}) => {
   const { login, isLoading } = useAuth();
-  const navigate = useNavigate();
-  const [isFlying, setIsFlying] = useState(false);
   const [formData, setFormData] = useState<LoginRequest>({
     email: "",
     password: "",
@@ -33,11 +32,9 @@ const LoginForm = () => {
         toast.error(response.message);
         return;
       }
-
-      toast.success("Login Successful!");
-      setIsFlying(true);
+      handleLoginSuccess();
       setTimeout(() => {
-        navigate("/");
+        toast.success("Login Successful!", { style: { background: "#164e63", color: "white" }});
       }, 2500);
     } catch (error) {
       toast.error(error as string);
@@ -46,8 +43,6 @@ const LoginForm = () => {
 
   return (
     <>
-      <AnimatePresence>{isFlying && <FlyingTransition />}</AnimatePresence>
-
       <form
         onSubmit={handleSubmit}
         className="flex flex-col w-full p-6 px-1 rounded-xl z-10 relative"
