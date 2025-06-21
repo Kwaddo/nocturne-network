@@ -13,26 +13,26 @@ const HomePage = () => {
   const [isPopupOpen, setIsPopupOpen] = useState(false);
 
   const nextPost = useCallback(() => {
-    if (isNavigating) return;
+    if (isNavigating || isPopupOpen) return;
     setIsNavigating(true);
     setCurrentPostIndex((prev) => (prev + 1) % posts.length);
     setTimeout(() => {
       setIsNavigating(false);
     }, 300);
-  }, [posts.length, isNavigating]);
+  }, [posts.length, isNavigating, isPopupOpen]);
 
   const prevPost = useCallback(() => {
-    if (isNavigating) return;
+    if (isNavigating || isPopupOpen) return;
     setIsNavigating(true);
     setCurrentPostIndex((prev) => (prev - 1 + posts.length) % posts.length);
     setTimeout(() => {
       setIsNavigating(false);
     }, 300);
-  }, [posts.length, isNavigating]);
+  }, [posts.length, isNavigating, isPopupOpen]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (isNavigating) return;
+      if (isNavigating || isPopupOpen) return;
       if (event.key === "ArrowLeft") {
         prevPost();
       } else if (event.key === "ArrowRight") {
@@ -41,7 +41,7 @@ const HomePage = () => {
     };
 
     const handleWheel = (event: WheelEvent) => {
-      if (isNavigating) return;
+      if (isNavigating || isPopupOpen) return;
       event.preventDefault();
       if (event.deltaY > 0) {
         nextPost();
@@ -57,7 +57,7 @@ const HomePage = () => {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("wheel", handleWheel);
     };
-  }, [nextPost, prevPost, isNavigating]);
+  }, [nextPost, prevPost, isNavigating, isPopupOpen]);
 
   const handleCreatePost = (formData: FormData) => {
     createPost(formData);
@@ -88,8 +88,12 @@ const HomePage = () => {
           <div className="relative flex items-center justify-center">
             <button
               onClick={prevPost}
-              className="absolute left-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors"
-              disabled={posts.length === 0}
+              className={`absolute left-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${
+                posts.length === 0 || isPopupOpen
+                  ? "opacity-50 cursor-not-allowed"
+                  : ""
+              }`}
+              disabled={posts.length === 0 || isPopupOpen}
             >
               ←
             </button>
@@ -106,8 +110,12 @@ const HomePage = () => {
 
             <button
               onClick={nextPost}
-              className="absolute right-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors"
-              disabled={posts.length === 0}
+              className={`absolute right-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${
+                posts.length === 0 || isPopupOpen
+                  ? "opacity-50 cursor-not-allowed"
+                  : ""
+              }`}
+              disabled={posts.length === 0 || isPopupOpen}
             >
               →
             </button>
@@ -123,12 +131,17 @@ const HomePage = () => {
                 {posts.map((_, index) => (
                   <button
                     key={index}
-                    onClick={() => setCurrentPostIndex(index)}
+                    onClick={() => !isPopupOpen && setCurrentPostIndex(index)}
                     className={`w-2 h-2 rounded-full transition-colors ${
                       index === currentPostIndex
                         ? "bg-[#00527A]"
                         : "bg-gray-400"
+                    } ${
+                      isPopupOpen
+                        ? "cursor-not-allowed opacity-50"
+                        : "cursor-pointer"
                     }`}
+                    disabled={isPopupOpen}
                   />
                 ))}
               </div>
@@ -138,12 +151,11 @@ const HomePage = () => {
       </div>
 
       <CreatePostButton onClick={() => setIsPopupOpen(true)} />
-      {isPopupOpen && (
-        <CreatePostPopup
-          onSubmit={handleCreatePost}
-          onClose={() => setIsPopupOpen(false)}
-        />
-      )}
+      <CreatePostPopup
+        isOpen={isPopupOpen}
+        onSubmit={handleCreatePost}
+        onClose={() => setIsPopupOpen(false)}
+      />
       <Footer />
     </div>
   );

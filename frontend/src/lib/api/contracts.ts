@@ -4,7 +4,6 @@ import {
   ReactionRequest,
   CreateCommentRequest,
   GetCommentsRequest,
-  DeletePostRequest,
   GetPostsRequest,
 } from "@/types/dto/posts.dto";
 import {
@@ -76,7 +75,8 @@ export const postsContract = c.router({
   deletePost: {
     method: "DELETE",
     path: "/api/post/delete",
-    body: c.type<DeletePostRequest>(),
+    query: c.type<{ post_id: number }>(),
+    body: c.type<void>(),
     responses: {
       200: c.type<void>(),
     },

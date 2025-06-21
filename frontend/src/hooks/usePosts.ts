@@ -105,7 +105,10 @@ export const usePosts = (): UsePostsReturn => {
       createPostMutation.mutate({ body: formData });
     },
     deletePost: (postId: number) =>
-      deletePostMutation.mutate({ body: { post_id: postId } }),
+      deletePostMutation.mutate({
+        query: { post_id: postId },
+        body: undefined,
+      }),
     addReaction: (reactionData: ReactionRequest) =>
       addReactionMutation.mutate({ body: reactionData }),
     getComments,
