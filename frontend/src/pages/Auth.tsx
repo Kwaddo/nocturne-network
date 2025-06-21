@@ -8,12 +8,15 @@ import AuthFooter from "@/components/auth/authFooter";
 import { motion, AnimatePresence } from "framer-motion";
 import Stars from "@/components/ui/stars";
 import { useNavigate } from "react-router-dom";
+import { useStars } from "@/contexts/StarsContext";
 
-const AuthPage = ({ triggerAnimation, startNavigation }: { triggerAnimation: () => void, startNavigation: boolean }) => {
+const AuthPage = ({ triggerAnimation }: { triggerAnimation: () => void }) => {
   const [isLogin, setIsLogin] = useState(true);
   const [nSwing, setNSwing] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
   const [fadeOut, setFadeOut] = useState(false);
+  const [hideWaves, setHideWaves] = useState(false);
+  const [startTransition, setStartTransition] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -22,18 +25,20 @@ const AuthPage = ({ triggerAnimation, startNavigation }: { triggerAnimation: () 
   }, []);
 
   useEffect(() => {
-    setTimeout(() => {
-      if (fadeOut) {
+    if (fadeOut) {
+      setTimeout(() => {
+        setHideWaves(true);
+        setStartTransition(true);
+        triggerAnimation();
+      }, 500); 
+      setTimeout(() => {
         navigate("/");
-      }
-    }, 5000);
-  }, [fadeOut, startNavigation, navigate]);
+      }, 1500);
+    }
+  }, [fadeOut, triggerAnimation, navigate]);
 
   const handleLoginSuccess = () => {
-    setFadeOut(true); // Step 1: fade out content
-    setTimeout(() => {
-      triggerAnimation(); // Step 2: trigger animation after fade
-    }, 1000); // Match the fadeOut animation duration
+    setFadeOut(true);
   };
 
   const handleToggle = () => {
@@ -42,28 +47,24 @@ const AuthPage = ({ triggerAnimation, startNavigation }: { triggerAnimation: () 
     setTimeout(() => {
       setIsLogin((prev) => !prev);
       setIsAnimating(false);
-    });
+    }, 300);
   };
+  const { stars600 } = useStars();
 
   return (
     <div className="min-h-screen flex flex-col relative overflow-hidden bg-gradient-to-b from-[#00060a] via-[#001523] to-[#002535] text-center">
-      <Stars />
+      <Stars stars={stars600} topValue={600}/>
 
-      {/* Main Content */}
       <motion.div
         className="flex-1 flex items-center justify-center p-4 z-10 relative"
         animate={{ opacity: fadeOut ? 0 : 1 }}
-        transition={{ duration: 1 }}
+        transition={{ duration: .500 }}
       >
-        <div
-          className="relative w-full max-w-md h-max"
-          style={{ perspective: "1500px" }}
-        >
+        <div className="relative w-full max-w-md h-max" style={{ perspective: "1500px" }}>
           <AnimatePresence mode="wait">
             {isLogin ? (
               <motion.div
                 key="login"
-                id="login"
                 className="rounded-2xl bg-white/5 backdrop-blur-md p-10 overflow-hidden"
                 style={{
                   transformStyle: "preserve-3d",
@@ -82,7 +83,6 @@ const AuthPage = ({ triggerAnimation, startNavigation }: { triggerAnimation: () 
             ) : (
               <motion.div
                 key="register"
-                id="register"
                 className="rounded-2xl bg-white/5 backdrop-blur-md p-10 overflow-hidden"
                 style={{
                   transformStyle: "preserve-3d",
@@ -102,70 +102,82 @@ const AuthPage = ({ triggerAnimation, startNavigation }: { triggerAnimation: () 
           </AnimatePresence>
         </div>
       </motion.div>
-
+      
       {/* Fog */}
-      <div className="absolute bottom-0 w-full h-28 z-0 pointer-events-none">
-        <div className="w-full h-full bg-gradient-to-t from-[#001a2e] via-[#003048] to-transparent opacity-80 blur-sm" />
-      </div>
-
-      {/* Waves */}
-      {waves.map(
-        (
-          { opacity, offset, width, colors, smallWave, speed, amplitude },
-          index
-        ) => (
-          <div
-            key={index}
-            className="absolute bottom-0 left-0 w-full overflow-hidden leading-none pointer-events-none"
-            style={{ bottom: `${offset}px`, opacity }}
+      <AnimatePresence>
+        {!hideWaves && (
+          <motion.div
+            className="absolute bottom-0 w-full h-28 z-0 pointer-events-none"
+            initial={{ opacity: 1, y: 0 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{
+              opacity: 0,
+              y: 100,
+              transition: { duration: 0.6, ease: "easeInOut" },
+            }}
           >
-            <svg
-              className={`relative block w-[${width}] h-44 ${index % 2 === 0
-                ? `animate-wave-${index}`
-                : `animate-wave-slower-${index}`
-                }`}
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 3600 120"
-              preserveAspectRatio="none"
-            >
-              <defs>
-                <linearGradient
-                  id={`waveGradient${index}`}
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="1"
+            <div className="w-full h-full bg-gradient-to-t from-[#001a2e] via-[#003048] to-transparent opacity-80 blur-sm" />
+          </motion.div>
+        )}
+      </AnimatePresence>
+      
+      {/* Waves */}
+      <AnimatePresence>
+        {!hideWaves &&
+          waves.map(
+            ({ opacity, offset, width, colors, smallWave, speed, amplitude }, index) => (
+              <motion.div
+                key={index}
+                className="absolute left-0 w-full overflow-hidden leading-none pointer-events-none"
+                initial={{ opacity, bottom: offset }}
+                animate={{ opacity, bottom: offset }}
+                exit={{
+                  opacity: 0,
+                  bottom: offset - 300,
+                  transition: {
+                    duration: 0.3, ease: "easeOut", delay: startTransition ? 0 : 0.1
+                  },
+                }}
+              >
+
+                <svg
+                  className={`relative block w-[${width}] h-44 ${index % 2 === 0 ? `animate-wave-${index}` : `animate-wave-slower-${index}`
+                    }`}
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 3600 120"
+                  preserveAspectRatio="none"
                 >
-                  <stop offset="0%" stopColor={colors[0]} stopOpacity="0.6" />
-                  <stop offset="100%" stopColor={colors[1]} stopOpacity="0.3" />
-                </linearGradient>
-              </defs>
-              <path
-                d={getWavePath(index, smallWave, amplitude || 16)}
-                fill={`url(#waveGradient${index})`}
-              />
-            </svg>
-            <style>{`
-              @keyframes wave-${index} {
-                0% { transform: translateX(0); }
-                100% { transform: translateX(-30%); }
-              }
-              @keyframes wave-slower-${index} {
-                0% { transform: translateX(0); }
-                100% { transform: translateX(-30%); }
-              }
-              .animate-wave-${index} {
-                animation: wave-${index} ${speed}s linear infinite alternate;
-              }
-              .animate-wave-slower-${index} {
-                animation: wave-slower-${index} ${
-              speed * 1.6
-            }s linear infinite alternate;
-              }
-            `}</style>
-          </div>
-        )
-      )}
+                  <defs>
+                    <linearGradient id={`waveGradient${index}`} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={colors[0]} stopOpacity="0.6" />
+                      <stop offset="100%" stopColor={colors[1]} stopOpacity="0.3" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d={getWavePath(index, smallWave, amplitude || 16)}
+                    fill={`url(#waveGradient${index})`}
+                  />
+                </svg>
+                <style>{`
+                  @keyframes wave-${index} {
+                    0% { transform: translateX(0); }
+                    100% { transform: translateX(-30%); }
+                  }
+                  @keyframes wave-slower-${index} {
+                    0% { transform: translateX(0); }
+                    100% { transform: translateX(-30%); }
+                  }
+                  .animate-wave-${index} {
+                    animation: wave-${index} ${speed}s linear infinite alternate;
+                  }
+                  .animate-wave-slower-${index} {
+                    animation: wave-slower-${index} ${speed * 1.6}s linear infinite alternate;
+                  }
+                `}</style>
+              </motion.div>
+            )
+          )}
+      </AnimatePresence>
     </div>
   );
 };

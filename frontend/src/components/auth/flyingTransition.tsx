@@ -1,143 +1,107 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import Stars from "@/components/ui/stars";
-import { waves } from "@/lib/constants";
-import { getWavePath } from "@/lib/utils";
+import { useStars } from "@/contexts/StarsContext";
 
-const FlyingTransition = () => {
-  const [showStars, setShowStars] = useState([{ topValue: 0 }]);
-  const [bgColor, setBgColor] = useState("linear-gradient(to bottom, #00060a, #001523, #002535)");
-  const [hideWaves, setHideWaves] = useState(false);
+const FlyingTransition = ({
+  triggerWaveExit,
+  triggerFogExit,
+}: {
+  triggerWaveExit?: () => void;
+  triggerFogExit?: () => void;
+}) => {
+  const [, setShowStars] = useState<number[]>([]);
+  const [bgColor, setBgColor] = useState(
+    "linear-gradient(to bottom, #00060a, #001523, #002535)"
+  );
+  const [showClouds, setShowClouds] = useState(false);
+  const [starStretch, setStarStretch] = useState(1);
 
-  // Animate stars and background
   useEffect(() => {
     let frame = 0;
     let raf: number;
-    function animate() {
+
+    const animate = () => {
       frame++;
-      // Animate stars filling the screen, then match Home page
-      if (frame < 10) {
-        setShowStars([{ topValue: window.innerHeight * 0.5 }]);
-      } else if (frame < 16) {
-        setShowStars([
-          { topValue: window.innerHeight * 0.5 },
-          { topValue: window.innerHeight * 0.9 },
-        ]);
-      } else {
-        // Match Home page: two layers at 600 and 1100
-        setShowStars([{ topValue: 600 }, { topValue: 1100 }]);
+
+      if (frame === 0) setShowStars([window.innerHeight * 0.5]);
+      if (frame === 4) setStarStretch(35);
+      if (frame === 8) setShowStars((prev) => [...prev, window.innerHeight * 0.9]);
+      if (frame === 14) setShowStars([600, 1100]);
+
+      if (frame === 10) {
+        triggerWaveExit?.();
+        triggerFogExit?.();
       }
-      // Animate background to Home color
-      if (frame > 18) setBgColor("#00060a");
-      // Hide waves after animation
-      if (frame > 12) setHideWaves(true);
-      if (frame < 22) raf = requestAnimationFrame(animate);
-    }
+
+      if (frame === 25) setShowClouds(true);     // Show clouds later
+      if (frame === 50) setStarStretch(1);
+      if (frame === 60) setShowClouds(false);    // Hide clouds well after
+
+      if (frame === 30) {
+        setBgColor("#00060a");
+      }
+
+      if (frame < 100) raf = requestAnimationFrame(animate);
+    };
+
     animate();
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [triggerWaveExit, triggerFogExit]);
 
-  // Animate waves: only y-axis, no opacity
-  const waveVariants = {
-    initial: (offset: number) => ({
-      bottom: offset,
-      y: 0,
-    }),
-    animate: (offset: number) => ({
-      bottom: offset - 200,
-      y: 200,
-      transition: { duration: 0.6, ease: "easeIn" },
-    }),
-    exit: (offset: number) => ({
-      bottom: offset - 200,
-      y: 200,
-      transition: { duration: 0.2, ease: "easeIn" },
-    }),
-  };
-
+  const { stars600, stars1100 } = useStars();
   return (
     <motion.div
       className="fixed inset-0 z-[9999] pointer-events-none flex flex-col"
       style={{
         background: bgColor,
-        transition: "background 1.2s cubic-bezier(.4,0,.2,1)",
+        transition: "background 1.2s ease-in-out",
       }}
-      initial={{ opacity: 1 }}
-      animate={{ opacity: 1 }}
     >
-      {/* Stars: smoothly fade in, then match Home page */}
-      {showStars.map((star, i) => (
-        <motion.div
-          key={i}
-          initial={{ opacity: 0, y: -40 }}
-          animate={{ opacity: 0.7, y: 0 }}
-          transition={{ duration: 0.9 + i * 0.12, delay: i * 0.09, ease: "easeOut" }}
-        >
-          <Stars topValue={star.topValue} />
-        </motion.div>
-      ))}
+      {/* Stars rising in layers */}
 
-      {/* Animated Waves: only y-axis, no opacity */}
+      <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 0.7, y: 0 }} transition={{ duration: 1, ease: "easeOut" }}>
+        <Stars stars={stars600} topValue={600} stretch={starStretch} />
+      </motion.div>
+      <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 0.7, y: 0 }} transition={{ duration: 1.2, delay: 0.1, ease: "easeOut" }}>
+        <Stars stars={stars1100} topValue={1100} stretch={starStretch} />
+      </motion.div>
+
+      {/* Misty white clouds flythrough effect */}
       <AnimatePresence>
-        {!hideWaves && waves.map(
-          (
-            { opacity, offset, width, colors, smallWave, speed, amplitude },
-            index
-          ) => (
-            <motion.div
-              key={index}
-              className="absolute left-0 w-full overflow-hidden leading-none pointer-events-none"
-              style={{ opacity }}
-              custom={offset}
-              variants={waveVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-            >
-              <svg
-                className={`relative block w-[${width}] h-44 ${index % 2 === 0
-                  ? `animate-wave-${index}`
-                  : `animate-wave-slower-${index}`
-                  }`}
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 3600 120"
-                preserveAspectRatio="none"
-              >
-                <defs>
-                  <linearGradient
-                    id={`waveGradientTrans${index}`}
-                    x1="0"
-                    y1="0"
-                    x2="0"
-                    y2="1"
-                  >
-                    <stop offset="0%" stopColor={colors[0]} stopOpacity="0.6" />
-                    <stop offset="100%" stopColor={colors[1]} stopOpacity="0.3" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d={getWavePath(index, smallWave, amplitude || 16)}
-                  fill={`url(#waveGradientTrans${index})`}
-                />
-              </svg>
-              <style>{`
-                @keyframes wave-${index} {
-                  0% { transform: translateX(0); }
-                  100% { transform: translateX(-30%); }
-                }
-                @keyframes wave-slower-${index} {
-                  0% { transform: translateX(0); }
-                  100% { transform: translateX(-30%); }
-                }
-                .animate-wave-${index} {
-                  animation: wave-${index} ${speed}s linear infinite alternate;
-                }
-                .animate-wave-slower-${index} {
-                  animation: wave-slower-${index} ${speed * 1.6}s linear infinite alternate;
-                }
-              `}</style>
-            </motion.div>
-          )
+        {showClouds && (
+          <>
+            {[...Array(3)].map((_, i) => (
+              <motion.div
+                key={`cloud-${i}`}
+                initial={{ y: "-50vh", scale: 1, opacity: 0 }}
+                animate={{
+                  y: "100vh",
+                  scale: [1, 1.5, 1.5, 1],            // Reduced scale for denser clouds
+                  opacity: [0, 0.4, 0.4, 0]           // Increased opacity for more visibility
+                }}
+                transition={{
+                  duration: 3,                         // Increased duration
+                  ease: "linear",
+                  delay: i * 0.8,                     // Reduced delay between clouds
+                  opacity: {
+                    times: [0, 0.2, 0.8, 1],
+                    ease: "easeInOut"
+                  },
+                  scale: {
+                    times: [0, 0.2, 0.8, 1],
+                    ease: "easeInOut"
+                  }
+                }}
+                className="absolute bg-gray-700 w-screen h-[100vh] z-30 pointer-events-none"
+                style={{
+                  top: 0,
+                  filter: "blur(80px)",               // Reduced blur for sharper clouds
+                  opacity: 0.7,                       // Base opacity
+                }}
+              />
+            ))}
+          </>
         )}
       </AnimatePresence>
     </motion.div>

@@ -33,7 +33,9 @@ const LoginForm = ({
         return;
       }
       handleLoginSuccess();
-      toast.success("Login Successful!");
+      setTimeout(() => {
+        toast.success("Login Successful!", { style: { background: "#164e63", color: "white" }});
+      }, 2500);
     } catch (error) {
       toast.error(error as string);
     }

@@ -8,6 +8,7 @@ import {
 } from "react-router-dom";
 import AuthProvider from "./providers/AuthProvider";
 import { useAuth } from "./contexts/AuthContext";
+import { StarsProvider } from "./providers/StarsProvider";
 import HomePage from "./pages/Home";
 import AuthPage from "./pages/Auth";
 import FlyingTransition from "@/components/auth/flyingTransition";
@@ -30,19 +31,11 @@ const AppRoutes = ({
       <Route
         path="/auth"
         element={
-          isAuthenticated ? (
-            startNavigation ? (
-              <Navigate to="/" replace />
-            ) : (
-              <AuthPage
-                triggerAnimation={triggerAnimation}
-                startNavigation={startNavigation}
-              />
-            )
+          isAuthenticated && startNavigation ? (
+            <Navigate to="/" replace />
           ) : (
             <AuthPage
               triggerAnimation={triggerAnimation}
-              startNavigation={startNavigation}
             />
           )
         }
@@ -68,25 +61,27 @@ function App() {
     // (matches duration in AuthPage)
     setTimeout(() => {
       setStartNavigation(true); // tells AuthPage it iz ok to navigate
-    }, 5000); // adjust to match fade out duration
+    }, 1500);
 
     setTimeout(() => {
       setShowTransition(false);
       setStartNavigation(false);
-    }, 5000);
+    }, 1500);
   };
 
   return (
     <BrowserRouter>
       <QueryProvider>
-        <AuthProvider>
-          <Toaster richColors />
-          {showTransition && <FlyingTransition />}
-          <AppRoutes
-            triggerAnimation={triggerAnimation}
-            startNavigation={startNavigation}
-          />
-        </AuthProvider>
+        <StarsProvider>
+          <AuthProvider>
+            <Toaster richColors />
+            {showTransition && <FlyingTransition />}
+            <AppRoutes
+              triggerAnimation={triggerAnimation}
+              startNavigation={startNavigation}
+            />
+          </AuthProvider>
+        </StarsProvider>
       </QueryProvider>
     </BrowserRouter>
   );
