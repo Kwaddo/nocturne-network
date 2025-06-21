@@ -7,7 +7,7 @@ export interface GetPostsRequest {
 
 export interface ReactionRequest {
   id: number;
-  type: string;
+  type: "post" | "comment";
   reaction: string;
 }
 
@@ -27,6 +27,6 @@ export interface GetCommentsRequest {
   post_id: number;
 }
 
-export interface DeletePostRequest {
+export interface DeletePostQuery {
   post_id: number;
 }

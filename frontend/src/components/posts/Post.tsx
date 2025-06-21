@@ -6,8 +6,10 @@ import { useState } from "react";
 
 const PostDisplay = (post: Post) => {
   const { user } = useAuth();
-  const { deletePost, isDeletingPost } = usePosts();
+  const { deletePost, isDeletingPost, addReaction, isAddingReaction } =
+    usePosts();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [showReactions, setShowReactions] = useState(false);
 
   const reactionEmojis: Record<string, string> = {
     LIKE: "👍",
@@ -65,6 +67,17 @@ const PostDisplay = (post: Post) => {
       deletePost(post.id);
       setShowDeleteConfirm(false);
     }
+  };
+
+  const handleReaction = (reactionType: string) => {
+    if (!user || !post.id) return;
+
+    addReaction({
+      id: post.id,
+      type: "post",
+      reaction: reactionType,
+    });
+    setShowReactions(false);
   };
 
   const canDeletePost =
@@ -150,10 +163,39 @@ const PostDisplay = (post: Post) => {
           </div>
         )}
 
-        <div className="gap-2 flex">
-          <button className="text-[#BFBFBF] hover:text-white">Like</button>
-          <button className="text-[#BFBFBF] hover:text-white">Comment</button>
-          <button className="text-[#BFBFBF] hover:text-white">Share</button>
+        <div className="flex relative">
+          <div className="relative">
+            <button
+              className="text-[#BFBFBF] hover:text-white py-1 rounded transition-colors duration-200 min-w-[60px]"
+              onClick={() => setShowReactions(!showReactions)}
+              disabled={isAddingReaction || !user}
+            >
+              {isAddingReaction ? "..." : "Like"}
+            </button>
+
+            {showReactions && user && (
+              <div className="absolute bottom-full mb-2 left-0 bg-[#2F2F2F] rounded-lg p-2 shadow-lg flex space-x-2 z-10 border border-gray-600">
+                {Object.entries(reactionEmojis).map(([type, emoji]) => (
+                  <button
+                    key={type}
+                    onClick={() => handleReaction(type)}
+                    className="text-xl hover:scale-125 transition-transform duration-200 p-1 rounded hover:bg-gray-600"
+                    disabled={isAddingReaction}
+                    title={type}
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <button className="text-[#BFBFBF] hover:text-white py-1 rounded transition-colors duration-200 min-w-[60px]">
+            Comment
+          </button>
+          <button className="text-[#BFBFBF] hover:text-white px-3 py-1 rounded transition-colors duration-200 min-w-[60px]">
+            Share
+          </button>
         </div>
       </div>
     </div>
