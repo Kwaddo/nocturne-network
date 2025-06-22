@@ -1,26 +1,20 @@
-package dbfuncs
+package AUTH
 
 import (
-	"database/sql"
 	"fmt"
 	"log"
 	"net/http"
+	"socialnetwork/internal/database"
 	"socialnetwork/internal/models"
 	"strings"
 	"time"
 )
 
-var DB *sql.DB
-
-func SetDB(db *sql.DB) {
-	DB = db
-}
-
 func GetUserInfo(loginInput string) (string, *models.User, error) {
 	var user models.User
 	var password string
 
-	err := DB.QueryRow(`
+	err := database.DB.QueryRow(`
         SELECT 
             id, email, password, first_name, last_name, 
             date_of_birth, avatar, username, nickname, about_me, 
@@ -52,7 +46,7 @@ func GetUserInfo(loginInput string) (string, *models.User, error) {
 }
 
 func SaveUserInRegister(user models.User) error {
-	_, err := DB.Exec(
+	_, err := database.DB.Exec(
 		`INSERT INTO users (email, password, first_name, last_name, date_of_birth, avatar, username, nickname, about_me, gender, type, created_at) 
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		user.Email, user.Password, user.FirstName, user.LastName, user.DateOfBirth, user.Avatar, user.Username, user.Nickname, user.AboutMe, user.Gender, user.Type, user.CreatedAt,
@@ -81,7 +75,7 @@ func GetUserFromSession(r *http.Request) (int, string, error) {
 	var username string
 	var userID int
 
-	err = DB.QueryRow(`SELECT id, username FROM users WHERE session = ?`, cookie.Value).Scan(&userID, &username)
+	err = database.DB.QueryRow(`SELECT id, username FROM users WHERE session = ?`, cookie.Value).Scan(&userID, &username)
 	if err != nil {
 		return 0, "", err
 	}
@@ -91,7 +85,7 @@ func GetUserFromSession(r *http.Request) (int, string, error) {
 
 func StoreSessionToken(username string, token string) error {
 	// Prepare the SQL query to update the user's session token in the users table
-	stmt, err := DB.Prepare("UPDATE users SET session = ?, session_time = ? WHERE username = ?")
+	stmt, err := database.DB.Prepare("UPDATE users SET session = ?, session_time = ? WHERE username = ?")
 	if err != nil {
 		return err
 	}
@@ -104,7 +98,7 @@ func StoreSessionToken(username string, token string) error {
 
 func DeleteSessionToken(username string) error {
 	// Prepare the SQL query to update the user's session token in the users table
-	stmt, err := DB.Prepare("UPDATE users SET session = NULL, session_time = NULL WHERE username = ?")
+	stmt, err := database.DB.Prepare("UPDATE users SET session = NULL, session_time = NULL WHERE username = ?")
 	if err != nil {
 		return err
 	}
@@ -115,7 +109,7 @@ func DeleteSessionToken(username string) error {
 
 func CleanupExpiredSessions() {
 	for {
-		_, err := DB.Exec(
+		_, err := database.DB.Exec(
 			`UPDATE users SET session = NULL, session_time = NULL 
 				WHERE session_time < ?`,
 			time.Now(),

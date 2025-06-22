@@ -1,0 +1,58 @@
+package USER
+
+import (
+	"database/sql"
+	"socialnetwork/internal/database"
+	"socialnetwork/internal/models"
+	"time"
+)
+
+func FetchAllUsersWithLastMessage(currentUserID int) ([]models.UserWithLastMessage, error) {
+	query := `
+        SELECT u.id, u.username,
+            (
+                SELECT MAX(m.created_at)
+                FROM messages m
+                WHERE
+                    (m.from_user_id = u.id AND m.to_user_id = ?)
+                    OR (m.from_user_id = ? AND m.to_user_id = u.id)
+            ) as last_message_time
+        FROM users u
+        WHERE u.id != ?
+    `
+	rows, err := database.DB.Query(query, currentUserID, currentUserID, currentUserID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var users []models.UserWithLastMessage
+	for rows.Next() {
+		var u models.UserWithLastMessage
+		var lastMsgStr sql.NullString
+		if err := rows.Scan(&u.UserID, &u.Username, &lastMsgStr); err != nil {
+			return nil, err
+		}
+
+		if lastMsgStr.Valid {
+			var t time.Time
+			var err error
+			layouts := []string{
+				"2006-01-02 15:04:05.999999-07:00",
+				"2006-01-02 15:04:05.999999999-07:00",
+				"2006-01-02 15:04:05.000000000",
+				"2006-01-02 15:04:05",
+				time.RFC3339,
+			}
+			for _, layout := range layouts {
+				t, err = time.Parse(layout, lastMsgStr.String)
+				if err == nil {
+					u.LastMessageTime = &t
+					break
+				}
+			}
+		}
+		users = append(users, u)
+	}
+	return users, nil
+}
