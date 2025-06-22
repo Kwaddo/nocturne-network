@@ -6,12 +6,7 @@ interface CreatePostButtonProps {
 
 const CreatePostButton: FC<CreatePostButtonProps> = ({ onClick }) => {
   return (
-    <div
-      className="fixed bottom-18 left-1/2 z-50"
-      style={{
-        transform: `translateX(-50%) translateY(-5%)`,
-      }}
-    >
+    <div className="fixed bottom-18 left-1/2 z-50 -translate-x-10 translate-y-0.5">
       <button
         onClick={onClick}
         className="bg-[#00527A] text-white w-16 h-16 rounded-3xl flex items-center justify-center shadow-lg hover:bg-blue-700 hover:scale-105 transition-all duration-300 group relative overflow-hidden"
