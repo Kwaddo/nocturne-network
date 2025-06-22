@@ -61,7 +61,11 @@ func DeletePost(postID, userID int) error {
 		return err
 	}
 
+	
 	if mediaPath != "" {
+		mediaPath = "./internal/database" + mediaPath
+		fmt.Println(mediaPath)
+
 		err = os.Remove(mediaPath)
 		if err != nil && !os.IsNotExist(err) {
 			return fmt.Errorf("failed to delete image: %v", err)
