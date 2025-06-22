@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"socialnetwork/internal/database/db_funcs/AUTH"
-	"socialnetwork/internal/database/db_funcs/MESSAGE"
-	"socialnetwork/internal/database/db_funcs/USER"
+	"socialnetwork/internal/database/dbFunctions/AUTH"
+	"socialnetwork/internal/database/dbFunctions/MESSAGE"
+	"socialnetwork/internal/database/dbFunctions/USER"
 	"socialnetwork/internal/models"
 	"socialnetwork/internal/utils"
 	"sort"
@@ -95,10 +95,13 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 			if msg.From == msg.To {
 				continue
 			}
+
 			usersMutex.RLock()
+
 			if recipientConn, ok := users[msg.To]; ok {
 				recipientConn.WriteJSON(msg)
 			}
+
 			usersMutex.RUnlock()
 		}
 	}

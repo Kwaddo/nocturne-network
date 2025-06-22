@@ -3,7 +3,7 @@ package main
 import (
 	"log"
 	"socialnetwork/internal/database"
-	"socialnetwork/internal/database/db_funcs/AUTH"
+	"socialnetwork/internal/database/dbFunctions/AUTH"
 	serve "socialnetwork/internal/server"
 )
 

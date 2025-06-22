@@ -47,9 +47,9 @@ func GetUserInfo(loginInput string) (string, *models.User, error) {
 
 func SaveUserInRegister(user models.User) error {
 	_, err := database.DB.Exec(
-		`INSERT INTO users (email, password, first_name, last_name, date_of_birth, avatar, username, nickname, about_me, gender, type, created_at) 
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		user.Email, user.Password, user.FirstName, user.LastName, user.DateOfBirth, user.Avatar, user.Username, user.Nickname, user.AboutMe, user.Gender, user.Type, user.CreatedAt,
+		`INSERT INTO users (email, password, first_name, last_name, date_of_birth, avatar, username, nickname, about_me, gender, created_at) 
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		user.Email, user.Password, user.FirstName, user.LastName, user.DateOfBirth, user.Avatar, user.Username, user.Nickname, user.AboutMe, user.Gender, user.CreatedAt,
 	)
 
 	if err != nil {

@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
-	"socialnetwork/internal/database/db_funcs/AUTH"
+	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/models"
 	utils "socialnetwork/internal/utils"
 	"strings"
