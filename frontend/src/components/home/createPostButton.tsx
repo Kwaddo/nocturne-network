@@ -13,7 +13,7 @@ const CreatePostButton: FC<CreatePostButtonProps> = ({ onClick }) => {
       >
         <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-cyan-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-        <span className="text-3xl font-bold relative z-10 group-hover:rotate-90 transition-transform duration-400">
+        <span className="text-3xl font-bold relative z-10 group-hover:rotate-180 transition-transform duration-400 flex items-center justify-center leading-none">
           +
         </span>
 
