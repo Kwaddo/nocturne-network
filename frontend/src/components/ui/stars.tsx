@@ -10,7 +10,6 @@ type StarsProps = {
 };
 
 const Stars = ({ stars, topValue = 280, stretch = 1 }: StarsProps) => {
-  // Only generate stars if not provided
   const generatedStars = useMemo(
     () =>
       Array.from({ length: NUM_STARS }).map(() => ({
@@ -35,9 +34,8 @@ const Stars = ({ stars, topValue = 280, stretch = 1 }: StarsProps) => {
       }}
     >
       {starsToRender.map((star, i) => {
-        // Calculate vertical adjustment to compensate for stretch
         const verticalAdjust = (star.size * (stretch - 1)) / 2;
-        
+
         return (
           <span
             key={i}

@@ -5,10 +5,10 @@ import { flattenZodErrors } from "@/lib/utils";
 import Button from "@/components/ui/button";
 import { toast } from "sonner";
 import { registerSchema } from "@/lib/schemas";
-import RegisterProgressBar from "./RegisterProgressBar";
-import Step1Inputs from "./Step1Inputs";
-import Step3Inputs from "./Step3Inputs";
-import Step2Inputs from "./Step2Inputs";
+import RegisterProgressBar from "./register/RegisterProgressBar";
+import Step1Inputs from "./register/Step1Inputs";
+import Step3Inputs from "./register/Step3Inputs";
+import Step2Inputs from "./register/Step2Inputs";
 import { FaUser, FaLock, FaIdBadge } from "react-icons/fa";
 
 const steps = [<FaUser />, <FaLock />, <FaIdBadge />];

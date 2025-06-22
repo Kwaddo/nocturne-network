@@ -2,11 +2,10 @@ import { initContract } from "@ts-rest/core";
 import { Post, Comment } from "@/types/entities/posts.entity";
 import {
   ReactionRequest,
-  CreatePostRequest,
   CreateCommentRequest,
   GetCommentsRequest,
-  DeletePostRequest,
   GetPostsRequest,
+  DeletePostQuery,
 } from "@/types/dto/posts.dto";
 import {
   LoginRequest,
@@ -68,7 +67,8 @@ export const postsContract = c.router({
   createPost: {
     method: "POST",
     path: "/api/post/create",
-    body: c.type<CreatePostRequest>(),
+    body: c.type<FormData>(),
+    contentType: "multipart/form-data",
     responses: {
       200: c.type<Post>(),
     },
@@ -76,7 +76,8 @@ export const postsContract = c.router({
   deletePost: {
     method: "DELETE",
     path: "/api/post/delete",
-    body: c.type<DeletePostRequest>(),
+    query: c.type<DeletePostQuery>(),
+    body: c.type<void>(),
     responses: {
       200: c.type<void>(),
     },

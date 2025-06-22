@@ -7,14 +7,14 @@ export interface GetPostsRequest {
 
 export interface ReactionRequest {
   id: number;
-  type: string;
+  type: "post" | "comment";
   reaction: string;
 }
 
 export interface CreatePostRequest {
   content: string;
   categories: string[];
-  media?: string;
+  media?: File;
 }
 
 export interface CreateCommentRequest {
@@ -27,6 +27,6 @@ export interface GetCommentsRequest {
   post_id: number;
 }
 
-export interface DeletePostRequest {
+export interface DeletePostQuery {
   post_id: number;
 }

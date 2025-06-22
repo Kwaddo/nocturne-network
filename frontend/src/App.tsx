@@ -22,21 +22,28 @@ const AppRoutes = ({
   triggerAnimation: () => void;
   startNavigation: boolean;
 }) => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
+
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
 
   return (
     <Routes location={location}>
-      <Route path="/" element={<HomePage />} />
+      <Route
+        path="/"
+        element={
+          isAuthenticated ? <HomePage /> : <Navigate to="/auth" replace />
+        }
+      />
       <Route
         path="/auth"
         element={
           isAuthenticated && startNavigation ? (
             <Navigate to="/" replace />
           ) : (
-            <AuthPage
-              triggerAnimation={triggerAnimation}
-            />
+            <AuthPage triggerAnimation={triggerAnimation} />
           )
         }
       />
@@ -46,7 +53,10 @@ const AppRoutes = ({
           <Route path="/dashboard" element={<div>Dashboard</div>} />
         </>
       )}
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route
+        path="*"
+        element={<Navigate to={isAuthenticated ? "/" : "/auth"} replace />}
+      />
     </Routes>
   );
 };
@@ -58,9 +68,8 @@ function App() {
   const triggerAnimation = () => {
     setShowTransition(true);
 
-    // (matches duration in AuthPage)
     setTimeout(() => {
-      setStartNavigation(true); // tells AuthPage it iz ok to navigate
+      setStartNavigation(true);
     }, 1500);
 
     setTimeout(() => {

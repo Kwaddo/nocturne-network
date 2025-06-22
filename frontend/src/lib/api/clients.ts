@@ -13,8 +13,5 @@ export const authClient = initQueryClient(authContract, {
 
 export const postsClient = initQueryClient(postsContract, {
   baseUrl: API_BASE_URL,
-  headers: {
-    "Content-Type": "application/json",
-  },
   credentials: "include",
 });

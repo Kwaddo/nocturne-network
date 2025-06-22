@@ -1,4 +1,3 @@
-// starsContext.ts
 import { createContext, useContext } from "react";
 
 export type Star = {
@@ -14,7 +13,9 @@ export type StarsContextValue = {
   stars1100: Star[];
 };
 
-export const StarsContext = createContext<StarsContextValue | undefined>(undefined);
+export const StarsContext = createContext<StarsContextValue | undefined>(
+  undefined
+);
 
 export const useStars = (): StarsContextValue => {
   const context = useContext(StarsContext);
