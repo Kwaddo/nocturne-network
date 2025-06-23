@@ -11,7 +11,7 @@ func FetchAllUsersWithLastMessage(currentUserID int) ([]models.UserWithLastMessa
 	query := `
         SELECT u.id, u.username,
             (
-                SELECT MAX(m.created_at)
+                SELECT MAX(m.sent_at)
                 FROM messages m
                 WHERE
                     (m.from_user_id = u.id AND m.to_user_id = ?)
