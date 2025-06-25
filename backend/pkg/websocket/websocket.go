@@ -28,6 +28,7 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 	userID, _, err := AUTH.GetUserFromSession(r)
 	if err != nil {
 		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
+		return
 	}
 
 	conn, err := upgrader.Upgrade(w, r, nil)

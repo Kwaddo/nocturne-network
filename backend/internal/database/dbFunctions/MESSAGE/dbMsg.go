@@ -36,9 +36,8 @@ func GetMessagesByUserID(receiverID, senderID int) ([]models.WSMessage, error) {
 	var messages []models.WSMessage
 	for rows.Next() {
 		var msg models.WSMessage
-		var timestamp time.Time
 
-		if err := rows.Scan(&msg.Text, &msg.From, &msg.To, &timestamp); err != nil {
+		if err := rows.Scan(&msg.Text, &msg.From, &msg.To, &msg.Timestamp); err != nil {
 			return nil, err
 		}
 

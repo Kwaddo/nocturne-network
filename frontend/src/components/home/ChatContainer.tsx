@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+// import { formatTimestamp } from "@/lib/date";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWebSocket } from "@/contexts/WebSocketContext";
-import { UserListEntry } from "@/types/websocket";
+import { UserListEntry, WSMessage } from "@/types/websocket";
 
 interface ChatContainerProps {
   isOpen: boolean;
@@ -14,23 +15,30 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
   const {
     isConnected,
     users,
-    messages,
     sendMessage,
     sendTyping,
     typingUsers,
+    getMessagesForUser,
   } = useWebSocket();
 
   const [selectedUser, setSelectedUser] = useState<UserListEntry | null>(null);
   const [messageText, setMessageText] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [chatMessages, setChatMessages] = useState<WSMessage[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Auto-scroll to bottom when new messages arrive or typing changes
-  const chatMessages = messages
   const isUserTyping = selectedUser
     ? typingUsers.has(selectedUser.user_id)
     : false;
+
+  useEffect(() => {
+    if (selectedUser) {
+      getMessagesForUser(selectedUser.user_id).then(setChatMessages);
+    } else {
+      setChatMessages([]);
+    }
+  }, [selectedUser, getMessagesForUser]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -238,9 +246,7 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
                 )}
               </div>
             ) : (
-              // Chat Interface
               <div className="h-full flex flex-col">
-                {/* Messages */}
                 <div className="flex-1 p-4 overflow-y-auto">
                   {chatMessages.length === 0 && !isUserTyping ? (
                     <div className="text-gray-400 text-center mt-8">
@@ -250,9 +256,7 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
                     <>
                       {chatMessages.map((msg, index) => (
                         <div
-                          key={`${msg.from}-${
-                            msg.to
-                          }-${index}-${msg.timestamp.getTime()}`}
+                          key={`${msg.from}-${msg.to}-${index}-${msg.timestamp}`}
                           className={`mb-3 ${
                             msg.from === user?.id ? "text-right" : "text-left"
                           }`}
@@ -272,7 +276,7 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
                                   : "text-gray-400"
                               }`}
                             >
-                              {formatTime(new Date(msg.timestamp))}
+                              {formatTime(msg.timestamp)}
                             </div>
                           </div>
                         </div>

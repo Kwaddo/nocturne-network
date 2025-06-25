@@ -12,6 +12,7 @@ import {
   RegisterRequest,
   AuthResponse,
 } from "@/types/dto/auth.dto";
+import { WSMessage } from "@/types/websocket";
 
 const c = initContract();
 
@@ -114,7 +115,7 @@ export const chatContract = c.router({
     path: "/api/chat/get-all-messages",
     query: c.type<{ user_id: string }>(),
     responses: {
-      200: c.type<{ messages: any[] }>(), // Replace 'any' with your message type
+      200: c.type<{ messages: WSMessage[] }>(),
     },
-  }
+  },
 });
