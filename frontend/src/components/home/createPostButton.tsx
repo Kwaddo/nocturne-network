@@ -1,27 +1,31 @@
-import { FC } from "react";
-
+import { Plus } from "lucide-react";
 interface CreatePostButtonProps {
   onClick: () => void;
 }
 
-const CreatePostButton: FC<CreatePostButtonProps> = ({ onClick }) => {
+const CreatePostButton = ({ onClick }: CreatePostButtonProps) => {
   return (
-    <div className="fixed bottom-18 left-1/2 z-50 -translate-x-10 translate-y-0.5">
+    <div className="fixed bottom-24 left-1/2 transform -translate-x-1/2 z-50">
       <button
         onClick={onClick}
-        className="bg-[#00527A] text-white w-16 h-16 rounded-3xl flex items-center justify-center shadow-lg hover:bg-blue-700 hover:scale-105 transition-all duration-300 group relative overflow-hidden"
+        className="relative w-16 h-16 rounded-full bg-gradient-radial from-gray-200 via-slate-300 to-gray-400
+                   border border-white/20 shadow-[0_0_30px_5px_rgba(255,255,255,0.1)] 
+                   hover:shadow-[0_0_20px_5px_rgba(255,255,255,0.25)]
+                   transition-all duration-500 ease-in-out
+                   backdrop-blur-sm overflow-hidden group"
       >
-        <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-cyan-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        {/* Moon craters (simulated with shimmer pulses) */}
+        <span className="absolute top-3 left-4 w-2 h-2 bg-white/20 rounded-full blur-sm animate-pulse" />
+        <span className="absolute bottom-4 right-5 w-1.5 h-1.5 bg-white/10 rounded-full blur-sm animate-ping delay-200" />
+        <span className="absolute bottom-2 left-3 w-1 h-1 bg-white/10 rounded-full blur-sm animate-pulse delay-500" />
 
-        <span className="text-3xl font-bold relative z-10 group-hover:rotate-180 transition-transform duration-400 flex items-center justify-center leading-none">
-          +
-        </span>
-
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute top-2 left-2 w-1 h-1 bg-white rounded-full animate-pulse" />
-          <div className="absolute top-4 right-3 w-1 h-1 bg-white rounded-full animate-pulse delay-100" />
-          <div className="absolute bottom-3 left-4 w-1 h-1 bg-white rounded-full animate-pulse delay-200" />
+        {/* Optional moon icon in center */}
+        <div className="absolute inset-0 hover:cursor-pointer hover:color-white flex items-center justify-center z-10 text-gray-600 hover:text-gray-400 group-hover:rotate-180 transition-transform duration-300">
+          <Plus size={25} strokeWidth={1.75} />
         </div>
+
+        {/* Subtle glow ring around button */}
+        <div className="absolute -inset-2 rounded-full bg-white/10 blur-2xl opacity-40 group-hover:opacity-60 transition-opacity duration-300 pointer-events-none" />
       </button>
     </div>
   );
