@@ -1,18 +1,16 @@
 import { useEffect, useState, useCallback } from "react";
 import { usePosts } from "@/hooks/usePosts";
-import { useAuth } from "@/contexts/AuthContext";
 import PostDisplay from "@/components/posts/Post";
 import Stars from "@/components/ui/stars";
 import { motion } from "framer-motion";
 import { useStars } from "@/contexts/StarsContext";
 import CreatePostButton from "@/components/home/createPostButton";
 import CreatePostPopup from "@/components/home/createPostPopup";
-import Footer from "@/components/home/footer";
-import Header from "@/components/home/header";
+import Header from "@/components/ui/header";
+import BottomNav from "@/components/ui/bottomNav";
 
 const HomePage = () => {
-  const { isLoading: authLoading } = useAuth();
-  const { posts, isLoading: postsLoading, error, createPost } = usePosts();
+  const { posts, error, createPost } = usePosts();
   const [currentPostIndex, setCurrentPostIndex] = useState(0);
   const [isNavigating, setIsNavigating] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
@@ -69,22 +67,6 @@ const HomePage = () => {
     createPost(formData);
   };
 
-  if (authLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-[#00060a]">
-        <p className="text-white text-xl">Loading...</p>
-      </div>
-    );
-  }
-
-  if (postsLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-[#00060a]">
-        <p className="text-white text-xl">Loading posts...</p>
-      </div>
-    );
-  }
-
   return (
     <div className="flex flex-col w-full min-h-screen bg-[#00060a] relative overflow-hidden">
       <Stars topValue={600} stars={stars600} />
@@ -136,7 +118,6 @@ const HomePage = () => {
                   </div>
                 )}
               </div>
-
               <button
                 onClick={nextPost}
                 className={`absolute right-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${
@@ -185,7 +166,9 @@ const HomePage = () => {
           onSubmit={handleCreatePost}
           onClose={() => setIsPopupOpen(false)}
         />
-        <Footer />
+      </motion.div>
+      <motion.div className="flex justify-center" initial={{y: 200}} animate={{y: 0}} transition={{duration: 1}}>
+        <BottomNav />
       </motion.div>
     </div>
   );

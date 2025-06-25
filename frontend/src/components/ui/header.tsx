@@ -1,8 +1,7 @@
-import { FC } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 
-const Header: FC = () => {
+const Header = () => {
   const { user, logout, isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
@@ -11,8 +10,8 @@ const Header: FC = () => {
   };
 
   return (
-    <div className="w-full h-16 bg-[#00527A] flex items-center justify-between px-6">
-      <h1 className="text-3xl font-bold text-[#BFBFBF]">Nocturne</h1>
+    <div className="w-full h-18 bg-transparent border-b-1 border-gray-900 flex items-center justify-between px-6">
+      <h1 className="text-3xl font-bold text-neonBlue">Nocturne</h1>
 
       <div className="flex items-center space-x-4">
         {isAuthenticated ? (

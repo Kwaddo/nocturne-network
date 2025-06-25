@@ -40,7 +40,7 @@ body {
   min-height: 100vh;
 }
 
-h2 {
+h2, h1 {
   font-family: 'Megrim';
   animation: neonFlicker 1.5s infinite alternate;
 }
@@ -150,4 +150,8 @@ h2 {
 
 .animate-wave {
   animation: wave-endless 8s linear infinite;
+}
+
+.topShadow {
+   box-shadow: 0px 0px 20px rgb(33, 33, 33);
 }
