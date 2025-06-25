@@ -17,6 +17,7 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const [messages, setMessages] = useState<WSMessage[]>([]);
   const [users, setUsers] = useState<UserListEntry[]>([]);
   const [typingUsers, setTypingUsers] = useState<Set<number>>(new Set());
+
   const [messageCache, setMessageCache] = useState<{
     [key: string]: WSMessage[];
   }>({});
@@ -42,9 +43,9 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
           } else if (data.Type === "chat") {
             const message: WSMessage = {
               type: "chat",
-              from: data.From,
-              to: data.To,
-              text: data.Text,
+              from: data.from,
+              to: data.to,
+              text: data.text,
               timestamp: new Date(data.Timestamp),
             };
 
@@ -61,23 +62,30 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
               );
               return exists ? prev : [...prev, message];
             });
-          } else if (data.Type === "typing") {
-            if (data.To === user.id) {
+          } else if (data.type === "typing") {
+            const typingFrom = data.from;
+            const typingTo = data.to;
+            const isTypingNow = data.isTyping;
+
+            if (typingTo === user.id) {
               setTypingUsers((prev) => {
                 const newSet = new Set(prev);
-                if (data.Text === "true") {
-                  newSet.add(data.From);
+                if (isTypingNow) {
+                  newSet.add(typingFrom);
                 } else {
-                  newSet.delete(data.From);
+                  newSet.delete(typingFrom);
                 }
+
                 return newSet;
               });
 
-              if (data.Text === "true") {
+              if (isTypingNow) {
                 setTimeout(() => {
                   setTypingUsers((prev) => {
                     const newSet = new Set(prev);
-                    newSet.delete(data.From);
+                    if (newSet.has(typingFrom)) {
+                      newSet.delete(typingFrom);
+                    }
                     return newSet;
                   });
                 }, 3000);
@@ -173,18 +181,26 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const sendTyping = useCallback(
     (to: number, isTyping: boolean) => {
       if (ws.current?.readyState === WebSocket.OPEN && user) {
-        ws.current.send(
-          JSON.stringify({
-            Type: "typing",
-            From: user.id,
-            To: to,
-            Text: isTyping.toString(),
-            Timestamp: new Date().toISOString(),
-          })
-        );
+        const typingMessage = {
+          Type: "typing",
+          From: user.id,
+          To: to,
+          IsTyping: isTyping,
+          Timestamp: new Date().toISOString(),
+        };
+
+        ws.current.send(JSON.stringify(typingMessage));
       }
     },
     [user]
+  );
+
+  const isUserTyping = useCallback(
+    (userId: number): boolean => {
+      const result = typingUsers.has(userId);
+      return result;
+    },
+    [typingUsers]
   );
 
   const getMessagesForUser = useCallback(
@@ -284,6 +300,7 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
     typingUsers,
     sendMessage,
     sendTyping,
+    isTyping: isUserTyping,
     getMessagesForUser,
     reconnect,
   };

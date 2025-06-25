@@ -4,6 +4,7 @@ export interface WSMessage {
   to: number;
   text: string;
   timestamp: Date;
+  isTyping?: boolean;
 }
 
 export interface UserListEntry {

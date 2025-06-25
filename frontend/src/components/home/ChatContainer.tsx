@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-// import { formatTimestamp } from "@/lib/date";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWebSocket } from "@/contexts/WebSocketContext";
 import { UserListEntry, WSMessage } from "@/types/websocket";
@@ -17,19 +16,19 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
     users,
     sendMessage,
     sendTyping,
-    typingUsers,
+    isTyping,
     getMessagesForUser,
   } = useWebSocket();
 
   const [selectedUser, setSelectedUser] = useState<UserListEntry | null>(null);
   const [messageText, setMessageText] = useState("");
-  const [isTyping, setIsTyping] = useState(false);
+  const [isUserTyping, setIsUserTyping] = useState(false);
   const [chatMessages, setChatMessages] = useState<WSMessage[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  const isUserTyping = selectedUser
-    ? typingUsers.has(selectedUser.user_id)
+  const isSelectedUserTyping = selectedUser
+    ? isTyping(selectedUser.user_id)
     : false;
 
   useEffect(() => {
@@ -42,18 +41,18 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [chatMessages.length, isUserTyping]);
+  }, [chatMessages.length, isSelectedUserTyping]);
 
   const handleUserSelect = (selectedUser: UserListEntry) => {
     setSelectedUser(selectedUser);
     setMessageText("");
-    setIsTyping(false);
+    setIsUserTyping(false);
   };
 
   const handleBackToList = () => {
     setSelectedUser(null);
     setMessageText("");
-    setIsTyping(false);
+    setIsUserTyping(false);
   };
 
   const handleSendMessage = () => {
@@ -61,9 +60,8 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
 
     sendMessage(selectedUser.user_id, messageText.trim());
     setMessageText("");
-    setIsTyping(false);
+    setIsUserTyping(false);
 
-    // Send typing stopped
     sendTyping(selectedUser.user_id, false);
   };
 
@@ -72,20 +70,17 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
 
     if (!selectedUser) return;
 
-    // Send typing indicator when user starts typing
-    if (value.trim() && !isTyping) {
-      setIsTyping(true);
+    if (value.trim() && !isUserTyping) {
+      setIsUserTyping(true);
       sendTyping(selectedUser.user_id, true);
     }
 
-    // Clear previous timeout
     if (typingTimeoutRef.current) {
       clearTimeout(typingTimeoutRef.current);
     }
 
-    // Set new timeout to stop typing indicator
     typingTimeoutRef.current = setTimeout(() => {
-      setIsTyping(false);
+      setIsUserTyping(false);
       if (selectedUser) {
         sendTyping(selectedUser.user_id, false);
       }
@@ -122,8 +117,8 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
                       selectedUser.online ? "bg-green-500" : "bg-gray-500"
                     }`}
                   />
-                  {/* Show typing indicator in header */}
-                  {isUserTyping && (
+                  {/* REPLACE: Use the new function */}
+                  {isSelectedUserTyping && (
                     <div className="flex items-center space-x-1">
                       <div className="flex space-x-1">
                         <div className="w-1 h-1 bg-blue-400 rounded-full animate-bounce" />
@@ -173,9 +168,8 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
                     {users
                       .filter((u) => u.user_id !== user?.id)
                       .map((chatUser) => {
-                        const isUserTypingToMe = typingUsers.has(
-                          chatUser.user_id
-                        );
+                        // REPLACE: Use the new function
+                        const isUserTypingToMe = isTyping(chatUser.user_id);
                         return (
                           <button
                             key={chatUser.user_id}
@@ -186,6 +180,7 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
                                 : ""
                             }`}
                           >
+                            {/* Rest of user list item stays the same */}
                             <div className="flex items-center space-x-3">
                               <div className="relative">
                                 <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
@@ -200,7 +195,6 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
                                       : "bg-gray-500"
                                   }`}
                                 />
-                                {/* Typing indicator on avatar */}
                                 {isUserTypingToMe && (
                                   <div className="absolute -top-1 -right-1 w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
                                     <div className="w-2 h-2 bg-white rounded-full animate-pulse" />
@@ -248,7 +242,7 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
             ) : (
               <div className="h-full flex flex-col">
                 <div className="flex-1 p-4 overflow-y-auto">
-                  {chatMessages.length === 0 && !isUserTyping ? (
+                  {chatMessages.length === 0 && !isSelectedUserTyping ? (
                     <div className="text-gray-400 text-center mt-8">
                       No messages yet. Start the conversation!
                     </div>
@@ -282,9 +276,9 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
                         </div>
                       ))}
 
-                      {/* Typing indicator in chat */}
+                      {/* REPLACE: Use the new function */}
                       <AnimatePresence>
-                        {isUserTyping && (
+                        {isSelectedUserTyping && (
                           <motion.div
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
