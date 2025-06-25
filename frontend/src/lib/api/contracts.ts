@@ -12,6 +12,7 @@ import {
   RegisterRequest,
   AuthResponse,
 } from "@/types/dto/auth.dto";
+import { WSMessage } from "@/types/websocket";
 
 const c = initContract();
 
@@ -104,6 +105,17 @@ export const postsContract = c.router({
     body: c.type<CreateCommentRequest>(),
     responses: {
       200: c.type<Comment>(),
+    },
+  },
+});
+
+export const chatContract = c.router({
+  getAllMessages: {
+    method: "GET",
+    path: "/api/chat/get-all-messages",
+    query: c.type<{ user_id: string }>(),
+    responses: {
+      200: c.type<{ messages: WSMessage[] }>(),
     },
   },
 });

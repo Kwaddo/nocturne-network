@@ -1,9 +1,10 @@
-package dbfuncs
+package POST
 
 import (
 	"database/sql"
 	"fmt"
 	"os"
+	"socialnetwork/internal/database"
 	"socialnetwork/internal/models"
 	"strings"
 )
@@ -11,7 +12,7 @@ import (
 func CreatePost(post models.Post) (int, error) {
 	stmt := `INSERT INTO posts (content, categories, user_id) VALUES (?, ?, ?)`
 
-	result, err := DB.Exec(stmt, post.Content, strings.Join(post.Categories, ", "), post.UserID)
+	result, err := database.DB.Exec(stmt, post.Content, strings.Join(post.Categories, ", "), post.UserID)
 	if err != nil {
 		return 0, err
 	}
@@ -35,7 +36,7 @@ func InsertMedia(ID int, filePath, fileType, idType string) error {
 		query = "INSERT INTO media (message_id, type, url) VALUES (?, ?, ?)"
 	}
 
-	stmt, err := DB.Prepare(query)
+	stmt, err := database.DB.Prepare(query)
 	if err != nil {
 		return err
 	}
@@ -45,7 +46,7 @@ func InsertMedia(ID int, filePath, fileType, idType string) error {
 
 func DeletePost(postID, userID int) error {
 	deletePostStmt := `DELETE FROM posts WHERE id = ? AND user_id = ?`
-	_, err := DB.Exec(deletePostStmt, postID, userID)
+	_, err := database.DB.Exec(deletePostStmt, postID, userID)
 	if err != nil {
 		return err
 	}
@@ -53,7 +54,7 @@ func DeletePost(postID, userID int) error {
 	var mediaPath string
 
 	query := `SELECT url FROM media WHERE post_id = ?`
-	err = DB.QueryRow(query, postID).Scan(&mediaPath)
+	err = database.DB.QueryRow(query, postID).Scan(&mediaPath)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil
@@ -76,7 +77,7 @@ func DeletePost(postID, userID int) error {
 }
 
 func GetAllPosts() ([]models.Post, error) {
-	rows, err := DB.Query(`
+	rows, err := database.DB.Query(`
 	SELECT 
 		p.id, 
 		p.user_id,
@@ -153,7 +154,7 @@ func GetAllPosts() ([]models.Post, error) {
 }
 
 func GetAllComment(postID int) ([]models.Comment, error) {
-	rows, err := DB.Query(`
+	rows, err := database.DB.Query(`
 	SELECT 
 		c.id, 
 		c.post_id,
@@ -230,41 +231,41 @@ func GetAllComment(postID int) ([]models.Comment, error) {
 
 func AddReactionToPost(postID int, userID int, reaction string) error {
 	var existingReaction string
-	err := DB.QueryRow(`SELECT reaction FROM post_reactions WHERE post_id = ? AND user_id = ?`,
+	err := database.DB.QueryRow(`SELECT reaction FROM post_reactions WHERE post_id = ? AND user_id = ?`,
 		postID, userID).Scan(&existingReaction)
 
 	if err == nil {
-		_, err = DB.Exec(`UPDATE post_reactions SET reaction = ? WHERE post_id = ? AND user_id = ?`,
+		_, err = database.DB.Exec(`UPDATE post_reactions SET reaction = ? WHERE post_id = ? AND user_id = ?`,
 			reaction, postID, userID)
 		return err
 	} else if err != sql.ErrNoRows {
 		return err
 	}
-	_, err = DB.Exec(`INSERT INTO post_reactions (post_id, user_id, reaction) VALUES (?, ?, ?)`,
+	_, err = database.DB.Exec(`INSERT INTO post_reactions (post_id, user_id, reaction) VALUES (?, ?, ?)`,
 		postID, userID, reaction)
 	return err
 }
 
 func AddReactionToComment(commentID int, userID int, reaction string) error {
 	var existingReaction string
-	err := DB.QueryRow(`SELECT reaction FROM comment_reactions WHERE comment_id = ? AND user_id = ?`,
+	err := database.DB.QueryRow(`SELECT reaction FROM comment_reactions WHERE comment_id = ? AND user_id = ?`,
 		commentID, userID).Scan(&existingReaction)
 
 	if err == nil {
-		_, err = DB.Exec(`UPDATE comment_reactions SET reaction = ? WHERE comment_id = ? AND user_id = ?`,
+		_, err = database.DB.Exec(`UPDATE comment_reactions SET reaction = ? WHERE comment_id = ? AND user_id = ?`,
 			reaction, commentID, userID)
 		return err
 	} else if err != sql.ErrNoRows {
 		return err
 	}
 
-	_, err = DB.Exec(`INSERT INTO comment_reactions (comment_id, user_id, reaction) VALUES (?, ?, ?)`,
+	_, err = database.DB.Exec(`INSERT INTO comment_reactions (comment_id, user_id, reaction) VALUES (?, ?, ?)`,
 		commentID, userID, reaction)
 	return err
 }
 
 func CreateComment(userID int, comment models.Comment) (int, error) {
-	result, err := DB.Exec(`INSERT INTO COMMENTS (post_id, user_id, content) VALUES (?, ?, ?)`, comment.PostID, userID, comment.Username, comment.Content, comment.CreatedAt)
+	result, err := database.DB.Exec(`INSERT INTO COMMENTS (post_id, user_id, content) VALUES (?, ?, ?)`, comment.PostID, userID, comment.Username, comment.Content, comment.CreatedAt)
 	if err != nil {
 		return 0, err
 	}

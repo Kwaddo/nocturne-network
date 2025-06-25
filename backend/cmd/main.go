@@ -2,23 +2,22 @@ package main
 
 import (
 	"log"
-	dbfuncs "socialnetwork/internal/database/db_funcs"
+	"socialnetwork/internal/database"
+	"socialnetwork/internal/database/dbFunctions/AUTH"
 	serve "socialnetwork/internal/server"
 )
 
 func main() {
-	if err := serve.InitServer(); err != nil {
+	if err := database.InitDB(); err != nil {
 		log.Fatal(err)
 	}
 
 	defer func() {
-		if err := dbfuncs.DB.Close(); err != nil {
+		if err := database.DB.Close(); err != nil {
 			log.Printf("DB close error: %v", err)
 		}
 	}()
 	
-	go dbfuncs.CleanupExpiredSessions()
-
+	go AUTH.CleanupExpiredSessions()
 	serve.RoutesHandler() // Will block until killed
-
 }

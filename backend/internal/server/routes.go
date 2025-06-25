@@ -5,7 +5,9 @@ import (
 	"net/http"
 	mid "socialnetwork/internal/middleware"
 	"socialnetwork/pkg/auth"
+	"socialnetwork/pkg/messages"
 	"socialnetwork/pkg/post"
+	"socialnetwork/pkg/websocket"
 )
 
 func RoutesHandler() {
@@ -17,6 +19,12 @@ func RoutesHandler() {
 	mux.HandleFunc("/api/auth/register", auth.RegisterHandler)
 	mux.HandleFunc("/api/auth/validate", auth.ValidateSessionHandler)
 	mux.HandleFunc("/api/auth/me", auth.GetUserInfoHandler)
+
+	// websocket route
+	mux.HandleFunc("/ws", websocket.HandleWebSocket)
+
+	// chat related routes
+	mux.HandleFunc("/api/chat/get-all-messages", messages.GetAllMessagesForUser)
 
 	// post related routes
 	mux.HandleFunc("/api/post/create", post.CreatePostHandler)

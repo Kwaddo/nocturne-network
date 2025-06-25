@@ -7,7 +7,8 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	dbfuncs "socialnetwork/internal/database/db_funcs"
+	"socialnetwork/internal/database/dbFunctions/AUTH"
+	"socialnetwork/internal/database/dbFunctions/POST"
 	"socialnetwork/internal/models"
 	"socialnetwork/internal/utils"
 	"strconv"
@@ -21,7 +22,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userID, username, err := dbfuncs.GetUserFromSession(r)
+	userID, username, err := AUTH.GetUserFromSession(r)
 	if err != nil {
 		utils.WriteJSONError(w, "Error getting UserID", http.StatusUnauthorized)
 		return
@@ -62,7 +63,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		Categories: categories,
 	}
 
-	post_id, err := dbfuncs.CreatePost(post)
+	post_id, err := POST.CreatePost(post)
 	if err != nil {
 		utils.WriteJSONError(w, "Unable to create post", http.StatusInternalServerError)
 		return
@@ -108,7 +109,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		media := dbfuncs.InsertMedia(post_id, mediaPath, fileType, "post")
+		media := POST.InsertMedia(post_id, mediaPath, fileType, "post")
 		if media != nil {
 			utils.WriteJSONError(w, "Error inserting media into database", http.StatusInternalServerError)
 			return
@@ -132,7 +133,7 @@ func DeletePostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userID, _, err := dbfuncs.GetUserFromSession(r)
+	userID, _, err := AUTH.GetUserFromSession(r)
 	if err != nil {
 		utils.WriteJSONError(w, "User is Unauthorized", http.StatusUnauthorized)
 		return
@@ -150,7 +151,7 @@ func DeletePostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = dbfuncs.DeletePost(postID, userID)
+	err = POST.DeletePost(postID, userID)
 	if err != nil {
 		utils.WriteJSONError(w, err.Error(), 500)
 		return
@@ -168,7 +169,7 @@ func GetAllPostsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	posts, err := dbfuncs.GetAllPosts()
+	posts, err := POST.GetAllPosts()
 
 	if err != nil {
 		utils.WriteJSONError(w, "Error getting all posts", http.StatusInternalServerError)
@@ -199,7 +200,7 @@ func GetAllCommentsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	comments, err := dbfuncs.GetAllComment(postID)
+	comments, err := POST.GetAllComment(postID)
 
 	if err != nil {
 		utils.WriteJSONError(w, "Error getting all posts", http.StatusInternalServerError)
@@ -218,7 +219,7 @@ func AddReactionHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userID, _, err := dbfuncs.GetUserFromSession(r)
+	userID, _, err := AUTH.GetUserFromSession(r)
 	if err != nil {
 		utils.WriteJSONError(w, "Unauthorized", http.StatusUnauthorized)
 		return
@@ -243,9 +244,9 @@ func AddReactionHandler(w http.ResponseWriter, r *http.Request) {
 
 	switch req.Type {
 	case "post":
-		err = dbfuncs.AddReactionToPost(req.ID, userID, req.Reaction)
+		err = POST.AddReactionToPost(req.ID, userID, req.Reaction)
 	case "comment":
-		err = dbfuncs.AddReactionToComment(req.ID, userID, req.Reaction)
+		err = POST.AddReactionToComment(req.ID, userID, req.Reaction)
 	default:
 		utils.WriteJSONError(w, "Invalid type: must be 'post' or 'comment'", http.StatusBadRequest)
 		return
@@ -268,7 +269,7 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userID, username, err := dbfuncs.GetUserFromSession(r)
+	userID, username, err := AUTH.GetUserFromSession(r)
 	if err != nil {
 		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
 		return
@@ -299,7 +300,7 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		Username:  username,
 	}
 
-	commentID, err := dbfuncs.CreateComment(userID, comment)
+	commentID, err := POST.CreateComment(userID, comment)
 	if err != nil {
 		utils.WriteJSONError(w, "Failed to create comment", http.StatusInternalServerError)
 		return
@@ -351,7 +352,7 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		err = dbfuncs.InsertMedia(commentID, mediaPath, fileType, "comment")
+		err = POST.InsertMedia(commentID, mediaPath, fileType, "comment")
 		if err != nil {
 			utils.WriteJSONError(w, "Error inserting media into database", http.StatusInternalServerError)
 			return
