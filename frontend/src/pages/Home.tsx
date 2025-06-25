@@ -9,6 +9,8 @@ import CreatePostButton from "@/components/home/createPostButton";
 import CreatePostPopup from "@/components/home/createPostPopup";
 import Footer from "@/components/home/footer";
 import Header from "@/components/home/header";
+import OpenChatButton from "@/components/home/openChatButton";
+import ChatContainer from "@/components/home/ChatContainer";
 
 const HomePage = () => {
   const { isLoading: authLoading } = useAuth();
@@ -16,6 +18,7 @@ const HomePage = () => {
   const [currentPostIndex, setCurrentPostIndex] = useState(0);
   const [isNavigating, setIsNavigating] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(false);
   const { stars600, stars1100 } = useStars();
 
   const nextPost = useCallback(() => {
@@ -86,7 +89,7 @@ const HomePage = () => {
   }
 
   return (
-    <div className="flex flex-col w-full min-h-screen bg-[#00060a] relative overflow-hidden">
+    <div className="flex flex-col relative min-h-screen overflow-hidden bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460]">
       <Stars topValue={600} stars={stars600} />
       <Stars topValue={1100} stars={stars1100} />
 
@@ -178,15 +181,25 @@ const HomePage = () => {
             )}
           </div>
         </div>
-
-        <CreatePostButton onClick={() => setIsPopupOpen(true)} />
-        <CreatePostPopup
-          isOpen={isPopupOpen}
-          onSubmit={handleCreatePost}
-          onClose={() => setIsPopupOpen(false)}
-        />
-        <Footer />
       </motion.div>
+      {/* Fixed positioned elements */}
+      <CreatePostButton onClick={() => setIsPopupOpen(true)} />
+
+      <div className="fixed bottom-4 right-4 z-50">
+        <OpenChatButton
+          onToggleChat={() => setIsChatOpen(!isChatOpen)}
+          isOpen={isChatOpen}
+        />
+      </div>
+
+      <ChatContainer isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
+
+      <CreatePostPopup
+        isOpen={isPopupOpen}
+        onSubmit={handleCreatePost}
+        onClose={() => setIsPopupOpen(false)}
+      />
+      <Footer />
     </div>
   );
 };

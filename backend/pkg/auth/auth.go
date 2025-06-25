@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
-	dbFuncs "socialnetwork/internal/database/db_funcs"
+	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/models"
 	utils "socialnetwork/internal/utils"
 	"strings"
@@ -38,7 +38,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println("Login attempt for:", req.UsernameOrEmail)
 
 	// Try to fetch by email or username
-	password, userInfo, err := dbFuncs.GetUserInfo(req.UsernameOrEmail)
+	password, userInfo, err := AUTH.GetUserInfo(req.UsernameOrEmail)
 	if err != nil {
 		utils.WriteJSONError(w, "Invalid Username/Email", http.StatusNotFound)
 		return
@@ -55,7 +55,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := dbFuncs.StoreSessionToken(userInfo.Username, sessionToken.String()); err != nil {
+	if err := AUTH.StoreSessionToken(userInfo.Username, sessionToken.String()); err != nil {
 		utils.WriteJSONError(w, "Error storing session", http.StatusInternalServerError)
 		return
 	}
@@ -164,7 +164,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		CreatedAt:   req.CreatedAt,
 	}
 
-	if err := dbFuncs.SaveUserInRegister(user); err != nil {
+	if err := AUTH.SaveUserInRegister(user); err != nil {
 		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
@@ -178,13 +178,13 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func LogoutHandler(w http.ResponseWriter, r *http.Request) {
-	_, username, err := dbFuncs.GetUserFromSession(r)
+	_, username, err := AUTH.GetUserFromSession(r)
 	if err != nil {
 		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
-	if err = dbFuncs.DeleteSessionToken(username); err != nil {
+	if err = AUTH.DeleteSessionToken(username); err != nil {
 		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
@@ -205,7 +205,7 @@ func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func ValidateSessionHandler(w http.ResponseWriter, r *http.Request) { // for now this should be good we can check it later togather
-	_, _, err := dbFuncs.GetUserFromSession(r)
+	_, _, err := AUTH.GetUserFromSession(r)
 
 	if err != nil {
 		log.Println("Session validation failed:", err)
@@ -221,13 +221,13 @@ func ValidateSessionHandler(w http.ResponseWriter, r *http.Request) { // for now
 }
 
 func GetUserInfoHandler(w http.ResponseWriter, r *http.Request) {
-	_, username, err := dbFuncs.GetUserFromSession(r)
+	_, username, err := AUTH.GetUserFromSession(r)
 	if err != nil {
 		utils.WriteJSONError(w, "User cannot be found from session", http.StatusNotFound)
 		return
 	}
 
-	_, userInfo, err := dbFuncs.GetUserInfo(username)
+	_, userInfo, err := AUTH.GetUserInfo(username)
 	if err != nil {
 		utils.WriteJSONError(w, "Invalid Username/Email", http.StatusUnauthorized)
 		return
