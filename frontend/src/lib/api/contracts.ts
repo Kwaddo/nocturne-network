@@ -107,3 +107,14 @@ export const postsContract = c.router({
     },
   },
 });
+
+export const chatContract = c.router({
+  getAllMessages: {
+    method: "GET",
+    path: "/api/chat/get-all-messages",
+    query: c.type<{ user_id: string }>(),
+    responses: {
+      200: c.type<{ messages: any[] }>(), // Replace 'any' with your message type
+    },
+  }
+});

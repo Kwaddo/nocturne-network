@@ -5,6 +5,7 @@ import {
   WebSocketContextType,
 } from "@/contexts/WebSocketContext";
 import { WSMessage, UserListEntry } from "@/types/websocket";
+import { chatClient } from "@/lib/api/clients";
 
 const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const { user, isAuthenticated } = useAuth();
@@ -306,36 +307,15 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
     }
   }, []);
 
-  const getMessagesForUser = useCallback(
-    (userId: number) => {
-      if (!userIdRef.current || !userId) {
-        console.log("getMessagesForUser - missing user info:", {
-          currentUser: userIdRef.current,
-          targetUser: userId,
-        });
-        return [];
+  const {data: messagesData} = chatClient.getAllMessages.useQuery(
+    ["getAllMessages"],
+    {
+      query: {
+        user_id:  userIdRef.current?.toString() || "",
       }
+    });
 
-      const filteredMessages = messages.filter(
-        (msg) =>
-          (msg.from === userIdRef.current && msg.to === userId) ||
-          (msg.from === userId && msg.to === userIdRef.current)
-      );
-
-      const sortedMessages = filteredMessages.sort(
-        (a, b) =>
-          new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-      );
-
-      console.log(
-        `Messages for user ${userId}:`,
-        sortedMessages.length,
-        "messages"
-      );
-      return sortedMessages;
-    },
-    [messages]
-  );
+    const messagesHistory = messagesData?.body?.messages || [];
 
   const reconnect = useCallback(() => {
     console.log("Manual reconnection triggered");
@@ -346,12 +326,11 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
 
   const value: WebSocketContextType = {
     isConnected,
-    messages,
+    messages: messagesHistory.length > 0 ? messagesHistory : messages,
     users,
     typingUsers,
     sendMessage,
     sendTyping,
-    getMessagesForUser,
     reconnect,
   };
 

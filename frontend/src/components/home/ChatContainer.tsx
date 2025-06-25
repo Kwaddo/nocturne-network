@@ -14,9 +14,9 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
   const {
     isConnected,
     users,
+    messages,
     sendMessage,
     sendTyping,
-    getMessagesForUser,
     typingUsers,
   } = useWebSocket();
 
@@ -27,9 +27,7 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Auto-scroll to bottom when new messages arrive or typing changes
-  const chatMessages = selectedUser
-    ? getMessagesForUser(selectedUser.user_id)
-    : [];
+  const chatMessages = messages
   const isUserTyping = selectedUser
     ? typingUsers.has(selectedUser.user_id)
     : false;
