@@ -15,7 +15,7 @@ const fakeChannels = [
   { icon: <Dog size={22} />, name: "DogChat" },
 ];
 
-const fakeUtils = [
+const utils = [
   { icon: <MdGroupAdd size={26} />, name: "Create Channel" },
   { icon: <FaUsers size={26} />, name: "Create Channel" },
 ];
@@ -25,7 +25,7 @@ const BottomNav = () => {
     <div className="fixed bottom-0 left-0 w-full z-40">
       <div className="max-w-5xl mx-auto h-20 bg-black/40 backdrop-blur-md border-t border-white/10 rounded-t-3xl shadow-[0_-2px_20px_rgba(255,255,255,0.05)] px-4 flex justify-between items-center gap-2 md:gap-4">
 
-        {/* Channels: 90% width */}
+        {/* Channels */}
         <div className="flex flex-1 gap-2 sm:gap-4 overflow-x-auto no-scrollbar">
           {fakeChannels.map((item) => (
             <button
@@ -39,11 +39,11 @@ const BottomNav = () => {
         </div>
 
         {/* Divider */}
-        <div className="h-10 w-px bg-white/20 hidden sm:block" />
+        <div className="h-10 w-px bg-white/20" />
 
-        {/* Utilities: 10% width */}
+        {/* Utilities */}
         <div className="flex gap-2 sm:gap-3">
-          {fakeUtils.map((item) => (
+          {utils.map((item) => (
             <button
               key={item.name}
               className="flex items-center justify-center size-10 rounded-xl bg-white/90 text-black hover:bg-gray-200 transition-all shadow-sm"
