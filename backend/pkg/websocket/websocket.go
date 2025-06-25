@@ -11,7 +11,6 @@ import (
 	"socialnetwork/internal/utils"
 	"sort"
 	"sync"
-	"time"
 
 	"github.com/gorilla/websocket"
 )
@@ -46,10 +45,10 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 		usersMutex.Lock()
 		delete(users, userID)
 		usersMutex.Unlock()
-		BroadCastUserStatus(userID)
+		BroadCastUserStatus()
 	}()
 
-	BroadCastUserStatus(userID)
+	BroadCastUserStatus()
 
 	for {
 		var msg models.WSMessage
@@ -59,7 +58,8 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 		}
 
 		msg.From = userID
-		msg.Timestamp = time.Now()
+
+		fmt.Println("Received message:", msg)
 
 		switch msg.Type {
 		case "chat":
@@ -88,8 +88,7 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 				fmt.Printf("Error sending confirmation to sender: %v\n", err)
 			}
 
-			BroadCastUserStatus(msg.From)
-			BroadCastUserStatus(msg.To)
+			BroadCastUserStatus()
 		case "typing":
 			// Prevent sending typing notifications to self
 			if msg.From == msg.To {
@@ -107,16 +106,36 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func BroadCastUserStatus(userID int) {
+func BroadCastUserStatus() {
 	usersMutex.RLock()
 	defer usersMutex.RUnlock()
+
+	for targetUserID, conn := range users {
+		userList, err := BuildSortedUserList(targetUserID)
+		if err != nil {
+			fmt.Println("Error building user list for user", targetUserID, ":", err)
+			continue
+		}
+
+		message := map[string]interface{}{
+			"type":  "user_list_update",
+			"users": userList,
+		}
+		messageBytes, err := json.Marshal(message)
+		if err != nil {
+			continue
+		}
+		conn.WriteMessage(websocket.TextMessage, messageBytes)
+	}
+}
+
+func BuildSortedUserList(userID int) ([]models.UserListEntry, error) {
 	allUsers, err := USER.FetchAllUsersWithLastMessage(userID)
 	if err != nil {
-		fmt.Println("Error fetching user list:", err)
-		return
+		return nil, err
 	}
 
-	userList := make([]models.UserListEntry, 0)
+	userList := make([]models.UserListEntry, 0, len(allUsers))
 	for _, u := range allUsers {
 		isOnline := users[u.UserID] != nil
 		entry := models.UserListEntry{
@@ -128,7 +147,6 @@ func BroadCastUserStatus(userID int) {
 		userList = append(userList, entry)
 	}
 
-	// Sorting users with messages by lastMessageTime desc, then users without messages alphabetically
 	sort.SliceStable(userList, func(i, j int) bool {
 		if userList[i].LastMessageTime == nil && userList[j].LastMessageTime == nil {
 			return userList[i].Username < userList[j].Username
@@ -142,15 +160,5 @@ func BroadCastUserStatus(userID int) {
 		return userList[i].LastMessageTime.After(*userList[j].LastMessageTime)
 	})
 
-	for _, conn := range users {
-		message := map[string]any{
-			"type":  "user_list_update",
-			"users": userList,
-		}
-		messageBytes, err := json.Marshal(message)
-		if err != nil {
-			continue
-		}
-		conn.WriteMessage(websocket.TextMessage, messageBytes)
-	}
+	return userList, nil
 }

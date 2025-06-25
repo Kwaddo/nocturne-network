@@ -66,6 +66,6 @@ type WSMessage struct {
 	From      int       `json:"from"`
 	To        int       `json:"to"`
 	Text      string    `json:"text,omitempty"`
-	Timestamp time.Time `json:"timestamp,omitempty"`
+	Timestamp string `json:"timestamp,omitempty"`
 	IsTyping  bool      `json:"isTyping,omitempty"`
 }
