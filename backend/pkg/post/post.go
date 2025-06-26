@@ -256,6 +256,7 @@ func AddReactionHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err != nil {
+		fmt.Println(err)
 		utils.WriteJSONError(w, "Failed to add reaction", http.StatusInternalServerError)
 		return
 	}

@@ -51,12 +51,10 @@ func GetMessagesByUserID(receiverID, senderID int) ([]models.WSMessage, error) {
 
 func AddReactionToMessage(messageID int, userID int, reaction string) error {
 	var existingReaction string
-	err := database.DB.QueryRow(`SELECT reaction FROM messages_reaction WHERE messages_id = ? AND user_id = ?`,
-		messageID, userID).Scan(&existingReaction)
+	err := database.DB.QueryRow(`SELECT reaction FROM messages_reaction WHERE messages_id = ? AND user_id = ?`, messageID, userID).Scan(&existingReaction)
 
 	if err == nil {
-		_, err = database.DB.Exec(`UPDATE messages_reaction SET reaction = ? WHERE messages_id = ? AND user_id = ?`,
-			reaction, messageID, userID)
+		_, err = database.DB.Exec(`UPDATE messages_reaction SET reaction = ? WHERE messages_id = ? AND user_id = ?`, reaction, messageID, userID)
 		return err
 	} else if err != sql.ErrNoRows {
 		return err
