@@ -12,7 +12,6 @@ const Header = () => {
 
   return (
     <div className="relative w-full h-18 flex items-center justify-between px-6 bg-transparent">
-      {/* Gradient border at bottom */}
       <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-neonBlueBorder to-transparent pointer-events-none z-10" />
 
       {/* Content */}

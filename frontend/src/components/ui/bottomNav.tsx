@@ -32,7 +32,7 @@ const BottomNav = () => {
               <div className="relative h-4 w-[50px]">
                 <div
                   title={item.name}
-                  className="absolute left-1/2 group-hover:text-neonBlue -translate-x-1/2 text-xs text-white opacity-0 group-hover:opacity-100 group-hover:-translate-y-1 transition-all duration-300 pointer-events-none max-w-20 truncate whitespace-nowrap text-center"
+                  className="absolute bg-black p-1 pb-0 left-1/2 group-hover:text-neonBlue -translate-x-1/2 text-xs text-white opacity-0 group-hover:opacity-100 group-hover:-translate-y-1.5 transition-all duration-300 pointer-events-none max-w-20 truncate whitespace-nowrap text-center"
                 >
                   {item.name}
                 </div>
