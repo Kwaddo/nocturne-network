@@ -1,5 +1,5 @@
 import { useAuth } from "@/contexts/AuthContext";
-import { Bell,  MessageCircle } from "lucide-react";
+import { Bell, MessageCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 const Header = () => {
@@ -11,16 +11,21 @@ const Header = () => {
   };
 
   return (
-    <div className="w-full h-18 bg-transparent border-b-1 border-gray-900 flex items-center justify-between px-6">
-      <h1 className="text-3xl font-bold text-neonBlue">Nocturne</h1>
+    <div className="relative w-full h-18 flex items-center justify-between px-6 bg-transparent">
+      {/* Gradient border at bottom */}
+      <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-neonBlueBorder to-transparent pointer-events-none z-10" />
 
-      <div className="flex items-center space-x-4">
+      {/* Content */}
+      <h1 className="text-3xl font-bold text-neonBlue z-20">Nocturne</h1>
+
+      <div className="flex items-center space-x-4 z-20">
         <button>
           <MessageCircle size={22} />
         </button>
         <button>
           <Bell size={22} />
         </button>
+
         {isAuthenticated ? (
           <>
             <span className="text-[#BFBFBF]">Welcome, {user?.first_name}!</span>
