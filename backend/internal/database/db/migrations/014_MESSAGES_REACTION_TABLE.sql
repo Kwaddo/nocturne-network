@@ -1,5 +1,5 @@
 -- +migrate Up
-CREATE TABLE message_reactions (
+CREATE TABLE messages_reactions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     message_id INTEGER NOT NULL,
     user_id INTEGER NOT NULL,
