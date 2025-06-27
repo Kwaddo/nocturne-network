@@ -65,8 +65,7 @@ const RegisterForm = () => {
       return;
     }
     try {
-      // If avatar is used, use FormData here
-      const response = await register(formData);
+      const response = await register(formData, avatar || undefined);
       if (!response.success) toast.error(response.message);
       else toast.success("Account created successfully!");
     } catch (error) {

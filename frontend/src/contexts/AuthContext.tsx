@@ -11,7 +11,7 @@ export interface AuthContextType {
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (credentials: LoginRequest) => Promise<AuthResponse>;
-  register: (userData: RegisterRequest) => Promise<AuthResponse>;
+  register: (userData: RegisterRequest, avatar?: File) => Promise<AuthResponse>;
   logout: () => void;
   refreshUser: () => void;
 }

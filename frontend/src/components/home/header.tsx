@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 
 const Header: FC = () => {
   const { user, logout, isAuthenticated } = useAuth();
+  const mediaUrl = "http://localhost:8080" + (user?.avatar || "");
+
   const navigate = useNavigate();
 
   const handleLoginClick = () => {
@@ -18,6 +20,11 @@ const Header: FC = () => {
         {isAuthenticated ? (
           <>
             <span className="text-[#BFBFBF]">Welcome, {user?.first_name}!</span>
+            <img
+              src={mediaUrl}
+              alt="User Avatar"
+              className="w-10 h-10 rounded-full"
+            />
             <button
               onClick={logout}
               className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition-colors"
