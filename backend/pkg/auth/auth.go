@@ -2,8 +2,12 @@ package auth
 
 import (
 	"encoding/json"
+	"fmt"
+	"io"
 	"log"
 	"net/http"
+	"os"
+	"path/filepath"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/models"
 	utils "socialnetwork/internal/utils"
@@ -110,6 +114,23 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	r.ParseMultipartForm(10 << 20) // 10MB limit
+
+	file, handler, err := r.FormFile("avatar")
+	if err != nil {
+		fmt.Println("Error getting file:", err)
+		return
+	}
+	defer file.Close()
+
+	fmt.Printf("Uploaded File: %+v\n", handler.Filename)
+	fmt.Printf("File Size: %+v\n", handler.Size)
+	fmt.Printf("MIME Header: %+v\n", handler.Header)
+
+	// Read other form data
+	username := r.FormValue("username")
+	fmt.Println("Username:", username)
+
 	log.Println("Registration attempt for:", req.Username)
 
 	req.Gender = strings.ToLower(strings.TrimSpace(req.Gender))
@@ -147,6 +168,54 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		utils.WriteJSONError(w, "Failed to secure password", http.StatusInternalServerError)
 		return
+	}
+
+	var mediaPath string
+
+	// file, handler, err := r.FormFile("avatar")
+	if err == nil {
+		defer file.Close()
+		timestamp := time.Now().UnixNano()
+		fileName := fmt.Sprintf("%d_%s", timestamp, handler.Filename)
+		savePath := fmt.Sprintf("./internal/database/uploads/avatarMedia/%s", fileName)
+		dst, err := os.Create(savePath)
+		if err != nil {
+			utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
+			return
+		}
+		defer dst.Close()
+		_, err = io.Copy(dst, file)
+		if err != nil {
+			utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
+			return
+		}
+		mediaPath = fmt.Sprintf("/uploads/avatarMedia/%s", fileName)
+
+		// mediaPath = fmt.Sprintf("./internal/database/uploads/commentsMedia/%s", fileName)
+
+		fileExtension := filepath.Ext(handler.Filename)
+		fmt.Println(fileExtension)
+		// Check file extension
+		validExtensions := map[string]string{
+			".jpg":  "IMAGE",
+			".jpeg": "IMAGE",
+			".png":  "IMAGE",
+			".svg":  "IMAGE",
+			".gif":  "IMAGE",
+		}
+
+		_, valid := validExtensions[fileExtension]
+		if !valid {
+			utils.WriteJSONError(w, "Invalid File Type", http.StatusSeeOther)
+			return
+		}
+
+		if err != nil {
+			utils.WriteJSONError(w, "Error inserting media into database", http.StatusInternalServerError)
+			return
+		}
+
+		req.Avatar = mediaPath
 	}
 
 	user := models.User{
