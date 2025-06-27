@@ -47,6 +47,11 @@ h2, h1 {
   animation: neonFlicker 1.5s infinite alternate;
 }
 
+.scrollBar-Style {
+  scrollbar-width: thin;
+  scrollbar-color: #00eaff94 transparent;
+}
+
 @keyframes neonFlicker {
   0% {
     opacity: 0.9;

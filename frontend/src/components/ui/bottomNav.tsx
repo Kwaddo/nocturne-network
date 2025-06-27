@@ -1,72 +1,91 @@
-import {
-  Users,
-} from "lucide-react";
+import { useState } from "react";
+import { Users } from "lucide-react";
 import { FaUsers } from "react-icons/fa";
 import { MdGroupAdd } from "react-icons/md";
+import { AnimatePresence } from "framer-motion";
+import BrowseGroups from "./browseGroups";
 
 const fakeChannels = [
-  { icon: <Users size={22} />, name: "News" },
-  { icon: <Users size={22} />, name: "Family" },
-  { icon: <Users size={22} />, name: "Friends" },
-  { icon: <Users size={22} />, name: "DogCharasjkndasasjkdnasdjknkasdn" },
+  { icon: "http://localhost:8080/uploads/postsMedia/1749753481691176288_creepy.png", name: "bobo" },
+  { icon: "http://localhost:8080/uploads/postsMedia/1749753481691176288_creepy.png", name: "bebe" },
+  { icon: "http://localhost:8080/uploads/postsMedia/1749753481691176288_creepy.png", name: "haha" },
+  { icon: "http://localhost:8080/uploads/postsMedia/1749753481691176288_creepy.png", name: "Noctorne" },
+  { icon: "http://localhost:8080/uploads/postsMedia/1749753481691176288_creepy.png", name: "yoyo" },
 ];
 
-// Tooltip titles for utility icons
 const utils = [
   { icon: <MdGroupAdd size={26} />, name: "Create Channel", tooltip: "Create" },
   { icon: <FaUsers size={26} />, name: "Browse Channels", tooltip: "Browse" },
 ];
 
 const BottomNav = () => {
+  const [showBrowser, setShowBrowser] = useState(false);
+
   return (
-    <nav className="fixed bottom-0 left-0 w-full z-40">
-      <div className="max-w-5xl mx-auto h-20.5 bg-black/40 backdrop-blur-md border-t border-neonBlueBorder rounded-t-3xl shadow-[0_-2px_20px_rgba(255,255,255,0.05)] px-4 flex justify-between items-center gap-2 md:gap-4">
+    <>
+      <nav className="fixed bottom-0 left-0 w-full z-40">
+        <div className="max-w-5xl mx-auto h-20.5 bg-black/40 backdrop-blur-md border-t border-neonBlueBorder rounded-t-3xl shadow-[0_-2px_20px_rgba(255,255,255,0.05)] px-4 flex justify-between items-center gap-2 md:gap-4 z-51">
 
-        {/* Channels */}
-        <div className="flex flex-1 gap-3 overflow-x-auto no-scrollbar">
-          {fakeChannels.map((item) => (
-            <button
-              key={item.name}
-              className="flex flex-col  mb-3 items-center justify-center rounded-2xl text-whitesmoke group cursor-pointer transition-all shadow-sm"
-            >
-              <div className="relative h-4 w-[50px]">
-                <div
-                  title={item.name}
-                  className="absolute bg-black p-1 pb-0 left-1/2 group-hover:text-neonBlue -translate-x-1/2 text-xs text-white opacity-0 group-hover:opacity-100 group-hover:-translate-y-1.5 transition-all duration-300 pointer-events-none max-w-20 truncate whitespace-nowrap text-center"
-                >
-                  {item.name}
-                </div>
-              </div>
-              <div className="border rounded-2xl p-2 group-hover:border-neonBlue group-hover:text-neonBlue transition-colors">
-                {item.icon}
-              </div>
-            </button>
-          ))}
-        </div>
-
-
-        {/* Divider */}
-        <div className="h-full w-px bg-gradient-to-b from-transparent via-neonBlueBorder to-transparent" />
-
-        {/* Utilities with Tooltip */}
-        <div className="flex gap-2 sm:gap-3">
-          {utils.map((item) => (
-            <div key={item.name} className="relative group">
+          {/* Channels */}
+          <div className="flex flex-1 gap-3 overflow-x-auto no-scrollbar">
+            {fakeChannels.map((item) => (
               <button
-                className="flex peer cursor-pointer items-center justify-center size-10 rounded-xl text-whitesmoke hover:text-neonBlue transition-all shadow-sm"
+                key={item.name}
+                className="flex flex-col mb-3 items-center justify-center rounded-2xl text-whitesmoke group cursor-pointer transition-all shadow-sm"
               >
-                {item.icon}
+                <div className="relative h-4 w-[50px]">
+                  <div
+                    title={item.name}
+                    className="absolute bg-black p-1 pb-0 left-1/2 group-hover:text-neonBlue -translate-x-1/2 text-xs text-white opacity-0 group-hover:opacity-100 group-hover:-translate-y-1.5 transition-all duration-300 pointer-events-none max-w-20 truncate whitespace-nowrap text-center"
+                  >
+                    {item.name}
+                  </div>
+                </div>
+                <img
+                  src={item.icon}
+                  alt={item.name}
+                  className="w-8 h-8 rounded-full object-cover"
+                />
               </button>
+            ))}
+          </div>
 
-              {/* Tooltip */}
-              <span className="absolute peer-hover:text-neonBlue bottom-7 left-1/2 -translate-x-1/2 px-2 py-1 text-xs text-white rounded-md opacity-0 group-hover:opacity-100 group-hover:-translate-y-1 transition-all duration-300 pointer-events-none shadow-lg">
-                {item.tooltip}
-              </span>
-            </div>
-          ))}
+          {/* Divider */}
+          <div className="h-full w-px bg-gradient-to-b from-transparent via-neonBlueBorder to-transparent" />
+
+          {/* Utilities */}
+          <div className="flex gap-2 sm:gap-3">
+            {utils.map((item) => (
+              <div key={item.name} className="relative group">
+                <button
+                  className="flex peer cursor-pointer items-center justify-center size-10 rounded-xl text-whitesmoke hover:text-neonBlue transition-all shadow-sm"
+                  onClick={() => {
+                    if (item.tooltip === "Browse") setShowBrowser((prev) => !prev);
+                  }}
+                  id="browseIcon"
+                >
+                  {item.icon}
+                </button>
+                <span className="absolute peer-hover:text-neonBlue bottom-7 left-1/2 -translate-x-1/2 px-2 py-1 text-xs text-white rounded-md opacity-0 group-hover:opacity-100 group-hover:-translate-y-1 transition-all duration-300 pointer-events-none shadow-lg">
+                  {item.tooltip}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
-    </nav>
+      </nav>
+
+      {/* Bottom-to-top sliding panel */}
+      <AnimatePresence>
+        {showBrowser && (
+          <BrowseGroups
+            show={showBrowser}
+            setShowBrowser={setShowBrowser}
+            channels={fakeChannels}
+          />
+        )}
+      </AnimatePresence>
+    </>
   );
 };
 
