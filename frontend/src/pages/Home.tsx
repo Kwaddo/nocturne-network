@@ -1,13 +1,14 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { usePosts } from "@/hooks/usePosts";
 import PostDisplay from "@/components/posts/Post";
 import Stars from "@/components/ui/stars";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useStars } from "@/contexts/StarsContext";
 import CreatePostButton from "@/components/home/createPostButton";
 import CreatePostPopup from "@/components/home/createPostPopup";
 import Header from "@/components/ui/header";
 import BottomNav from "@/components/ui/bottomNav";
+import ProfileSlider from "@/components/ui/profileSlider";
 
 const HomePage = () => {
   const { posts, error, createPost } = usePosts();
@@ -15,6 +16,32 @@ const HomePage = () => {
   const [isNavigating, setIsNavigating] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const { stars600, stars1100 } = useStars();
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const sliderRef = useRef<HTMLDivElement | null>(null);
+  const profileBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+
+      if (
+        sliderRef.current &&
+        !sliderRef.current.contains(target) &&
+        profileBtnRef.current &&
+        !profileBtnRef.current.contains(target)
+      ) {
+        setIsProfileOpen(false);
+      }
+    };
+
+    if (isProfileOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isProfileOpen]);
 
   const nextPost = useCallback(() => {
     if (isNavigating || isPopupOpen) return;
@@ -84,7 +111,24 @@ const HomePage = () => {
         }}
         className="flex flex-col flex-1 w-full"
       >
-        <Header />
+        <Header onProfileToggle={() => setIsProfileOpen(prev => !prev)} profileBtnRef={profileBtnRef} isProfileOpen={isProfileOpen} />
+        <AnimatePresence>
+          {isProfileOpen && (
+            <motion.div
+              key="profileSlider"
+              initial={{ x: 100, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: 100, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              className="absolute bottom-180 right-0 z-100"
+            >
+              <div ref={sliderRef}>
+                <ProfileSlider />
+              </div>
+            </motion.div>
+          )}
+
+        </AnimatePresence>
 
         <div className="flex-1 p-6">
           <h2 className="text-2xl font-bold text-[#BFBFBF] mb-6 text-center">
@@ -99,11 +143,10 @@ const HomePage = () => {
             <div className="relative flex items-center justify-center">
               <button
                 onClick={prevPost}
-                className={`absolute left-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${
-                  posts.length === 0 || isPopupOpen
-                    ? "opacity-50 cursor-not-allowed"
-                    : ""
-                }`}
+                className={`absolute left-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${posts.length === 0 || isPopupOpen
+                  ? "opacity-50 cursor-not-allowed"
+                  : ""
+                  }`}
                 disabled={posts.length === 0 || isPopupOpen}
               >
                 ←
@@ -120,11 +163,10 @@ const HomePage = () => {
               </div>
               <button
                 onClick={nextPost}
-                className={`absolute right-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${
-                  posts.length === 0 || isPopupOpen
-                    ? "opacity-50 cursor-not-allowed"
-                    : ""
-                }`}
+                className={`absolute right-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${posts.length === 0 || isPopupOpen
+                  ? "opacity-50 cursor-not-allowed"
+                  : ""
+                  }`}
                 disabled={posts.length === 0 || isPopupOpen}
               >
                 →
@@ -142,15 +184,13 @@ const HomePage = () => {
                     <button
                       key={index}
                       onClick={() => !isPopupOpen && setCurrentPostIndex(index)}
-                      className={`w-2 h-2 rounded-full transition-colors ${
-                        index === currentPostIndex
-                          ? "bg-[#00527A]"
-                          : "bg-gray-400"
-                      } ${
-                        isPopupOpen
+                      className={`w-2 h-2 rounded-full transition-colors ${index === currentPostIndex
+                        ? "bg-[#00527A]"
+                        : "bg-gray-400"
+                        } ${isPopupOpen
                           ? "cursor-not-allowed opacity-50"
                           : "cursor-pointer"
-                      }`}
+                        }`}
                       disabled={isPopupOpen}
                     />
                   ))}
@@ -167,7 +207,7 @@ const HomePage = () => {
           onClose={() => setIsPopupOpen(false)}
         />
       </motion.div>
-      <motion.div className="flex justify-center" initial={{y: 200}} animate={{y: 0}} transition={{duration: 1}}>
+      <motion.div className="flex justify-center" initial={{ y: 200 }} animate={{ y: 0 }} transition={{ duration: 1 }}>
         <BottomNav />
       </motion.div>
     </div>

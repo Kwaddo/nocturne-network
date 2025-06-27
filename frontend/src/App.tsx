@@ -26,7 +26,7 @@ const AppRoutes = ({
   const location = useLocation();
 
   if (isLoading) {
-    return <div>Loading...</div>;
+    return <div className="bg-black"></div>;
   }
 
   return (

@@ -1,54 +1,39 @@
 import { useAuth } from "@/contexts/AuthContext";
-import { Bell, MessageCircle } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Bell, MessageCircle, CircleUserRound } from "lucide-react";
 
-const Header = () => {
-  const { user, logout, isAuthenticated } = useAuth();
-  const navigate = useNavigate();
-
-  const handleLoginClick = () => {
-    navigate("/auth");
-  };
+const Header = ({
+  onProfileToggle,
+  isProfileOpen,
+  profileBtnRef,
+}: {
+  onProfileToggle: () => void;
+  isProfileOpen: boolean;
+  profileBtnRef: React.RefObject<HTMLButtonElement | null>;
+}) => {
+  const { user } = useAuth();
 
   return (
-    <div className="relative w-full h-18 flex items-center justify-between px-6 bg-transparent">
+    <header className="relative w-full h-18 flex items-center justify-between px-6 bg-transparent">
       <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-neonBlueBorder to-transparent pointer-events-none z-10" />
-
-      {/* Content */}
       <h1 className="text-3xl font-bold text-neonBlue z-20">Nocturne</h1>
-
-      <div className="flex items-center space-x-4 z-20">
-        <button>
-          <MessageCircle size={22} />
+      <div className="flex items-center z-20">
+        <button className="cursor-pointer p-3 hover:text-neonBlue hover:scale-110 transform-all duration-300">
+          <MessageCircle size={24} />
         </button>
-        <button>
-          <Bell size={22} />
+        <button className="cursor-pointer p-3 hover:text-neonBlue hover:scale-110 transform-all duration-300">
+          <Bell size={24} />
         </button>
-
-        {isAuthenticated ? (
-          <>
-            <span className="text-[#BFBFBF]">Welcome, {user?.first_name}!</span>
-            <button
-              onClick={logout}
-              className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition-colors"
-            >
-              Logout
-            </button>
-          </>
-        ) : (
-          <>
-            <span className="text-[#BFBFBF]">Browsing as Guest</span>
-            <button
-              onClick={handleLoginClick}
-              className="bg-[#00527A] text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors border border-[#BFBFBF]"
-            >
-              Login / Sign Up
-            </button>
-          </>
-        )}
+        <button
+          ref={profileBtnRef}
+          className={`cursor-pointer p-3 pr-0 transition-all duration-300 ${isProfileOpen ? "text-neonBlue scale-110" : "text-whitesmoke"} hover:text-neonBlue hover:scale-110`}
+          onClick={onProfileToggle}
+        >
+          {user?.avatar ? user.avatar : <CircleUserRound size={24} />}
+        </button>
       </div>
-    </div>
+    </header>
   );
 };
+
 
 export default Header;
