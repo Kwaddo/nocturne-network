@@ -47,9 +47,19 @@ h2, h1 {
   animation: neonFlicker 1.5s infinite alternate;
 }
 
-.scrollBar-Style {
-  scrollbar-width: thin;
-  scrollbar-color: #00eaff94 transparent;
+.scrollBar-Style::-webkit-scrollbar {
+  width: 5px; /* thinner than 'thin' */
+}
+
+.scrollBar-Style::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollBar-Style::-webkit-scrollbar-thumb {
+  background-color: gray;
+  border-radius: 9999px;
+  border: 2px solid transparent; /* Optional: space around thumb */
+  background-clip: content-box;
 }
 
 @keyframes neonFlicker {
