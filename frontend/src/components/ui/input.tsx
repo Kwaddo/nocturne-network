@@ -9,14 +9,7 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
   (
-    {
-      label,
-      className,
-      containerClassName,
-      labelClassName,
-      id,
-      ...props
-    },
+    { label, className, containerClassName, labelClassName, id, ...props },
     ref
   ) => (
     <div className={twMerge("mb-6 relative w-full", containerClassName)}>

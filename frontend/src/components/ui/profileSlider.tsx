@@ -4,7 +4,11 @@ import { LogOut, Settings, User } from "lucide-react";
 const actions = [
   { icon: <User size={22} />, label: "Profile" },
   { icon: <Settings size={22} />, label: "Settings" },
-  { icon: <LogOut size={22} />, label: "Logout", color: "text-red-400 hover:text-red-500" },
+  {
+    icon: <LogOut size={22} />,
+    label: "Logout",
+    color: "text-red-400 hover:text-red-500",
+  },
 ];
 
 const ProfileSlider = () => {
@@ -35,9 +39,7 @@ const ProfileSlider = () => {
             }
           >
             {item.icon}
-            <span
-              className="ml-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-sm whitespace-nowrap"
-            >
+            <span className="ml-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-sm whitespace-nowrap">
               {item.label}
             </span>
           </button>

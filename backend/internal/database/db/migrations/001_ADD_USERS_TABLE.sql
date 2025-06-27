@@ -13,7 +13,7 @@ CREATE TABLE users (
     nickname VARCHAR(100) DEFAULT NULL,
     about_me TEXT DEFAULT NULL,
     gender CHECK(gender IN ('MALE', 'FEMALE')) NOT NULL,
-    type TEXT CHECK(type IN ('USER', 'ADMIN')) DEFAULT 'USER',
+    type TEXT CHECK(type IN ('PUBLIC', 'PRIVATE')) DEFAULT 'PUBLIC',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

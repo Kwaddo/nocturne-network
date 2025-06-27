@@ -43,7 +43,29 @@ type Comment struct {
 	UserID    int            `json:"user_id"`
 	Username  string         `json:"username"`
 	Content   string         `json:"content"`
-	CreatedAt time.Time         `json:"created_at"`
+	CreatedAt time.Time      `json:"created_at"`
 	Media     string         `json:"media,omitempty"`
 	Reactions map[string]int `json:"reactions"`
+}
+
+type UserWithLastMessage struct {
+	UserID          int
+	Username        string
+	LastMessageTime *time.Time
+}
+
+type UserListEntry struct {
+	UserID          int        `json:"user_id"`
+	Username        string     `json:"username"`
+	Online          bool       `json:"online"`
+	LastMessageTime *time.Time `json:"lastMessageTime,omitempty"`
+}
+
+type WSMessage struct {
+	Type      string    `json:"type"`
+	From      int       `json:"from"`
+	To        int       `json:"to"`
+	Text      string    `json:"text,omitempty"`
+	Timestamp string `json:"timestamp,omitempty"`
+	IsTyping  bool      `json:"isTyping,omitempty"`
 }

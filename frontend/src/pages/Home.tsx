@@ -9,21 +9,25 @@ import CreatePostPopup from "@/components/home/createPostPopup";
 import Header from "@/components/ui/header";
 import BottomNav from "@/components/ui/bottomNav";
 import ProfileSlider from "@/components/ui/profileSlider";
+import ChatContainer from "@/components/home/ChatContainer";
 
 const HomePage = () => {
   const { posts, error, createPost } = usePosts();
   const [currentPostIndex, setCurrentPostIndex] = useState(0);
   const [isNavigating, setIsNavigating] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(false);
   const { stars600, stars1100 } = useStars();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const sliderRef = useRef<HTMLDivElement | null>(null);
   const profileBtnRef = useRef<HTMLButtonElement | null>(null);
+  const chatBtnRef = useRef<HTMLButtonElement | null>(null); // ADD: Chat button ref
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
 
+      // Check for profile slider
       if (
         sliderRef.current &&
         !sliderRef.current.contains(target) &&
@@ -32,16 +36,29 @@ const HomePage = () => {
       ) {
         setIsProfileOpen(false);
       }
+
+      // ADD: Check for chat container (optional - if you want to close chat when clicking outside)
+      // You can remove this if you want the chat to stay open until manually closed
+      /*
+      if (
+        isChatOpen &&
+        chatBtnRef.current &&
+        !chatBtnRef.current.contains(target) &&
+        // Add chat container ref check here if needed
+      ) {
+        setIsChatOpen(false);
+      }
+      */
     };
 
-    if (isProfileOpen) {
+    if (isProfileOpen || isChatOpen) {
       document.addEventListener("mousedown", handleClickOutside);
     }
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [isProfileOpen]);
+  }, [isProfileOpen, isChatOpen]);
 
   const nextPost = useCallback(() => {
     if (isNavigating || isPopupOpen) return;
@@ -98,7 +115,6 @@ const HomePage = () => {
     <div className="flex flex-col w-full min-h-screen bg-[#00060a] relative overflow-hidden">
       <Stars topValue={600} stars={stars600} />
       <Stars topValue={1100} stars={stars1100} />
-
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -111,7 +127,15 @@ const HomePage = () => {
         }}
         className="flex flex-col flex-1 w-full"
       >
-        <Header onProfileToggle={() => setIsProfileOpen(prev => !prev)} profileBtnRef={profileBtnRef} isProfileOpen={isProfileOpen} />
+        <Header
+          onProfileToggle={() => setIsProfileOpen((prev) => !prev)}
+          onChatToggle={() => setIsChatOpen((prev) => !prev)} // ADD: Chat toggle handler
+          profileBtnRef={profileBtnRef}
+          chatBtnRef={chatBtnRef} // ADD: Chat button ref
+          isProfileOpen={isProfileOpen}
+          isChatOpen={isChatOpen} // ADD: Chat state
+        />
+
         <AnimatePresence>
           {isProfileOpen && (
             <motion.div
@@ -127,7 +151,6 @@ const HomePage = () => {
               </div>
             </motion.div>
           )}
-
         </AnimatePresence>
 
         <div className="flex-1 p-6">
@@ -143,10 +166,11 @@ const HomePage = () => {
             <div className="relative flex items-center justify-center">
               <button
                 onClick={prevPost}
-                className={`absolute left-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${posts.length === 0 || isPopupOpen
-                  ? "opacity-50 cursor-not-allowed"
-                  : ""
-                  }`}
+                className={`absolute left-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${
+                  posts.length === 0 || isPopupOpen
+                    ? "opacity-50 cursor-not-allowed"
+                    : ""
+                }`}
                 disabled={posts.length === 0 || isPopupOpen}
               >
                 ←
@@ -163,10 +187,11 @@ const HomePage = () => {
               </div>
               <button
                 onClick={nextPost}
-                className={`absolute right-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${posts.length === 0 || isPopupOpen
-                  ? "opacity-50 cursor-not-allowed"
-                  : ""
-                  }`}
+                className={`absolute right-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${
+                  posts.length === 0 || isPopupOpen
+                    ? "opacity-50 cursor-not-allowed"
+                    : ""
+                }`}
                 disabled={posts.length === 0 || isPopupOpen}
               >
                 →
@@ -184,13 +209,15 @@ const HomePage = () => {
                     <button
                       key={index}
                       onClick={() => !isPopupOpen && setCurrentPostIndex(index)}
-                      className={`w-2 h-2 rounded-full transition-colors ${index === currentPostIndex
-                        ? "bg-[#00527A]"
-                        : "bg-gray-400"
-                        } ${isPopupOpen
+                      className={`w-2 h-2 rounded-full transition-colors ${
+                        index === currentPostIndex
+                          ? "bg-[#00527A]"
+                          : "bg-gray-400"
+                      } ${
+                        isPopupOpen
                           ? "cursor-not-allowed opacity-50"
                           : "cursor-pointer"
-                        }`}
+                      }`}
                       disabled={isPopupOpen}
                     />
                   ))}
@@ -207,9 +234,21 @@ const HomePage = () => {
           onClose={() => setIsPopupOpen(false)}
         />
       </motion.div>
-      <motion.div className="flex justify-center" initial={{ y: 200 }} animate={{ y: 0 }} transition={{ duration: 1 }}>
+
+      <motion.div
+        className="flex justify-center"
+        initial={{ y: 200 }}
+        animate={{ y: 0 }}
+        transition={{ duration: 1 }}
+      >
         <BottomNav />
       </motion.div>
+
+      {/* REMOVE: Fixed positioned chat button - now in header */}
+      {/* KEEP: Chat container */}
+      <ChatContainer isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
+
+      {/* REMOVE: Duplicate CreatePostPopup - already exists above */}
     </div>
   );
 };
