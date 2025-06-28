@@ -39,6 +39,9 @@ const AuthPage = ({ triggerAnimation }: { triggerAnimation: () => void }) => {
 
   const handleLoginSuccess = () => {
     setFadeOut(true);
+    setTimeout(() => {
+      setHideWaves(true);
+  }, 1500);
   };
 
   const handleToggle = () => {
@@ -54,7 +57,6 @@ const AuthPage = ({ triggerAnimation }: { triggerAnimation: () => void }) => {
   return (
     <div className="min-h-screen flex flex-col relative overflow-hidden bg-gradient-to-b from-[#00060a] via-[#001523] to-[#002535] text-center">
       <Stars stars={stars600} topValue={600}/>
-
       <motion.div
         className="flex-1 flex items-center justify-center p-4 z-10 relative"
         animate={{ opacity: fadeOut ? 0 : 1 }}
@@ -95,7 +97,7 @@ const AuthPage = ({ triggerAnimation }: { triggerAnimation: () => void }) => {
                 exit="exit"
               >
                 <AuthHeader isLogin={false} nSwing={nSwing} />
-                <RegisterForm />
+                <RegisterForm handleRegisterSuccess={() => setIsLogin(true)} />
                 <AuthFooter isLogin={false} setIsLogin={handleToggle} />
               </motion.div>
             )}

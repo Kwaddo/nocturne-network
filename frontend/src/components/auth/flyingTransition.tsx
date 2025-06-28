@@ -34,9 +34,9 @@ const FlyingTransition = ({
         triggerFogExit?.();
       }
 
-      if (frame === 25) setShowClouds(true);     // Show clouds later
+      if (frame === 25) setShowClouds(true);
       if (frame === 50) setStarStretch(1);
-      if (frame === 60) setShowClouds(false);    // Hide clouds well after
+      if (frame === 60) setShowClouds(false);
 
       if (frame === 30) {
         setBgColor("#00060a");
@@ -77,13 +77,13 @@ const FlyingTransition = ({
                 initial={{ y: "-50vh", scale: 1, opacity: 0 }}
                 animate={{
                   y: "100vh",
-                  scale: [1, 1.5, 1.5, 1],            // Reduced scale for denser clouds
-                  opacity: [0, 0.4, 0.4, 0]           // Increased opacity for more visibility
+                  scale: [1, 1.5, 1.5, 1],           
+                  opacity: [0, 0.4, 0.4, 0]           
                 }}
                 transition={{
-                  duration: 3,                         // Increased duration
+                  duration: 3,                       
                   ease: "linear",
-                  delay: i * 0.8,                     // Reduced delay between clouds
+                  delay: i * 0.8,                   
                   opacity: {
                     times: [0, 0.2, 0.8, 1],
                     ease: "easeInOut"

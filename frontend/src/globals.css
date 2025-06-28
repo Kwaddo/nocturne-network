@@ -4,6 +4,8 @@
 
 @theme {
   --color-neonBlue: #00eaff;
+  --color-neonPink: #ff00f7;
+  --color-neonBlueBorder: rgba(0, 234, 255, 0.2);
 }
 
 :root {
@@ -40,9 +42,22 @@ body {
   min-height: 100vh;
 }
 
-h2 {
+h2, h1 {
   font-family: 'Megrim';
   animation: neonFlicker 1.5s infinite alternate;
+}
+
+h3 {
+  font-family: 'Megrim';
+}
+
+.scrollBar-Style {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
+.scrollBar-Style::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge */
 }
 
 @keyframes neonFlicker {
@@ -150,4 +165,8 @@ h2 {
 
 .animate-wave {
   animation: wave-endless 8s linear infinite;
+}
+
+.topShadow {
+   box-shadow: 0px 0px 20px rgb(33, 33, 33);
 }

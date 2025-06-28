@@ -53,9 +53,9 @@ func SaveUserInRegister(user models.User) error {
 	)
 
 	if err != nil {
-		if strings.Contains(err.Error(), "UNIQUE constraint failed: USERS.username") {
+		if strings.Contains(err.Error(), "UNIQUE constraint failed: users.username") {
 			return fmt.Errorf("Username already taken")
-		} else if strings.Contains(err.Error(), "UNIQUE constraint failed: USERS.email") {
+		} else if strings.Contains(err.Error(), "UNIQUE constraint failed: users.email") {
 			return fmt.Errorf("Email already registered")
 		} else {
 			return fmt.Errorf("Registration failed: %v", err.Error())

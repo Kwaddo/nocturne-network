@@ -1,25 +1,64 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { usePosts } from "@/hooks/usePosts";
-import { useAuth } from "@/contexts/AuthContext";
 import PostDisplay from "@/components/posts/Post";
 import Stars from "@/components/ui/stars";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useStars } from "@/contexts/StarsContext";
 import CreatePostButton from "@/components/home/createPostButton";
 import CreatePostPopup from "@/components/home/createPostPopup";
-import Footer from "@/components/home/footer";
-import Header from "@/components/home/header";
-import OpenChatButton from "@/components/home/openChatButton";
+import Header from "@/components/ui/header";
+import BottomNav from "@/components/ui/bottomNav";
+import ProfileSlider from "@/components/ui/profileSlider";
 import ChatContainer from "@/components/home/ChatContainer";
 
 const HomePage = () => {
-  const { isLoading: authLoading } = useAuth();
-  const { posts, isLoading: postsLoading, error, createPost } = usePosts();
+  const { posts, error, createPost } = usePosts();
   const [currentPostIndex, setCurrentPostIndex] = useState(0);
   const [isNavigating, setIsNavigating] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const { stars600, stars1100 } = useStars();
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const sliderRef = useRef<HTMLDivElement | null>(null);
+  const profileBtnRef = useRef<HTMLButtonElement | null>(null);
+  const chatBtnRef = useRef<HTMLButtonElement | null>(null); // ADD: Chat button ref
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+
+      // Check for profile slider
+      if (
+        sliderRef.current &&
+        !sliderRef.current.contains(target) &&
+        profileBtnRef.current &&
+        !profileBtnRef.current.contains(target)
+      ) {
+        setIsProfileOpen(false);
+      }
+
+      // ADD: Check for chat container (optional - if you want to close chat when clicking outside)
+      // You can remove this if you want the chat to stay open until manually closed
+      /*
+      if (
+        isChatOpen &&
+        chatBtnRef.current &&
+        !chatBtnRef.current.contains(target) &&
+        // Add chat container ref check here if needed
+      ) {
+        setIsChatOpen(false);
+      }
+      */
+    };
+
+    if (isProfileOpen || isChatOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isProfileOpen, isChatOpen]);
 
   const nextPost = useCallback(() => {
     if (isNavigating || isPopupOpen) return;
@@ -72,27 +111,10 @@ const HomePage = () => {
     createPost(formData);
   };
 
-  if (authLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-[#00060a]">
-        <p className="text-white text-xl">Loading...</p>
-      </div>
-    );
-  }
-
-  if (postsLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-[#00060a]">
-        <p className="text-white text-xl">Loading posts...</p>
-      </div>
-    );
-  }
-
   return (
     <div className="flex flex-col relative min-h-screen overflow-hidden bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460]">
       <Stars topValue={600} stars={stars600} />
       <Stars topValue={1100} stars={stars1100} />
-
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -105,7 +127,31 @@ const HomePage = () => {
         }}
         className="flex flex-col flex-1 w-full"
       >
-        <Header />
+        <Header
+          onProfileToggle={() => setIsProfileOpen((prev) => !prev)}
+          onChatToggle={() => setIsChatOpen((prev) => !prev)} // ADD: Chat toggle handler
+          profileBtnRef={profileBtnRef}
+          chatBtnRef={chatBtnRef} // ADD: Chat button ref
+          isProfileOpen={isProfileOpen}
+          isChatOpen={isChatOpen} // ADD: Chat state
+        />
+
+        <AnimatePresence>
+          {isProfileOpen && (
+            <motion.div
+              key="profileSlider"
+              initial={{ x: 100, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: 100, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              className="absolute right-0 z-100"
+            >
+              <div ref={sliderRef}>
+                <ProfileSlider />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <div className="flex-1 p-6">
           <h2 className="text-2xl font-bold text-[#BFBFBF] mb-6 text-center">
@@ -139,7 +185,6 @@ const HomePage = () => {
                   </div>
                 )}
               </div>
-
               <button
                 onClick={nextPost}
                 className={`absolute right-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${
@@ -181,25 +226,29 @@ const HomePage = () => {
             )}
           </div>
         </div>
-      </motion.div>
-      {/* Fixed positioned elements */}
-      <CreatePostButton onClick={() => setIsPopupOpen(true)} />
 
-      <div className="fixed bottom-4 right-4 z-50">
-        <OpenChatButton
-          onToggleChat={() => setIsChatOpen(!isChatOpen)}
-          isOpen={isChatOpen}
+        <CreatePostButton onClick={() => setIsPopupOpen(true)} />
+        <CreatePostPopup
+          isOpen={isPopupOpen}
+          onSubmit={handleCreatePost}
+          onClose={() => setIsPopupOpen(false)}
         />
-      </div>
+      </motion.div>
 
+      <motion.div
+        className="flex justify-center"
+        initial={{ y: 200 }}
+        animate={{ y: 0 }}
+        transition={{ duration: 1 }}
+      >
+        <BottomNav />
+      </motion.div>
+
+      {/* REMOVE: Fixed positioned chat button - now in header */}
+      {/* KEEP: Chat container */}
       <ChatContainer isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
 
-      <CreatePostPopup
-        isOpen={isPopupOpen}
-        onSubmit={handleCreatePost}
-        onClose={() => setIsPopupOpen(false)}
-      />
-      <Footer />
+      {/* REMOVE: Duplicate CreatePostPopup - already exists above */}
     </div>
   );
 };

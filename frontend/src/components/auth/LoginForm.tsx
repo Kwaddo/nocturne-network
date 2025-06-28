@@ -34,7 +34,7 @@ const LoginForm = ({
       }
       handleLoginSuccess();
       setTimeout(() => {
-        toast.success("Login Successful!", { style: { background: "#164e63", color: "white" }});
+        toast.success("Login Successful!");
       }, 2500);
     } catch (error) {
       toast.error(error as string);
