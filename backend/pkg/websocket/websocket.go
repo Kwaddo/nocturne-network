@@ -140,7 +140,6 @@ func BuildSortedUserList(userID int) ([]models.UserListEntry, error) {
 	for _, u := range allUsers {
 		isOnline := users[u.UserID] != nil
 		entry := models.UserListEntry{
-			UserID:          u.UserID,
 			Username:        u.Username,
 			Online:          isOnline,
 			LastMessageTime: u.LastMessageTime,

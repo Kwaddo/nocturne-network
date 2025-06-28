@@ -2,8 +2,12 @@ package auth
 
 import (
 	"encoding/json"
+	"fmt"
+	"io"
 	"log"
 	"net/http"
+	"os"
+	"path/filepath"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/models"
 	utils "socialnetwork/internal/utils"
@@ -37,7 +41,6 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 
 	log.Println("Login attempt for:", req.UsernameOrEmail)
 
-	// Try to fetch by email or username
 	password, userInfo, err := AUTH.GetUserInfo(req.UsernameOrEmail)
 	if err != nil {
 		utils.WriteJSONError(w, "Invalid Username/Email", http.StatusNotFound)
@@ -66,115 +69,164 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		Expires:  time.Now().Add(1 * time.Hour),
 		Path:     "/",
 		HttpOnly: true,
-		Secure:   false, // Set Secure flag for HTTPS
+		Secure:   false,
 	})
 
-	// Return success response
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(map[string]any{"success": true, "message": "Login successful", "user": userInfo})
 }
 
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Header.Get("Content-Type") != "application/json" {
-		utils.WriteJSONError(w, "Content-Type must be application/json", http.StatusBadRequest)
-		return
-	}
-
 	if r.Method != "POST" {
 		utils.WriteJSONError(w, "Only POST method is allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	// 2. Request struct
-	var req struct {
-		Email     string    `json:"email"`
-		Password  string    `json:"password"`
-		Firstname string    `json:"first_name"`
-		Lastname  string    `json:"last_name"`
-		Birthdate time.Time `json:"date_of_birth"`
-		Username  string    `json:"username"`
-		Nickname  string    `json:"nickname"`
-		Aboutme   string    `json:"about_me"`
-		Avatar    string    `json:"avatar"`
-		Gender    string    `json:"gender"`
-		Type      string    `json:"type"`
-		CreatedAt time.Time `json:"created_at"`
-	}
-
 	log.Println("Received registration request")
 
-	// 3. JSON decoding
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		utils.WriteJSONError(w, "Malformed JSON payload", http.StatusBadRequest)
+	err := r.ParseMultipartForm(10 << 20)
+	if err != nil {
+		utils.WriteJSONError(w, "Error parsing form data", http.StatusBadRequest)
 		return
 	}
 
-	log.Println("Registration attempt for:", req.Username)
+	email := r.FormValue("email")
+	password := r.FormValue("password")
+	firstname := r.FormValue("first_name")
+	lastname := r.FormValue("last_name")
+	birthdateStr := r.FormValue("date_of_birth")
+	username := r.FormValue("username")
+	nickname := r.FormValue("nickname")
+	aboutme := r.FormValue("about_me")
+	gender := r.FormValue("gender")
+	userType := r.FormValue("type")
 
-	req.Gender = strings.ToLower(strings.TrimSpace(req.Gender))
-	if req.Gender == "male" {
-		req.Gender = "MALE"
-	} else if req.Gender == "female" {
-		req.Gender = "FEMALE"
-	} else {
+	log.Println("Registration attempt for:", username)
+
+	var birthdate time.Time
+	if birthdateStr != "" {
+		birthdate, err = time.Parse("2006-01-02", birthdateStr)
+		if err != nil {
+			utils.WriteJSONError(w, "Invalid date format. Use YYYY-MM-DD", http.StatusBadRequest)
+			return
+		}
+	}
+
+	gender = strings.ToLower(strings.TrimSpace(gender))
+	switch gender {
+	case "male":
+		gender = "MALE"
+	case "female":
+		gender = "FEMALE"
+	default:
 		utils.WriteJSONError(w, "Gender must be 'male' or 'female'", http.StatusBadRequest)
 		return
 	}
-	// 5. Validation
-	if req.Username == "" || req.Password == "" || req.Firstname == "" ||
-		req.Lastname == "" || req.Email == "" || req.Gender == "" {
+
+	if username == "" || password == "" || firstname == "" ||
+		lastname == "" || email == "" || gender == "" {
 		utils.WriteJSONError(w, "All fields are required", http.StatusBadRequest)
 		return
 	}
 
-	if len(req.Password) < 8 {
+	if len(password) < 8 {
 		utils.WriteJSONError(w, "Password must be at least 8 characters", http.StatusBadRequest)
 		return
-	} else if strings.Contains(req.Password, " ") {
+	} else if strings.Contains(password, " ") {
 		utils.WriteJSONError(w, "Password Cannot Contain Spaces", http.StatusBadRequest)
 		return
 	}
 
-	// 6. Email validation
-	if !strings.Contains(req.Email, "@") || !strings.Contains(req.Email, ".") {
+	if !strings.Contains(email, "@") || !strings.Contains(email, ".") {
 		utils.WriteJSONError(w, "Please provide a valid email", http.StatusBadRequest)
 		return
 	}
 
-	// 7. Password hashing
-	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
 		utils.WriteJSONError(w, "Failed to secure password", http.StatusInternalServerError)
 		return
 	}
 
+	var avatarPath string
+
+	file, handler, err := r.FormFile("avatar")
+	if err == nil {
+		defer file.Close()
+
+		fmt.Printf("Uploaded File: %+v\n", handler.Filename)
+		fmt.Printf("File Size: %+v\n", handler.Size)
+		fmt.Printf("MIME Header: %+v\n", handler.Header)
+
+		timestamp := time.Now().UnixNano()
+		fileName := fmt.Sprintf("%d_%s", timestamp, handler.Filename)
+		savePath := fmt.Sprintf("./internal/database/uploads/avatarMedia/%s", fileName)
+
+		dst, err := os.Create(savePath)
+		if err != nil {
+			utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		defer dst.Close()
+
+		_, err = io.Copy(dst, file)
+		if err != nil {
+			utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		avatarPath = fmt.Sprintf("/uploads/avatarMedia/%s", fileName)
+
+		fileExtension := filepath.Ext(handler.Filename)
+		validExtensions := map[string]bool{
+			".jpg":  true,
+			".jpeg": true,
+			".png":  true,
+			".svg":  true,
+			".gif":  true,
+		}
+
+		if !validExtensions[strings.ToLower(fileExtension)] {
+
+			os.Remove(savePath)
+			utils.WriteJSONError(w, "Invalid file type. Only jpg, jpeg, png, svg, gif are allowed", http.StatusBadRequest)
+			return
+		}
+	} else if err != http.ErrMissingFile {
+
+		utils.WriteJSONError(w, "Error processing avatar file", http.StatusBadRequest)
+		return
+	}
+
 	user := models.User{
-		Email:       req.Email,
+		Email:       email,
 		Password:    string(hashedPassword),
-		FirstName:   req.Firstname,
-		LastName:    req.Lastname,
-		DateOfBirth: req.Birthdate,
-		Avatar:      req.Avatar,
-		Gender:      req.Gender,
-		Username:    req.Username,
-		Nickname:    req.Nickname,
-		AboutMe:     req.Aboutme,
-		Type:        req.Type,
-		CreatedAt:   req.CreatedAt,
+		FirstName:   firstname,
+		LastName:    lastname,
+		DateOfBirth: birthdate,
+		Avatar:      avatarPath,
+		Gender:      gender,
+		Username:    username,
+		Nickname:    nickname,
+		AboutMe:     aboutme,
+		Type:        userType,
+		CreatedAt:   time.Now(),
 	}
 
 	if err := AUTH.SaveUserInRegister(user); err != nil {
+
+		if avatarPath != "" {
+			os.Remove(fmt.Sprintf("./internal/database%s", avatarPath))
+		}
 		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
-	// 13. Success response
 	utils.RespondWithJSON(w, http.StatusCreated, map[string]any{
 		"success": true,
 		"message": "Registration successful",
 	})
-
 }
 
 func LogoutHandler(w http.ResponseWriter, r *http.Request) {
@@ -204,7 +256,7 @@ func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func ValidateSessionHandler(w http.ResponseWriter, r *http.Request) { // for now this should be good we can check it later togather
+func ValidateSessionHandler(w http.ResponseWriter, r *http.Request) {
 	_, _, err := AUTH.GetUserFromSession(r)
 
 	if err != nil {
@@ -238,5 +290,3 @@ func GetUserInfoHandler(w http.ResponseWriter, r *http.Request) {
 		"user":    userInfo,
 	})
 }
-
-// GetUser retrieves the username and hashed password for a given email.

@@ -7,11 +7,7 @@ import {
   GetPostsRequest,
   DeletePostQuery,
 } from "@/types/dto/posts.dto";
-import {
-  LoginRequest,
-  RegisterRequest,
-  AuthResponse,
-} from "@/types/dto/auth.dto";
+import { LoginRequest, AuthResponse } from "@/types/dto/auth.dto";
 import { WSMessage } from "@/types/websocket";
 
 const c = initContract();
@@ -20,6 +16,7 @@ export const authContract = c.router({
   login: {
     method: "POST",
     path: "/api/auth/login",
+    contentType: "application/json",
     body: c.type<LoginRequest>(),
     responses: {
       200: c.type<AuthResponse>(),
@@ -28,7 +25,8 @@ export const authContract = c.router({
   register: {
     method: "POST",
     path: "/api/auth/register",
-    body: c.type<RegisterRequest>(),
+    body: c.type<FormData>(),
+    contentType: "multipart/form-data",
     responses: {
       200: c.type<AuthResponse>(),
     },

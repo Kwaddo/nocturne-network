@@ -61,19 +61,51 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
     return body;
   };
 
-  const register = async (userData: RegisterRequest): Promise<AuthResponse> => {
-    const response = (await authClient.register.mutation({
-      body: userData,
-    })) as {
-      body: AuthResponse;
-    };
+  const register = async (
+    credentials: RegisterRequest,
+    avatar?: File
+  ): Promise<AuthResponse> => {
+    setIsLoading(true);
+    try {
+      const formData = new FormData();
 
-    const { body } = response;
-    if (body.success && body.user) {
-      authService.setUser(body.user);
-      setUser(body.user);
+      formData.append("email", credentials.email);
+      formData.append("password", credentials.password);
+      formData.append("first_name", credentials.first_name);
+      formData.append("last_name", credentials.last_name);
+      formData.append("username", credentials.username);
+      formData.append("nickname", credentials.nickname || "");
+      formData.append("about_me", credentials.about_me || "");
+      formData.append("gender", credentials.gender);
+      formData.append("type", credentials.type || "public");
+
+      if (credentials.date_of_birth) {
+        const date = new Date(credentials.date_of_birth);
+        const formattedDate = date.toISOString().split("T")[0];
+        formData.append("date_of_birth", formattedDate);
+      }
+
+      if (avatar) {
+        formData.append("avatar", avatar);
+      }
+
+      const response = (await authClient.register.mutation({
+        body: formData,
+      })) as {
+        body: AuthResponse;
+      };
+
+      if (!response.body.success) {
+        throw new Error(response.body.message || "Registration failed");
+      }
+
+      return response.body;
+    } catch (error) {
+      console.error("Registration error:", error);
+      throw error;
+    } finally {
+      setIsLoading(false);
     }
-    return body;
   };
 
   const logout = async () => {
