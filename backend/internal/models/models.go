@@ -20,8 +20,8 @@ type User struct {
 }
 
 type Post struct {
-	PostID       int `json:"id"`
-	UserID       int
+	PostID       int 			`json:"id"`
+	UserID       int			
 	Username     string         `json:"username"`
 	Content      string         `json:"content"`
 	CommentCount int            `json:"comment_count"`
@@ -29,6 +29,17 @@ type Post struct {
 	Media        string         `json:"media"`
 	Reactions    map[string]int `json:"reactions"`
 	CreatedAt    time.Time      `json:"created_at"`
+}
+
+type GroupPost struct {
+	ID        int       `json:"id"`
+	GroupID   int       `json:"group_id"`
+	UserID    int       `json:"user_id"`
+	Username  string    `json:"username"`
+	Content   string    `json:"content"`
+	CreatedAt time.Time `json:"created_at"`
+	Media     string    `json:"media,omitempty"`
+	Reactions map[string]int `json:"reactions"`
 }
 
 type ReactionRequest struct {
@@ -89,7 +100,7 @@ type WSMessage struct {
 }
 
 type Group struct {
-	ID          int         `json:"id"`
+	ID		  	int         `json:"id"`
 	Leader      string      `json:"leader"`
 	Type        string      `json:"type"`
 	Title       string      `json:"title"`
@@ -99,4 +110,12 @@ type Group struct {
 	Members     []string    `json:"members"`
 	Posts       []Post      `json:"posts,omitempty"`
 	Messages    []WSMessage `json:"messages,omitempty"`
+}
+
+type GroupMessage struct {
+	Type      string `json:"type"`
+	From      int    `json:"from"`
+	Text      string `json:"text,omitempty"`
+	Timestamp string `json:"timestamp,omitempty"`
+	IsTyping  bool   `json:"isTyping,omitempty"`
 }
