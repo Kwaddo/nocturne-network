@@ -28,12 +28,15 @@ func CreatePost(post models.Post) (int, error) {
 func InsertMedia(ID int, filePath, fileType, idType string) error {
 	var query string
 
-	if idType == "comment" {
+	switch idType {
+	case "comment":
 		query = "INSERT INTO media (comment_id, type, url) VALUES (?, ?, ?)"
-	} else if idType == "post" {
+	case "post":
 		query = "INSERT INTO media (post_id, type, url) VALUES (?, ?, ?)"
-	} else if idType == "message" {
+	case "message":
 		query = "INSERT INTO media (message_id, type, url) VALUES (?, ?, ?)"
+	default:
+		return fmt.Errorf("invalid idType: %s", idType)
 	}
 
 	stmt, err := database.DB.Prepare(query)

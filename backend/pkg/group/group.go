@@ -8,7 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
-	"socialnetwork/internal/database/dbFunctions/MESSAGE"
+	"socialnetwork/internal/database/dbFunctions/GROUP"
 	"socialnetwork/internal/database/dbFunctions/POST"
 	"socialnetwork/internal/models"
 	"socialnetwork/internal/utils"
@@ -26,7 +26,7 @@ import (
 	mux.HandleFunc("/api/group/remove-members", group.RemoveMemberToGroupHandler)
 	mux.HandleFunc("/api/group/post/create", group.CreatePostForGroupHandler)
 	mux.HandleFunc("/api/group/post/get-posts", group.GetAllPostsForGroupHandler)
-	mux.HandleFunc("/api/group/post/get-comments", group.GetAllCommentsForGroupHandler)
+	mux.HandleFunc("/api/group/post/get-comments", group.GetAllCommentsForGroupPostHandler)
 	mux.HandleFunc("/api/group/post/delete", group.DeleteGroupPostHandler)
 	mux.HandleFunc("/api/group/post/add-reaction", group.GroupAddReactionHandler)
 	mux.HandleFunc("/api/group/post/comment", group.CreateGroupCommentHandler)
@@ -123,7 +123,7 @@ func CreateGroupHandler(w http.ResponseWriter, r *http.Request) {
 		Members:     []string{username},
 	}
 
-	groupID, err := group.CreateGroup()
+	groupID, err := GROUP.CreateGroup(group)
 	if err != nil {
 		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -150,13 +150,14 @@ func DeleteGroupHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	groupID := r.URL.Query().Get("group_id")
-	if groupID == "" {
-		http.Error(w, "Group ID is required", http.StatusBadRequest)
+	groupIDStr := r.URL.Query().Get("group_id")
+	groupID, err := strconv.Atoi(groupIDStr)
+	if err != nil || groupID < 0 {
+		utils.WriteJSONError(w, "invalid groupID", http.StatusBadRequest)
 		return
 	}
 
-	err = models.DeleteGroup(groupID, userID)
+	err = GROUP.DeleteGroup(groupID, userID)
 	if err != nil {
 		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -180,7 +181,7 @@ func GetAllGroupsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	groups, err := models.GetAllGroups()
+	groups, err := GROUP.GetAllGroups()
 	if err != nil {
 		http.Error(w, "Error getting all groups", http.StatusInternalServerError)
 		return
@@ -204,7 +205,7 @@ func GetMyGroupsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	groups, err := models.GetMyGroups(userID)
+	groups, err := GROUP.GetMyGroups(userID)
 	if err != nil {
 		http.Error(w, "Error getting user's groups", http.StatusInternalServerError)
 		return
@@ -222,21 +223,33 @@ func AddMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userID, _, err := AUTH.GetUserFromSession(r)
+	// make a function to make sure the user Owns the group
+	_, _, err := AUTH.GetUserFromSession(r)
 	if err != nil {
 		http.Error(w, "Unauthorized User", http.StatusUnauthorized)
 		return
 	}
 
-	groupID := r.FormValue("group_id")
-	memberUsername := r.FormValue("member_username")
-
-	if groupID == "" || memberUsername == "" {
-		http.Error(w, "Group ID and Member Username are required", http.StatusBadRequest)
+	groupIDStr := r.FormValue("group_id")
+	groupID, err := strconv.Atoi(groupIDStr)
+	if err != nil || groupID < 0 {
+		utils.WriteJSONError(w, "invalid groupID", http.StatusBadRequest)
 		return
 	}
 
-	err = models.AddMemberToGroup(groupID, memberUsername, userID)
+	memberUsername := r.FormValue("member_username")
+	if memberUsername == "" {
+		utils.WriteJSONError(w, "invalid username", http.StatusBadRequest)
+		return
+	}
+
+	memberID, err := AUTH.GetIDByUsername(memberUsername)
+	if err != nil {
+		utils.WriteJSONError(w, "User not found", http.StatusBadRequest)
+		return
+	}
+
+	err = GROUP.AddMemberToGroup(groupID, memberID, "")
 	if err != nil {
 		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -254,21 +267,32 @@ func RemoveMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userID, _, err := AUTH.GetUserFromSession(r)
+	_, _, err := AUTH.GetUserFromSession(r)
 	if err != nil {
 		http.Error(w, "Unauthorized User", http.StatusUnauthorized)
 		return
 	}
 
-	groupID := r.FormValue("group_id")
-	memberUsername := r.FormValue("member_username")
-
-	if groupID == "" || memberUsername == "" {
-		http.Error(w, "Group ID and Member Username are required", http.StatusBadRequest)
+	groupIDStr := r.FormValue("group_id")
+	groupID, err := strconv.Atoi(groupIDStr)
+	if err != nil || groupID < 0 {
+		utils.WriteJSONError(w, "invalid groupID", http.StatusBadRequest)
 		return
 	}
 
-	err = models.RemoveMemberFromGroup(groupID, memberUsername, userID)
+	memberUsername := r.FormValue("member_username")
+	if memberUsername == "" {
+		utils.WriteJSONError(w, "invalid username", http.StatusBadRequest)
+		return
+	}
+
+	memberID, err := AUTH.GetIDByUsername(memberUsername)
+	if err != nil {
+		utils.WriteJSONError(w, "User not found", http.StatusBadRequest)
+		return
+	}
+
+	err = GROUP.RemoveMemberFromGroup(groupID, memberID)
 	if err != nil {
 		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -366,7 +390,14 @@ func CreatePostForGroupHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		media := GROUP.InsertMedia(post_id, mediaPath, fileType, "post")
+		groupIDStr := r.FormValue("group_id")
+		groupID, err := strconv.Atoi(groupIDStr)
+		if err != nil || groupID <= 0 {
+			utils.WriteJSONError(w, "invalid group ID", http.StatusInternalServerError)
+			return
+		}
+
+		media := GROUP.InsertGroupMedia(post_id, groupID, mediaPath, fileType, "post")
 		if media != nil {
 			utils.WriteJSONError(w, "Error inserting media into database", http.StatusInternalServerError)
 			return
@@ -506,6 +537,14 @@ func GroupAddReactionHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	groupIDStr := r.URL.Query().Get("group_id")
+
+	groupID, err := strconv.Atoi(groupIDStr)
+	if err != nil || groupID <= 0 {
+		utils.WriteJSONError(w, "Invalid group ID", http.StatusBadRequest)
+		return
+	}
+
 	var req models.GroupReactionRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		utils.WriteJSONError(w, "Invalid request body", http.StatusBadRequest)
@@ -525,11 +564,11 @@ func GroupAddReactionHandler(w http.ResponseWriter, r *http.Request) {
 
 	switch req.Type {
 	case "post":
-		err = GROUP.AddReactionToGroupPost(req.ID, userID, req.Reaction)
+		err = GROUP.AddReactionToGroupPost(groupID, req.ID, userID, req.Reaction)
 	case "comment":
-		err = GROUP.AddReactionToGroupComment(req.ID, userID, req.Reaction)
+		err = GROUP.AddReactionToGroupComment(groupID, req.ID, userID, req.Reaction)
 	case "chat":
-		err = GROUP.AddReactionToGroupMessage(req.ID, userID, req.Reaction)
+		err = GROUP.AddReactionToGroupMessage(groupID, req.ID, userID, req.Reaction)
 	default:
 		utils.WriteJSONError(w, "Invalid type: must be 'post' or 'comment'", http.StatusBadRequest)
 		return
@@ -546,7 +585,6 @@ func GroupAddReactionHandler(w http.ResponseWriter, r *http.Request) {
 		"message": fmt.Sprintf("Reaction added successfully to %s", req.Type),
 	})
 }
-
 
 func CreateGroupCommentHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != "POST" {
@@ -571,13 +609,13 @@ func CreateGroupCommentHandler(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "post_id is missing", http.StatusBadRequest)
 		return
 	}
-	
+
 	postID, err := strconv.Atoi(postIDStr)
 	if err != nil {
 		utils.WriteJSONError(w, "Invalid post_id", http.StatusBadRequest)
 		return
 	}
-	
+
 	groupIDStr := r.FormValue("post_id")
 	if strings.TrimSpace(groupIDStr) == "" {
 		utils.WriteJSONError(w, "post_id is missing", http.StatusBadRequest)
@@ -591,7 +629,7 @@ func CreateGroupCommentHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var comment = models.GroupComment{
-		GroupID:  groupID,
+		GroupID:   groupID,
 		PostID:    postID,
 		Content:   content,
 		CreatedAt: time.Now(),
@@ -679,7 +717,7 @@ func GetAllGroupMessagesHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	messages, err := GROUP.GetAllMessagesForGroup(groupID)
+	messages, err := GROUP.GetAllGroupMessages(groupID)
 	if err != nil {
 		utils.WriteJSONError(w, "Error getting all messages", http.StatusInternalServerError)
 		return

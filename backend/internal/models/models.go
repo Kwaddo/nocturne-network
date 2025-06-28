@@ -20,8 +20,8 @@ type User struct {
 }
 
 type Post struct {
-	PostID       int 			`json:"id"`
-	UserID       int			
+	PostID       int `json:"id"`
+	UserID       int
 	Username     string         `json:"username"`
 	Content      string         `json:"content"`
 	CommentCount int            `json:"comment_count"`
@@ -32,14 +32,16 @@ type Post struct {
 }
 
 type GroupPost struct {
-	ID        int       `json:"id"`
-	GroupID   int       `json:"group_id"`
-	UserID    int       `json:"user_id"`
-	Username  string    `json:"username"`
-	Content   string    `json:"content"`
-	CreatedAt time.Time `json:"created_at"`
-	Media     string    `json:"media,omitempty"`
-	Reactions map[string]int `json:"reactions"`
+	PostID       int            `json:"id"`
+	GroupID      int            `json:"group_id"`
+	UserID       int            `json:"user_id"`
+	Username     string         `json:"username"`
+	Content      string         `json:"content"`
+	CreatedAt    time.Time      `json:"created_at"`
+	CommentCount int            `json:"comment_count"`
+	Categories   []string       `json:"categories"`
+	Media        string         `json:"media,omitempty"`
+	Reactions    map[string]int `json:"reactions"`
 }
 
 type ReactionRequest struct {
@@ -65,6 +67,7 @@ type Comment struct {
 	Media     string         `json:"media,omitempty"`
 	Reactions map[string]int `json:"reactions"`
 }
+
 type GroupComment struct {
 	GroupID   int            `json:"group_id"`
 	ID        int            `json:"id"`
@@ -100,7 +103,7 @@ type WSMessage struct {
 }
 
 type Group struct {
-	ID		  	int         `json:"id"`
+	ID          int         `json:"id"`
 	Leader      string      `json:"leader"`
 	Type        string      `json:"type"`
 	Title       string      `json:"title"`
@@ -118,4 +121,15 @@ type GroupMessage struct {
 	Text      string `json:"text,omitempty"`
 	Timestamp string `json:"timestamp,omitempty"`
 	IsTyping  bool   `json:"isTyping,omitempty"`
+}
+
+type GroupChat struct {
+	ID        int
+	GroupID   int
+	SenderID  int
+	Username  string
+	Content   string
+	CreatedAt time.Time      `json:"created_at"`
+	Reactions map[string]int `json:"reactions"`
+	Media     string
 }
