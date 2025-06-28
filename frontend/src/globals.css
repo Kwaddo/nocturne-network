@@ -47,19 +47,17 @@ h2, h1 {
   animation: neonFlicker 1.5s infinite alternate;
 }
 
+h3 {
+  font-family: 'Megrim';
+}
+
+.scrollBar-Style {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
 .scrollBar-Style::-webkit-scrollbar {
-  width: 5px; /* thinner than 'thin' */
-}
-
-.scrollBar-Style::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.scrollBar-Style::-webkit-scrollbar-thumb {
-  background-color: gray;
-  border-radius: 9999px;
-  border: 2px solid transparent; /* Optional: space around thumb */
-  background-clip: content-box;
+  display: none; /* Chrome, Safari, Edge */
 }
 
 @keyframes neonFlicker {

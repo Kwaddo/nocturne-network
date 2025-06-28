@@ -144,7 +144,7 @@ const HomePage = () => {
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: 100, opacity: 0 }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="absolute bottom-180 right-0 z-100"
+              className="absolute right-0 z-100"
             >
               <div ref={sliderRef}>
                 <ProfileSlider />
@@ -166,11 +166,10 @@ const HomePage = () => {
             <div className="relative flex items-center justify-center">
               <button
                 onClick={prevPost}
-                className={`absolute left-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${
-                  posts.length === 0 || isPopupOpen
+                className={`absolute left-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${posts.length === 0 || isPopupOpen
                     ? "opacity-50 cursor-not-allowed"
                     : ""
-                }`}
+                  }`}
                 disabled={posts.length === 0 || isPopupOpen}
               >
                 ←
@@ -187,11 +186,10 @@ const HomePage = () => {
               </div>
               <button
                 onClick={nextPost}
-                className={`absolute right-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${
-                  posts.length === 0 || isPopupOpen
+                className={`absolute right-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${posts.length === 0 || isPopupOpen
                     ? "opacity-50 cursor-not-allowed"
                     : ""
-                }`}
+                  }`}
                 disabled={posts.length === 0 || isPopupOpen}
               >
                 →
@@ -209,15 +207,13 @@ const HomePage = () => {
                     <button
                       key={index}
                       onClick={() => !isPopupOpen && setCurrentPostIndex(index)}
-                      className={`w-2 h-2 rounded-full transition-colors ${
-                        index === currentPostIndex
+                      className={`w-2 h-2 rounded-full transition-colors ${index === currentPostIndex
                           ? "bg-[#00527A]"
                           : "bg-gray-400"
-                      } ${
-                        isPopupOpen
+                        } ${isPopupOpen
                           ? "cursor-not-allowed opacity-50"
                           : "cursor-pointer"
-                      }`}
+                        }`}
                       disabled={isPopupOpen}
                     />
                   ))}
