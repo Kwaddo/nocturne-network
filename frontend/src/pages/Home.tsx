@@ -112,7 +112,7 @@ const HomePage = () => {
   };
 
   return (
-    <div className="flex flex-col relative min-h-screen overflow-hidden bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460]">
+    <div className="flex flex-col w-full min-h-screen bg-[#00060a] relative overflow-hidden">
       <Stars topValue={600} stars={stars600} />
       <Stars topValue={1100} stars={stars1100} />
       <motion.div
