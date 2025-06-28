@@ -21,7 +21,7 @@ type User struct {
 
 type Post struct {
 	PostID       int            `json:"id"`
-	UserID       int            `json:"user_id"`
+	UserID       int
 	Username     string         `json:"username"`
 	Content      string         `json:"content"`
 	CommentCount int            `json:"comment_count"`
@@ -55,7 +55,6 @@ type UserWithLastMessage struct {
 }
 
 type UserListEntry struct {
-	UserID          int        `json:"user_id"`
 	Username        string     `json:"username"`
 	Online          bool       `json:"online"`
 	LastMessageTime *time.Time `json:"lastMessageTime,omitempty"`
@@ -68,4 +67,17 @@ type WSMessage struct {
 	Text      string    `json:"text,omitempty"`
 	Timestamp string `json:"timestamp,omitempty"`
 	IsTyping  bool      `json:"isTyping,omitempty"`
+}
+
+type Group struct {
+	Leader string `json:"leader"`
+	Coleader string `json:"co_leader,omitempty"`
+	Type string `json:"type"`
+	Title string `json:"title"`
+	Description string `json:"description,omitempty"`
+	Avatar string `json:"avatar,omitempty"`
+	CreatedAt time.Time `json:"created_at"`
+	Members []string `json:"members"`
+	Posts []Post `json:"posts,omitempty"`
+	Messages []WSMessage `json:"messages,omitempty"`
 }
