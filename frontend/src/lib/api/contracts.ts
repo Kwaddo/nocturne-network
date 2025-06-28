@@ -1,5 +1,6 @@
 import { initContract } from "@ts-rest/core";
 import { Post, Comment } from "@/types/entities/posts.entity";
+import { z } from "zod";
 import {
   ReactionRequest,
   CreateCommentRequest,
@@ -59,6 +60,9 @@ export const postsContract = c.router({
   getAllPosts: {
     method: "GET",
     path: "/api/post/get-posts",
+    query: z.object({
+      page: z.string().optional(),
+    }),
     responses: {
       200: c.type<GetPostsRequest>(),
     },
