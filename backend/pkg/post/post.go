@@ -35,12 +35,6 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	content := r.FormValue("content")
-	if strings.TrimSpace(content) == "" {
-		utils.WriteJSONError(w, "Post cannot be empty", http.StatusBadRequest)
-		return
-	}
-
 	categories := r.Form["categories"]
 	if len(categories) == 0 {
 		categories = append(categories, "general")
@@ -59,7 +53,6 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	post := models.Post{
 		UserID:     userID,
 		Username:   username,
-		Content:    content,
 		CreatedAt:  time.Now(),
 		Categories: categories,
 	}
@@ -120,6 +113,17 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 
 		post.Media = mediaPath
 	}
+
+	content := r.FormValue("content")
+	if strings.TrimSpace(content) == "" && mediaPath == "" {
+		utils.WriteJSONError(w, "Post cannot be empty", http.StatusBadRequest)
+		return
+	} else if len(content) > 500 {
+		utils.WriteJSONError(w, "Post content exceeds 500 characters", http.StatusBadRequest)
+		return
+	}
+
+	post.Content = content
 
 	utils.RespondWithJSON(w, 200, map[string]any{
 		"success": true,

@@ -194,7 +194,6 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	} else if err != http.ErrMissingFile {
-
 		utils.WriteJSONError(w, "Error processing avatar file", http.StatusBadRequest)
 		return
 	}

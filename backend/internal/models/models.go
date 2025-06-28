@@ -37,7 +37,25 @@ type ReactionRequest struct {
 	Reaction string `json:"reaction"`
 }
 
+type GroupReactionRequest struct {
+	GroupID  int    `json:"group_id"`
+	ID       int    `json:"id"`
+	Type     string `json:"type"`
+	Reaction string `json:"reaction"`
+}
+
 type Comment struct {
+	ID        int            `json:"id"`
+	PostID    int            `json:"post_id"`
+	UserID    int            `json:"user_id"`
+	Username  string         `json:"username"`
+	Content   string         `json:"content"`
+	CreatedAt time.Time      `json:"created_at"`
+	Media     string         `json:"media,omitempty"`
+	Reactions map[string]int `json:"reactions"`
+}
+type GroupComment struct {
+	GroupID   int            `json:"group_id"`
 	ID        int            `json:"id"`
 	PostID    int            `json:"post_id"`
 	UserID    int            `json:"user_id"`
@@ -71,8 +89,8 @@ type WSMessage struct {
 }
 
 type Group struct {
+	ID          int         `json:"id"`
 	Leader      string      `json:"leader"`
-	Coleader    string      `json:"co_leader,omitempty"`
 	Type        string      `json:"type"`
 	Title       string      `json:"title"`
 	Description string      `json:"description,omitempty"`
