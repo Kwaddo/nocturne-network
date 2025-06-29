@@ -24,7 +24,17 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
   const [messageText, setMessageText] = useState("");
   const [isUserTyping, setIsUserTyping] = useState(false);
   const [chatMessages, setChatMessages] = useState<WSMessage[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pagination, setPagination] = useState<{
+    current_page: number;
+    total_pages: number;
+    total_messages: number;
+    has_next: boolean;
+  } | null>(null);
+  const [isLoadingMessages, setIsLoadingMessages] = useState(false);
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const isSelectedUserTyping = selectedUser
@@ -33,15 +43,76 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
 
   useEffect(() => {
     if (selectedUser) {
-      getMessagesForUser(selectedUser.user_id).then(setChatMessages);
+      setIsLoadingMessages(true);
+      setCurrentPage(1);
+      setChatMessages([]);
+
+      getMessagesForUser(selectedUser.user_id, 1)
+        .then((result) => {
+          setChatMessages(result.messages.reverse());
+          setPagination(result.pagination);
+          setIsLoadingMessages(false);
+
+          setTimeout(() => {
+            if (messagesEndRef.current) {
+              messagesEndRef.current.scrollIntoView({ behavior: "auto" });
+            }
+          }, 10);
+        })
+        .catch((error) => {
+          console.error("Failed to load messages:", error);
+          setIsLoadingMessages(false);
+        });
     } else {
       setChatMessages([]);
+      setPagination(null);
+      setCurrentPage(1);
     }
   }, [selectedUser, getMessagesForUser]);
 
+  const [shouldAutoScroll, setShouldAutoScroll] = useState(false);
+
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [chatMessages.length, isSelectedUserTyping]);
+    if (shouldAutoScroll && messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+      setShouldAutoScroll(false);
+    }
+  }, [chatMessages.length, shouldAutoScroll]);
+
+  const handleScroll = async () => {
+    if (!messagesContainerRef.current || !selectedUser || isLoadingMessages) {
+      return;
+    }
+
+    const container = messagesContainerRef.current;
+
+    if (container.scrollTop === 0 && pagination?.has_next) {
+      setIsLoadingMessages(true);
+      const nextPage = currentPage + 1;
+      const previousScrollHeight = container.scrollHeight;
+
+      try {
+        const result = await getMessagesForUser(selectedUser.user_id, nextPage);
+
+        if (result.messages.length > 0) {
+          setChatMessages((prev) => [...result.messages.reverse(), ...prev]);
+          setPagination(result.pagination);
+          setCurrentPage(nextPage);
+
+          requestAnimationFrame(() => {
+            if (container) {
+              const newScrollHeight = container.scrollHeight;
+              container.scrollTop = newScrollHeight - previousScrollHeight;
+            }
+          });
+        }
+      } catch (error) {
+        console.error("Failed to load more messages:", error);
+      } finally {
+        setIsLoadingMessages(false);
+      }
+    }
+  };
 
   const handleUserSelect = (selectedUser: UserListEntry) => {
     setSelectedUser(selectedUser);
@@ -53,15 +124,30 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
     setSelectedUser(null);
     setMessageText("");
     setIsUserTyping(false);
+    setCurrentPage(1);
   };
 
   const handleSendMessage = () => {
     if (!selectedUser || !messageText.trim()) return;
 
     sendMessage(selectedUser.user_id, messageText.trim());
+
+    const newMessage: WSMessage = {
+      type: "chat",
+      from: user!.id,
+      to: selectedUser.user_id,
+      text: messageText.trim(),
+      timestamp: new Date(),
+    };
+
+    setChatMessages((prev) => [...prev, newMessage]);
     setMessageText("");
     setIsUserTyping(false);
+    setShouldAutoScroll(true);
 
+    if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current);
+    }
     sendTyping(selectedUser.user_id, false);
   };
 
@@ -94,6 +180,23 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
     });
   };
 
+  useEffect(() => {
+    const container = messagesContainerRef.current;
+    if (container && chatMessages.length > 0) {
+      const isNearBottom =
+        container.scrollHeight - container.scrollTop - container.clientHeight <
+        100;
+
+      if (isNearBottom) {
+        setTimeout(() => {
+          if (messagesEndRef.current) {
+            messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+          }
+        }, 50);
+      }
+    }
+  }, [chatMessages]);
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -117,7 +220,6 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
                       selectedUser.online ? "bg-green-500" : "bg-gray-500"
                     }`}
                   />
-                  {/* REPLACE: Use the new function */}
                   {isSelectedUserTyping && (
                     <div className="flex items-center space-x-1">
                       <div className="flex space-x-1">
@@ -155,7 +257,6 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
           {/* Content */}
           <div className="flex-1 overflow-hidden">
             {!selectedUser ? (
-              // Users List
               <div className="h-full overflow-y-auto">
                 {users.length === 0 ? (
                   <div className="flex items-center justify-center h-full">
@@ -168,7 +269,6 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
                     {users
                       .filter((u) => u.user_id !== user?.id)
                       .map((chatUser) => {
-                        // REPLACE: Use the new function
                         const isUserTypingToMe = isTyping(chatUser.user_id);
                         return (
                           <button
@@ -180,7 +280,6 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
                                 : ""
                             }`}
                           >
-                            {/* Rest of user list item stays the same */}
                             <div className="flex items-center space-x-3">
                               <div className="relative">
                                 <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
@@ -241,16 +340,44 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
               </div>
             ) : (
               <div className="h-full flex flex-col">
-                <div className="flex-1 p-4 overflow-y-auto">
-                  {chatMessages.length === 0 && !isSelectedUserTyping ? (
+                <div
+                  ref={messagesContainerRef}
+                  className="flex-1 p-4 overflow-y-auto"
+                  onScroll={handleScroll}
+                >
+                  {/* Load More Indicator */}
+                  {pagination?.has_next && (
+                    <div className="text-center mb-4">
+                      {isLoadingMessages ? (
+                        <div className="flex justify-center items-center space-x-2">
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-400"></div>
+                          <div className="text-gray-400 text-sm">
+                            Loading older messages...
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="text-gray-400 text-xs">
+                          Scroll to top to load more messages
+                          <br />
+                          Showing {chatMessages.length} of{" "}
+                          {pagination.total_messages} messages
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {chatMessages.length === 0 &&
+                  !isSelectedUserTyping &&
+                  !isLoadingMessages ? (
                     <div className="text-gray-400 text-center mt-8">
                       No messages yet. Start the conversation!
                     </div>
                   ) : (
                     <>
+                      {/* FIXED: Only show the current page messages (max 10) */}
                       {chatMessages.map((msg, index) => (
                         <div
-                          key={`${msg.from}-${msg.to}-${index}-${msg.timestamp}`}
+                          key={`${msg.from}-${msg.to}-${msg.text}-${index}`}
                           className={`mb-3 ${
                             msg.from === user?.id ? "text-right" : "text-left"
                           }`}
@@ -270,13 +397,12 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
                                   : "text-gray-400"
                               }`}
                             >
-                              {formatTime(msg.timestamp)}
+                              {formatTime(new Date(msg.timestamp))}
                             </div>
                           </div>
                         </div>
                       ))}
 
-                      {/* REPLACE: Use the new function */}
                       <AnimatePresence>
                         {isSelectedUserTyping && (
                           <motion.div
