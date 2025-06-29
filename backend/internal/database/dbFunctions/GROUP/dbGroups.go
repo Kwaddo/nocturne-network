@@ -480,8 +480,8 @@ func AddReactionToGroupMessage(messageID, groupID, userID int, reaction string) 
 }
 
 func CreateGroupComment(comment models.GroupComment) (int, error) {
-	stmt := `INSERT INTO group_comments (group_id, post_id, user_id, content) VALUES (?, ?, ?, ?)`
-	result, err := database.DB.Exec(stmt, comment.GroupID, comment.PostID, comment.UserID, comment.Content)
+	stmt := `INSERT INTO group_comments (group_post_id, user_id, content) VALUES (?, ?, ?, ?)`
+	result, err := database.DB.Exec(stmt, comment.PostID, comment.UserID, comment.Content)
 	if err != nil {
 		return 0, err
 	}
