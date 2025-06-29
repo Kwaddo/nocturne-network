@@ -12,13 +12,8 @@ import ProfileSlider from "@/components/ui/profileSlider";
 import ChatContainer from "@/components/home/ChatContainer";
 
 const HomePage = () => {
-  const {
-    posts,
-    createPost,
-    isLoadingMore,
-    hasNextPage,
-    fetchNextPage,
-  } = usePosts();
+  const { posts, createPost, isLoadingMore, hasNextPage, fetchNextPage } =
+    usePosts();
 
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -59,7 +54,11 @@ const HomePage = () => {
 
     const handleScroll = () => {
       const { scrollLeft, scrollWidth, clientWidth } = container;
-      if (scrollLeft + clientWidth >= scrollWidth - 200 && hasNextPage && !isLoadingMore) {
+      if (
+        scrollLeft + clientWidth >= scrollWidth - 200 &&
+        hasNextPage &&
+        !isLoadingMore
+      ) {
         fetchNextPage();
       }
     };
@@ -115,26 +114,73 @@ const HomePage = () => {
           )}
         </AnimatePresence>
 
-        <div className="flex-1 relative overflow-x-auto scrollBar-Style h-auto" ref={scrollRef}>
-          <div
-            className="absolute pb-[10rem] h-full inset-0 postContainer overflow-x-auto scrollBar-Style scroll-smooth snap-x snap-mandatory flex items-center gap-4 px-6 min-w-max"
-          >
+        <div
+          className="flex-1 relative overflow-x-auto scrollBar-Style h-auto"
+          ref={scrollRef}
+        >
+          <div className="absolute pb-[10rem] h-full inset-0 postContainer overflow-x-auto scrollBar-Style scroll-smooth snap-x snap-mandatory flex items-center gap-4 px-6 min-w-max">
             {posts.length > 0 ? (
               posts.map((post, index) => (
                 <motion.div
                   key={post.id}
-                  className="w-[330px] h-[500px] bg-black skewAnimation"
+                  className="w-[330px] h-[500px] bg-black flex-shrink-0 rounded-lg overflow-hidden"
                   initial={{ x: "100vw", opacity: 0 }}
                   animate={{ x: 0, opacity: 1 }}
-                  onLoad={() => setIsPostRendered(true)}
                   transition={{
                     type: "spring",
                     stiffness: 250,
                     damping: 25,
-                    delay: (isPostRendered ? 0 : index * 0.1),
+                    delay: isPostRendered ? 0 : index * 0.1,
+                  }}
+                  style={{
+                    transformStyle: "preserve-3d",
+                    transition: "transform 0.1s ease-out",
+                  }}
+                  onLoad={() => setIsPostRendered(true)}
+                  onMouseEnter={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const centerX = rect.left + rect.width / 2;
+                    const centerY = rect.top + rect.height / 2;
+                    const rotateX = (e.clientY - centerY) / 50;
+                    const rotateY = (centerX - e.clientX) / 50;
+
+                    e.currentTarget.style.transform = `
+      perspective(1000px) 
+      rotateX(${rotateX}deg) 
+      rotateY(${rotateY}deg) 
+      scale(1.02)
+      translateZ(100px)
+    `;
+                    e.currentTarget.style.boxShadow =
+                      "0 20px 40px rgba(0, 0, 0, 0.4)";
+                  }}
+                  onMouseMove={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const centerX = rect.left + rect.width / 2;
+                    const centerY = rect.top + rect.height / 2;
+                    const rotateX = (e.clientY - centerY) / 50;
+                    const rotateY = (centerX - e.clientX) / 50;
+
+                    e.currentTarget.style.transform = `
+      perspective(1000px) 
+      rotateX(${rotateX}deg) 
+      rotateY(${rotateY}deg) 
+      scale(1.02)
+      translateZ(100px)
+    `;
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = `
+      perspective(1000px) 
+      rotateX(0deg) 
+      rotateY(0deg) 
+      scale(1)
+      translateZ(0px)
+    `;
+                    e.currentTarget.style.boxShadow = "none";
                   }}
                 >
-                    <PostDisplay {...post} />
+                  <PostDisplay {...post} />
                 </motion.div>
               ))
             ) : (
@@ -144,7 +190,9 @@ const HomePage = () => {
             )}
 
             {isLoadingMore && (
-              <div className="text-white px-4 text-sm">Loading more posts...</div>
+              <div className="text-white px-4 text-sm">
+                Loading more posts...
+              </div>
             )}
           </div>
         </div>
@@ -165,7 +213,10 @@ const HomePage = () => {
           <BottomNav />
         </motion.div>
 
-        <ChatContainer isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
+        <ChatContainer
+          isOpen={isChatOpen}
+          onClose={() => setIsChatOpen(false)}
+        />
       </motion.div>
     </div>
   );
