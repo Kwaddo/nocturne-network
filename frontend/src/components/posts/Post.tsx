@@ -84,7 +84,7 @@ const PostDisplay = (post: Post) => {
     user && (user.username === post.username || user.id === post.user_id);
 
   return (
-    <div className="w-full bg-transparent rounded-md p-4 transform hover:scale-102 transition-transform duration-300 h-full flex flex-col justify-between">
+    <div className="w-full rounded-md p-4 duration-300 h-full flex flex-col justify-between">
       <div className="flex justify-between items-center mb-2">
         <h3 className="text-[#BFBFBF] font-bold">{post.username}</h3>
         <div className="flex items-center space-x-2">

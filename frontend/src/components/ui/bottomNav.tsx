@@ -42,7 +42,7 @@ const BottomNav = () => {
       <motion.div
         animate={{ height: isShrunk ? "3.5rem" : "5.25rem", paddingTop: isShrunk ? "0.25rem" : "0.75rem", paddingBottom: isShrunk ? "0.25rem" : "0.75rem" }}
         transition={{ type: "spring", stiffness: 200, damping: 25 }}
-        className="w-full max-w-5xl mx-auto bg-black/40 backdrop-blur-md border-t border-neonBlueBorder rounded-t-3xl shadow-[0_-2px_20px_rgba(255,255,255,0.05)] px-5 flex justify-between items-center gap-2 md:gap-4 pointer-events-auto"
+        className="w-full max-w-5xl mx-auto bg-black/20 backdrop-blur-md border-t border-neonBlueBorder rounded-t-3xl shadow-[0_-2px_20px_rgba(255,255,255,0.05)] px-5 flex justify-between items-center gap-2 md:gap-4 pointer-events-auto"
       >
         <AnimatePresence>
           {showBrowser && (
@@ -64,7 +64,7 @@ const BottomNav = () => {
               <div className="relative h-4 w-[50px]">
                 <div
                   title={item.name}
-                  className="absolute bg-black p-1 pb-0 left-1/2 group-hover:text-neonBlue -translate-x-1/2 text-xs text-white opacity-0 group-hover:opacity-100 group-hover:-translate-y-1.5 transition-all duration-300 pointer-events-none max-w-20 truncate whitespace-nowrap text-center"
+                  className="absolute p-1 pb-0 left-1/2 group-hover:text-neonBlue -translate-x-1/2 text-xs text-white opacity-0 group-hover:opacity-100 group-hover:-translate-y-1.5 transition-all duration-300 pointer-events-none max-w-20 truncate whitespace-nowrap text-center"
                 >
                   {item.name}
                 </div>

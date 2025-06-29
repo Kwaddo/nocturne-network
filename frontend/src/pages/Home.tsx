@@ -24,6 +24,7 @@ const HomePage = () => {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const { stars600, stars1100 } = useStars();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isPostRendered, setIsPostRendered] = useState(false);
   const sliderRef = useRef<HTMLDivElement | null>(null);
   const profileBtnRef = useRef<HTMLButtonElement | null>(null);
   const chatBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -72,7 +73,7 @@ const HomePage = () => {
   };
 
   return (
-    <div className="relative flex flex-col w-full min-h-screen bg-[#00060a] overflow-hidden">
+    <div className="relative flex flex-col w-full min-h-screen bg-gradient-to-b from-[#00060a] via-[#000406] to-[#00131c] overflow-hidden">
       <Stars topValue={600} stars={stars600} />
       <Stars topValue={1100} stars={stars1100} />
 
@@ -114,27 +115,26 @@ const HomePage = () => {
           )}
         </AnimatePresence>
 
-        <div className="flex-1 relative overflow-x-auto scrollBar-Style" ref={scrollRef}>
+        <div className="flex-1 relative overflow-x-auto scrollBar-Style h-auto" ref={scrollRef}>
           <div
-            className="absolute pb-[10rem] h-full inset-0 overflow-x-auto scrollBar-Style scroll-smooth snap-x snap-mandatory flex items-center gap-4 px-6 min-w-max"
+            className="absolute pb-[10rem] h-full inset-0 postContainer overflow-x-auto scrollBar-Style scroll-smooth snap-x snap-mandatory flex items-center gap-4 px-6 min-w-max"
           >
             {posts.length > 0 ? (
               posts.map((post, index) => (
                 <motion.div
                   key={post.id}
-                  className="w-[330px] h-[500px] shrink-0"
+                  className="w-[330px] h-[500px] bg-black skewAnimation"
                   initial={{ x: "100vw", opacity: 0 }}
                   animate={{ x: 0, opacity: 1 }}
+                  onLoad={() => setIsPostRendered(true)}
                   transition={{
                     type: "spring",
                     stiffness: 250,
                     damping: 25,
-                    delay: index * 0.02,
+                    delay: (isPostRendered ? 0 : index * 0.1),
                   }}
                 >
-                  <div className="h-full">
                     <PostDisplay {...post} />
-                  </div>
                 </motion.div>
               ))
             ) : (

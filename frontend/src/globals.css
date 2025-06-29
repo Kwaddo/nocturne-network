@@ -42,7 +42,8 @@ body {
   min-height: 100vh;
 }
 
-h2, h1 {
+h2,
+h1 {
   font-family: 'Megrim';
   animation: neonFlicker 1.5s infinite alternate;
 }
@@ -52,15 +53,33 @@ h3 {
 }
 
 .scrollBar-Style {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE/Edge */
+  scrollbar-width: none;
+  /* Firefox */
+  -ms-overflow-style: none;
+  /* IE/Edge */
 }
 
 .scrollBar-Style::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Edge */
+  display: none;
+  /* Chrome, Safari, Edge */
 }
 
-@keyframes neonFlicker {
+.postContainer {
+  transform-style: preserve-3d;
+  transform: perspective(1000px);
+}
+
+.postContainer .skewAnimation {
+  transition: 0.3s ease-in-out;
+  filter: brightness(0);
+}
+
+.postContainer .skewAnimation:hover {
+  filter: brightness(1);
+  transform: translateZ(200px);
+}
+
+@keyframes neonFlicker {  
   0% {
     opacity: 0.9;
     text-shadow: 0 0 2px #0088aa, 0 0 6px #0088aa;
@@ -90,6 +109,7 @@ h3 {
 }
 
 @keyframes twinkle {
+
   0%,
   100% {
     opacity: 0.4;
@@ -168,5 +188,5 @@ h3 {
 }
 
 .topShadow {
-   box-shadow: 0px 0px 20px rgb(33, 33, 33);
+  box-shadow: 0px 0px 20px rgb(33, 33, 33);
 }
