@@ -12,7 +12,18 @@ import ProfileSlider from "@/components/ui/profileSlider";
 import ChatContainer from "@/components/home/ChatContainer";
 
 const HomePage = () => {
-  const { posts, createPost } = usePosts();
+  const {
+    posts,
+    error,
+    createPost,
+    isLoading,
+    isLoadingMore,
+    hasNextPage,
+    fetchNextPage,
+  } = usePosts();
+
+  const [currentPostIndex, setCurrentPostIndex] = useState(0);
+  const [isNavigating, setIsNavigating] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const { stars600, stars1100 } = useStars();
@@ -20,7 +31,6 @@ const HomePage = () => {
   const sliderRef = useRef<HTMLDivElement | null>(null);
   const profileBtnRef = useRef<HTMLButtonElement | null>(null);
   const chatBtnRef = useRef<HTMLButtonElement | null>(null);
-  const postsContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -45,24 +55,94 @@ const HomePage = () => {
     };
   }, [isProfileOpen, isChatOpen]);
 
-  // Center on first post on load
-  useEffect(() => {
-    if (postsContainerRef.current && posts.length > 0) {
-      const container = postsContainerRef.current;
-      const postWidth = 500 + 16; // width + gap
-      const scrollTo = postWidth * 0 - (container.offsetWidth - postWidth) / 2;
-      container.scrollLeft = scrollTo;
+  const nextPost = useCallback(async () => {
+    if (isNavigating || isPopupOpen || isLoadingMore) return;
+
+    setIsNavigating(true);
+
+    if (currentPostIndex === posts.length - 1) {
+      if (hasNextPage) {
+        await fetchNextPage();
+        setCurrentPostIndex((prev) => prev + 1);
+      } else {
+        setCurrentPostIndex(0);
+      }
+    } else {
+      setCurrentPostIndex((prev) => prev + 1);
     }
-  }, [posts]);
 
-  // Fullscreen scroll handling unless over bottom nav
+    setTimeout(() => {
+      setIsNavigating(false);
+    }, 300);
+  }, [
+    currentPostIndex,
+    posts.length,
+    isNavigating,
+    isPopupOpen,
+    isLoadingMore,
+    hasNextPage,
+    fetchNextPage,
+  ]);
+
+  const prevPost = useCallback(() => {
+    if (isNavigating || isPopupOpen || isLoadingMore) return;
+
+    setIsNavigating(true);
+
+    if (currentPostIndex === 0) {
+      setCurrentPostIndex(posts.length - 1);
+    } else {
+      setCurrentPostIndex((prev) => prev - 1);
+    }
+
+    setTimeout(() => {
+      setIsNavigating(false);
+    }, 300);
+  }, [
+    currentPostIndex,
+    posts.length,
+    isNavigating,
+    isPopupOpen,
+    isLoadingMore,
+  ]);
+
   useEffect(() => {
-    const handleWheel = (e: WheelEvent) => {
-      const overNav = (e.target as HTMLElement)?.closest(".no-horizontal-scroll");
-      if (overNav) return;
+    const shouldPreload = currentPostIndex >= posts.length - 3;
 
-      if (postsContainerRef.current) {
-        postsContainerRef.current.scrollLeft += e.deltaY;
+    if (shouldPreload && hasNextPage && !isLoadingMore) {
+      fetchNextPage();
+    }
+  }, [
+    currentPostIndex,
+    posts.length,
+    hasNextPage,
+    isLoadingMore,
+    fetchNextPage,
+  ]);
+
+  useEffect(() => {
+    if (posts.length > 0 && currentPostIndex >= posts.length) {
+      setCurrentPostIndex(posts.length - 1);
+    }
+  }, [posts.length, currentPostIndex]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (isNavigating || isPopupOpen || isLoadingMore) return;
+      if (event.key === "ArrowLeft") {
+        prevPost();
+      } else if (event.key === "ArrowRight") {
+        nextPost();
+      }
+    };
+
+    const handleWheel = (event: WheelEvent) => {
+      if (isNavigating || isPopupOpen || isLoadingMore) return;
+      event.preventDefault();
+      if (event.deltaY > 0) {
+        nextPost();
+      } else if (event.deltaY < 0) {
+        prevPost();
       }
     };
 
@@ -70,25 +150,48 @@ const HomePage = () => {
     return () => {
       window.removeEventListener("wheel", handleWheel);
     };
-  }, []);
+  }, [nextPost, prevPost, isNavigating, isPopupOpen, isLoadingMore]);
 
   const handleCreatePost = (formData: FormData) => {
     createPost(formData);
+  };
+
+  const handlePostSelect = async (index: number) => {
+    if (isPopupOpen || isLoadingMore) return;
+
+    while (index >= posts.length && hasNextPage && !isLoadingMore) {
+      await fetchNextPage();
+    }
+
+    if (index < posts.length) {
+      setCurrentPostIndex(index);
+    }
   };
 
   return (
     <div className="relative flex flex-col w-full min-h-screen bg-[#00060a] overflow-hidden">
       <Stars topValue={600} stars={stars600} />
       <Stars topValue={1100} stars={stars1100} />
-
-      <Header
-        onProfileToggle={() => setIsProfileOpen((prev) => !prev)}
-        onChatToggle={() => setIsChatOpen((prev) => !prev)}
-        profileBtnRef={profileBtnRef}
-        chatBtnRef={chatBtnRef}
-        isProfileOpen={isProfileOpen}
-        isChatOpen={isChatOpen}
-      />
+      <motion.div
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          type: "spring",
+          damping: 30,
+          mass: 0.7,
+          duration: 1,
+          delay: 0.5,
+        }}
+        className="flex flex-col flex-1 w-full"
+      >
+        <Header
+          onProfileToggle={() => setIsProfileOpen((prev) => !prev)}
+          onChatToggle={() => setIsChatOpen((prev) => !prev)}
+          profileBtnRef={profileBtnRef}
+          chatBtnRef={chatBtnRef}
+          isProfileOpen={isProfileOpen}
+          isChatOpen={isChatOpen}
+        />
 
       <AnimatePresence>
         {isProfileOpen && (
@@ -107,35 +210,105 @@ const HomePage = () => {
         )}
       </AnimatePresence>
 
-      <div className="flex-1 relative overflow-x-auto scrollBar-Style">
-        <div
-          ref={postsContainerRef}
-          className="absolute pb-[10rem] h-full inset-0 overflow-x-auto scroll-smooth snap-x snap-mandatory flex items-center gap-4 px-6 min-w-max"
-        >
-          {posts.length > 0 ? (
-            posts.map((post, index) => (
-              <motion.div
-                key={post.id}
-                className="snap-start w-[500px] shrink-0"
-                initial={{ x: "100vw", opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                transition={{
-                  type: "spring",
-                  stiffness: 300,
-                  damping: 30,
-                  delay: index * 0.1,
-                }}
-              >
-                <PostDisplay {...post} />
-              </motion.div>
-            ))
-          ) : (
-            <div className="text-[#BFBFBF] flex items-center justify-center w-full h-full">
-              No posts available
-            </div>
+        <div className="flex-1 p-6">
+          <h2 className="text-2xl font-bold text-[#BFBFBF] mb-6 text-center">
+            Recent Posts
+          </h2>
+
+          {error && (
+            <div className="text-center text-red-400 mb-4">Error: {error}</div>
           )}
+
+          <div className="w-full max-w-2xl mx-auto">
+            <div className="relative flex items-center justify-center">
+              <button
+                onClick={prevPost}
+                className={`absolute left-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${
+                  posts.length === 0 || isPopupOpen || isLoadingMore
+                    ? "opacity-50 cursor-not-allowed"
+                    : ""
+                }`}
+                disabled={posts.length === 0 || isPopupOpen || isLoadingMore}
+              >
+                ←
+              </button>
+
+              <div className="w-80 min-w-[500px] mx-12">
+                {posts.length > 0 ? (
+                  <PostDisplay {...posts[currentPostIndex]} />
+                ) : (
+                  <div className="flex items-center justify-center h-full text-[#BFBFBF]">
+                    {isLoading ? "Loading posts..." : "No posts available"}
+                  </div>
+                )}
+              </div>
+
+              <button
+                onClick={nextPost}
+                className={`absolute right-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${
+                  posts.length === 0 || isPopupOpen || isLoadingMore
+                    ? "opacity-50 cursor-not-allowed"
+                    : ""
+                }`}
+                disabled={posts.length === 0 || isPopupOpen || isLoadingMore}
+              >
+                {/* UPDATED: Show loading indicator when loading more */}
+                {isLoadingMore && currentPostIndex === posts.length - 1 ? (
+                  <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
+                ) : (
+                  "→"
+                )}
+              </button>
+            </div>
+
+            {posts.length > 0 && (
+              <>
+                {/* UPDATED: Show current position with pagination info */}
+                <p className="text-center text-[#BFBFBF]/70 text-sm mt-4">
+                  Post {currentPostIndex + 1} of {posts.length}
+                  {hasNextPage && " (more available)"}
+                  {isLoadingMore && " • Loading..."}
+                </p>
+
+                {/* UPDATED: Show first 20 dots, then ... if more posts */}
+                <div className="flex justify-center space-x-2 mt-2 flex-wrap">
+                  {posts
+                    .slice(0, Math.min(20, posts.length))
+                    .map((_, index) => (
+                      <button
+                        key={index}
+                        onClick={() => handlePostSelect(index)}
+                        className={`w-2 h-2 rounded-full transition-colors ${
+                          index === currentPostIndex
+                            ? "bg-[#00527A]"
+                            : "bg-gray-400"
+                        } ${
+                          isPopupOpen || isLoadingMore
+                            ? "cursor-not-allowed opacity-50"
+                            : "cursor-pointer"
+                        }`}
+                        disabled={isPopupOpen || isLoadingMore}
+                      />
+                    ))}
+
+                  {/* Show ellipsis if there are more than 20 posts */}
+                  {posts.length > 20 && (
+                    <span className="text-[#BFBFBF]/70 text-xs flex items-center">
+                      ... (+{posts.length - 20})
+                    </span>
+                  )}
+
+                  {/* Show loading dots if loading more */}
+                  {hasNextPage && (
+                    <span className="text-[#BFBFBF]/70 text-xs flex items-center">
+                      {isLoadingMore ? "●●●" : "+"}
+                    </span>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
         </div>
-      </div>
 
       <CreatePostButton onClick={() => setIsPopupOpen(true)} />
       <CreatePostPopup
