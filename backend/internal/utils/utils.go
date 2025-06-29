@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"regexp"
+	"strings"
 )
 
 type ErrorResponse struct {
@@ -33,6 +34,30 @@ func ValidateInput(username, email, password string) (bool, string) {
 	}
 
 	return true, ""
+}
+
+func ParseCategories(raw string) []string {
+	valid := map[string]bool{
+		"music": true, "art": true, "games": true, "sports": true, "general": true,
+	}
+
+	if raw == "" {
+		return []string{"general"}
+	}
+
+	cats := strings.Split(raw, ",")
+	var result []string
+	for _, c := range cats {
+		c = strings.TrimSpace(c)
+		if valid[c] {
+			result = append(result, c)
+		}
+	}
+
+	if len(result) == 0 {
+		return []string{"general"}
+	}
+	return result
 }
 
 func WriteJSONError(w http.ResponseWriter, message string, code int) {

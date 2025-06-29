@@ -163,6 +163,20 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		fileName := fmt.Sprintf("%d_%s", timestamp, handler.Filename)
 		savePath := fmt.Sprintf("./internal/database/uploads/avatarMedia/%s", fileName)
 
+		fileExtension := filepath.Ext(handler.Filename)
+		validExtensions := map[string]bool{
+			".jpg":  true,
+			".jpeg": true,
+			".png":  true,
+			".svg":  true,
+			".gif":  true,
+		}
+
+		if !validExtensions[strings.ToLower(fileExtension)] {
+			utils.WriteJSONError(w, "Invalid file type. Only jpg, jpeg, png, svg, gif are allowed", http.StatusBadRequest)
+			return
+		}
+
 		dst, err := os.Create(savePath)
 		if err != nil {
 			utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
@@ -178,21 +192,6 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 
 		avatarPath = fmt.Sprintf("/uploads/avatarMedia/%s", fileName)
 
-		fileExtension := filepath.Ext(handler.Filename)
-		validExtensions := map[string]bool{
-			".jpg":  true,
-			".jpeg": true,
-			".png":  true,
-			".svg":  true,
-			".gif":  true,
-		}
-
-		if !validExtensions[strings.ToLower(fileExtension)] {
-
-			os.Remove(savePath)
-			utils.WriteJSONError(w, "Invalid file type. Only jpg, jpeg, png, svg, gif are allowed", http.StatusBadRequest)
-			return
-		}
 	} else if err != http.ErrMissingFile {
 		utils.WriteJSONError(w, "Error processing avatar file", http.StatusBadRequest)
 		return

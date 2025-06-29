@@ -3,6 +3,7 @@ package POST
 import (
 	"database/sql"
 	"fmt"
+	"log"
 	"os"
 	"socialnetwork/internal/database"
 	"socialnetwork/internal/models"
@@ -14,11 +15,13 @@ func CreatePost(post models.Post) (int, error) {
 
 	result, err := database.DB.Exec(stmt, post.Content, strings.Join(post.Categories, ", "), post.UserID)
 	if err != nil {
+		log.Println(err)
 		return 0, err
 	}
-
+	
 	postID, err := result.LastInsertId()
 	if err != nil {
+		log.Println(err)
 		return 0, err
 	}
 
@@ -267,8 +270,8 @@ func AddReactionToComment(commentID int, userID int, reaction string) error {
 	return err
 }
 
-func CreateComment(userID int, comment models.Comment) (int, error) {
-	result, err := database.DB.Exec(`INSERT INTO COMMENTS (post_id, user_id, content) VALUES (?, ?, ?)`, comment.PostID, userID, comment.Username, comment.Content, comment.CreatedAt)
+func CreateComment(comment models.Comment) (int, error) {
+	result, err := database.DB.Exec(`INSERT INTO COMMENTS (post_id, user_id, content) VALUES (?, ?, ?)`, comment.PostID, comment.UserID, comment.Username, comment.Content)
 	if err != nil {
 		return 0, err
 	}

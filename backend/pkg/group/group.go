@@ -4,12 +4,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"os"
 	"path/filepath"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/database/dbFunctions/GROUP"
-	"socialnetwork/internal/database/dbFunctions/POST"
 	"socialnetwork/internal/models"
 	"socialnetwork/internal/utils"
 	"strconv"
@@ -53,18 +53,25 @@ func CreateGroupHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, username, err := AUTH.GetUserFromSession(r)
+	userID, username, err := AUTH.GetUserFromSession(r)
 
 	if err != nil {
 		http.Error(w, "Unauthorized User", http.StatusUnauthorized)
 		return
 	}
 
-	groupType := r.FormValue("type")
 	title := r.FormValue("title")
 	description := r.FormValue("description")
 
 	var avatarPath string
+
+	group := models.Group{
+		LeaderID:    userID,
+		Leader:      username,
+		Title:       title,
+		Description: description,
+		CreatedAt:   time.Now(),
+	}
 
 	file, handler, err := r.FormFile("avatar")
 	if err == nil {
@@ -77,6 +84,30 @@ func CreateGroupHandler(w http.ResponseWriter, r *http.Request) {
 		timestamp := time.Now().UnixNano()
 		fileName := fmt.Sprintf("%d_%s", timestamp, handler.Filename)
 		savePath := fmt.Sprintf("./internal/database/uploads/avatarMedia/%s", fileName)
+		avatarPath = fmt.Sprintf("/uploads/avatarMedia/%s", fileName)
+
+		fileExtension := filepath.Ext(handler.Filename)
+		validExtensions := map[string]bool{
+			".jpg":  true,
+			".jpeg": true,
+			".png":  true,
+			".svg":  true,
+			".gif":  true,
+		}
+
+		if !validExtensions[strings.ToLower(fileExtension)] {
+			os.Remove(savePath)
+			utils.WriteJSONError(w, "Invalid file type. Only jpg, jpeg, png, svg, gif are allowed", http.StatusBadRequest)
+			return
+		}
+
+		groupID, err := GROUP.CreateGroup(group)
+		if err != nil {
+			utils.WriteJSONError(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+
+		group.ID = groupID
 
 		dst, err := os.Create(savePath)
 		if err != nil {
@@ -91,45 +122,12 @@ func CreateGroupHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		avatarPath = fmt.Sprintf("/uploads/avatarMedia/%s", fileName)
+		group.Avatar = avatarPath
 
-		fileExtension := filepath.Ext(handler.Filename)
-		validExtensions := map[string]bool{
-			".jpg":  true,
-			".jpeg": true,
-			".png":  true,
-			".svg":  true,
-			".gif":  true,
-		}
-
-		if !validExtensions[strings.ToLower(fileExtension)] {
-
-			os.Remove(savePath)
-			utils.WriteJSONError(w, "Invalid file type. Only jpg, jpeg, png, svg, gif are allowed", http.StatusBadRequest)
-			return
-		}
 	} else if err != http.ErrMissingFile {
 		utils.WriteJSONError(w, "Error processing avatar file", http.StatusBadRequest)
 		return
 	}
-
-	group := models.Group{
-		Leader:      username,
-		Type:        groupType,
-		Title:       title,
-		Description: description,
-		Avatar:      avatarPath,
-		CreatedAt:   time.Now(),
-		Members:     []string{username},
-	}
-
-	groupID, err := GROUP.CreateGroup(group)
-	if err != nil {
-		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-
-	group.ID = groupID
 
 	utils.RespondWithJSON(w, 200, map[string]any{
 		"success": true,
@@ -153,7 +151,7 @@ func DeleteGroupHandler(w http.ResponseWriter, r *http.Request) {
 	groupIDStr := r.URL.Query().Get("group_id")
 	groupID, err := strconv.Atoi(groupIDStr)
 	if err != nil || groupID < 0 {
-		utils.WriteJSONError(w, "invalid groupID", http.StatusBadRequest)
+		utils.WriteJSONError(w, "Group not found", http.StatusBadRequest)
 		return
 	}
 
@@ -171,19 +169,22 @@ func DeleteGroupHandler(w http.ResponseWriter, r *http.Request) {
 
 func GetAllGroupsHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
 	_, _, err := AUTH.GetUserFromSession(r)
 	if err != nil {
-		http.Error(w, "Unauthorized User", http.StatusUnauthorized)
+		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
 		return
 	}
 
 	groups, err := GROUP.GetAllGroups()
-	if err != nil {
-		http.Error(w, "Error getting all groups", http.StatusInternalServerError)
+	if err != nil || groups == nil {
+		utils.RespondWithJSON(w, 200, map[string]any{
+			"success": true,
+			"groups":  "No Groups Found!",
+		})
 		return
 	}
 
@@ -224,7 +225,7 @@ func AddMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// make a function to make sure the user Owns the group
-	_, _, err := AUTH.GetUserFromSession(r)
+	userID, _, err := AUTH.GetUserFromSession(r)
 	if err != nil {
 		http.Error(w, "Unauthorized User", http.StatusUnauthorized)
 		return
@@ -234,6 +235,12 @@ func AddMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 	groupID, err := strconv.Atoi(groupIDStr)
 	if err != nil || groupID < 0 {
 		utils.WriteJSONError(w, "invalid groupID", http.StatusBadRequest)
+		return
+	}
+
+	leaderID, err := GROUP.GetGroupLeader(groupID)
+	if leaderID != userID || err != nil {
+		utils.WriteJSONError(w, "You are not the group leader, get out!!!", http.StatusBadRequest)
 		return
 	}
 
@@ -267,7 +274,7 @@ func RemoveMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, _, err := AUTH.GetUserFromSession(r)
+	userID, _, err := AUTH.GetUserFromSession(r)
 	if err != nil {
 		http.Error(w, "Unauthorized User", http.StatusUnauthorized)
 		return
@@ -277,6 +284,12 @@ func RemoveMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 	groupID, err := strconv.Atoi(groupIDStr)
 	if err != nil || groupID < 0 {
 		utils.WriteJSONError(w, "invalid groupID", http.StatusBadRequest)
+		return
+	}
+
+	leaderID, err := GROUP.GetGroupLeader(groupID)
+	if leaderID != userID || err != nil {
+		utils.WriteJSONError(w, "You are not the group leader, get out!!!", http.StatusBadRequest)
 		return
 	}
 
@@ -305,125 +318,108 @@ func RemoveMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func CreatePostForGroupHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method != "POST" {
-		utils.WriteJSONError(w, "Invalid Method: Method should only be POST", http.StatusBadRequest)
+	if r.Method != http.MethodPost {
+		utils.WriteJSONError(w, "Invalid Method: Only POST is allowed", http.StatusBadRequest)
 		return
 	}
 
 	userID, username, err := AUTH.GetUserFromSession(r)
 	if err != nil {
-		utils.WriteJSONError(w, "Error getting UserID", http.StatusUnauthorized)
+		utils.WriteJSONError(w, "Unauthorized: Invalid session", http.StatusUnauthorized)
 		return
 	}
 
-	err = r.ParseMultipartForm(10 << 20)
-	if err != nil {
-		http.Error(w, "Failed to parse form: "+err.Error(), http.StatusBadRequest)
+	if err := r.ParseMultipartForm(10 << 20); err != nil {
+		utils.WriteJSONError(w, "Failed to parse form: "+err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	categories := r.Form["categories"]
-	if len(categories) == 0 {
-		categories = append(categories, "general")
-	} else if len(categories) == 1 && categories[0] == "" {
-		categories[0] = "general"
-	} else if len(categories) > 1 {
-		categories = strings.Split(categories[0], ",")
-		for i := 0; i < len(categories); i++ {
-			if categories[i] != "music" && categories[i] != "art" && categories[i] != "games" && categories[i] != "sports" && categories[i] != "general" {
-				categories = []string{"general"}
-				break
-			}
-		}
-	}
-
-	post := models.Post{
-		UserID:     userID,
-		Username:   username,
-		CreatedAt:  time.Now(),
-		Categories: categories,
-	}
-
-	post_id, err := POST.CreatePost(post)
-	if err != nil {
-		utils.WriteJSONError(w, "Unable to create post", http.StatusInternalServerError)
+	groupID, err := strconv.Atoi(r.FormValue("group_id"))
+	if err != nil || groupID <= 0 {
+		utils.WriteJSONError(w, "Invalid group ID", http.StatusBadRequest)
 		return
 	}
 
-	var mediaPath string
+	// Parse and validate categories
+	categories := utils.ParseCategories(r.FormValue("categories"))
 
+	content := strings.TrimSpace(r.FormValue("content"))
+	mediaPath := ""
+	fileType := ""
+
+	// Handle optional file upload
 	file, handler, err := r.FormFile("media")
 	if err == nil {
 		defer file.Close()
-		timestamp := time.Now().UnixNano()
-		fileName := fmt.Sprintf("%d_%s", timestamp, handler.Filename)
-		savePath := fmt.Sprintf("./internal/database/uploads/postsMedia/%s", fileName)
-		dst, err := os.Create(savePath)
-		if err != nil {
-			utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
-			return
-		}
-		defer dst.Close()
-		_, err = io.Copy(dst, file)
-		if err != nil {
-			utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
-			return
-		}
-		mediaPath = fmt.Sprintf("/uploads/postsMedia/%s", fileName)
 
 		fileExtension := filepath.Ext(handler.Filename)
-		fmt.Println(fileExtension)
-		validExtensions := map[string]string{
-			".jpg":  "IMAGE",
-			".jpeg": "IMAGE",
-			".png":  "IMAGE",
-			".svg":  "IMAGE",
-			".gif":  "IMAGE",
-			".webp": "IMAGE",
-			".mp4":  "VIDEO",
-			".mov":  "VIDEO",
-			".avi":  "VIDEO",
+		allowedTypes := map[string]string{
+			".jpg": "IMAGE", ".jpeg": "IMAGE", ".png": "IMAGE", ".svg": "IMAGE", ".gif": "IMAGE", ".webp": "IMAGE",
+			".mp4": "VIDEO", ".mov": "VIDEO", ".avi": "VIDEO",
 		}
-		fileType, valid := validExtensions[fileExtension]
-		if !valid {
+
+		_, ok := allowedTypes[strings.ToLower(fileExtension)]
+		if !ok {
 			utils.WriteJSONError(w, "Invalid File Type", http.StatusSeeOther)
 			return
 		}
 
-		groupIDStr := r.FormValue("group_id")
-		groupID, err := strconv.Atoi(groupIDStr)
-		if err != nil || groupID <= 0 {
-			utils.WriteJSONError(w, "invalid group ID", http.StatusInternalServerError)
+		timestamp := time.Now().UnixNano()
+		fileName := fmt.Sprintf("%d_%s", timestamp, handler.Filename)
+		savePath := filepath.Join("./internal/database/uploads/postsMedia", fileName)
+		mediaPath = "/uploads/postsMedia/" + fileName
+
+		dst, err := os.Create(savePath)
+		if err != nil {
+			utils.WriteJSONError(w, "Error saving file", http.StatusInternalServerError)
 			return
 		}
+		defer dst.Close()
 
-		media := GROUP.InsertGroupMedia(post_id, groupID, mediaPath, fileType, "post")
-		if media != nil {
-			utils.WriteJSONError(w, "Error inserting media into database", http.StatusInternalServerError)
+		if _, err = io.Copy(dst, file); err != nil {
+			utils.WriteJSONError(w, "Error saving file", http.StatusInternalServerError)
 			return
 		}
-
-		post.PostID = post_id
-
-		post.Media = mediaPath
 	}
 
-	content := r.FormValue("content")
-	if strings.TrimSpace(content) == "" && mediaPath == "" {
+	if content == "" && mediaPath == "" {
 		utils.WriteJSONError(w, "Post cannot be empty", http.StatusBadRequest)
 		return
-	} else if len(content) > 500 {
+	}
+	if len(content) > 500 {
 		utils.WriteJSONError(w, "Post content exceeds 500 characters", http.StatusBadRequest)
 		return
 	}
 
-	post.Content = content
+	post := models.GroupPost{
+		UserID:     userID,
+		Username:   username,
+		CreatedAt:  time.Now(),
+		Content:    content,
+		Media:      mediaPath,
+		Categories: categories,
+	}
 
-	utils.RespondWithJSON(w, 200, map[string]any{
+	postID, err := GROUP.CreatePostForGroup(groupID, post)
+	if err != nil {
+		log.Println(err)
+		utils.WriteJSONError(w, "Unable to create post", http.StatusInternalServerError)
+		return
+	}
+	post.PostID = postID
+
+	if mediaPath != "" {
+		err = GROUP.InsertGroupMedia(postID, groupID, mediaPath, fileType, "post")
+		if err != nil {
+			utils.WriteJSONError(w, "Error inserting media into database", http.StatusInternalServerError)
+			return
+		}
+	}
+
+	utils.RespondWithJSON(w, http.StatusOK, map[string]any{
 		"success": true,
 		"post":    post,
 	})
-
 }
 
 func GetAllPostsForGroupHandler(w http.ResponseWriter, r *http.Request) {
@@ -453,6 +449,37 @@ func GetAllPostsForGroupHandler(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func GetGroupInfoHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	_, _, err := AUTH.GetUserFromSession(r)
+	if err != nil {
+		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
+		return
+	}
+
+	groupIDStr := r.URL.Query().Get("group_id")
+	groupID, err := strconv.Atoi(groupIDStr)
+	if err != nil || groupID <= 0 {
+		utils.WriteJSONError(w, "Invalid group_id", http.StatusBadRequest)
+		return
+	}
+
+	groupInfo, err := GROUP.GetGroupInfo(groupID)
+	if err != nil {
+		utils.WriteJSONError(w, "Cannot get group info", http.StatusInternalServerError)
+		return
+	}
+
+	utils.RespondWithJSON(w, 200, map[string]any{
+		"success":    true,
+		"group_info": groupInfo,
+	})
+}
+
 func DeleteGroupPostHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodDelete {
 		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
@@ -466,6 +493,7 @@ func DeleteGroupPostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	postIDStr := r.URL.Query().Get("post_id")
+	log.Println(postIDStr)
 	groupIDStr := r.URL.Query().Get("group_id")
 
 	postID, err := strconv.Atoi(postIDStr)
@@ -475,16 +503,21 @@ func DeleteGroupPostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	groupID, err := strconv.Atoi(groupIDStr)
-	if err != nil || postID <= 0 {
+	if err != nil || groupID <= 0 {
 		utils.WriteJSONError(w, "Invalid group_id", http.StatusBadRequest)
 		return
 	}
 
-	err = GROUP.DeleteGroupPost(postID, groupID, userID)
-	if err != nil {
+	if err = GROUP.DeleteGroupPost(postID, userID, groupID); err != nil {
+		if err.Error() == "post not found!" {
+			utils.WriteJSONError(w, err.Error(), http.StatusBadRequest)
+			return
+		}
 		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+
+	log.Println(err)
 
 	utils.RespondWithJSON(w, 200, map[string]any{
 		"success": true,
@@ -587,7 +620,7 @@ func GroupAddReactionHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func CreateGroupCommentHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method != "POST" {
+	if r.Method != http.MethodPost {
 		utils.WriteJSONError(w, "Invalid Request Method", http.StatusBadRequest)
 		return
 	}
@@ -630,14 +663,16 @@ func CreateGroupCommentHandler(w http.ResponseWriter, r *http.Request) {
 
 	var comment = models.GroupComment{
 		GroupID:   groupID,
+		UserID:    userID,
 		PostID:    postID,
 		Content:   content,
 		CreatedAt: time.Now(),
 		Username:  username,
 	}
 
-	commentID, err := GROUP.CreateGroupComment(userID, comment)
+	commentID, err := GROUP.CreateGroupComment(comment)
 	if err != nil {
+		log.Println(err)
 		utils.WriteJSONError(w, "Failed to create comment", http.StatusInternalServerError)
 		return
 	}
@@ -688,7 +723,7 @@ func CreateGroupCommentHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		err = POST.InsertMedia(commentID, mediaPath, fileType, "comment")
+		err = GROUP.InsertGroupMedia(commentID, groupID, mediaPath, fileType, "comment")
 		if err != nil {
 			utils.WriteJSONError(w, "Error inserting media into database", http.StatusInternalServerError)
 			return

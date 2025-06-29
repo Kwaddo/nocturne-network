@@ -103,16 +103,25 @@ type WSMessage struct {
 }
 
 type Group struct {
-	ID          int         `json:"id"`
-	Leader      string      `json:"leader"`
-	Type        string      `json:"type"`
-	Title       string      `json:"title"`
-	Description string      `json:"description,omitempty"`
-	Avatar      string      `json:"avatar,omitempty"`
-	CreatedAt   time.Time   `json:"created_at"`
-	Members     []string    `json:"members"`
-	Posts       []Post      `json:"posts,omitempty"`
-	Messages    []WSMessage `json:"messages,omitempty"`
+	ID          int           `json:"id"`
+	LeaderID    int           `json:"leader_id"`
+	Leader      string        `json:"leader"`
+	Title       string        `json:"title"`
+	Description string        `json:"description,omitempty"`
+	Avatar      string        `json:"avatar,omitempty"`
+	CreatedAt   time.Time     `json:"created_at"`
+}
+
+type GroupInfo struct {
+	Members     []GroupMember `json:"members,omitempty"`
+	Posts       []GroupPost   `json:"posts,omitempty"`
+	Messages    []GroupChat   `json:"messages,omitempty"`
+}
+
+type GroupMember struct {
+	MemberID       int       `json:"member_id"`
+	MemberUsername string    `json:"member_username"`
+	JoinedAt       time.Time `json:"joined_at"`
 }
 
 type GroupMessage struct {
@@ -124,12 +133,12 @@ type GroupMessage struct {
 }
 
 type GroupChat struct {
-	ID        int
-	GroupID   int
-	SenderID  int
-	Username  string
-	Content   string
+	ID        int            `json:"id"`
+	GroupID   int            `json:"group_id"`
+	SenderID  int            `json:"sender_id"`
+	Username  string         `json:"username"`
+	Content   string         `json:"content"`
 	CreatedAt time.Time      `json:"created_at"`
 	Reactions map[string]int `json:"reactions"`
-	Media     string
+	Media     string         `json:"media_url"`
 }

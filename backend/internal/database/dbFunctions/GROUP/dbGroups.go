@@ -3,15 +3,27 @@ package GROUP
 import (
 	"database/sql"
 	"fmt"
+	"log"
 	"os"
 	"socialnetwork/internal/database"
+	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/models"
 	"strings"
 )
 
 func CreateGroup(group models.Group) (int, error) {
-	stmt := `INSERT INTO groups (leader, type, title, description, avatar) VALUES (?, ?, ?, ?, ?, ?)`
-	result, err := database.DB.Exec(stmt, group.Leader, group.Type, group.Title, group.Description, group.Avatar)
+	stmt1 := `SELECT COUNT(*) FROM groups WHERE title = ? AND leader_id = ? `
+
+	var rowsCount int
+
+	err := database.DB.QueryRow(stmt1, group.Title, group.LeaderID).Scan(&rowsCount)
+	if err != nil || rowsCount > 0 {
+		return 0, fmt.Errorf("Group Already Created!")
+
+	}
+
+	stmt := `INSERT INTO groups (leader_id, title, description, avatar_url) VALUES (?, ?, ?, ?)`
+	result, err := database.DB.Exec(stmt, group.LeaderID, group.Title, group.Description, group.Avatar)
 	if err != nil {
 		return 0, err
 	}
@@ -26,18 +38,41 @@ func CreateGroup(group models.Group) (int, error) {
 }
 
 func DeleteGroup(groupID, userID int) error {
-	stmt := `DELETE FROM groups WHERE id = ? AND leader = ?`
-	_, err := database.DB.Exec(stmt, groupID, userID)
+	var mediaPath string
+
+	query := `SELECT avatar_url FROM groups WHERE id = ?`
+	err := database.DB.QueryRow(query, groupID).Scan(&mediaPath)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil
+		}
+		return err
+	}
+
+	stmt := `DELETE FROM groups WHERE id = ? AND leader_id = ?`
+	_, err = database.DB.Exec(stmt, groupID, userID)
 	if err != nil {
 		return err
 	}
+
+	if mediaPath != "" {
+		mediaPath = "./internal/database" + mediaPath
+		fmt.Println(mediaPath)
+
+		err = os.Remove(mediaPath)
+		if err != nil && !os.IsNotExist(err) {
+			return fmt.Errorf("failed to delete image: %v", err)
+		}
+	}
+
 	return nil
 }
 
 func GetAllGroups() ([]models.Group, error) {
-	stmt := `SELECT id, leader, type, title, description, avatar FROM groups`
+	stmt := `SELECT id, leader_id, title, description, avatar_url, created_at FROM groups`
 	rows, err := database.DB.Query(stmt)
 	if err != nil {
+		log.Println(err)
 		return nil, err
 	}
 	defer rows.Close()
@@ -45,18 +80,77 @@ func GetAllGroups() ([]models.Group, error) {
 	var groups []models.Group
 	for rows.Next() {
 		var group models.Group
-		if err := rows.Scan(&group.Leader, &group.Type, &group.Title, &group.Description, &group.Avatar); err != nil {
+		if err := rows.Scan(&group.ID, &group.LeaderID, &group.Title, &group.Description, &group.Avatar, &group.CreatedAt); err != nil {
+			log.Println(err)
 			return nil, err
 		}
+
+		leaderUsername, err := AUTH.GetUsernameByID(group.LeaderID)
+		if err != nil {
+			return nil, err
+		}
+
+		group.Leader = leaderUsername
+
 		groups = append(groups, group)
 	}
 
 	return groups, nil
 }
 
+func GetGroupInfo(groupID int) (models.GroupInfo, error) {
+	members, err := GetAllGroupMembers(groupID)
+	if err != nil {
+		return models.GroupInfo{}, err
+	}
+
+	posts, err := GetAllGroupPosts(groupID)
+	if err != nil {
+		log.Println(err.Error() + "yoyo")
+		return models.GroupInfo{}, err
+	}
+
+	messages, err := GetAllGroupMessages(groupID)
+
+	if err != nil {
+		log.Println(err.Error() + "yoyo1")
+		return models.GroupInfo{}, err
+	}
+
+	return models.GroupInfo{
+		Members:  members,
+		Posts:    posts,
+		Messages: messages,
+	}, nil
+}
+
+func GetAllGroupMembers(groupID int) ([]models.GroupMember, error) {
+	memberStmt := `SELECT gm.user_id, u.username, gm.joined_at FROM group_members gm LEFT JOIN users u ON gm.user_id = u.id WHERE gm.group_id = ?`
+	memebersRows, err := database.DB.Query(memberStmt, groupID)
+	if err != nil {
+		log.Println(err)
+		return nil, err
+	}
+
+	var members []models.GroupMember
+	for memebersRows.Next() {
+		var member models.GroupMember
+		if err := memebersRows.Scan(&member.MemberID, &member.MemberUsername, &member.JoinedAt); err != nil {
+			log.Println(err)
+			return nil, err
+		}
+
+		memebersRows.Close()
+
+		members = append(members, member)
+	}
+
+	return members, nil
+}
+
 func GetMyGroups(userID int) ([]models.Group, error) {
 	stmt := `
-        SELECT g.id, g.leader_id, g.type, g.title, g.description, g.avatar_url
+        SELECT g.id, g.leader_id, g.title, g.description, g.avatar_url
         FROM groups g
         LEFT JOIN group_members gm ON g.id = gm.group_id
         WHERE g.leader_id = ? OR gm.user_id = ?
@@ -64,6 +158,7 @@ func GetMyGroups(userID int) ([]models.Group, error) {
     `
 	rows, err := database.DB.Query(stmt, userID, userID)
 	if err != nil {
+		log.Println(err)
 		return nil, err
 	}
 	defer rows.Close()
@@ -71,13 +166,31 @@ func GetMyGroups(userID int) ([]models.Group, error) {
 	var groups []models.Group
 	for rows.Next() {
 		var group models.Group
-		if err := rows.Scan(&group.ID, &group.Leader, &group.Type, &group.Title, &group.Description, &group.Avatar); err != nil {
+		if err := rows.Scan(&group.ID, &group.Leader, &group.Title, &group.Description, &group.Avatar); err != nil {
+			log.Println(err)
 			return nil, err
 		}
+
+		leaderUsername, err := AUTH.GetUsernameByID(group.LeaderID)
+		if err != nil {
+			return nil, err
+		}
+
+		group.Leader = leaderUsername
+
 		groups = append(groups, group)
 	}
 
 	return groups, nil
+}
+
+func GetGroupLeader(groupID int) (int, error) {
+	var leaderID int
+	err := database.DB.QueryRow("SELECT leader_id FROM groups WHERE id = ?", groupID).Scan(&leaderID)
+	if err != nil {
+		return 0, err
+	}
+	return leaderID, nil
 }
 
 func AddMemberToGroup(groupID int, userID int, role string) error {
@@ -95,8 +208,8 @@ func RemoveMemberFromGroup(groupID int, userID int) error {
 	return err
 }
 
-func CreatePostForGroup(groupID, post models.GroupPost) (int, error) {
-	stmt := `INSERT INTO group_posts (group_id, content, categories, user_id) VALUES (?, ?, ?)`
+func CreatePostForGroup(groupID int, post models.GroupPost) (int, error) {
+	stmt := `INSERT INTO group_posts (group_id, content, categories, user_id) VALUES (?, ?, ?, ?)`
 
 	result, err := database.DB.Exec(stmt, groupID, post.Content, strings.Join(post.Categories, ", "), post.UserID)
 	if err != nil {
@@ -150,6 +263,7 @@ func GetAllGroupPosts(groupID int) ([]models.GroupPost, error) {
 
 		err := rows.Scan(
 			&post.PostID,
+			&post.GroupID,
 			&post.UserID,
 			&post.Username,
 			&post.Content,
@@ -191,21 +305,34 @@ func GetAllGroupPosts(groupID int) ([]models.GroupPost, error) {
 }
 
 func DeleteGroupPost(postID, userID, groupID int) error {
-	deletePostStmt := `DELETE FROM group_posts WHERE id = ? AND user_id = ? AND group_id = ?`
-	_, err := database.DB.Exec(deletePostStmt, postID, userID, groupID)
-	if err != nil {
-		return err
-	}
+
+	log.Println(postID, userID, groupID)
 
 	var mediaPath string
 
 	query := `SELECT url FROM group_media WHERE post_id = ? AND group_id = ?`
-	err = database.DB.QueryRow(query, postID, groupID).Scan(&mediaPath)
-	if err != nil {
-		if err == sql.ErrNoRows {
-			return nil
+	deletePostStmt := `DELETE FROM group_posts WHERE id = ? AND user_id = ? AND group_id = ?`
+
+	if err := database.DB.QueryRow(query, postID, groupID).Scan(&mediaPath); err != nil {
+		if err != sql.ErrNoRows {
+			return err
 		}
+	}
+
+	rows, err := database.DB.Exec(deletePostStmt, postID, userID, groupID)
+	if err != nil {
+		log.Println(err)
 		return err
+	}
+
+	rowsAffected, err := rows.RowsAffected()
+	if err != nil {
+		log.Println("Error checking rows affected:", err)
+		return err
+	}
+
+	if rowsAffected == 0 {
+		return fmt.Errorf("post not found!")
 	}
 
 	if mediaPath != "" {
@@ -225,6 +352,7 @@ func GetAllCommentsForGroupPost(postID, groupID int) ([]models.GroupComment, err
 	rows, err := database.DB.Query(`
 	SELECT 
 		c.id, 
+		c.group_id,
 		c.post_id,
 		c.user_id,
 		u.username,
@@ -259,6 +387,7 @@ func GetAllCommentsForGroupPost(postID, groupID int) ([]models.GroupComment, err
 
 		err := rows.Scan(
 			&comment.ID,
+			&comment.GroupID,
 			&comment.PostID,
 			&comment.UserID,
 			&comment.Username,
@@ -350,9 +479,9 @@ func AddReactionToGroupMessage(messageID, groupID, userID int, reaction string) 
 	return err
 }
 
-func CreateGroupComment(userID int, comment models.GroupComment) (int, error) {
+func CreateGroupComment(comment models.GroupComment) (int, error) {
 	stmt := `INSERT INTO group_comments (group_id, post_id, user_id, content) VALUES (?, ?, ?, ?)`
-	result, err := database.DB.Exec(stmt, comment.GroupID, comment.PostID, userID, comment.Content)
+	result, err := database.DB.Exec(stmt, comment.GroupID, comment.PostID, comment.UserID, comment.Content)
 	if err != nil {
 		return 0, err
 	}
@@ -372,8 +501,7 @@ func GetAllGroupMessages(groupID int) ([]models.GroupChat, error) {
 		m.user_id, 
 		u.username, 
 		m.content, 
-		m.created_at,
-		m.media_url,
+		m.sent_at,
 		(SELECT COUNT(*) FROM group_message_reactions WHERE message_id = m.id AND reaction = 'LIKE') AS like_count,
 		(SELECT COUNT(*) FROM group_message_reactions WHERE message_id = m.id AND reaction = 'LOVE') AS love_count,
 		(SELECT COUNT(*) FROM group_message_reactions WHERE message_id = m.id AND reaction = 'HAHA') AS haha_count,
@@ -384,9 +512,9 @@ func GetAllGroupMessages(groupID int) ([]models.GroupChat, error) {
 	JOIN users u ON m.user_id = u.id
 	JOIN group_media gm ON gm.message_id = m.id
 	WHERE m.group_id = ?
-	ORDER BY m.created_at DESC`
+	ORDER BY m.sent_at DESC`
 
-	rows, err := database.DB.Query(stmt)
+	rows, err := database.DB.Query(stmt, groupID)
 	if err != nil {
 		fmt.Println("Error executing query: ", err)
 		return nil, err
@@ -397,7 +525,6 @@ func GetAllGroupMessages(groupID int) ([]models.GroupChat, error) {
 
 	for rows.Next() {
 		var message models.GroupChat
-		var mediaURL sql.NullString
 		var likeCount, loveCount, hahaCount, wowCount, sadCount, angryCount int
 
 		err := rows.Scan(
@@ -406,7 +533,6 @@ func GetAllGroupMessages(groupID int) ([]models.GroupChat, error) {
 			&message.Username,
 			&message.Content,
 			&message.CreatedAt,
-			&mediaURL,
 			&likeCount,
 			&loveCount,
 			&hahaCount,
@@ -418,10 +544,6 @@ func GetAllGroupMessages(groupID int) ([]models.GroupChat, error) {
 		if err != nil {
 			fmt.Println("Error scanning row:", err)
 			return nil, err
-		}
-
-		if mediaURL.Valid {
-			message.Media = mediaURL.String
 		}
 
 		message.Reactions = map[string]int{

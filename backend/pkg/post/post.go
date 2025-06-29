@@ -71,18 +71,6 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		timestamp := time.Now().UnixNano()
 		fileName := fmt.Sprintf("%d_%s", timestamp, handler.Filename)
 		savePath := fmt.Sprintf("./internal/database/uploads/postsMedia/%s", fileName)
-		dst, err := os.Create(savePath)
-		if err != nil {
-			utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
-			return
-		}
-		defer dst.Close()
-		_, err = io.Copy(dst, file)
-		if err != nil {
-			utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
-			return
-		}
-		mediaPath = fmt.Sprintf("/uploads/postsMedia/%s", fileName)
 
 		fileExtension := filepath.Ext(handler.Filename)
 		fmt.Println(fileExtension)
@@ -99,9 +87,22 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		fileType, valid := validExtensions[fileExtension]
 		if !valid {
-			utils.WriteJSONError(w, "Invalid File Type", http.StatusSeeOther)
+			utils.WriteJSONError(w, "Invalid File Type", http.StatusBadRequest)
 			return
 		}
+
+		dst, err := os.Create(savePath)
+		if err != nil {
+			utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
+			return
+		}
+		defer dst.Close()
+		_, err = io.Copy(dst, file)
+		if err != nil {
+			utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
+			return
+		}
+		mediaPath = fmt.Sprintf("/uploads/postsMedia/%s", fileName)
 
 		media := POST.InsertMedia(post_id, mediaPath, fileType, "post")
 		if media != nil {
@@ -303,12 +304,13 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 
 	var comment = models.Comment{
 		PostID:    postID,
+		UserID: userID,
 		Content:   content,
 		CreatedAt: time.Now(),
 		Username:  username,
 	}
 
-	commentID, err := POST.CreateComment(userID, comment)
+	commentID, err := POST.CreateComment(comment)
 	if err != nil {
 		utils.WriteJSONError(w, "Failed to create comment", http.StatusInternalServerError)
 		return
