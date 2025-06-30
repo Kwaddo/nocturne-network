@@ -175,16 +175,39 @@ func GetAllPostsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	posts, err := POST.GetAllPosts()
+	pageStr := r.URL.Query().Get("page")
+	page := 1
 
+	if pageStr != "" {
+		parsedPage, err := strconv.Atoi(pageStr)
+		if err != nil || parsedPage < 1 {
+			utils.WriteJSONError(w, "Invalid page parameter. Must be a positive integer", http.StatusBadRequest)
+			return
+		}
+		page = parsedPage
+	}
+
+	limit := 10
+	offset := (page - 1) * limit
+
+	posts, totalCount, err := POST.GetAllPosts(limit, offset)
 	if err != nil {
-		utils.WriteJSONError(w, "Error getting all posts", http.StatusInternalServerError)
+		utils.WriteJSONError(w, "Error getting posts", http.StatusInternalServerError)
 		return
 	}
+
+	totalPages := (totalCount + limit - 1) / limit
+	hasNext := page < totalPages
 
 	utils.RespondWithJSON(w, 200, map[string]any{
 		"success": true,
 		"posts":   posts,
+		"pagination": map[string]any{
+			"current_page": page,
+			"total_pages":  totalPages,
+			"total_posts":  totalCount,
+			"has_next":     hasNext,
+		},
 	})
 }
 
@@ -237,7 +260,6 @@ func AddReactionHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Validate reaction type
 	validReactions := map[string]bool{
 		"LIKE": true, "LOVE": true, "HAHA": true,
 		"WOW": true, "SAD": true, "ANGRY": true,
@@ -339,11 +361,9 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		mediaPath = fmt.Sprintf("/uploads/commentsMedia/%s", fileName)
 
-		// mediaPath = fmt.Sprintf("./internal/database/uploads/commentsMedia/%s", fileName)
-
 		fileExtension := filepath.Ext(handler.Filename)
 		fmt.Println(fileExtension)
-		// Check file extension
+
 		validExtensions := map[string]string{
 			".jpg":  "IMAGE",
 			".jpeg": "IMAGE",

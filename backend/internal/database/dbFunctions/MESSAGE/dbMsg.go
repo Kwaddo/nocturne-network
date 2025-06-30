@@ -20,17 +20,32 @@ func InsertMessage(fromUserID, toUserID int, content string) error {
 	return nil
 }
 
-func GetMessagesByUserID(receiverID, senderID int) ([]models.WSMessage, error) {
-	rows, err := database.DB.Query(`
-		SELECT content, from_user_id, to_user_id, sent_at
-		FROM MESSAGES
-		WHERE ( from_user_id= ? AND to_user_id = ?)
-		OR (from_user_id = ? AND to_user_id = ?)
-		`, receiverID, senderID, senderID, receiverID,
-	)
+func GetMessagesByUserID(receiverID, senderID int, limit, offset int) ([]models.WSMessage, int, error) {
+	var totalCount int
+	countQuery := `
+        SELECT COUNT(*) 
+        FROM messages
+        WHERE (from_user_id = ? AND to_user_id = ?)
+        OR (from_user_id = ? AND to_user_id = ?)
+    `
+	err := database.DB.QueryRow(countQuery, receiverID, senderID, senderID, receiverID).Scan(&totalCount)
 	if err != nil {
-		log.Println("Error querying messages:", err)
-		return nil, err
+		log.Println("Error counting messages:", err)
+		return nil, 0, err
+	}
+	query := `
+        SELECT content, from_user_id, to_user_id, sent_at
+        FROM messages
+        WHERE (from_user_id = ? AND to_user_id = ?)
+        OR (from_user_id = ? AND to_user_id = ?)
+        ORDER BY sent_at DESC
+        LIMIT ? OFFSET ?
+    `
+
+	rows, err := database.DB.Query(query, receiverID, senderID, senderID, receiverID, limit, offset)
+	if err != nil {
+		log.Println("Error querying paginated messages:", err)
+		return nil, 0, err
 	}
 	defer rows.Close()
 
@@ -39,14 +54,17 @@ func GetMessagesByUserID(receiverID, senderID int) ([]models.WSMessage, error) {
 		var msg models.WSMessage
 
 		if err := rows.Scan(&msg.Text, &msg.From, &msg.To, &msg.Timestamp); err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 
 		msg.Type = "chat"
 		messages = append(messages, msg)
 	}
+	for i, j := 0, len(messages)-1; i < j; i, j = i+1, j-1 {
+		messages[i], messages[j] = messages[j], messages[i]
+	}
 
-	return messages, nil
+	return messages, totalCount, nil
 }
 
 func AddReactionToMessage(messageID int, userID int, reaction string) error {

@@ -12,7 +12,16 @@ import ProfileSlider from "@/components/ui/profileSlider";
 import ChatContainer from "@/components/home/ChatContainer";
 
 const HomePage = () => {
-  const { posts, error, createPost } = usePosts();
+  const {
+    posts,
+    error,
+    createPost,
+    isLoading,
+    isLoadingMore,
+    hasNextPage,
+    fetchNextPage,
+  } = usePosts();
+
   const [currentPostIndex, setCurrentPostIndex] = useState(0);
   const [isNavigating, setIsNavigating] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
@@ -21,13 +30,12 @@ const HomePage = () => {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const sliderRef = useRef<HTMLDivElement | null>(null);
   const profileBtnRef = useRef<HTMLButtonElement | null>(null);
-  const chatBtnRef = useRef<HTMLButtonElement | null>(null); // ADD: Chat button ref
+  const chatBtnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
 
-      // Check for profile slider
       if (
         sliderRef.current &&
         !sliderRef.current.contains(target) &&
@@ -36,19 +44,6 @@ const HomePage = () => {
       ) {
         setIsProfileOpen(false);
       }
-
-      // ADD: Check for chat container (optional - if you want to close chat when clicking outside)
-      // You can remove this if you want the chat to stay open until manually closed
-      /*
-      if (
-        isChatOpen &&
-        chatBtnRef.current &&
-        !chatBtnRef.current.contains(target) &&
-        // Add chat container ref check here if needed
-      ) {
-        setIsChatOpen(false);
-      }
-      */
     };
 
     if (isProfileOpen || isChatOpen) {
@@ -60,27 +55,80 @@ const HomePage = () => {
     };
   }, [isProfileOpen, isChatOpen]);
 
-  const nextPost = useCallback(() => {
-    if (isNavigating || isPopupOpen) return;
+  const nextPost = useCallback(async () => {
+    if (isNavigating || isPopupOpen || isLoadingMore) return;
+
     setIsNavigating(true);
-    setCurrentPostIndex((prev) => (prev + 1) % posts.length);
+
+    if (currentPostIndex === posts.length - 1) {
+      if (hasNextPage) {
+        await fetchNextPage();
+        setCurrentPostIndex((prev) => prev + 1);
+      } else {
+        setCurrentPostIndex(0);
+      }
+    } else {
+      setCurrentPostIndex((prev) => prev + 1);
+    }
+
     setTimeout(() => {
       setIsNavigating(false);
     }, 300);
-  }, [posts.length, isNavigating, isPopupOpen]);
+  }, [
+    currentPostIndex,
+    posts.length,
+    isNavigating,
+    isPopupOpen,
+    isLoadingMore,
+    hasNextPage,
+    fetchNextPage,
+  ]);
 
   const prevPost = useCallback(() => {
-    if (isNavigating || isPopupOpen) return;
+    if (isNavigating || isPopupOpen || isLoadingMore) return;
+
     setIsNavigating(true);
-    setCurrentPostIndex((prev) => (prev - 1 + posts.length) % posts.length);
+
+    if (currentPostIndex === 0) {
+      setCurrentPostIndex(posts.length - 1);
+    } else {
+      setCurrentPostIndex((prev) => prev - 1);
+    }
+
     setTimeout(() => {
       setIsNavigating(false);
     }, 300);
-  }, [posts.length, isNavigating, isPopupOpen]);
+  }, [
+    currentPostIndex,
+    posts.length,
+    isNavigating,
+    isPopupOpen,
+    isLoadingMore,
+  ]);
+
+  useEffect(() => {
+    const shouldPreload = currentPostIndex >= posts.length - 3;
+
+    if (shouldPreload && hasNextPage && !isLoadingMore) {
+      fetchNextPage();
+    }
+  }, [
+    currentPostIndex,
+    posts.length,
+    hasNextPage,
+    isLoadingMore,
+    fetchNextPage,
+  ]);
+
+  useEffect(() => {
+    if (posts.length > 0 && currentPostIndex >= posts.length) {
+      setCurrentPostIndex(posts.length - 1);
+    }
+  }, [posts.length, currentPostIndex]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (isNavigating || isPopupOpen) return;
+      if (isNavigating || isPopupOpen || isLoadingMore) return;
       if (event.key === "ArrowLeft") {
         prevPost();
       } else if (event.key === "ArrowRight") {
@@ -89,7 +137,7 @@ const HomePage = () => {
     };
 
     const handleWheel = (event: WheelEvent) => {
-      if (isNavigating || isPopupOpen) return;
+      if (isNavigating || isPopupOpen || isLoadingMore) return;
       event.preventDefault();
       if (event.deltaY > 0) {
         nextPost();
@@ -105,10 +153,22 @@ const HomePage = () => {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("wheel", handleWheel);
     };
-  }, [nextPost, prevPost, isNavigating, isPopupOpen]);
+  }, [nextPost, prevPost, isNavigating, isPopupOpen, isLoadingMore]);
 
   const handleCreatePost = (formData: FormData) => {
     createPost(formData);
+  };
+
+  const handlePostSelect = async (index: number) => {
+    if (isPopupOpen || isLoadingMore) return;
+
+    while (index >= posts.length && hasNextPage && !isLoadingMore) {
+      await fetchNextPage();
+    }
+
+    if (index < posts.length) {
+      setCurrentPostIndex(index);
+    }
   };
 
   return (
@@ -129,11 +189,11 @@ const HomePage = () => {
       >
         <Header
           onProfileToggle={() => setIsProfileOpen((prev) => !prev)}
-          onChatToggle={() => setIsChatOpen((prev) => !prev)} // ADD: Chat toggle handler
+          onChatToggle={() => setIsChatOpen((prev) => !prev)}
           profileBtnRef={profileBtnRef}
-          chatBtnRef={chatBtnRef} // ADD: Chat button ref
+          chatBtnRef={chatBtnRef}
           isProfileOpen={isProfileOpen}
-          isChatOpen={isChatOpen} // ADD: Chat state
+          isChatOpen={isChatOpen}
         />
 
         <AnimatePresence>
@@ -167,11 +227,11 @@ const HomePage = () => {
               <button
                 onClick={prevPost}
                 className={`absolute left-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${
-                  posts.length === 0 || isPopupOpen
+                  posts.length === 0 || isPopupOpen || isLoadingMore
                     ? "opacity-50 cursor-not-allowed"
                     : ""
                 }`}
-                disabled={posts.length === 0 || isPopupOpen}
+                disabled={posts.length === 0 || isPopupOpen || isLoadingMore}
               >
                 ←
               </button>
@@ -181,46 +241,72 @@ const HomePage = () => {
                   <PostDisplay {...posts[currentPostIndex]} />
                 ) : (
                   <div className="flex items-center justify-center h-full text-[#BFBFBF]">
-                    No posts available
+                    {isLoading ? "Loading posts..." : "No posts available"}
                   </div>
                 )}
               </div>
+
               <button
                 onClick={nextPost}
                 className={`absolute right-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${
-                  posts.length === 0 || isPopupOpen
+                  posts.length === 0 || isPopupOpen || isLoadingMore
                     ? "opacity-50 cursor-not-allowed"
                     : ""
                 }`}
-                disabled={posts.length === 0 || isPopupOpen}
+                disabled={posts.length === 0 || isPopupOpen || isLoadingMore}
               >
-                →
+                {/* UPDATED: Show loading indicator when loading more */}
+                {isLoadingMore && currentPostIndex === posts.length - 1 ? (
+                  <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
+                ) : (
+                  "→"
+                )}
               </button>
             </div>
 
             {posts.length > 0 && (
               <>
+                {/* UPDATED: Show current position with pagination info */}
                 <p className="text-center text-[#BFBFBF]/70 text-sm mt-4">
                   Post {currentPostIndex + 1} of {posts.length}
+                  {hasNextPage && " (more available)"}
+                  {isLoadingMore && " • Loading..."}
                 </p>
 
-                <div className="flex justify-center space-x-2 mt-2">
-                  {posts.map((_, index) => (
-                    <button
-                      key={index}
-                      onClick={() => !isPopupOpen && setCurrentPostIndex(index)}
-                      className={`w-2 h-2 rounded-full transition-colors ${
-                        index === currentPostIndex
-                          ? "bg-[#00527A]"
-                          : "bg-gray-400"
-                      } ${
-                        isPopupOpen
-                          ? "cursor-not-allowed opacity-50"
-                          : "cursor-pointer"
-                      }`}
-                      disabled={isPopupOpen}
-                    />
-                  ))}
+                {/* UPDATED: Show first 20 dots, then ... if more posts */}
+                <div className="flex justify-center space-x-2 mt-2 flex-wrap">
+                  {posts
+                    .slice(0, Math.min(20, posts.length))
+                    .map((_, index) => (
+                      <button
+                        key={index}
+                        onClick={() => handlePostSelect(index)}
+                        className={`w-2 h-2 rounded-full transition-colors ${
+                          index === currentPostIndex
+                            ? "bg-[#00527A]"
+                            : "bg-gray-400"
+                        } ${
+                          isPopupOpen || isLoadingMore
+                            ? "cursor-not-allowed opacity-50"
+                            : "cursor-pointer"
+                        }`}
+                        disabled={isPopupOpen || isLoadingMore}
+                      />
+                    ))}
+
+                  {/* Show ellipsis if there are more than 20 posts */}
+                  {posts.length > 20 && (
+                    <span className="text-[#BFBFBF]/70 text-xs flex items-center">
+                      ... (+{posts.length - 20})
+                    </span>
+                  )}
+
+                  {/* Show loading dots if loading more */}
+                  {hasNextPage && (
+                    <span className="text-[#BFBFBF]/70 text-xs flex items-center">
+                      {isLoadingMore ? "●●●" : "+"}
+                    </span>
+                  )}
                 </div>
               </>
             )}
@@ -244,11 +330,7 @@ const HomePage = () => {
         <BottomNav />
       </motion.div>
 
-      {/* REMOVE: Fixed positioned chat button - now in header */}
-      {/* KEEP: Chat container */}
       <ChatContainer isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
-
-      {/* REMOVE: Duplicate CreatePostPopup - already exists above */}
     </div>
   );
 };

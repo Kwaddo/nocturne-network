@@ -1,5 +1,6 @@
 import { initContract } from "@ts-rest/core";
 import { Post, Comment } from "@/types/entities/posts.entity";
+import { z } from "zod";
 import {
   ReactionRequest,
   CreateCommentRequest,
@@ -8,7 +9,7 @@ import {
   DeletePostQuery,
 } from "@/types/dto/posts.dto";
 import { LoginRequest, AuthResponse } from "@/types/dto/auth.dto";
-import { WSMessage } from "@/types/websocket";
+import { GetMessagesRequest } from "@/types/dto/chat.dto";
 
 const c = initContract();
 
@@ -59,6 +60,9 @@ export const postsContract = c.router({
   getAllPosts: {
     method: "GET",
     path: "/api/post/get-posts",
+    query: z.object({
+      page: z.string().optional(),
+    }),
     responses: {
       200: c.type<GetPostsRequest>(),
     },
@@ -111,9 +115,12 @@ export const chatContract = c.router({
   getAllMessages: {
     method: "GET",
     path: "/api/chat/get-all-messages",
-    query: c.type<{ user_id: string }>(),
+    query: z.object({
+      user_id: z.string(),
+      page: z.string().optional(),
+    }),
     responses: {
-      200: c.type<{ messages: WSMessage[] }>(),
+      200: c.type<GetMessagesRequest>(),
     },
   },
 });

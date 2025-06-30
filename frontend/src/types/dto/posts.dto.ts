@@ -3,6 +3,12 @@ import { Post } from "../entities/posts.entity";
 export interface GetPostsRequest {
   posts: Post[];
   success: boolean;
+  pagination: {
+    current_page: number;
+    total_pages: number;
+    total_posts: number;
+    has_next: boolean;
+  };
 }
 
 export interface ReactionRequest {

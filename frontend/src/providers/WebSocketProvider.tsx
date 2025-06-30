@@ -6,6 +6,7 @@ import {
 } from "@/contexts/WebSocketContext";
 import { WSMessage, UserListEntry } from "@/types/websocket";
 import { chatClient } from "@/lib/api/clients";
+import { GetMessagesRequest } from "@/types/dto/chat.dto";
 
 const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const { user, isAuthenticated } = useAuth();
@@ -17,10 +18,6 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const [messages, setMessages] = useState<WSMessage[]>([]);
   const [users, setUsers] = useState<UserListEntry[]>([]);
   const [typingUsers, setTypingUsers] = useState<Set<number>>(new Set());
-
-  const [messageCache, setMessageCache] = useState<{
-    [key: string]: WSMessage[];
-  }>({});
 
   const connect = useCallback(() => {
     if (!isAuthenticated || !user || ws.current?.readyState === WebSocket.OPEN)
@@ -60,7 +57,9 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
                       new Date(message.timestamp).getTime()
                   ) < 2000
               );
-              return exists ? prev : [...prev, message];
+
+              const newMessages = exists ? prev : [...prev, message];
+              return newMessages.slice(-100);
             });
           } else if (data.type === "typing") {
             const typingFrom = data.from;
@@ -133,7 +132,6 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
       setMessages([]);
       setUsers([]);
       setTypingUsers(new Set());
-      setMessageCache({});
     }
 
     return cleanup;
@@ -204,87 +202,120 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
   );
 
   const getMessagesForUser = useCallback(
-    async (userId: number): Promise<WSMessage[]> => {
-      if (!user || !userId) return [];
-
-      const cacheKey = `${user.id}-${userId}`;
-
-      const realtimeMessages = messages.filter(
-        (msg) =>
-          (msg.from === user.id && msg.to === userId) ||
-          (msg.from === userId && msg.to === user.id)
-      );
-
-      if (messageCache[cacheKey]) {
-        const allMessages = [...messageCache[cacheKey], ...realtimeMessages];
-        const uniqueMessages = allMessages.filter(
-          (msg, index, arr) =>
-            arr.findIndex(
-              (m) =>
-                m.from === msg.from &&
-                m.to === msg.to &&
-                m.text === msg.text &&
-                Math.abs(
-                  new Date(m.timestamp).getTime() -
-                    new Date(msg.timestamp).getTime()
-                ) < 2000
-            ) === index
-        );
-
-        return uniqueMessages.sort(
-          (a, b) =>
-            new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-        );
+    async (
+      userId: number,
+      page: number = 1
+    ): Promise<{
+      messages: WSMessage[];
+      pagination: {
+        current_page: number;
+        total_pages: number;
+        total_messages: number;
+        has_next: boolean;
+      };
+    }> => {
+      if (!user || !userId) {
+        return {
+          messages: [],
+          pagination: {
+            current_page: 1,
+            total_pages: 0,
+            total_messages: 0,
+            has_next: false,
+          },
+        };
       }
+
+      const realtimeMessages =
+        page === 1
+          ? messages.filter(
+              (msg) =>
+                (msg.from === user.id && msg.to === userId) ||
+                (msg.from === userId && msg.to === user.id)
+            )
+          : [];
 
       try {
         const response = (await chatClient.getAllMessages.query({
-          query: { user_id: userId.toString() },
-        })) as {
-          body: { messages: WSMessage[] };
-        };
+          query: {
+            user_id: userId.toString(),
+            page: page.toString(),
+          },
+        })) as { body: GetMessagesRequest; status: number };
 
-        const apiMessages = (response.body?.messages || []).map(
-          (msg: WSMessage) => ({
-            type: "chat" as const,
-            from: msg.from,
-            to: msg.to,
-            text: msg.text,
-            timestamp: new Date(msg.timestamp),
-          })
-        );
+        if (response.status === 200) {
+          const apiMessages = (response.body?.messages || [])
+            .filter((msg: WSMessage) => msg.type === "chat")
+            .map((msg: WSMessage) => ({
+              type: "chat" as const,
+              from: msg.from,
+              to: msg.to,
+              text: msg.text,
+              timestamp: new Date(msg.timestamp),
+            }));
 
-        setMessageCache((prev) => ({ ...prev, [cacheKey]: apiMessages }));
+          let allMessages = apiMessages;
+          if (page === 1) {
+            const uniqueRealtimeMessages = realtimeMessages
+              .filter((msg) => msg.type === "chat")
+              .filter(
+                (realtimeMsg) =>
+                  !apiMessages.some(
+                    (apiMsg) =>
+                      apiMsg.from === realtimeMsg.from &&
+                      apiMsg.to === realtimeMsg.to &&
+                      apiMsg.text === realtimeMsg.text &&
+                      Math.abs(
+                        new Date(apiMsg.timestamp).getTime() -
+                          new Date(realtimeMsg.timestamp).getTime()
+                      ) < 2000
+                  )
+              )
+              .map((msg) => ({
+                type: "chat" as const,
+                from: msg.from,
+                to: msg.to,
+                text: msg.text,
+                timestamp: msg.timestamp,
+              }));
 
-        const allMessages = [...apiMessages, ...realtimeMessages];
-        const uniqueMessages = allMessages.filter(
-          (msg, index, arr) =>
-            arr.findIndex(
-              (m) =>
-                m.from === msg.from &&
-                m.to === msg.to &&
-                m.text === msg.text &&
-                Math.abs(
-                  new Date(m.timestamp).getTime() -
-                    new Date(msg.timestamp).getTime()
-                ) < 2000
-            ) === index
-        );
+            allMessages = [...apiMessages, ...uniqueRealtimeMessages].sort(
+              (a, b) =>
+                new Date(a.timestamp).getTime() -
+                new Date(b.timestamp).getTime()
+            );
+          }
 
-        return uniqueMessages.sort(
-          (a, b) =>
-            new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-        );
+          return {
+            messages: allMessages,
+            pagination: response.body?.pagination || {
+              current_page: page,
+              total_pages: 1,
+              total_messages: allMessages.length,
+              has_next: false,
+            },
+          };
+        } else {
+          throw new Error(`Failed to fetch messages: ${response.status}`);
+        }
       } catch (error) {
         console.error("Failed to fetch messages:", error);
 
-        return realtimeMessages.sort(
-          (a, b) =>
-            new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-        );
+        return {
+          messages: realtimeMessages.sort(
+            (a, b) =>
+              new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+          ),
+          pagination: {
+            current_page: 1,
+            total_pages: 1,
+            total_messages: realtimeMessages.length,
+            has_next: false,
+          },
+        };
       }
     },
-    [user, messages, messageCache]
+    [user, messages]
   );
 
   const reconnect = useCallback(() => {

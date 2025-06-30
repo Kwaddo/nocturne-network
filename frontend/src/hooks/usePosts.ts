@@ -1,13 +1,17 @@
 import { postsClient } from "@/lib/api/clients";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Post, Comment } from "@/types/entities/posts.entity";
 import { CreateCommentRequest, ReactionRequest } from "@/types/dto/posts.dto";
+import { useMemo } from "react";
 
 interface UsePostsReturn {
   posts: Post[];
   isLoading: boolean;
+  isLoadingMore: boolean;
   error: string | null;
+  hasNextPage: boolean;
+  fetchNextPage: () => void;
   refreshPosts: () => void;
   createPost: (formData: FormData) => void;
   deletePost: (postId: number) => void;
@@ -23,13 +27,39 @@ export const usePosts = (): UsePostsReturn => {
   const queryClient = useQueryClient();
 
   const {
-    data: postsData,
+    data: infiniteData,
     isLoading,
+    isError,
     error,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
     refetch,
-  } = postsClient.getAllPosts.useQuery(["posts"], {});
+  } = useInfiniteQuery({
+    queryKey: ["posts"],
+    queryFn: async ({ pageParam = 1 }) => {
+      const response = await postsClient.getAllPosts.query({
+        query: { page: pageParam.toString() },
+      });
 
-  const posts = postsData?.body?.posts || [];
+      if (response.status !== 200) {
+        throw new Error(`Failed to fetch posts: ${response.status}`);
+      }
+
+      return response.body;
+    },
+    getNextPageParam: (lastPage) => {
+      return lastPage.pagination.has_next
+        ? lastPage.pagination.current_page + 1
+        : undefined;
+    },
+    initialPageParam: 1,
+  });
+
+  const posts = useMemo(() => {
+    if (!infiniteData?.pages) return [];
+    return infiniteData.pages.flatMap((page) => page.posts);
+  }, [infiniteData]);
 
   const createPostMutation = postsClient.createPost.useMutation({
     onSuccess: () => {
@@ -99,7 +129,10 @@ export const usePosts = (): UsePostsReturn => {
   return {
     posts,
     isLoading,
-    error: (error?.body as string) || null,
+    isLoadingMore: isFetchingNextPage,
+    error: isError ? error?.message || "Failed to fetch posts" : null,
+    hasNextPage: hasNextPage || false,
+    fetchNextPage,
     refreshPosts,
     createPost: (formData) => {
       createPostMutation.mutate({ body: formData });
