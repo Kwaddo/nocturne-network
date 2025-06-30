@@ -14,7 +14,7 @@ CREATE TABLE users (
     about_me TEXT DEFAULT NULL,
     gender CHECK(gender IN ('MALE', 'FEMALE')) NOT NULL,
     type TEXT CHECK(type IN ('PUBLIC', 'PRIVATE')) DEFAULT 'PUBLIC',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- +migrate Down

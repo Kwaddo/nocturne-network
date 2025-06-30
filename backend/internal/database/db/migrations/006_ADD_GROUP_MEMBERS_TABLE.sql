@@ -7,8 +7,7 @@ CREATE TABLE group_members (
     joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    UNIQUE (group_id, user_id),
-    
+    UNIQUE (group_id, user_id)
 );
 
 -- +migrate Down

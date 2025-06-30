@@ -7,8 +7,7 @@ CREATE TABLE comment_reactions (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (comment_id) REFERENCES comments(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    UNIQUE (comment_id, user_id),
-    
+    UNIQUE (comment_id, user_id)
 );
 
 -- +migrate Down

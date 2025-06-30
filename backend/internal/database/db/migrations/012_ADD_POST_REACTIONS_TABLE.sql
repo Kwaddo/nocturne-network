@@ -7,8 +7,7 @@ CREATE TABLE post_reactions (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    UNIQUE (post_id, user_id),
-    
+    UNIQUE (post_id, user_id)
 );
 
 -- +migrate Down
