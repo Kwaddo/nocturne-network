@@ -106,14 +106,12 @@ func GetGroupInfo(groupID int) (models.GroupInfo, error) {
 
 	posts, err := GetAllGroupPosts(groupID)
 	if err != nil {
-		log.Println(err.Error() + "yoyo")
 		return models.GroupInfo{}, err
 	}
 
 	messages, err := GetAllGroupMessages(groupID)
 
 	if err != nil {
-		log.Println(err.Error() + "yoyo1")
 		return models.GroupInfo{}, err
 	}
 
@@ -350,32 +348,33 @@ func DeleteGroupPost(postID, userID, groupID int) error {
 
 func GetAllCommentsForGroupPost(postID, groupID int) ([]models.GroupComment, error) {
 	rows, err := database.DB.Query(`
-	SELECT 
-		c.id, 
-		c.group_id,
-		c.post_id,
-		c.user_id,
-		u.username,
-		c.content, 
-		c.created_at,
-		m.url AS media_url,
-		(SELECT COUNT(*) FROM group_comment_reactions WHERE comment_id = c.id AND reaction = 'LIKE') AS like_count,
-		(SELECT COUNT(*) FROM group_comment_reactions WHERE comment_id = c.id AND reaction = 'LOVE') AS love_count,
-		(SELECT COUNT(*) FROM group_comment_reactions WHERE comment_id = c.id AND reaction = 'HAHA') AS haha_count,
-		(SELECT COUNT(*) FROM group_comment_reactions WHERE comment_id = c.id AND reaction = 'WOW') AS wow_count,
-		(SELECT COUNT(*) FROM group_comment_reactions WHERE comment_id = c.id AND reaction = 'SAD') AS sad_count,
-		(SELECT COUNT(*) FROM group_comment_reactions WHERE comment_id = c.id AND reaction = 'ANGRY') AS angry_count
-	FROM group_comments c
-	LEFT JOIN users u ON c.user_id = u.id
-	LEFT JOIN group_media m ON c.id = m.comment_id  -- Optional: only if you allow media on comments
-	WHERE c.post_id = ? AND c.group_id = ?
-	ORDER BY c.created_at DESC
-	`, postID, groupID)
+    SELECT 
+        c.id, 
+        c.group_post_id,
+        c.user_id,
+        u.username,
+        c.content, 
+        c.created_at,
+        m.url AS media_url,
+        (SELECT COUNT(*) FROM group_comment_reactions WHERE comment_id = c.id AND reaction = 'LIKE') AS like_count,
+        (SELECT COUNT(*) FROM group_comment_reactions WHERE comment_id = c.id AND reaction = 'LOVE') AS love_count,
+        (SELECT COUNT(*) FROM group_comment_reactions WHERE comment_id = c.id AND reaction = 'HAHA') AS haha_count,
+        (SELECT COUNT(*) FROM group_comment_reactions WHERE comment_id = c.id AND reaction = 'WOW') AS wow_count,
+        (SELECT COUNT(*) FROM group_comment_reactions WHERE comment_id = c.id AND reaction = 'SAD') AS sad_count,
+        (SELECT COUNT(*) FROM group_comment_reactions WHERE comment_id = c.id AND reaction = 'ANGRY') AS angry_count
+    FROM group_comments c
+    JOIN group_posts p ON c.group_post_id = p.id
+    LEFT JOIN users u ON c.user_id = u.id
+    LEFT JOIN group_media m ON c.id = m.comment_id
+    WHERE c.group_post_id = ? AND p.group_id = ?
+    ORDER BY c.created_at DESC
+    `, postID, groupID)
 
 	if err != nil {
 		fmt.Println("Error executing query: ", err)
 		return nil, err
 	}
+
 	defer rows.Close()
 
 	var comments []models.GroupComment
@@ -387,7 +386,6 @@ func GetAllCommentsForGroupPost(postID, groupID int) ([]models.GroupComment, err
 
 		err := rows.Scan(
 			&comment.ID,
-			&comment.GroupID,
 			&comment.PostID,
 			&comment.UserID,
 			&comment.Username,
@@ -423,64 +421,110 @@ func GetAllCommentsForGroupPost(postID, groupID int) ([]models.GroupComment, err
 		comments = append(comments, comment)
 	}
 
+	if len(comments) == 0 {
+		return nil, fmt.Errorf("Post is not found in group")
+	}
+
 	return comments, nil
 }
 
-func AddReactionToGroupPost(postID, groupID, userID int, reaction string) error {
+func AddReactionToGroupPost(req models.GroupReactionRequest, userID int) error {
+	var exists int
+	err := database.DB.QueryRow(`SELECT COUNT(*) FROM group_posts WHERE id = ? AND group_id = ?`, req.ID, req.GroupID).Scan(&exists)
+	if err != nil {
+		return err
+	}
+	if exists == 0 {
+		return fmt.Errorf("post not found")
+	}
+
 	var existingReaction string
-	err := database.DB.QueryRow(`SELECT reaction FROM group_post_reactions WHERE post_id = ? AND user_id = ? AND group_id = ?`,
-		postID, userID, groupID).Scan(&existingReaction)
+	err = database.DB.QueryRow(`SELECT reaction FROM group_post_reactions WHERE post_id = ? AND user_id = ? AND group_id = ?`,
+		req.ID, userID, req.GroupID).Scan(&existingReaction)
 
 	if err == nil {
 		_, err = database.DB.Exec(`UPDATE group_post_reactions SET reaction = ? WHERE post_id = ? AND user_id = ? AND group_id = ?`,
-			reaction, postID, userID, groupID)
+			req.Reaction, req.ID, userID, req.GroupID)
 		return err
 	} else if err != sql.ErrNoRows {
 		return err
 	}
-	_, err = database.DB.Exec(`INSERT INTO group_post_reactions (post_id, user_id, reaction) VALUES (?, ?, ?)`,
-		postID, userID, reaction)
+	_, err = database.DB.Exec(`INSERT INTO group_post_reactions (post_id, user_id, reaction, group_id) VALUES (?, ?, ?, ?)`,
+		req.ID, userID, req.Reaction, req.GroupID)
 	return err
 }
 
-func AddReactionToGroupComment(commentID, groupID, userID int, reaction string) error {
+
+
+func AddReactionToGroupComment(req models.GroupReactionRequest, userID int) error {
+	var exists int
+	err := database.DB.QueryRow(`
+		SELECT COUNT(*) 
+		FROM group_comments gc
+		JOIN group_posts gp ON gc.group_post_id = gp.id
+		WHERE gc.id = ? AND gp.group_id = ?`, req.ID, req.GroupID).Scan(&exists)
+	if err != nil {
+		return err
+	}
+	if exists == 0 {
+		return fmt.Errorf("comment not found")
+	}
+
 	var existingReaction string
-	err := database.DB.QueryRow(`SELECT reaction FROM group_comment_reactions WHERE comment_id = ? AND user_id = ? AND group_id = ?`,
-		commentID, userID, groupID).Scan(&existingReaction)
+	err = database.DB.QueryRow(`SELECT reaction FROM group_comment_reactions WHERE comment_id = ? AND user_id = ? AND group_id = ?`,
+		req.ID, userID, req.GroupID).Scan(&existingReaction)
 
 	if err == nil {
 		_, err = database.DB.Exec(`UPDATE group_comment_reactions SET reaction = ? WHERE comment_id = ? AND user_id = ? AND group_id = ?`,
-			reaction, commentID, userID, groupID)
+			req.Reaction, req.ID, userID, req.GroupID)
 		return err
 	} else if err != sql.ErrNoRows {
 		return err
 	}
-
-	_, err = database.DB.Exec(`INSERT INTO group_comment_reactions (comment_id, user_id, reaction) VALUES (?, ?, ?)`,
-		commentID, userID, reaction)
+	_, err = database.DB.Exec(`INSERT INTO group_comment_reactions (comment_id, user_id, reaction, group_id) VALUES (?, ?, ?, ?)`,
+		req.ID, userID, req.Reaction, req.GroupID)
 	return err
 }
 
-func AddReactionToGroupMessage(messageID, groupID, userID int, reaction string) error {
+func AddReactionToGroupMessage(req models.GroupReactionRequest, userID int) error {
+	// Check if the message exists
+	var exists int
+	err := database.DB.QueryRow(`SELECT COUNT(*) FROM group_messages WHERE id = ? AND group_id = ?`, req.ID, req.GroupID).Scan(&exists)
+	if err != nil {
+		return err
+	}
+	if exists == 0 {
+		return fmt.Errorf("message not found")
+	}
+
 	var existingReaction string
-	err := database.DB.QueryRow(`SELECT reaction FROM group_message_reactions WHERE message_id = ? AND user_id = ? AND group_id = ?`,
-		messageID, userID, groupID).Scan(&existingReaction)
+	err = database.DB.QueryRow(`SELECT reaction FROM group_message_reactions WHERE message_id = ? AND user_id = ? AND group_id = ?`,
+		req.ID, userID, req.GroupID).Scan(&existingReaction)
 
 	if err == nil {
 		_, err = database.DB.Exec(`UPDATE group_message_reactions SET reaction = ? WHERE message_id = ? AND user_id = ? AND group_id = ?`,
-			reaction, messageID, userID, groupID)
+			req.Reaction, req.ID, userID, req.GroupID)
 		return err
 	} else if err != sql.ErrNoRows {
 		return err
 	}
-
-	_, err = database.DB.Exec(`INSERT INTO group_message_reactions (message_id, user_id, reaction) VALUES (?, ?, ?)`,
-		messageID, userID, reaction)
+	_, err = database.DB.Exec(`INSERT INTO group_message_reactions (message_id, user_id, reaction, group_id) VALUES (?, ?, ?, ?)`,
+		req.ID, userID, req.Reaction, req.GroupID)
 	return err
 }
 
 func CreateGroupComment(comment models.GroupComment) (int, error) {
-	stmt := `INSERT INTO group_comments (group_post_id, user_id, content) VALUES (?, ?, ?, ?)`
+	// Check if the post exists before inserting the comment
+	var exists int
+	err := database.DB.QueryRow(`SELECT COUNT(*) FROM group_posts WHERE id = ?`, comment.PostID).Scan(&exists)
+	if err != nil {
+		return 0, err
+	}
+	if exists == 0 {
+		return 0, fmt.Errorf("post not found")
+	}
+l
+	stmt := `INSERT INTO group_comments (group_post_id, user_id, content) VALUES (?, ?, ?)`
 	result, err := database.DB.Exec(stmt, comment.PostID, comment.UserID, comment.Content)
 	if err != nil {
 		return 0, err

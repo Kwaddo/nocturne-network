@@ -531,6 +531,11 @@ func GetAllCommentsForGroupPostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if _, _, err := AUTH.GetUserFromSession(r); err != nil {
+		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
+		return
+	}
+
 	postIDStr := r.URL.Query().Get("post_id")
 	groupIDStr := r.URL.Query().Get("group_id")
 
@@ -548,6 +553,10 @@ func GetAllCommentsForGroupPostHandler(w http.ResponseWriter, r *http.Request) {
 
 	comments, err := GROUP.GetAllCommentsForGroupPost(postID, groupID)
 	if err != nil {
+		if err.Error() == "Post is not found in group" {
+			utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
 		utils.WriteJSONError(w, "Error getting comments", http.StatusInternalServerError)
 		return
 	}
@@ -570,14 +579,6 @@ func GroupAddReactionHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	groupIDStr := r.URL.Query().Get("group_id")
-
-	groupID, err := strconv.Atoi(groupIDStr)
-	if err != nil || groupID <= 0 {
-		utils.WriteJSONError(w, "Invalid group ID", http.StatusBadRequest)
-		return
-	}
-
 	var req models.GroupReactionRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		utils.WriteJSONError(w, "Invalid request body", http.StatusBadRequest)
@@ -597,11 +598,16 @@ func GroupAddReactionHandler(w http.ResponseWriter, r *http.Request) {
 
 	switch req.Type {
 	case "post":
-		err = GROUP.AddReactionToGroupPost(groupID, req.ID, userID, req.Reaction)
+		err = GROUP.AddReactionToGroupPost(req, userID)
 	case "comment":
-		err = GROUP.AddReactionToGroupComment(groupID, req.ID, userID, req.Reaction)
+		err = GROUP.AddReactionToGroupComment(req, userID)
 	case "chat":
-		err = GROUP.AddReactionToGroupMessage(groupID, req.ID, userID, req.Reaction)
+		if r.URL.Path == "/api/group/chat/add-reaction" {
+			err = GROUP.AddReactionToGroupMessage(req, userID)
+		} else {
+			utils.WriteJSONError(w, "Invalid path to add reaction for chat message", http.StatusBadRequest)
+			return
+		}
 	default:
 		utils.WriteJSONError(w, "Invalid type: must be 'post' or 'comment'", http.StatusBadRequest)
 		return
@@ -609,7 +615,7 @@ func GroupAddReactionHandler(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 		fmt.Println(err)
-		utils.WriteJSONError(w, "Failed to add reaction", http.StatusInternalServerError)
+		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
@@ -649,9 +655,9 @@ func CreateGroupCommentHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	groupIDStr := r.FormValue("post_id")
+	groupIDStr := r.FormValue("group_id")
 	if strings.TrimSpace(groupIDStr) == "" {
-		utils.WriteJSONError(w, "post_id is missing", http.StatusBadRequest)
+		utils.WriteJSONError(w, "group_id is missing", http.StatusBadRequest)
 		return
 	}
 
