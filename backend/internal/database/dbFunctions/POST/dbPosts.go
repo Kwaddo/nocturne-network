@@ -18,7 +18,7 @@ func CreatePost(post models.Post) (int, error) {
 		log.Println(err)
 		return 0, err
 	}
-	
+
 	postID, err := result.LastInsertId()
 	if err != nil {
 		log.Println(err)
