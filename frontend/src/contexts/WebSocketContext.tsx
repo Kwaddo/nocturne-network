@@ -8,7 +8,18 @@ export interface WebSocketContextType {
   typingUsers: Set<number>;
   sendMessage: (to: number, text: string) => void;
   sendTyping: (to: number, isTyping: boolean) => void;
-  getMessagesForUser: (userId: number) => Promise<WSMessage[]>;
+  getMessagesForUser: (
+    userId: number,
+    page?: number
+  ) => Promise<{
+    messages: WSMessage[];
+    pagination: {
+      current_page: number;
+      total_pages: number;
+      total_messages: number;
+      has_next: boolean;
+    };
+  }>;
   isTyping: (userId: number) => boolean;
   reconnect: () => void;
 }
