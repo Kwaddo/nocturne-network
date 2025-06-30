@@ -8,7 +8,7 @@ CREATE TABLE group_members (
     FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     UNIQUE (group_id, user_id),
-    PRAGMA foreign_keys = ON
+    
 );
 
 -- +migrate Down

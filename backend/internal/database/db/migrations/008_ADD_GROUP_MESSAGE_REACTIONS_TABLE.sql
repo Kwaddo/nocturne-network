@@ -10,7 +10,7 @@ CREATE TABLE group_message_reactions (
     FOREIGN KEY (message_id) REFERENCES group_messages(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     UNIQUE (message_id, user_id),
-    PRAGMA foreign_keys = ON
+    
 );
 
 -- +migrate Down

@@ -20,7 +20,7 @@ CREATE TABLE notifications (
     seen BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    PRAGMA foreign_keys = ON
+    
 );
 
 -- +migrate Down

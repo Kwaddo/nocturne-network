@@ -10,7 +10,7 @@ CREATE TABLE media (
     FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
     FOREIGN KEY (comment_id) REFERENCES comments(id) ON DELETE CASCADE,
     FOREIGN KEY (message_id) REFERENCES messages(id) ON DELETE CASCADE,
-    PRAGMA foreign_keys = ON
+    
 );
 
 -- +migrate Down
