@@ -7,7 +7,8 @@ CREATE TABLE group_posts (
     categories VARCHAR(255) DEFAULT 'General',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE
+    FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE,
+    PRAGMA foreign_keys = ON
 );
 
 -- +migrate Down
