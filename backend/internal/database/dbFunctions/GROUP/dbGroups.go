@@ -523,7 +523,7 @@ func CreateGroupComment(comment models.GroupComment) (int, error) {
 	if exists == 0 {
 		return 0, fmt.Errorf("post not found")
 	}
-l
+	
 	stmt := `INSERT INTO group_comments (group_post_id, user_id, content) VALUES (?, ?, ?)`
 	result, err := database.DB.Exec(stmt, comment.PostID, comment.UserID, comment.Content)
 	if err != nil {

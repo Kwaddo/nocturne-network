@@ -7,7 +7,8 @@ CREATE TABLE messages_reactions (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (message_id) REFERENCES messages(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    UNIQUE (message_id, user_id)
+    UNIQUE (message_id, user_id),
+    PRAGMA foreign_keys = ON
 );
 
 -- +migrate Down
