@@ -14,13 +14,13 @@ import (
 
 func CreateGroupHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
 	userID, username, err := AUTH.GetUserFromSession(r)
 	if err != nil {
-		http.Error(w, "Unauthorized User", http.StatusUnauthorized)
+		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
 		return
 	}
 
@@ -84,13 +84,13 @@ func CreateGroupHandler(w http.ResponseWriter, r *http.Request) {
 
 func DeleteGroupHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodDelete {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
 	userID, _, err := AUTH.GetUserFromSession(r)
 	if err != nil {
-		http.Error(w, "Unauthorized User", http.StatusUnauthorized)
+		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
 		return
 	}
 
@@ -142,19 +142,19 @@ func GetAllGroupsHandler(w http.ResponseWriter, r *http.Request) {
 
 func GetMyGroupsHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
 	userID, _, err := AUTH.GetUserFromSession(r)
 	if err != nil {
-		http.Error(w, "Unauthorized User", http.StatusUnauthorized)
+		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
 		return
 	}
 
 	groups, err := GROUP.GetMyGroups(userID)
 	if err != nil {
-		http.Error(w, "Error getting user's groups", http.StatusInternalServerError)
+		utils.WriteJSONError(w, "Error getting user's groups", http.StatusInternalServerError)
 		return
 	}
 
@@ -166,13 +166,13 @@ func GetMyGroupsHandler(w http.ResponseWriter, r *http.Request) {
 
 func AddMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
 	userID, _, err := AUTH.GetUserFromSession(r)
 	if err != nil {
-		http.Error(w, "Unauthorized User", http.StatusUnauthorized)
+		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
 		return
 	}
 
@@ -220,13 +220,13 @@ func AddMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 
 func RemoveMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
 	userID, _, err := AUTH.GetUserFromSession(r)
 	if err != nil {
-		http.Error(w, "Unauthorized User", http.StatusUnauthorized)
+		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
 		return
 	}
 
