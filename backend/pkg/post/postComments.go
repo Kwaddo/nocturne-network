@@ -1,11 +1,9 @@
 package post
 
 import (
-	"fmt"
-	"io"
+	"log"
 	"net/http"
 	"os"
-	"path/filepath"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/database/dbFunctions/POST"
 	"socialnetwork/internal/models"
@@ -16,7 +14,7 @@ import (
 )
 
 func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method != "POST" {
+	if r.Method != http.MethodPost {
 		utils.WriteJSONError(w, "Invalid Request Method", http.StatusBadRequest)
 		return
 	}
@@ -27,92 +25,74 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	content := r.FormValue("content")
-	if strings.TrimSpace(content) == "" {
-		utils.WriteJSONError(w, "comment cannot be empty", http.StatusBadRequest)
+	if err := r.ParseMultipartForm(10 << 20); err != nil {
+		utils.WriteJSONError(w, "Failed to parse form: "+err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	postIDStr := r.FormValue("post_id")
-	if strings.TrimSpace(postIDStr) == "" {
-		utils.WriteJSONError(w, "post_id is missing", http.StatusBadRequest)
+	content := strings.TrimSpace(r.FormValue("content"))
+	if content == "" {
+		utils.WriteJSONError(w, "Comment cannot be empty", http.StatusBadRequest)
 		return
 	}
 
-	postID, err := strconv.Atoi(postIDStr)
-	if err != nil {
-		utils.WriteJSONError(w, "Invalid post_id", http.StatusBadRequest)
+	postID, err := strconv.Atoi(r.FormValue("post_id"))
+	if err != nil || postID <= 0 {
+		utils.WriteJSONError(w, "Invalid or missing post_id", http.StatusBadRequest)
 		return
 	}
 
-	var comment = models.Comment{
-		PostID:    postID,
+	comment := models.Comment{
 		UserID:    userID,
+		Username:  username,
+		PostID:    postID,
 		Content:   content,
 		CreatedAt: time.Now(),
-		Username:  username,
 	}
 
 	commentID, err := POST.CreateComment(comment)
 	if err != nil {
+		log.Println(err)
+		if err.Error() == "FOREIGN KEY constraint failed" {
+			utils.WriteJSONError(w, "Post not found", http.StatusBadRequest)
+			return
+		}
 		utils.WriteJSONError(w, "Failed to create comment", http.StatusInternalServerError)
 		return
 	}
 
 	comment.ID = commentID
 
-	var mediaPath string
-
-	file, handler, err := r.FormFile("media")
-	if err == nil {
-		defer file.Close()
-		timestamp := time.Now().UnixNano()
-		fileName := fmt.Sprintf("%d_%s", timestamp, handler.Filename)
-		savePath := fmt.Sprintf("./internal/database/uploads/commentsMedia/%s", fileName)
-		dst, err := os.Create(savePath)
-		if err != nil {
-			utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
-			return
+	// Handle media upload (optional)
+	media, err := utils.HandleMedia(r, "commentsMedia", "media")
+	if err != nil {
+		utils.WriteJSONError(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	defer func() {
+		if media.TempFile != nil {
+			media.TempFile.Close()
+			os.Remove(media.TempFile.Name())
 		}
-		defer dst.Close()
-		_, err = io.Copy(dst, file)
-		if err != nil {
-			utils.WriteJSONError(w, "Error saving image", http.StatusInternalServerError)
-			return
-		}
-		mediaPath = fmt.Sprintf("/uploads/commentsMedia/%s", fileName)
+	}()
 
-		fileExtension := filepath.Ext(handler.Filename)
-		fmt.Println(fileExtension)
-
-		validExtensions := map[string]string{
-			".jpg":  "IMAGE",
-			".jpeg": "IMAGE",
-			".png":  "IMAGE",
-			".svg":  "IMAGE",
-			".gif":  "IMAGE",
-			".webp": "IMAGE",
-			".mp4":  "VIDEO",
-			".mov":  "VIDEO",
-			".avi":  "VIDEO",
-		}
-
-		fileType, valid := validExtensions[fileExtension]
-		if !valid {
-			utils.WriteJSONError(w, "Invalid File Type", http.StatusSeeOther)
+	// Move and save media file only after DB success
+	if media.TempFile != nil {
+		if err := os.Rename(media.TempFile.Name(), media.SavePath); err != nil {
+			utils.WriteJSONError(w, "Failed to save media file", http.StatusInternalServerError)
 			return
 		}
 
-		err = POST.InsertMedia(commentID, mediaPath, fileType, "comment")
+		err = POST.InsertMedia(commentID, media.MediaPath, media.FileType, "comment")
 		if err != nil {
 			utils.WriteJSONError(w, "Error inserting media into database", http.StatusInternalServerError)
 			return
 		}
+
+		comment.Media = media.MediaPath
 	}
 
-	comment.Media = mediaPath
-
-	utils.RespondWithJSON(w, 200, map[string]any{
+	utils.RespondWithJSON(w, http.StatusOK, map[string]any{
 		"success": true,
 		"comment": comment,
 	})

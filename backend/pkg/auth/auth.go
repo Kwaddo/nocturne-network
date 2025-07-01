@@ -2,12 +2,9 @@ package auth
 
 import (
 	"encoding/json"
-	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"os"
-	"path/filepath"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/models"
 	utils "socialnetwork/internal/utils"
@@ -68,6 +65,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		Value:    sessionToken.String(),
 		Expires:  time.Now().Add(1 * time.Hour),
 		Path:     "/",
+		SameSite: http.SameSiteStrictMode,
 		HttpOnly: true,
 		Secure:   false,
 	})
@@ -85,8 +83,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 
 	log.Println("Received registration request")
 
-	err := r.ParseMultipartForm(10 << 20)
-	if err != nil {
+	if err := r.ParseMultipartForm(10 << 20); err != nil {
 		utils.WriteJSONError(w, "Error parsing form data", http.StatusBadRequest)
 		return
 	}
@@ -105,6 +102,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println("Registration attempt for:", username)
 
 	var birthdate time.Time
+	var err error
 	if birthdateStr != "" {
 		birthdate, err = time.Parse("2006-01-02", birthdateStr)
 		if err != nil {
@@ -124,8 +122,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if username == "" || password == "" || firstname == "" ||
-		lastname == "" || email == "" || gender == "" {
+	if username == "" || password == "" || firstname == "" || lastname == "" || email == "" || gender == "" {
 		utils.WriteJSONError(w, "All fields are required", http.StatusBadRequest)
 		return
 	}
@@ -134,7 +131,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "Password must be at least 8 characters", http.StatusBadRequest)
 		return
 	} else if strings.Contains(password, " ") {
-		utils.WriteJSONError(w, "Password Cannot Contain Spaces", http.StatusBadRequest)
+		utils.WriteJSONError(w, "Password cannot contain spaces", http.StatusBadRequest)
 		return
 	}
 
@@ -149,52 +146,26 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var avatarPath string
-
-	file, handler, err := r.FormFile("avatar")
-	if err == nil {
-		defer file.Close()
-
-		fmt.Printf("Uploaded File: %+v\n", handler.Filename)
-		fmt.Printf("File Size: %+v\n", handler.Size)
-		fmt.Printf("MIME Header: %+v\n", handler.Header)
-
-		timestamp := time.Now().UnixNano()
-		fileName := fmt.Sprintf("%d_%s", timestamp, handler.Filename)
-		savePath := fmt.Sprintf("./internal/database/uploads/avatarMedia/%s", fileName)
-
-		fileExtension := filepath.Ext(handler.Filename)
-		validExtensions := map[string]bool{
-			".jpg":  true,
-			".jpeg": true,
-			".png":  true,
-			".svg":  true,
-			".gif":  true,
-		}
-
-		if !validExtensions[strings.ToLower(fileExtension)] {
-			utils.WriteJSONError(w, "Invalid file type. Only jpg, jpeg, png, svg, gif are allowed", http.StatusBadRequest)
-			return
-		}
-
-		dst, err := os.Create(savePath)
-		if err != nil {
-			utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-		defer dst.Close()
-
-		_, err = io.Copy(dst, file)
-		if err != nil {
-			utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-
-		avatarPath = fmt.Sprintf("/uploads/avatarMedia/%s", fileName)
-
-	} else if err != http.ErrMissingFile {
-		utils.WriteJSONError(w, "Error processing avatar file", http.StatusBadRequest)
+	media, err := utils.HandleMedia(r, "avatarMedia", "avatar")
+	if err != nil {
+		utils.WriteJSONError(w, err.Error(), http.StatusBadRequest)
 		return
+	}
+
+	defer func() {
+		if media.TempFile != nil {
+			media.TempFile.Close()
+			os.Remove(media.TempFile.Name())
+		}
+	}()
+
+	var avatarPath string
+	if media.TempFile != nil {
+		if err := os.Rename(media.TempFile.Name(), media.SavePath); err != nil {
+			utils.WriteJSONError(w, "Failed to save avatar", http.StatusInternalServerError)
+			return
+		}
+		avatarPath = media.MediaPath
 	}
 
 	user := models.User{
@@ -213,9 +184,8 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := AUTH.SaveUserInRegister(user); err != nil {
-
 		if avatarPath != "" {
-			os.Remove(fmt.Sprintf("./internal/database%s", avatarPath))
+			_ = os.Remove("." + avatarPath) // Clean up saved file if DB save fails
 		}
 		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -245,7 +215,7 @@ func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 		Expires:  time.Now().Add(-1 * time.Hour),
 		Path:     "/",
 		HttpOnly: true,
-		Secure:   true,
+		Secure:   false,
 	})
 
 	utils.RespondWithJSON(w, 200, map[string]any{
@@ -261,6 +231,14 @@ func ValidateSessionHandler(w http.ResponseWriter, r *http.Request) {
 		log.Println("Session validation failed:", err)
 		utils.RespondWithJSON(w, http.StatusUnauthorized, map[string]any{
 			"valid": false,
+		})
+		http.SetCookie(w, &http.Cookie{
+			Name:     "session_token",
+			Value:    "",
+			Expires:  time.Now().Add(-1 * time.Hour),
+			Path:     "/",
+			HttpOnly: true,
+			Secure:   false,
 		})
 		return
 	}
