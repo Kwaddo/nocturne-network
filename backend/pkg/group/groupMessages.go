@@ -2,6 +2,7 @@ package group
 
 import (
 	"net/http"
+	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/database/dbFunctions/GROUP"
 	"socialnetwork/internal/models"
 	"socialnetwork/internal/utils"
@@ -11,6 +12,11 @@ import (
 func GetAllGroupMessagesHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		utils.WriteJSONError(w, "Invalid request method", http.StatusMethodNotAllowed)
+		return
+	}
+
+	if _,_,err := AUTH.GetUserFromSession(r); err != nil {
+		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
 		return
 	}
 
