@@ -28,28 +28,6 @@ func CreatePost(post models.Post) (int, error) {
 	return int(postID), nil
 }
 
-func InsertMedia(ID int, filePath, fileType, idType string) error {
-	var query string
-
-	switch idType {
-	case "comment":
-		query = "INSERT INTO media (comment_id, type, url) VALUES (?, ?, ?)"
-	case "post":
-		query = "INSERT INTO media (post_id, type, url) VALUES (?, ?, ?)"
-	case "message":
-		query = "INSERT INTO media (message_id, type, url) VALUES (?, ?, ?)"
-	default:
-		return fmt.Errorf("invalid idType: %s", idType)
-	}
-
-	stmt, err := database.DB.Prepare(query)
-	if err != nil {
-		return err
-	}
-	_, err = stmt.Exec(ID, fileType, filePath)
-	return err
-}
-
 func DeletePost(postID, userID int) error {
 	deletePostStmt := `DELETE FROM posts WHERE id = ? AND user_id = ?`
 	_, err := database.DB.Exec(deletePostStmt, postID, userID)
@@ -79,132 +57,6 @@ func DeletePost(postID, userID int) error {
 	}
 
 	return nil
-}
-
-func GetAllComment(postID int) ([]models.Comment, error) {
-	rows, err := database.DB.Query(`
-	SELECT 
-		c.id, 
-		c.post_id,
-		c.user_id,
-		u.username,
-		c.content, 
-		c.created_at,
-		m.url AS media_url,
-		(SELECT COUNT(*) FROM comment_reactions WHERE comment_id = c.id AND reaction = 'LIKE') AS like_count,
-		(SELECT COUNT(*) FROM comment_reactions WHERE comment_id = c.id AND reaction = 'LOVE') AS love_count,
-		(SELECT COUNT(*) FROM comment_reactions WHERE comment_id = c.id AND reaction = 'HAHA') AS haha_count,
-		(SELECT COUNT(*) FROM comment_reactions WHERE comment_id = c.id AND reaction = 'WOW') AS wow_count,
-		(SELECT COUNT(*) FROM comment_reactions WHERE comment_id = c.id AND reaction = 'SAD') AS sad_count,
-		(SELECT COUNT(*) FROM comment_reactions WHERE comment_id = c.id AND reaction = 'ANGRY') AS angry_count
-	FROM comments c
-	LEFT JOIN users u ON c.user_id = u.id
-	LEFT JOIN media m ON c.id = m.comment_id  -- Optional: only if you allow media on comments
-	WHERE c.post_id = ?
-	ORDER BY c.created_at DESC
-	`, postID)
-
-	if err != nil {
-		fmt.Println("Error executing query: ", err)
-		return nil, err
-	}
-	defer rows.Close()
-
-	var comments []models.Comment
-
-	for rows.Next() {
-		var comment models.Comment
-		var mediaURL sql.NullString
-		var likeCount, loveCount, hahaCount, wowCount, sadCount, angryCount int
-
-		err := rows.Scan(
-			&comment.ID,
-			&comment.PostID,
-			&comment.UserID,
-			&comment.Username,
-			&comment.Content,
-			&comment.CreatedAt,
-			&mediaURL,
-			&likeCount,
-			&loveCount,
-			&hahaCount,
-			&wowCount,
-			&sadCount,
-			&angryCount,
-		)
-
-		if err != nil {
-			fmt.Println("Error scanning row:", err)
-			return nil, err
-		}
-
-		if mediaURL.Valid {
-			comment.Media = mediaURL.String
-		}
-
-		comment.Reactions = map[string]int{
-			"LIKE":  likeCount,
-			"LOVE":  loveCount,
-			"HAHA":  hahaCount,
-			"WOW":   wowCount,
-			"SAD":   sadCount,
-			"ANGRY": angryCount,
-		}
-
-		comments = append(comments, comment)
-	}
-
-	return comments, nil
-}
-
-func AddReactionToPost(postID int, userID int, reaction string) error {
-	var existingReaction string
-	err := database.DB.QueryRow(`SELECT reaction FROM post_reactions WHERE post_id = ? AND user_id = ?`,
-		postID, userID).Scan(&existingReaction)
-
-	if err == nil {
-		_, err = database.DB.Exec(`UPDATE post_reactions SET reaction = ? WHERE post_id = ? AND user_id = ?`,
-			reaction, postID, userID)
-		return err
-	} else if err != sql.ErrNoRows {
-		return err
-	}
-	_, err = database.DB.Exec(`INSERT INTO post_reactions (post_id, user_id, reaction) VALUES (?, ?, ?)`,
-		postID, userID, reaction)
-	return err
-}
-
-func AddReactionToComment(commentID int, userID int, reaction string) error {
-	var existingReaction string
-	err := database.DB.QueryRow(`SELECT reaction FROM comment_reactions WHERE comment_id = ? AND user_id = ?`,
-		commentID, userID).Scan(&existingReaction)
-
-	if err == nil {
-		_, err = database.DB.Exec(`UPDATE comment_reactions SET reaction = ? WHERE comment_id = ? AND user_id = ?`,
-			reaction, commentID, userID)
-		return err
-	} else if err != sql.ErrNoRows {
-		return err
-	}
-
-	_, err = database.DB.Exec(`INSERT INTO comment_reactions (comment_id, user_id, reaction) VALUES (?, ?, ?)`,
-		commentID, userID, reaction)
-	return err
-}
-
-func CreateComment(comment models.Comment) (int, error) {
-	result, err := database.DB.Exec(`INSERT INTO COMMENTS (post_id, user_id, content) VALUES (?, ?, ?)`, comment.PostID, comment.UserID, comment.Username, comment.Content)
-	if err != nil {
-		return 0, err
-	}
-
-	commentID, err := result.LastInsertId()
-
-	if err != nil {
-		return 0, err
-	}
-
-	return int(commentID), nil
 }
 
 func GetAllPosts(limit, offset int) ([]models.Post, int, error) {
@@ -291,4 +143,26 @@ func GetAllPosts(limit, offset int) ([]models.Post, int, error) {
 	}
 
 	return posts, totalCount, nil
+}
+
+func InsertMedia(ID int, filePath, fileType, idType string) error {
+	var query string
+
+	switch idType {
+	case "comment":
+		query = "INSERT INTO media (comment_id, type, url) VALUES (?, ?, ?)"
+	case "post":
+		query = "INSERT INTO media (post_id, type, url) VALUES (?, ?, ?)"
+	case "message":
+		query = "INSERT INTO media (message_id, type, url) VALUES (?, ?, ?)"
+	default:
+		return fmt.Errorf("invalid idType: %s", idType)
+	}
+
+	stmt, err := database.DB.Prepare(query)
+	if err != nil {
+		return err
+	}
+	_, err = stmt.Exec(ID, fileType, filePath)
+	return err
 }
