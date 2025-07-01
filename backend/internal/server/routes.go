@@ -15,9 +15,9 @@ func RoutesHandler() {
 	mux := http.NewServeMux()
 
 	// auth routes
+	mux.HandleFunc("/api/auth/register", auth.RegisterHandler)
 	mux.HandleFunc("/api/auth/login", auth.LoginHandler)
 	mux.HandleFunc("/api/auth/logout", auth.LogoutHandler)
-	mux.HandleFunc("/api/auth/register", auth.RegisterHandler)
 	mux.HandleFunc("/api/auth/validate", auth.ValidateSessionHandler)
 	mux.HandleFunc("/api/auth/me", auth.GetUserInfoHandler)
 

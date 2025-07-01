@@ -187,7 +187,8 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		if avatarPath != "" {
 			_ = os.Remove("." + avatarPath) // Clean up saved file if DB save fails
 		}
-		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
+
+		utils.WriteJSONError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
