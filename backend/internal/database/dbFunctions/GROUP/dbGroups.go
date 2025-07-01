@@ -104,11 +104,6 @@ func GetGroupInfo(groupID int) (models.GroupInfo, error) {
 		return models.GroupInfo{}, err
 	}
 
-	posts, err := GetAllGroupPosts(groupID)
-	if err != nil {
-		return models.GroupInfo{}, err
-	}
-
 	messages, err := GetAllGroupMessages(groupID)
 
 	if err != nil {
@@ -117,7 +112,6 @@ func GetGroupInfo(groupID int) (models.GroupInfo, error) {
 
 	return models.GroupInfo{
 		Members:  members,
-		Posts:    posts,
 		Messages: messages,
 	}, nil
 }
@@ -206,10 +200,10 @@ func RemoveMemberFromGroup(groupID int, userID int) error {
 	return err
 }
 
-func CreatePostForGroup(groupID int, post models.GroupPost) (int, error) {
+func CreatePostForGroup(post models.GroupPost) (int, error) {
 	stmt := `INSERT INTO group_posts (group_id, content, categories, user_id) VALUES (?, ?, ?, ?)`
 
-	result, err := database.DB.Exec(stmt, groupID, post.Content, strings.Join(post.Categories, ", "), post.UserID)
+	result, err := database.DB.Exec(stmt, post.GroupID, post.Content, strings.Join(post.Categories, ", "), post.UserID)
 	if err != nil {
 		return 0, err
 	}
@@ -222,7 +216,14 @@ func CreatePostForGroup(groupID int, post models.GroupPost) (int, error) {
 	return int(postID), nil
 }
 
-func GetAllGroupPosts(groupID int) ([]models.GroupPost, error) {
+func GetAllGroupPosts(groupID, limit, offset int) ([]models.GroupPost, int, error) {
+	var totalCount int
+	countQuery := `SELECT COUNT(*) FROM group_posts WHERE group_id = ?`
+	err := database.DB.QueryRow(countQuery, groupID).Scan(&totalCount)
+	if err != nil {
+		return nil, 0, fmt.Errorf("failed to get total post count: %v", err)
+	}
+
 	rows, err := database.DB.Query(`
 	SELECT 
 		p.id,
@@ -243,11 +244,13 @@ func GetAllGroupPosts(groupID int) ([]models.GroupPost, error) {
 	FROM group_posts p
 	LEFT JOIN users u ON p.user_id = u.id
 	LEFT JOIN group_media m ON p.id = m.post_id
-	ORDER BY p.created_at DESC`)
+	WHERE p.group_id = ?
+	ORDER BY p.created_at DESC
+	LIMIT ? OFFSET ?`, groupID, limit, offset)
 
 	if err != nil {
 		fmt.Println("Error executing query: ", err)
-		return nil, err
+		return nil, 0, err
 	}
 	defer rows.Close()
 
@@ -279,7 +282,7 @@ func GetAllGroupPosts(groupID int) ([]models.GroupPost, error) {
 
 		if err != nil {
 			fmt.Println("Error scanning row:", err)
-			return nil, err
+			return nil, 0, err
 		}
 
 		if mediaURL.Valid {
@@ -298,7 +301,12 @@ func GetAllGroupPosts(groupID int) ([]models.GroupPost, error) {
 
 		posts = append(posts, post)
 	}
-	return posts, nil
+
+	if posts == nil {
+		return nil, 0, fmt.Errorf("Invalid page number")
+	}
+
+	return posts, totalCount, nil
 
 }
 
@@ -429,17 +437,8 @@ func GetAllCommentsForGroupPost(postID, groupID int) ([]models.GroupComment, err
 }
 
 func AddReactionToGroupPost(req models.GroupReactionRequest, userID int) error {
-	var exists int
-	err := database.DB.QueryRow(`SELECT COUNT(*) FROM group_posts WHERE id = ? AND group_id = ?`, req.ID, req.GroupID).Scan(&exists)
-	if err != nil {
-		return err
-	}
-	if exists == 0 {
-		return fmt.Errorf("post not found")
-	}
-
 	var existingReaction string
-	err = database.DB.QueryRow(`SELECT reaction FROM group_post_reactions WHERE post_id = ? AND user_id = ? AND group_id = ?`,
+	err := database.DB.QueryRow(`SELECT reaction FROM group_post_reactions WHERE post_id = ? AND user_id = ? AND group_id = ?`,
 		req.ID, userID, req.GroupID).Scan(&existingReaction)
 
 	if err == nil {
@@ -454,24 +453,9 @@ func AddReactionToGroupPost(req models.GroupReactionRequest, userID int) error {
 	return err
 }
 
-
-
 func AddReactionToGroupComment(req models.GroupReactionRequest, userID int) error {
-	var exists int
-	err := database.DB.QueryRow(`
-		SELECT COUNT(*) 
-		FROM group_comments gc
-		JOIN group_posts gp ON gc.group_post_id = gp.id
-		WHERE gc.id = ? AND gp.group_id = ?`, req.ID, req.GroupID).Scan(&exists)
-	if err != nil {
-		return err
-	}
-	if exists == 0 {
-		return fmt.Errorf("comment not found")
-	}
-
 	var existingReaction string
-	err = database.DB.QueryRow(`SELECT reaction FROM group_comment_reactions WHERE comment_id = ? AND user_id = ? AND group_id = ?`,
+	err := database.DB.QueryRow(`SELECT reaction FROM group_comment_reactions WHERE comment_id = ? AND user_id = ? AND group_id = ?`,
 		req.ID, userID, req.GroupID).Scan(&existingReaction)
 
 	if err == nil {
@@ -516,14 +500,14 @@ func AddReactionToGroupMessage(req models.GroupReactionRequest, userID int) erro
 func CreateGroupComment(comment models.GroupComment) (int, error) {
 	// Check if the post exists before inserting the comment
 	var exists int
-	err := database.DB.QueryRow(`SELECT COUNT(*) FROM group_posts WHERE id = ?`, comment.PostID).Scan(&exists)
+	err := database.DB.QueryRow(`SELECT COUNT(*) FROM group_posts WHERE id = ? AND group_id = ?`, comment.PostID, comment.GroupID).Scan(&exists)
 	if err != nil {
 		return 0, err
 	}
 	if exists == 0 {
 		return 0, fmt.Errorf("post not found")
 	}
-	
+
 	stmt := `INSERT INTO group_comments (group_post_id, user_id, content) VALUES (?, ?, ?)`
 	result, err := database.DB.Exec(stmt, comment.PostID, comment.UserID, comment.Content)
 	if err != nil {
@@ -621,6 +605,6 @@ func InsertGroupMedia(ID, groupID int, filePath, fileType, idType string) error 
 	if err != nil {
 		return err
 	}
-	_, err = stmt.Exec(ID, fileType, filePath)
+	_, err = stmt.Exec(groupID, ID, fileType, filePath)
 	return err
 }

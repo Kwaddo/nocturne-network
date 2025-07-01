@@ -1,6 +1,9 @@
 package models
 
-import "time"
+import (
+	"os"
+	"time"
+)
 
 type User struct {
 	ID          int       `json:"id"`
@@ -20,8 +23,8 @@ type User struct {
 }
 
 type Post struct {
-	PostID       int `json:"id"`
-	UserID       int
+	PostID       int            `json:"id"`
+	UserID       int            `json:"user_id"`
 	Username     string         `json:"username"`
 	Content      string         `json:"content"`
 	CommentCount int            `json:"comment_count"`
@@ -103,19 +106,25 @@ type WSMessage struct {
 }
 
 type Group struct {
-	ID          int           `json:"id"`
-	LeaderID    int           `json:"leader_id"`
-	Leader      string        `json:"leader"`
-	Title       string        `json:"title"`
-	Description string        `json:"description,omitempty"`
-	Avatar      string        `json:"avatar,omitempty"`
-	CreatedAt   time.Time     `json:"created_at"`
+	ID          int       `json:"id"`
+	LeaderID    int       `json:"leader_id"`
+	Leader      string    `json:"leader"`
+	Title       string    `json:"title"`
+	Description string    `json:"description,omitempty"`
+	Avatar      string    `json:"avatar,omitempty"`
+	CreatedAt   time.Time `json:"created_at"`
+}
+
+type Pagination struct {
+	CurrentPage int  `json:"current_page"`
+	TotalPages  int  `json:"total_pages"`
+	TotalPosts  int  `json:"total_posts"`
+	HasNext     bool `json:"has_next"`
 }
 
 type GroupInfo struct {
-	Members     []GroupMember `json:"members,omitempty"`
-	Posts       []GroupPost   `json:"posts,omitempty"`
-	Messages    []GroupChat   `json:"messages,omitempty"`
+	Members         []GroupMember `json:"members,omitempty"`
+	Messages        []GroupChat   `json:"messages,omitempty"`
 }
 
 type GroupMember struct {
@@ -141,4 +150,11 @@ type GroupChat struct {
 	CreatedAt time.Time      `json:"created_at"`
 	Reactions map[string]int `json:"reactions"`
 	Media     string         `json:"media_url"`
+}
+
+type Media struct {
+	MediaPath string
+	SavePath  string
+	FileType  string
+	TempFile  *os.File
 }

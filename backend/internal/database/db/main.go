@@ -27,12 +27,8 @@ func ApplyMigrations(db *sql.DB, direction string) error {
 		Dir: migrationsPath,
 	}
 
-	_, err := db.Exec("PRAGMA foreign_keys = ON")
-	if err != nil {
-		log.Fatal("Failed to enable foreign keys:", err)
-	}
-
 	var n int
+	var err error
 
 	if direction == "down" {
 		n, err = migrate.Exec(db, "sqlite3", migrations, migrate.Down)

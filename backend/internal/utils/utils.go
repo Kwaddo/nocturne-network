@@ -2,10 +2,16 @@ package utils
 
 import (
 	"encoding/json"
+	"fmt"
+	"io"
 	"log"
 	"net/http"
+	"os"
+	"path/filepath"
 	"regexp"
+	"socialnetwork/internal/models"
 	"strings"
+	"time"
 )
 
 type ErrorResponse struct {
@@ -36,30 +42,6 @@ func ValidateInput(username, email, password string) (bool, string) {
 	return true, ""
 }
 
-func ParseCategories(raw string) []string {
-	valid := map[string]bool{
-		"music": true, "art": true, "games": true, "sports": true, "general": true,
-	}
-
-	if raw == "" {
-		return []string{"general"}
-	}
-
-	cats := strings.Split(raw, ",")
-	var result []string
-	for _, c := range cats {
-		c = strings.TrimSpace(c)
-		if valid[c] {
-			result = append(result, c)
-		}
-	}
-
-	if len(result) == 0 {
-		return []string{"general"}
-	}
-	return result
-}
-
 func WriteJSONError(w http.ResponseWriter, message string, code int) {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
@@ -88,4 +70,83 @@ func RespondWithJSON(w http.ResponseWriter, statusCode int, payload interface{})
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(statusCode)
 	w.Write(response)
+}
+
+func HandleMedia(r *http.Request, uploadDir, mediaType string) (models.Media, error) {
+	var media models.Media
+
+	file, handler, err := r.FormFile(mediaType)
+	if err != nil {
+		// No file provided is not necessarily an error — return empty media
+		return media, nil
+	}
+	defer file.Close()
+
+	ext := strings.ToLower(filepath.Ext(handler.Filename))
+	var allowedTypes map[string]string
+
+	switch mediaType {
+	case "media":
+		allowedTypes = map[string]string{
+			".jpg": "IMAGE", ".jpeg": "IMAGE", ".png": "IMAGE", ".svg": "IMAGE", ".gif": "IMAGE", ".webp": "IMAGE",
+			".mp4": "VIDEO", ".mov": "VIDEO", ".avi": "VIDEO",
+		}
+	case "avatar":
+		allowedTypes = map[string]string{
+			".jpg": "IMAGE", ".jpeg": "IMAGE", ".png": "IMAGE", ".svg": "IMAGE", ".gif": "IMAGE", ".webp": "IMAGE",
+		}
+	default:
+		return media, fmt.Errorf("Unknown media type: %s", mediaType)
+	}
+
+	fileType, ok := allowedTypes[ext]
+	if !ok {
+		return media, fmt.Errorf("Invalid file type")
+	}
+	media.FileType = fileType
+
+	timestamp := time.Now().UnixNano()
+	fileName := fmt.Sprintf("%d_%s", timestamp, handler.Filename)
+	media.MediaPath = "/uploads/" + uploadDir + "/" + fileName
+	media.SavePath = filepath.Join("./internal/database/uploads/" + uploadDir, fileName)
+
+	tempFile, err := os.CreateTemp("", "upload-*"+ext)
+	if err != nil {
+		return media, fmt.Errorf("Failed to create temp file")
+	}
+	media.TempFile = tempFile
+
+	if _, err := io.Copy(tempFile, file); err != nil {
+		tempFile.Close()
+		os.Remove(tempFile.Name()) // manual cleanup if copy fails
+		return media, fmt.Errorf("Failed to write to temp file")
+	}
+
+	// Do not close or remove the temp file here – let the caller decide
+	return media, nil
+}
+
+func GetCategories(r *http.Request) []string {
+	categories := r.Form["categories"]
+	if len(categories) == 0 || (len(categories) == 1 && strings.TrimSpace(categories[0]) == "") {
+		categories = []string{"general"}
+	} else {
+		valid := map[string]bool{
+			"music": true, "art": true, "games": true, "sports": true, "general": true,
+		}
+		filtered := []string{}
+		for _, cat := range categories {
+			cat = strings.TrimSpace(cat)
+			if valid[cat] {
+				filtered = append(filtered, cat)
+			}
+		}
+		if len(filtered) == 0 {
+			categories = []string{"general"}
+		} else {
+			categories = filtered
+		}
+	}
+
+	return categories
 }
