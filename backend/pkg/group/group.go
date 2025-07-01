@@ -272,33 +272,3 @@ func RemoveMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func GetGroupInfoHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
-		return
-	}
-
-	_, _, err := AUTH.GetUserFromSession(r)
-	if err != nil {
-		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
-		return
-	}
-
-	groupIDStr := r.URL.Query().Get("group_id")
-	groupID, err := strconv.Atoi(groupIDStr)
-	if err != nil || groupID < 1 {
-		utils.WriteJSONError(w, "Invalid Group ID", http.StatusBadRequest)
-		return
-	}
-
-	groupInfo, err := GROUP.GetGroupInfo(groupID)
-	if err != nil {
-		utils.WriteJSONError(w, "Cannot get group info", http.StatusInternalServerError)
-		return
-	}
-
-	utils.RespondWithJSON(w, 200, map[string]any{
-		"success":    true,
-		"group_info": groupInfo,
-	})
-}

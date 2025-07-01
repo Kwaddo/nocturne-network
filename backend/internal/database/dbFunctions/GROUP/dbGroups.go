@@ -97,24 +97,6 @@ func GetAllGroups() ([]models.Group, error) {
 	return groups, nil
 }
 
-func GetGroupInfo(groupID int) (models.GroupInfo, error) {
-	members, err := GetAllGroupMembers(groupID)
-	if err != nil {
-		return models.GroupInfo{}, err
-	}
-
-	messages, err := GetAllGroupMessages(groupID)
-
-	if err != nil {
-		return models.GroupInfo{}, err
-	}
-
-	return models.GroupInfo{
-		Members:  members,
-		Messages: messages,
-	}, nil
-}
-
 func GetAllGroupMembers(groupID int) ([]models.GroupMember, error) {
 	memberStmt := `SELECT gm.user_id, u.username, gm.joined_at FROM group_members gm LEFT JOIN users u ON gm.user_id = u.id WHERE gm.group_id = ?`
 	memebersRows, err := database.DB.Query(memberStmt, groupID)

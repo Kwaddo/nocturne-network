@@ -32,7 +32,6 @@ func RoutesHandler() {
 	mux.HandleFunc("/api/group/create", group.CreateGroupHandler)
 	mux.HandleFunc("/api/group/delete", group.DeleteGroupHandler)
 	mux.HandleFunc("/api/group/get-all-groups", group.GetAllGroupsHandler)
-	mux.HandleFunc("/api/group/get-info", group.GetGroupInfoHandler)
 	mux.HandleFunc("/api/group/my-groups", group.GetMyGroupsHandler)
 	mux.HandleFunc("/api/group/add-members", group.AddMemberToGroupHandler)
 	mux.HandleFunc("/api/group/remove-members", group.RemoveMemberToGroupHandler)

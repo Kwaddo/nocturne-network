@@ -118,13 +118,13 @@ type Group struct {
 type Pagination struct {
 	CurrentPage int  `json:"current_page"`
 	TotalPages  int  `json:"total_pages"`
-	TotalPosts  int  `json:"total_posts"`
+	TotalCount  int  `json:"total_Count"`
 	HasNext     bool `json:"has_next"`
 }
 
 type GroupInfo struct {
-	Members         []GroupMember `json:"members,omitempty"`
-	Messages        []GroupChat   `json:"messages,omitempty"`
+	Members  []GroupMember `json:"members,omitempty"`
+	Messages []GroupChat   `json:"messages,omitempty"`
 }
 
 type GroupMember struct {

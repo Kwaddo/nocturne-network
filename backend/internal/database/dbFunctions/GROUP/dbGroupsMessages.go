@@ -2,11 +2,25 @@ package GROUP
 
 import (
 	"fmt"
+	"log"
 	"socialnetwork/internal/database"
 	"socialnetwork/internal/models"
 )
 
-func GetAllGroupMessages(groupID int) ([]models.GroupChat, error) {
+func GetAllGroupMessages(groupID, limit, offset int) ([]models.GroupChat, int, error) {
+
+	var totalCount int
+	countQuery := `
+        SELECT COUNT(*) 
+        FROM group_messages
+        WHERE group_id = ?
+    `
+	err := database.DB.QueryRow(countQuery, groupID).Scan(&totalCount)
+	if err != nil {
+		log.Println("Error counting messages:", err)
+		return nil, 0, err
+	}
+
 	stmt := `
 	SELECT 
 		m.id, 
@@ -24,12 +38,14 @@ func GetAllGroupMessages(groupID int) ([]models.GroupChat, error) {
 	JOIN users u ON m.user_id = u.id
 	JOIN group_media gm ON gm.message_id = m.id
 	WHERE m.group_id = ?
-	ORDER BY m.sent_at DESC`
+	ORDER BY m.sent_at DESC
+	LIMIT ? OFFSET ?
+	`
 
-	rows, err := database.DB.Query(stmt, groupID)
+	rows, err := database.DB.Query(stmt, groupID, limit, offset)
 	if err != nil {
 		fmt.Println("Error executing query: ", err)
-		return nil, err
+		return nil, 0, err
 	}
 	defer rows.Close()
 
@@ -55,7 +71,7 @@ func GetAllGroupMessages(groupID int) ([]models.GroupChat, error) {
 
 		if err != nil {
 			fmt.Println("Error scanning row:", err)
-			return nil, err
+			return nil, 0, err
 		}
 
 		message.Reactions = map[string]int{
@@ -70,5 +86,5 @@ func GetAllGroupMessages(groupID int) ([]models.GroupChat, error) {
 		messages = append(messages, message)
 	}
 
-	return messages, nil
+	return messages, 0, nil
 }

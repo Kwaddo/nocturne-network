@@ -158,9 +158,9 @@ func GetAllPostsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	pagination.TotalPosts = totalPosts
+	pagination.TotalCount = totalPosts
 
-	pagination.TotalPages = (pagination.TotalPosts + limit - 1) / limit
+	pagination.TotalPages = (pagination.TotalCount + limit - 1) / limit
 	pagination.HasNext = page < pagination.TotalPages
 
 	pagination.CurrentPage = page
