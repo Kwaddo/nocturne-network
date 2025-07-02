@@ -1,6 +1,8 @@
 package group
 
 import (
+	"encoding/json"
+	"log"
 	"net/http"
 	"os"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
@@ -154,6 +156,7 @@ func GetMyGroupsHandler(w http.ResponseWriter, r *http.Request) {
 
 	groups, err := GROUP.GetMyGroups(userID)
 	if err != nil {
+		log.Println(err)
 		utils.WriteJSONError(w, "Error getting user's groups", http.StatusInternalServerError)
 		return
 	}
@@ -176,14 +179,27 @@ func AddMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	groupIDStr := r.FormValue("group_id")
-	groupID, err := strconv.Atoi(groupIDStr)
-	if err != nil || groupID < 1 {
-		utils.WriteJSONError(w, "invalid groupID", http.StatusBadRequest)
+	var req struct {
+		Group_id       int    `json:"group_id"`
+		MemberUsername string `json:"member_username"`
+	}
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		utils.WriteJSONError(w, "Malformed JSON payload", http.StatusBadRequest)
 		return
 	}
 
-	leaderID, err := GROUP.GetGroupLeader(groupID)
+	if req.Group_id < 1 {
+		utils.WriteJSONError(w, "invalid group id", http.StatusBadRequest)
+		return
+	}
+
+	if strings.TrimSpace(req.MemberUsername) == "" {
+		utils.WriteJSONError(w, "username cannot be empty", http.StatusBadRequest)
+		return
+	}
+
+	leaderID, err := GROUP.GetGroupLeader(req.Group_id)
 	if err != nil {
 		utils.WriteJSONError(w, "Group not found", http.StatusBadRequest)
 		return
@@ -194,19 +210,18 @@ func AddMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	memberUsername := strings.TrimSpace(r.FormValue("member_username"))
-	if memberUsername == "" {
-		utils.WriteJSONError(w, "invalid username", http.StatusBadRequest)
-		return
-	}
-
-	memberID, err := AUTH.GetIDByUsername(memberUsername)
+	memberID, err := AUTH.GetIDByUsername(req.MemberUsername)
 	if err != nil {
 		utils.WriteJSONError(w, "User not found", http.StatusBadRequest)
 		return
 	}
 
-	err = GROUP.AddMemberToGroup(groupID, memberID, "")
+	if memberID == leaderID {
+		utils.WriteJSONError(w, "member is already the group leader", http.StatusBadRequest)
+		return
+	}
+
+	err = GROUP.AddMemberToGroup(req.Group_id, memberID, "")
 	if err != nil {
 		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -230,14 +245,17 @@ func RemoveMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	groupIDStr := r.FormValue("group_id")
-	groupID, err := strconv.Atoi(groupIDStr)
-	if err != nil || groupID < 1 {
-		utils.WriteJSONError(w, "invalid groupID", http.StatusBadRequest)
+	var req struct {
+		Group_id       int    `json:"group_id"`
+		MemberUsername string `json:"member_username"`
+	}
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		utils.WriteJSONError(w, "Malformed JSON payload", http.StatusBadRequest)
 		return
 	}
 
-	leaderID, err := GROUP.GetGroupLeader(groupID)
+	leaderID, err := GROUP.GetGroupLeader(req.Group_id)
 	if err != nil {
 		utils.WriteJSONError(w, "Group not found", http.StatusBadRequest)
 		return
@@ -248,20 +266,18 @@ func RemoveMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	memberUsername := strings.TrimSpace(r.FormValue("member_username"))
-	if memberUsername == "" {
-		utils.WriteJSONError(w, "invalid username", http.StatusBadRequest)
-		return
-	}
-
-	memberID, err := AUTH.GetIDByUsername(memberUsername)
+	memberID, err := AUTH.GetIDByUsername(req.MemberUsername)
 	if err != nil {
 		utils.WriteJSONError(w, "User not found", http.StatusBadRequest)
 		return
 	}
 
-	err = GROUP.RemoveMemberFromGroup(groupID, memberID)
+	err = GROUP.RemoveMemberFromGroup(req.Group_id, memberID)
 	if err != nil {
+		if err.Error() == "User not found in group!" {
+			utils.WriteJSONError(w, err.Error(), http.StatusBadRequest)
+			return
+		}
 		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
@@ -271,4 +287,3 @@ func RemoveMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 		"message": "Member removed from group successfully",
 	})
 }
-

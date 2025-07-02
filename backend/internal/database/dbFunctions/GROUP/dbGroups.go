@@ -139,7 +139,7 @@ func GetMyGroups(userID int) ([]models.Group, error) {
 	var groups []models.Group
 	for rows.Next() {
 		var group models.Group
-		if err := rows.Scan(&group.ID, &group.Leader, &group.Title, &group.Description, &group.Avatar); err != nil {
+		if err := rows.Scan(&group.ID, &group.LeaderID, &group.Title, &group.Description, &group.Avatar); err != nil {
 			log.Println(err)
 			return nil, err
 		}
@@ -177,7 +177,18 @@ func AddMemberToGroup(groupID int, userID int, role string) error {
 
 func RemoveMemberFromGroup(groupID int, userID int) error {
 	stmt := `DELETE FROM group_members WHERE group_id = ? AND user_id = ?`
-	_, err := database.DB.Exec(stmt, groupID, userID)
+	res, err := database.DB.Exec(stmt, groupID, userID)
+	if err != nil {
+		return err
+	}
+	rowsCount, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+
+	if rowsCount == 0 {
+		return fmt.Errorf("User not found in group!")
+	}
 	return err
 }
 

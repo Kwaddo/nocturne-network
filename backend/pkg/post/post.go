@@ -32,10 +32,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 
 	// Validate content
 	content := strings.TrimSpace(r.FormValue("content"))
-	if content == "" && r.FormValue("media") == "" {
-		utils.WriteJSONError(w, "Post cannot be empty", http.StatusBadRequest)
-		return
-	}
+	
 	if len(content) > 500 {
 		utils.WriteJSONError(w, "Post content exceeds 500 characters", http.StatusBadRequest)
 		return
@@ -47,6 +44,11 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	media, err := utils.HandleMedia(r, "postsMedia", "media")
 	if err != nil {
 		utils.WriteJSONError(w, "Invalid Media", 400)
+		return
+	}
+
+	if content == "" && media.MediaPath == "" {
+		utils.WriteJSONError(w, "Post cannot be empty", http.StatusBadRequest)
 		return
 	}
 

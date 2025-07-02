@@ -39,11 +39,6 @@ func CreatePostForGroupHandler(w http.ResponseWriter, r *http.Request) {
 	content := strings.TrimSpace(r.FormValue("content"))
 	categories := utils.GetCategories(r)
 
-	if content == "" && r.FormValue("media") == "" {
-		utils.WriteJSONError(w, "Post cannot be empty", http.StatusBadRequest)
-		return
-	}
-
 	if len(content) > 500 {
 		utils.WriteJSONError(w, "Post content exceeds 500 characters", http.StatusBadRequest)
 		return
@@ -55,6 +50,13 @@ func CreatePostForGroupHandler(w http.ResponseWriter, r *http.Request) {
 		log.Println(err)
 		utils.WriteJSONError(w, "Invalid Media", 400)
 	}
+
+	if content == "" && media.MediaPath == "" {
+		utils.WriteJSONError(w, "Post cannot be empty", http.StatusBadRequest)
+		return
+	}
+
+	log.Println(media)
 
 	defer func() {
 		if media.TempFile != nil {
@@ -179,7 +181,13 @@ func GetAllPostsForGroupHandler(w http.ResponseWriter, r *http.Request) {
 
 	posts, totalPosts, err := GROUP.GetAllGroupPosts(groupID, limit, offset)
 	if err != nil {
-		if err.Error() == "Invalid page number" {
+		if err.Error() == "Invalid page number" && page == 1 {
+			utils.RespondWithJSON(w, 200, map[string]any{
+				"success": true,
+				"message": "No Posts Yet!",
+			})
+			return
+		} else if err.Error() == "Invalid page number" {
 			utils.WriteJSONError(w, "Page Not Found", http.StatusNotFound)
 			return
 		}
