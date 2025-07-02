@@ -211,3 +211,14 @@ func InsertGroupMedia(ID, groupID int, filePath, fileType, idType string) error 
 	_, err = stmt.Exec(groupID, ID, fileType, filePath)
 	return err
 }
+
+func IsUserInGroup(userID, groupID int) (bool, error) {
+	var count int
+	query := `SELECT COUNT(*) FROM group_members WHERE user_id = ? AND group_id = ?`
+	err := database.DB.QueryRow(query, userID, groupID).Scan(&count)
+	if err != nil {
+		log.Print(err)
+		return false, err
+	}
+	return count > 0, nil
+}

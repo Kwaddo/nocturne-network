@@ -155,10 +155,26 @@ func GetAllPostsForGroupHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	userID, _, err := AUTH.GetUserFromSession(r)
+	if err != nil {
+		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
+		return
+	}
+
 	groupIDStr := r.URL.Query().Get("group_id")
 	groupID, err := strconv.Atoi(groupIDStr)
 	if err != nil || groupID < 1 {
 		utils.WriteJSONError(w, "Invalid group_id parameter. Must be a positive integer", http.StatusBadRequest)
+		return
+	}
+
+	ok, err := GROUP.IsUserInGroup(userID, groupID) 
+	if err != nil {
+		utils.WriteJSONError(w, "Error checking group membership", http.StatusInternalServerError)
+		return
+	}
+	if !ok {
+		utils.WriteJSONError(w, "You are not a member in this group", http.StatusForbidden)
 		return
 	}
 

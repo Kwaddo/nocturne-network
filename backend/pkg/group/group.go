@@ -287,3 +287,4 @@ func RemoveMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 		"message": "Member removed from group successfully",
 	})
 }
+
