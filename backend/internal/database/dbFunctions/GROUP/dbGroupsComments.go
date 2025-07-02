@@ -104,6 +104,8 @@ func GetAllCommentsForGroupPost(postID, groupID int) ([]models.GroupComment, err
 			"ANGRY": angryCount,
 		}
 
+		comment.GroupID = groupID
+
 		comments = append(comments, comment)
 	}
 

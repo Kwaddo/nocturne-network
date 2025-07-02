@@ -37,10 +37,10 @@ func RoutesHandler() {
 	mux.HandleFunc("/api/group/remove-members", group.RemoveMemberToGroupHandler)
 	// group posts routes
 	mux.HandleFunc("/api/group/post/create", group.CreatePostForGroupHandler)
+	mux.HandleFunc("/api/group/post/delete", group.DeleteGroupPostHandler)
 	mux.HandleFunc("/api/group/post/get", group.GetAllPostsForGroupHandler)
 	mux.HandleFunc("/api/group/post/comment", group.CreateGroupCommentHandler)
 	mux.HandleFunc("/api/group/post/get-comments", group.GetAllCommentsForGroupPostHandler)
-	mux.HandleFunc("/api/group/post/delete", group.DeleteGroupPostHandler)
 	mux.HandleFunc("/api/group/post/add-reaction", group.GroupAddReactionHandler)
 	// group messages routes
 	mux.HandleFunc("/api/group/chat/get-all-messages", group.GetAllGroupMessagesHandler)

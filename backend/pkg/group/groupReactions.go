@@ -8,6 +8,7 @@ import (
 	"socialnetwork/internal/database/dbFunctions/GROUP"
 	"socialnetwork/internal/models"
 	"socialnetwork/internal/utils"
+	"strings"
 )
 
 func GroupAddReactionHandler(w http.ResponseWriter, r *http.Request) {
@@ -57,7 +58,14 @@ func GroupAddReactionHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err != nil {
-		fmt.Println(err)
+		if err.Error() == "FOREIGN KEY constraint failed" {
+			utils.WriteJSONError(w, strings.ToUpper(string(req.Type[0])) + req.Type[1:] + " Not found", http.StatusBadRequest)
+			return
+		}
+		if strings.Contains(err.Error(), "group_post_reactions.post_id, group_post_reactions.user_id") {
+			utils.WriteJSONError(w, "Group Not found", http.StatusBadRequest)
+			return
+		}
 		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
 		return
 	}

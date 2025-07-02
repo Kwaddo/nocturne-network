@@ -141,8 +141,6 @@ func DeleteGroupPostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	log.Println(err)
-
 	utils.RespondWithJSON(w, 200, map[string]any{
 		"success": true,
 		"message": "Post deleted successfully",

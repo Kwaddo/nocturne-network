@@ -121,9 +121,6 @@ func GetAllGroupPosts(groupID, limit, offset int) ([]models.GroupPost, int, erro
 }
 
 func DeleteGroupPost(postID, userID, groupID int) error {
-
-	log.Println(postID, userID, groupID)
-
 	var mediaPath string
 
 	query := `SELECT url FROM group_media WHERE post_id = ? AND group_id = ?`

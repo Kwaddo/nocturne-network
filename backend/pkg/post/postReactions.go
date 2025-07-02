@@ -9,6 +9,7 @@ import (
 	"socialnetwork/internal/database/dbFunctions/POST"
 	"socialnetwork/internal/models"
 	"socialnetwork/internal/utils"
+	"strings"
 )
 
 func AddReactionHandler(w http.ResponseWriter, r *http.Request) {
@@ -53,6 +54,10 @@ func AddReactionHandler(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 		fmt.Println(err)
+		if err.Error() == "FOREIGN KEY constraint failed" {
+			utils.WriteJSONError(w, strings.ToUpper(string(req.Type[0]))+req.Type[1:]+" Not found", http.StatusBadRequest)
+			return
+		}
 		utils.WriteJSONError(w, "Failed to add reaction", http.StatusInternalServerError)
 		return
 	}

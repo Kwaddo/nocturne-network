@@ -30,17 +30,13 @@ func CreateGroupCommentHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	content := strings.TrimSpace(r.FormValue("content"))
-	if content == "" {
-		utils.WriteJSONError(w, "Comment cannot be empty", http.StatusBadRequest)
-		return
-	}
-
 	postID, err := strconv.Atoi(r.FormValue("post_id"))
 	if err != nil || postID <= 0 {
 		utils.WriteJSONError(w, "Invalid or missing post_id", http.StatusBadRequest)
 		return
 	}
+
+	content := strings.TrimSpace(r.FormValue("content"))
 
 	groupID, err := strconv.Atoi(r.FormValue("group_id"))
 	if err != nil || groupID < 1 {
@@ -57,6 +53,23 @@ func CreateGroupCommentHandler(w http.ResponseWriter, r *http.Request) {
 		Username:  username,
 	}
 
+	media, err := utils.HandleMedia(r, "commentsMedia", "media")
+	if err != nil {
+		utils.WriteJSONError(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	defer func() {
+		if media.TempFile != nil {
+			media.TempFile.Close()
+			os.Remove(media.TempFile.Name())
+		}
+	}()
+
+	if comment.Content == "" && media.MediaPath == "" {
+		utils.WriteJSONError(w, "Comment cannot be empty", http.StatusBadRequest)
+		return
+	}
+
 	commentID, err := GROUP.CreateGroupComment(comment)
 	if err != nil {
 		log.Println(err)
@@ -70,17 +83,6 @@ func CreateGroupCommentHandler(w http.ResponseWriter, r *http.Request) {
 	comment.ID = commentID
 
 	// Handle media upload (optional)
-	media, err := utils.HandleMedia(r, "commentsMedia", "media")
-	if err != nil {
-		utils.WriteJSONError(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-	defer func() {
-		if media.TempFile != nil {
-			media.TempFile.Close()
-			os.Remove(media.TempFile.Name())
-		}
-	}()
 
 	// Move and save media file only after DB success
 	if media.TempFile != nil {
@@ -139,6 +141,7 @@ func GetAllCommentsForGroupPostHandler(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "Error getting comments", http.StatusInternalServerError)
 		return
 	}
+
 
 	utils.RespondWithJSON(w, 200, map[string]any{
 		"success":  true,
