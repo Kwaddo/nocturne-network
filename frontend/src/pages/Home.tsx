@@ -136,22 +136,10 @@ const HomePage = () => {
       }
     };
 
-    const handleWheel = (event: WheelEvent) => {
-      if (isNavigating || isPopupOpen || isLoadingMore) return;
-      event.preventDefault();
-      if (event.deltaY > 0) {
-        nextPost();
-      } else if (event.deltaY < 0) {
-        prevPost();
-      }
-    };
-
     window.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("wheel", handleWheel, { passive: false });
 
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("wheel", handleWheel);
     };
   }, [nextPost, prevPost, isNavigating, isPopupOpen, isLoadingMore]);
 
@@ -255,7 +243,6 @@ const HomePage = () => {
                 }`}
                 disabled={posts.length === 0 || isPopupOpen || isLoadingMore}
               >
-                {/* UPDATED: Show loading indicator when loading more */}
                 {isLoadingMore && currentPostIndex === posts.length - 1 ? (
                   <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
                 ) : (
@@ -266,14 +253,12 @@ const HomePage = () => {
 
             {posts.length > 0 && (
               <>
-                {/* UPDATED: Show current position with pagination info */}
                 <p className="text-center text-[#BFBFBF]/70 text-sm mt-4">
                   Post {currentPostIndex + 1} of {posts.length}
                   {hasNextPage && " (more available)"}
                   {isLoadingMore && " • Loading..."}
                 </p>
 
-                {/* UPDATED: Show first 20 dots, then ... if more posts */}
                 <div className="flex justify-center space-x-2 mt-2 flex-wrap">
                   {posts
                     .slice(0, Math.min(20, posts.length))
@@ -294,14 +279,12 @@ const HomePage = () => {
                       />
                     ))}
 
-                  {/* Show ellipsis if there are more than 20 posts */}
                   {posts.length > 20 && (
                     <span className="text-[#BFBFBF]/70 text-xs flex items-center">
                       ... (+{posts.length - 20})
                     </span>
                   )}
 
-                  {/* Show loading dots if loading more */}
                   {hasNextPage && (
                     <span className="text-[#BFBFBF]/70 text-xs flex items-center">
                       {isLoadingMore ? "●●●" : "+"}

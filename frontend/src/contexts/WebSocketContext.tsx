@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import { WSMessage, UserListEntry } from "@/types/websocket";
+import { WSMessage, UserListEntry, UserChatHistory } from "@/types/websocket";
 
 export interface WebSocketContextType {
   isConnected: boolean;
@@ -20,6 +20,13 @@ export interface WebSocketContextType {
       has_next: boolean;
     };
   }>;
+  getUserChatHistory: (userId: number) => UserChatHistory;
+  loadMessagesForUser: (
+    userId: number,
+    page?: number,
+    loadMore?: boolean
+  ) => Promise<void>;
+  loadMoreMessages: (userId: number) => Promise<void>;
   isTyping: (userId: number) => boolean;
   reconnect: () => void;
 }

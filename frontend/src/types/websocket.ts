@@ -14,6 +14,14 @@ export interface UserListEntry {
   lastMessageTime?: Date;
 }
 
+export interface UserChatHistory {
+  messages: WSMessage[];
+  currentPage: number;
+  totalPages: number;
+  hasMore: boolean;
+  isLoading: boolean;
+}
+
 export interface WSUserListUpdate {
   type: "user_list_update";
   users: UserListEntry[];
