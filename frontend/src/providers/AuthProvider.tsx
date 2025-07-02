@@ -1,6 +1,6 @@
 import { useEffect, useState, ReactNode, FC } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { authClient } from "@/lib/api/clients";
-import { authService } from "@/lib/services/auth.service";
 import { AuthContext, AuthContextType } from "../contexts/AuthContext";
 import {
   LoginRequest,
@@ -8,6 +8,8 @@ import {
   AuthResponse,
 } from "@/types/dto/auth.dto";
 import { User } from "@/types/entities/auth.entity";
+import { getErrorMessage } from "@/lib/utils";
+import { toast } from "sonner";
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -16,29 +18,90 @@ interface AuthProviderProps {
 export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const queryClient = useQueryClient();
+
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const loginMutation = authClient.login.useMutation({
+    onMutate: () => {
+      setIsLoggingIn(true);
+    },
+    onSuccess: (response) => {
+      const { body } = response as { body: AuthResponse };
+      if (body.user) {
+        setUser(body.user);
+        queryClient.invalidateQueries({ queryKey: ["user"] });
+        toast.success("Login successful!");
+      }
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error.body));
+    },
+    onSettled: () => {
+      setIsLoggingIn(false);
+    },
+  });
+
+  const registerMutation = authClient.register.useMutation({
+    onMutate: () => {
+      setIsRegistering(true);
+    },
+    onSuccess: (response) => {
+      const { body } = response as { body: AuthResponse };
+      if (body.user) {
+        setUser(body.user);
+        queryClient.invalidateQueries({ queryKey: ["user"] });
+        toast.success("Registration successful!");
+      }
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error.body));
+    },
+    onSettled: () => {
+      setIsRegistering(false);
+    },
+  });
+
+  const logoutMutation = authClient.logout.useMutation({
+    onMutate: () => {
+      setIsLoggingOut(true);
+    },
+    onSuccess: () => {
+      setUser(null);
+      queryClient.clear();
+      toast.success("Logged out successfully");
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error.body));
+      setUser(null);
+      queryClient.clear();
+    },
+    onSettled: () => {
+      setIsLoggingOut(false);
+    },
+  });
 
   useEffect(() => {
     const initializeAuth = async () => {
       try {
-        if (authService.isAuthenticated()) {
-          const response = (await authClient.validate.query()) as {
-            body: { valid: boolean };
+        const validateResponse = (await authClient.validate.query()) as {
+          body: { valid: boolean };
+        };
+
+        if (validateResponse.body.valid) {
+          const userResponse = (await authClient.me.query()) as {
+            body: AuthResponse;
           };
-          const { body } = response;
-          if (body.valid) {
-            const userResponse = (await authClient.me.query()) as {
-              body: AuthResponse;
-            };
-            if (userResponse.body.success && userResponse.body.user) {
-              setUser(userResponse.body.user);
-            }
-          } else {
-            authService.clearUser();
+          if (userResponse.body.success && userResponse.body.user) {
+            setUser(userResponse.body.user);
           }
         }
       } catch (error) {
         console.error("Auth initialization error:", error);
-        authService.clearUser();
+        setUser(null);
       } finally {
         setIsLoading(false);
       }
@@ -48,76 +111,46 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
   }, []);
 
   const login = async (credentials: LoginRequest): Promise<AuthResponse> => {
-    const response = (await authClient.login.mutation({
-      body: credentials,
-    })) as {
-      body: AuthResponse;
-    };
-    const { body } = response;
-    if (body.success && body.user) {
-      authService.setUser(body.user);
-      setUser(body.user);
-    }
-    return body;
+    const response = await loginMutation.mutateAsync({ body: credentials });
+    return (response as { body: AuthResponse }).body;
   };
 
   const register = async (
     credentials: RegisterRequest,
     avatar?: File
   ): Promise<AuthResponse> => {
-    setIsLoading(true);
-    try {
-      const formData = new FormData();
+    const formData = new FormData();
 
-      formData.append("email", credentials.email);
-      formData.append("password", credentials.password);
-      formData.append("first_name", credentials.first_name);
-      formData.append("last_name", credentials.last_name);
-      formData.append("username", credentials.username);
-      formData.append("nickname", credentials.nickname || "");
-      formData.append("about_me", credentials.about_me || "");
-      formData.append("gender", credentials.gender);
-      formData.append("type", credentials.type || "public");
+    formData.append("email", credentials.email);
+    formData.append("password", credentials.password);
+    formData.append("first_name", credentials.first_name);
+    formData.append("last_name", credentials.last_name);
+    formData.append("username", credentials.username);
+    formData.append("nickname", credentials.nickname || "");
+    formData.append("about_me", credentials.about_me || "");
+    formData.append("gender", credentials.gender);
+    formData.append("type", credentials.type || "public");
 
-      if (credentials.date_of_birth) {
-        const date = new Date(credentials.date_of_birth);
-        const formattedDate = date.toISOString().split("T")[0];
-        formData.append("date_of_birth", formattedDate);
-      }
-
-      if (avatar) {
-        formData.append("avatar", avatar);
-      }
-
-      const response = (await authClient.register.mutation({
-        body: formData,
-      })) as {
-        body: AuthResponse;
-      };
-
-      if (!response.body.success) {
-        throw new Error(response.body.message || "Registration failed");
-      }
-
-      return response.body;
-    } catch (error) {
-      console.error("Registration error:", error);
-      throw error;
-    } finally {
-      setIsLoading(false);
+    if (credentials.date_of_birth) {
+      const date = new Date(credentials.date_of_birth);
+      const formattedDate = date.toISOString().split("T")[0];
+      formData.append("date_of_birth", formattedDate);
     }
+
+    if (avatar) {
+      formData.append("avatar", avatar);
+    }
+
+    const response = await registerMutation.mutateAsync({ body: formData });
+    return (response as { body: AuthResponse }).body;
   };
 
   const logout = async () => {
-    try {
-      await authClient.logout.mutation({ body: undefined });
-    } finally {
-      authService.clearUser();
-      setUser(null);
-    }
+    await logoutMutation.mutateAsync({ body: undefined });
   };
 
   const refreshUser = async () => {
+    setIsRefreshing(true);
     try {
       const response = (await authClient.me.query()) as {
         body: AuthResponse;
@@ -125,10 +158,14 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
       const { body } = response;
       if (body.success && body.user) {
         setUser(body.user);
+        queryClient.invalidateQueries({ queryKey: ["user"] });
       }
     } catch (error) {
       console.error("Error refreshing user:", error);
-      logout();
+      toast.error("Failed to refresh user data");
+      await logout();
+    } finally {
+      setIsRefreshing(false);
     }
   };
 
@@ -136,6 +173,10 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
     user,
     isLoading,
     isAuthenticated: !!user,
+    isLoggingIn,
+    isRegistering,
+    isLoggingOut,
+    isRefreshing,
     login,
     register,
     logout,

@@ -1,9 +1,8 @@
-import { useState, FormEvent } from "react";
+import { useState, FormEvent, ChangeEvent } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { LoginRequest } from "@/types/dto/auth.dto";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
-import { toast } from "sonner";
 
 const LoginForm = ({
   handleLoginSuccess,
@@ -16,7 +15,7 @@ const LoginForm = ({
     password: "",
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
@@ -26,19 +25,8 @@ const LoginForm = ({
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    try {
-      const response = await login(formData);
-      if (!response.success) {
-        toast.error(response.message);
-        return;
-      }
-      handleLoginSuccess();
-      setTimeout(() => {
-        toast.success("Login Successful!");
-      }, 2500);
-    } catch (error) {
-      toast.error(error as string);
-    }
+    await login(formData);
+    handleLoginSuccess();
   };
 
   return (
