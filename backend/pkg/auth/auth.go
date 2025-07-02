@@ -2,6 +2,7 @@ package auth
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -25,6 +26,9 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		UsernameOrEmail string `json:"email"`
 		Password        string `json:"password"`
 	}
+
+	userAgent:= r.UserAgent()
+	fmt.Println("User Agent:", userAgent)
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		utils.WriteJSONError(w, "Malformed JSON payload", http.StatusBadRequest)
