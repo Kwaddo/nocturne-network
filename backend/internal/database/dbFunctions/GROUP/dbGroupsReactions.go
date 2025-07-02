@@ -2,7 +2,6 @@ package GROUP
 
 import (
 	"database/sql"
-	"fmt"
 	"socialnetwork/internal/database"
 	"socialnetwork/internal/models"
 )
@@ -43,17 +42,8 @@ func AddReactionToGroupComment(req models.GroupReactionRequest, userID int) erro
 
 func AddReactionToGroupMessage(req models.GroupReactionRequest, userID int) error {
 	// Check if the message exists
-	var exists int
-	err := database.DB.QueryRow(`SELECT COUNT(*) FROM group_messages WHERE id = ? AND group_id = ?`, req.ID, req.GroupID).Scan(&exists)
-	if err != nil {
-		return err
-	}
-	if exists == 0 {
-		return fmt.Errorf("message not found")
-	}
-
 	var existingReaction string
-	err = database.DB.QueryRow(`SELECT reaction FROM group_message_reactions WHERE message_id = ? AND user_id = ? AND group_id = ?`,
+	err := database.DB.QueryRow(`SELECT reaction FROM group_message_reactions WHERE message_id = ? AND user_id = ? AND group_id = ?`,
 		req.ID, userID, req.GroupID).Scan(&existingReaction)
 
 	if err == nil {

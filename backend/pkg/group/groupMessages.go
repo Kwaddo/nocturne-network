@@ -1,6 +1,7 @@
 package group
 
 import (
+	"fmt"
 	"net/http"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/database/dbFunctions/GROUP"
@@ -15,7 +16,7 @@ func GetAllGroupMessagesHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if _,_,err := AUTH.GetUserFromSession(r); err != nil {
+	if _, _, err := AUTH.GetUserFromSession(r); err != nil {
 		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
 		return
 	}
@@ -50,6 +51,8 @@ func GetAllGroupMessagesHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	fmt.Println(groupMessages)
+
 	pagination.TotalPages = (totalCount + limit - 1) / limit
 	pagination.HasNext = pagination.CurrentPage < pagination.TotalPages
 
@@ -71,8 +74,8 @@ func GetAllGroupMessagesHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	utils.RespondWithJSON(w, 200, map[string]any{
-		"success":  true,
-		"messages": groupMessages,
+		"success":    true,
+		"messages":   groupMessages,
 		"pagination": pagination,
 	})
 }

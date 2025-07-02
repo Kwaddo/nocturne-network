@@ -21,6 +21,12 @@ func GetAllGroupMessages(groupID, limit, offset int) ([]models.GroupChat, int, e
 		return nil, 0, err
 	}
 
+	if totalCount == 0 {
+		return nil, 0, fmt.Errorf("No previuos messages")
+	}
+
+	fmt.Println(totalCount)
+
 	stmt := `
 	SELECT 
 		m.id, 
@@ -36,7 +42,7 @@ func GetAllGroupMessages(groupID, limit, offset int) ([]models.GroupChat, int, e
 		(SELECT COUNT(*) FROM group_message_reactions WHERE message_id = m.id AND reaction = 'ANGRY') AS angry_count
 	FROM group_messages m
 	JOIN users u ON m.user_id = u.id
-	JOIN group_media gm ON gm.message_id = m.id
+	LEFT JOIN group_media gm ON gm.message_id = m.id
 	WHERE m.group_id = ?
 	ORDER BY m.sent_at DESC
 	LIMIT ? OFFSET ?
@@ -86,5 +92,5 @@ func GetAllGroupMessages(groupID, limit, offset int) ([]models.GroupChat, int, e
 		messages = append(messages, message)
 	}
 
-	return messages, 0, nil
+	return messages, totalCount, nil
 }
