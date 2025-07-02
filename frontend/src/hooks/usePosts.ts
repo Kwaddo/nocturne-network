@@ -3,7 +3,7 @@ import { useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Post, Comment } from "@/types/entities/posts.entity";
 import { CreateCommentRequest, ReactionRequest } from "@/types/dto/posts.dto";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 
 interface UsePostsReturn {
   posts: Post[];
@@ -104,7 +104,7 @@ export const usePosts = (): UsePostsReturn => {
     },
   });
 
-  const getComments = async (postId: number): Promise<Comment[]> => {
+ const getComments = useCallback(async (postId: number): Promise<Comment[]> => {
     try {
       const result = await postsClient.getComments.mutation({
         body: { post_id: postId },
@@ -120,13 +120,13 @@ export const usePosts = (): UsePostsReturn => {
       toast.error("Failed to fetch comments");
       return [];
     }
-  };
+  }, []);
 
-  const refreshPosts = () => {
+  const refreshPosts = useCallback(() => {
     refetch();
-  };
+  }, [refetch]);
 
-  return {
+    const values = useMemo(() => ({
     posts,
     isLoading,
     isLoadingMore: isFetchingNextPage,
@@ -134,7 +134,7 @@ export const usePosts = (): UsePostsReturn => {
     hasNextPage: hasNextPage || false,
     fetchNextPage,
     refreshPosts,
-    createPost: (formData) => {
+    createPost: (formData: FormData) => {
       createPostMutation.mutate({ body: formData });
     },
     deletePost: (postId: number) =>
@@ -150,5 +150,21 @@ export const usePosts = (): UsePostsReturn => {
     isCreatingPost: createPostMutation.isPending,
     isDeletingPost: deletePostMutation.isPending,
     isAddingReaction: addReactionMutation.isPending,
-  };
+  }), [
+    posts,
+    isLoading,
+    isFetchingNextPage,
+    isError,
+    error,
+    hasNextPage,
+    fetchNextPage,
+    createPostMutation,
+    deletePostMutation,
+    addReactionMutation,
+    createCommentMutation,
+    refreshPosts,
+    getComments,
+  ]);
+
+  return values;
 };

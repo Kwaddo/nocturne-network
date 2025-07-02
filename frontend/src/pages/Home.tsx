@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useState, useRef } from "react";
 import { usePosts } from "@/hooks/usePosts";
 import PostDisplay from "@/components/posts/Post";
 import Stars from "@/components/ui/stars";
@@ -10,62 +10,31 @@ import Header from "@/components/ui/header";
 import BottomNav from "@/components/ui/bottomNav";
 import ProfileSlider from "@/components/ui/profileSlider";
 import ChatContainer from "@/components/home/ChatContainer";
+import { useHomePageEffects } from "@/hooks/useHomePageEffects";
 
 const HomePage = () => {
-  const { posts, createPost, isLoadingMore, hasNextPage, fetchNextPage } =
-    usePosts();
-
+  const { posts, createPost, isLoadingMore, hasNextPage, fetchNextPage } = usePosts();
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const { stars600, stars1100 } = useStars();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [isPostRendered, setIsPostRendered] = useState(false);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
   const sliderRef = useRef<HTMLDivElement | null>(null);
   const profileBtnRef = useRef<HTMLButtonElement | null>(null);
   const chatBtnRef = useRef<HTMLButtonElement | null>(null);
-  const scrollRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as Node;
-
-      if (
-        sliderRef.current &&
-        !sliderRef.current.contains(target) &&
-        profileBtnRef.current &&
-        !profileBtnRef.current.contains(target)
-      ) {
-        setIsProfileOpen(false);
-      }
-    };
-
-    if (isProfileOpen || isChatOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isProfileOpen, isChatOpen]);
-
-  useEffect(() => {
-    const container = scrollRef.current;
-    if (!container) return;
-
-    const handleScroll = () => {
-      const { scrollLeft, scrollWidth, clientWidth } = container;
-      if (
-        scrollLeft + clientWidth >= scrollWidth - 200 &&
-        hasNextPage &&
-        !isLoadingMore
-      ) {
-        fetchNextPage();
-      }
-    };
-
-    container.addEventListener("scroll", handleScroll);
-    return () => container.removeEventListener("scroll", handleScroll);
-  }, [hasNextPage, isLoadingMore, fetchNextPage]);
+  useHomePageEffects({
+    scrollRef,
+    sliderRef,
+    profileBtnRef,
+    chatBtnRef,
+    isProfileOpen,
+    isChatOpen,
+    hasNextPage,
+    isLoadingMore,
+    fetchNextPage,
+    posts,
+  });
 
   const handleCreatePost = (formData: FormData) => {
     createPost(formData);
@@ -79,13 +48,7 @@ const HomePage = () => {
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{
-          type: "spring",
-          damping: 30,
-          mass: 0.7,
-          duration: 1,
-          delay: 0.5,
-        }}
+        transition={{ type: "spring", damping: 30, mass: 0.7, duration: 1, delay: 0.5 }}
         className="flex flex-col flex-1 w-full"
       >
         <Header
@@ -115,83 +78,31 @@ const HomePage = () => {
         </AnimatePresence>
 
         <div
-          className="flex-1 relative overflow-x-auto scrollBar-Style h-auto"
           ref={scrollRef}
+          className="flex-1 relative overflow-x-auto overflow-y-hidden scrollBar-Style snap-x snap-mandatory"
         >
-          <div className="absolute pb-[10rem] h-full inset-0 postContainer overflow-x-auto scrollBar-Style scroll-smooth snap-x snap-mandatory flex items-center gap-4 px-6 min-w-max">
+          <div
+            className="pb-[10rem] absolute h-full flex items-center gap-6 px-[calc(50%-165px)] min-w-max"
+            style={{
+              scrollSnapType: "x mandatory",
+              scrollPadding: "0 calc(50% - 165px)",
+            }}
+          >
             {posts.length > 0 ? (
-              posts.map((post, index) => (
-                <motion.div
+              posts.map((post) => (
+                <div
                   key={post.id}
-                  className="w-[330px] h-[500px] bg-black flex-shrink-0 rounded-lg overflow-hidden"
-                  initial={{ x: "100vw", opacity: 0 }}
-                  animate={{ x: 0, opacity: 1 }}
-                  transition={{
-                    type: "spring",
-                    stiffness: 250,
-                    damping: 25,
-                    delay: isPostRendered ? 0 : index * 0.1,
-                  }}
+                  className="w-[330px] h-[500px] bg-gradient-to-b from-[#00060a] via-[#001523] to-[#002535] flex-shrink-0 rounded-lg overflow-hidden snap-center skew-card"
                   style={{
-                    transformStyle: "preserve-3d",
-                    transition: "transform 0.1s ease-out",
-                  }}
-                  onLoad={() => setIsPostRendered(true)}
-                  onMouseEnter={(e) => {
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    const centerX = rect.left + rect.width / 2;
-                    const centerY = rect.top + rect.height / 2;
-                    const rotateX = (e.clientY - centerY) / 50;
-                    const rotateY = (centerX - e.clientX) / 50;
-
-                    e.currentTarget.style.transform = `
-      perspective(1000px) 
-      rotateX(${rotateX}deg) 
-      rotateY(${rotateY}deg) 
-      scale(1.02)
-      translateZ(100px)
-    `;
-                    e.currentTarget.style.boxShadow =
-                      "0 20px 40px rgba(0, 0, 0, 0.4)";
-                  }}
-                  onMouseMove={(e) => {
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    const centerX = rect.left + rect.width / 2;
-                    const centerY = rect.top + rect.height / 2;
-                    const rotateX = (e.clientY - centerY) / 50;
-                    const rotateY = (centerX - e.clientX) / 50;
-
-                    e.currentTarget.style.transform = `
-      perspective(1000px) 
-      rotateX(${rotateX}deg) 
-      rotateY(${rotateY}deg) 
-      scale(1.02)
-      translateZ(100px)
-    `;
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = `
-      perspective(1000px) 
-      rotateX(0deg) 
-      rotateY(0deg) 
-      scale(1)
-      translateZ(0px)
-    `;
-                    e.currentTarget.style.boxShadow = "none";
+                    scrollSnapAlign: "center",
                   }}
                 >
                   <PostDisplay {...post} />
-                </motion.div>
+                </div>
               ))
             ) : (
               <div className="text-[#BFBFBF] flex items-center justify-center w-full h-full">
                 No posts available
-              </div>
-            )}
-
-            {isLoadingMore && (
-              <div className="text-white px-4 text-sm">
-                Loading more posts...
               </div>
             )}
           </div>
@@ -205,7 +116,7 @@ const HomePage = () => {
         />
 
         <motion.div
-          className="flex justify-center no-horizontal-scroll"
+          className="flex justify-center"
           initial={{ y: 200 }}
           animate={{ y: 0 }}
           transition={{ duration: 1 }}
@@ -213,10 +124,7 @@ const HomePage = () => {
           <BottomNav />
         </motion.div>
 
-        <ChatContainer
-          isOpen={isChatOpen}
-          onClose={() => setIsChatOpen(false)}
-        />
+        <ChatContainer isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
       </motion.div>
     </div>
   );

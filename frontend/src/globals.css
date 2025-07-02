@@ -73,6 +73,12 @@ h3 {
   filter: brightness(0);
 }
 
+.skew-card {
+  transform-style: preserve-3d;
+  transition: transform 0.3s ease;
+  will-change: transform;
+}
+
 .postContainer .skewAnimation:hover {
   filter: brightness(1);
   transform: translateZ(200px);

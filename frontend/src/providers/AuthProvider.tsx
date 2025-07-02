@@ -1,4 +1,4 @@
-import { useEffect, useState, ReactNode, FC } from "react";
+import { useEffect, useState, ReactNode, FC, useMemo, useCallback } from "react";
 import { authClient } from "@/lib/api/clients";
 import { authService } from "@/lib/services/auth.service";
 import { AuthContext, AuthContextType } from "../contexts/AuthContext";
@@ -47,7 +47,7 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
     initializeAuth();
   }, []);
 
-  const login = async (credentials: LoginRequest): Promise<AuthResponse> => {
+  const login = useCallback(async (credentials: LoginRequest): Promise<AuthResponse> => {
     const response = (await authClient.login.mutation({
       body: credentials,
     })) as {
@@ -59,9 +59,9 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
       setUser(body.user);
     }
     return body;
-  };
+  }, []);
 
-  const register = async (
+  const register = useCallback(async (
     credentials: RegisterRequest,
     avatar?: File
   ): Promise<AuthResponse> => {
@@ -106,18 +106,18 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     try {
       await authClient.logout.mutation({ body: undefined });
     } finally {
       authService.clearUser();
       setUser(null);
     }
-  };
+  }, []);
 
-  const refreshUser = async () => {
+  const refreshUser = useCallback(async () => {
     try {
       const response = (await authClient.me.query()) as {
         body: AuthResponse;
@@ -130,9 +130,9 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
       console.error("Error refreshing user:", error);
       logout();
     }
-  };
+  }, [logout]);
 
-  const value: AuthContextType = {
+  const value = useMemo<AuthContextType>(() => ({
     user,
     isLoading,
     isAuthenticated: !!user,
@@ -140,7 +140,7 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
     register,
     logout,
     refreshUser,
-  };
+  }), [user, isLoading, login, register, logout, refreshUser]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
