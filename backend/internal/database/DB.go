@@ -28,7 +28,7 @@ func ConnectDB(path string) (*sql.DB, error) {
 }
 
 func InitDB() error {
-	db, err := ConnectDB("../internal/database/db/app.db")
+	db, err := ConnectDB("/internal/database/db/app.db")
 	if err != nil {
 		return fmt.Errorf("failed to connect to database: %v", err)
 	}
