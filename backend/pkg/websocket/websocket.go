@@ -57,9 +57,7 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			break
 		}
-
-		msg.From = userID
-
+		
 		fmt.Println("Received message:", msg)
 
 		switch msg.Type {

@@ -8,6 +8,15 @@ import { WSMessage, UserListEntry } from "@/types/websocket";
 import { chatClient } from "@/lib/api/clients";
 import { GetMessagesRequest } from "@/types/dto/chat.dto";
 
+function isDuplicateMessage(a: WSMessage, b: WSMessage): boolean {
+  return (
+    a.from === b.from &&
+    a.to === b.to &&
+    a.text === b.text &&
+    Math.abs(new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()) < 2000
+  );
+}
+
 const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const { user, isAuthenticated } = useAuth();
   const ws = useRef<WebSocket | null>(null);
@@ -37,26 +46,17 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
 
           if (data.type === "user_list_update") {
             setUsers(data.users || []);
-          } else if (data.Type === "chat") {
+          } else if (data.type === "chat") {
             const message: WSMessage = {
               type: "chat",
               from: data.from,
               to: data.to,
               text: data.text,
-              timestamp: new Date(data.Timestamp),
+              timestamp: new Date(data.timestamp),
             };
 
             setMessages((prev) => {
-              const exists = prev.some(
-                (msg) =>
-                  msg.from === message.from &&
-                  msg.to === message.to &&
-                  msg.text === message.text &&
-                  Math.abs(
-                    new Date(msg.timestamp).getTime() -
-                      new Date(message.timestamp).getTime()
-                  ) < 2000
-              );
+              const exists = prev.some((msg) => isDuplicateMessage(msg, message));
 
               const newMessages = exists ? prev : [...prev, message];
               return newMessages.slice(-100);
@@ -156,19 +156,7 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
           timestamp: new Date(),
         };
 
-        setMessages((prev) => {
-          const exists = prev.some(
-            (msg) =>
-              msg.from === localMessage.from &&
-              msg.to === localMessage.to &&
-              msg.text === localMessage.text &&
-              Math.abs(
-                new Date(msg.timestamp).getTime() -
-                  new Date(localMessage.timestamp).getTime()
-              ) < 2000
-          );
-          return exists ? prev : [...prev, localMessage];
-        });
+        setMessages((prev) => [...prev, localMessage].slice(-100))
 
         ws.current.send(JSON.stringify(message));
       }
@@ -229,10 +217,10 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
       const realtimeMessages =
         page === 1
           ? messages.filter(
-              (msg) =>
-                (msg.from === user.id && msg.to === userId) ||
-                (msg.from === userId && msg.to === user.id)
-            )
+            (msg) =>
+              (msg.from === user.id && msg.to === userId) ||
+              (msg.from === userId && msg.to === user.id)
+          )
           : [];
 
       try {
@@ -260,16 +248,7 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
               .filter((msg) => msg.type === "chat")
               .filter(
                 (realtimeMsg) =>
-                  !apiMessages.some(
-                    (apiMsg) =>
-                      apiMsg.from === realtimeMsg.from &&
-                      apiMsg.to === realtimeMsg.to &&
-                      apiMsg.text === realtimeMsg.text &&
-                      Math.abs(
-                        new Date(apiMsg.timestamp).getTime() -
-                          new Date(realtimeMsg.timestamp).getTime()
-                      ) < 2000
-                  )
+                  !apiMessages.some((apiMsg) => isDuplicateMessage(apiMsg, realtimeMsg))
               )
               .map((msg) => ({
                 type: "chat" as const,
@@ -281,8 +260,8 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
 
             allMessages = [...apiMessages, ...uniqueRealtimeMessages].sort(
               (a, b) =>
-                new Date(a.timestamp).getTime() -
-                new Date(b.timestamp).getTime()
+                new Date(b.timestamp).getTime() -
+                new Date(a.timestamp).getTime()
             );
           }
 
