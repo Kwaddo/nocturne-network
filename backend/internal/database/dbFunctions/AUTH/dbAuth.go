@@ -94,6 +94,17 @@ func GetUsernameByID(userID int) (string, error) {
 	return username, nil
 }
 
+func GetIDByUsername(username string) (int, error) {
+	var userID int
+
+	err := database.DB.QueryRow(`SELECT id FROM users WHERE username = ?`, username).Scan(&userID)
+	if err != nil {
+		return 0, fmt.Errorf("failed to get username for username %v: %v", username, err)
+	}
+
+	return userID, nil
+}
+
 func StoreSessionToken(username string, token string) error {
 	// Prepare the SQL query to update the user's session token in the users table
 	stmt, err := database.DB.Prepare("UPDATE users SET session = ?, session_time = ? WHERE username = ?")
