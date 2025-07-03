@@ -1,6 +1,7 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useParams, useLocation } from "react-router-dom";
 import { useGroups } from "@/hooks/useGroups";
+import { useGroupPosts } from "@/hooks/useGroupPosts";
 import { Group as GroupType } from "@/types/entities/group.entity";
 import Stars from "@/components/ui/stars";
 import { useStars } from "@/contexts/StarsContext";
@@ -8,17 +9,37 @@ import Header from "@/components/ui/header";
 import BottomNav from "@/components/ui/bottomNav";
 import ProfileSlider from "@/components/ui/profileSlider";
 import ChatContainer from "@/components/home/ChatContainer";
+import CreatePostButton from "@/components/home/createPostButton";
+import CreatePostPopup from "@/components/home/createPostPopup";
+import PostDisplay from "@/components/posts/Post";
 import { AnimatePresence, motion } from "framer-motion";
 
 const GroupPage = () => {
   const { id } = useParams<{ id: string }>();
+  const groupId = id ? parseInt(id) : undefined;
+
   const {
     userGroups: groups,
     isUserGroupsLoading: isLoading,
     userGroupsError: error,
   } = useGroups();
+
+  const {
+    groupPosts,
+    isLoading: isGroupPostsLoading,
+    createPost,
+    deletePost,
+    isDeletingPost,
+    isLoadingMore,
+    hasNextPage,
+    fetchNextPage,
+  } = useGroupPosts(groupId);
+
   const [group, setGroup] = useState<GroupType | null>(null);
   const [imageError, setImageError] = useState(false);
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [currentPostIndex, setCurrentPostIndex] = useState(0);
+  const [isNavigating, setIsNavigating] = useState(false);
   const { stars600, stars1100 } = useStars();
 
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -65,6 +86,129 @@ const GroupPage = () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [isProfileOpen, isChatOpen]);
+
+  const nextPost = useCallback(async () => {
+    if (isNavigating || isPopupOpen || isLoadingMore) return;
+
+    setIsNavigating(true);
+
+    if (currentPostIndex === groupPosts.length - 1) {
+      if (hasNextPage) {
+        await fetchNextPage();
+        setCurrentPostIndex((prev) => prev + 1);
+      } else {
+        setCurrentPostIndex(0);
+      }
+    } else {
+      setCurrentPostIndex((prev) => prev + 1);
+    }
+
+    setTimeout(() => {
+      setIsNavigating(false);
+    }, 300);
+  }, [
+    currentPostIndex,
+    groupPosts.length,
+    isNavigating,
+    isPopupOpen,
+    isLoadingMore,
+    hasNextPage,
+    fetchNextPage,
+  ]);
+
+  const prevPost = useCallback(() => {
+    if (isNavigating || isPopupOpen || isLoadingMore) return;
+
+    setIsNavigating(true);
+
+    if (currentPostIndex === 0) {
+      setCurrentPostIndex(groupPosts.length - 1);
+    } else {
+      setCurrentPostIndex((prev) => prev - 1);
+    }
+
+    setTimeout(() => {
+      setIsNavigating(false);
+    }, 300);
+  }, [
+    currentPostIndex,
+    groupPosts.length,
+    isNavigating,
+    isPopupOpen,
+    isLoadingMore,
+  ]);
+
+  useEffect(() => {
+    const shouldPreload = currentPostIndex >= groupPosts.length - 3;
+
+    if (shouldPreload && hasNextPage && !isLoadingMore) {
+      fetchNextPage();
+    }
+  }, [
+    currentPostIndex,
+    groupPosts.length,
+    hasNextPage,
+    isLoadingMore,
+    fetchNextPage,
+  ]);
+
+  useEffect(() => {
+    if (groupPosts.length > 0 && currentPostIndex >= groupPosts.length) {
+      setCurrentPostIndex(groupPosts.length - 1);
+    }
+  }, [groupPosts.length, currentPostIndex]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (isNavigating || isPopupOpen || isLoadingMore) return;
+      if (event.key === "ArrowLeft") {
+        prevPost();
+      } else if (event.key === "ArrowRight") {
+        nextPost();
+      }
+    };
+
+    const handleWheel = (event: WheelEvent) => {
+      if (isNavigating || isPopupOpen || isLoadingMore) return;
+      event.preventDefault();
+      if (event.deltaY > 0) {
+        nextPost();
+      } else if (event.deltaY < 0) {
+        prevPost();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("wheel", handleWheel, { passive: false });
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("wheel", handleWheel);
+    };
+  }, [nextPost, prevPost, isNavigating, isPopupOpen, isLoadingMore]);
+
+  const handleCreatePost = (formData: FormData) => {
+    createPost(formData);
+  };
+
+  const handleDeletePost = (postId: number) => {
+    console.log("Deleting post with ID:", postId);
+    if (group) {
+      deletePost(group.id, postId);
+    }
+  };
+
+  const handlePostSelect = async (index: number) => {
+    if (isPopupOpen || isLoadingMore) return;
+
+    while (index >= groupPosts.length && hasNextPage && !isLoadingMore) {
+      await fetchNextPage();
+    }
+
+    if (index < groupPosts.length) {
+      setCurrentPostIndex(index);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -153,6 +297,101 @@ const GroupPage = () => {
   const showImage = group.avatar && !imageError;
   const showLetter = !group.avatar || imageError;
 
+  const PostsContent = () => (
+    <div className="w-full max-w-2xl mx-auto">
+      <h2 className="text-2xl font-bold text-[#BFBFBF] mb-6 text-center">
+        {group.title} Posts
+      </h2>
+
+      <div className="relative flex items-center justify-center">
+        <button
+          onClick={prevPost}
+          className={`absolute left-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${
+            groupPosts.length === 0 || isPopupOpen || isLoadingMore
+              ? "opacity-50 cursor-not-allowed"
+              : ""
+          }`}
+          disabled={groupPosts.length === 0 || isPopupOpen || isLoadingMore}
+        >
+          ←
+        </button>
+
+        <div className="w-80 min-w-[500px] mx-12">
+          {groupPosts.length > 0 ? (
+            <PostDisplay
+              {...groupPosts[currentPostIndex]}
+              onDeletePost={handleDeletePost}
+              isDeletingPost={isDeletingPost}
+            />
+          ) : (
+            <div className="flex items-center justify-center h-full text-[#BFBFBF] bg-[#00527A] rounded-md p-8">
+              {isGroupPostsLoading
+                ? "Loading group posts..."
+                : "No posts in this group yet"}
+            </div>
+          )}
+        </div>
+
+        <button
+          onClick={nextPost}
+          className={`absolute right-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${
+            groupPosts.length === 0 || isPopupOpen || isLoadingMore
+              ? "opacity-50 cursor-not-allowed"
+              : ""
+          }`}
+          disabled={groupPosts.length === 0 || isPopupOpen || isLoadingMore}
+        >
+          {isLoadingMore && currentPostIndex === groupPosts.length - 1 ? (
+            <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
+          ) : (
+            "→"
+          )}
+        </button>
+      </div>
+
+      {groupPosts.length > 0 && (
+        <>
+          <p className="text-center text-[#BFBFBF]/70 text-sm mt-4">
+            Post {currentPostIndex + 1} of {groupPosts.length}
+            {hasNextPage && " (more available)"}
+            {isLoadingMore && " • Loading..."}
+          </p>
+
+          <div className="flex justify-center space-x-2 mt-2 flex-wrap">
+            {groupPosts
+              .slice(0, Math.min(20, groupPosts.length))
+              .map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => handlePostSelect(index)}
+                  className={`w-2 h-2 rounded-full transition-colors ${
+                    index === currentPostIndex ? "bg-[#00527A]" : "bg-gray-400"
+                  } ${
+                    isPopupOpen || isLoadingMore
+                      ? "cursor-not-allowed opacity-50"
+                      : "cursor-pointer"
+                  }`}
+                  disabled={isPopupOpen || isLoadingMore}
+                />
+              ))}
+
+            {groupPosts.length > 20 && (
+              <span className="text-[#BFBFBF]/70 text-xs flex items-center">
+                ... (+{groupPosts.length - 20})
+              </span>
+            )}
+
+            {hasNextPage && (
+              <span className="text-[#BFBFBF]/70 text-xs flex items-center">
+                {isLoadingMore ? "●●●" : "+"}
+              </span>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+
   return (
     <div className="flex flex-col w-full min-h-screen bg-[#00060a] relative overflow-hidden">
       <Stars topValue={600} stars={stars600} />
@@ -233,21 +472,18 @@ const GroupPage = () => {
                 )}
               </div>
 
-              {/* Work in Progress Message */}
-              <div className="bg-black/40 backdrop-blur-md border border-neonBlueBorder rounded-lg p-12 text-center">
-                <h2 className="text-4xl font-bold text-neonBlue mb-4">
-                  WORK IN PROGRESS!
-                </h2>
-                <p className="text-gray-300 text-lg">
-                  This group page is currently under development. Stay tuned for
-                  exciting features!
-                </p>
-                <div className="mt-6 flex justify-center">
-                  <div className="w-16 h-1 bg-neonBlue rounded-full animate-pulse"></div>
-                </div>
-              </div>
+              {/* Posts Display */}
+              <PostsContent />
             </div>
           </div>
+
+          <CreatePostButton onClick={() => setIsPopupOpen(true)} />
+          <CreatePostPopup
+            isOpen={isPopupOpen}
+            onSubmit={handleCreatePost}
+            onClose={() => setIsPopupOpen(false)}
+            groupId={group.id}
+          />
         </motion.div>
       ) : (
         <div className="flex flex-col flex-1 w-full">
@@ -259,6 +495,23 @@ const GroupPage = () => {
             isProfileOpen={isProfileOpen}
             isChatOpen={isChatOpen}
           />
+
+          <AnimatePresence>
+            {isProfileOpen && (
+              <motion.div
+                key="profileSlider"
+                initial={{ x: 100, opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }}
+                exit={{ x: 100, opacity: 0 }}
+                transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                className="absolute right-0 z-100"
+              >
+                <div ref={sliderRef}>
+                  <ProfileSlider />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           <div className="flex-1 p-6">
             <div className="relative z-10 max-w-4xl mx-auto">
@@ -293,21 +546,18 @@ const GroupPage = () => {
                 )}
               </div>
 
-              {/* Work in Progress Message */}
-              <div className="bg-black/40 backdrop-blur-md border border-neonBlueBorder rounded-lg p-12 text-center">
-                <h2 className="text-4xl font-bold text-neonBlue mb-4">
-                  WORK IN PROGRESS!
-                </h2>
-                <p className="text-gray-300 text-lg">
-                  This group page is currently under development. Stay tuned for
-                  exciting features!
-                </p>
-                <div className="mt-6 flex justify-center">
-                  <div className="w-16 h-1 bg-neonBlue rounded-full animate-pulse"></div>
-                </div>
-              </div>
+              {/* Posts Display */}
+              <PostsContent />
             </div>
           </div>
+
+          <CreatePostButton onClick={() => setIsPopupOpen(true)} />
+          <CreatePostPopup
+            isOpen={isPopupOpen}
+            onSubmit={handleCreatePost}
+            onClose={() => setIsPopupOpen(false)}
+            groupId={group.id}
+          />
         </div>
       )}
 

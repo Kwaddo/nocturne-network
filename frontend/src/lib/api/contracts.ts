@@ -153,4 +153,36 @@ export const groupsContract = c.router({
       200: c.type<CreateGroupResponse>(),
     },
   },
+  getAllPosts: {
+    method: "GET",
+    path: "/api/group/post/get",
+    query: z.object({
+      group_id: z.string(),
+      page: z.string().optional(),
+    }),
+    responses: {
+      200: c.type<GetPostsRequest>(),
+    },
+  },
+  createPost: {
+    method: "POST",
+    path: "/api/group/post/create",
+    body: c.type<FormData>(),
+    contentType: "multipart/form-data",
+    responses: {
+      200: c.type<Post>(),
+    },
+  },
+  deletePost: {
+    method: "DELETE",
+    path: "/api/group/post/delete",
+    query: z.object({
+      group_id: z.string(),
+      post_id: z.string(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
 });

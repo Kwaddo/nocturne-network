@@ -4,10 +4,18 @@ import { useAuth } from "@/contexts/AuthContext";
 import { usePosts } from "@/hooks/usePosts";
 import { useState } from "react";
 
-const PostDisplay = (post: Post) => {
+interface PostDisplayProps extends Post {
+  onDeletePost: (postId: number) => void;
+  isDeletingPost: boolean;
+}
+
+const PostDisplay = ({
+  onDeletePost,
+  isDeletingPost,
+  ...post
+}: PostDisplayProps) => {
   const { user } = useAuth();
-  const { deletePost, isDeletingPost, addReaction, isAddingReaction } =
-    usePosts();
+  const { addReaction, isAddingReaction } = usePosts();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showReactions, setShowReactions] = useState(false);
 
@@ -73,7 +81,7 @@ const PostDisplay = (post: Post) => {
 
   const handleDeletePost = () => {
     if (post.id) {
-      deletePost(post.id);
+      onDeletePost(post.id);
       setShowDeleteConfirm(false);
     }
   };

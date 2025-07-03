@@ -17,6 +17,8 @@ const HomePage = () => {
     posts,
     error,
     createPost,
+    deletePost,
+    isDeletingPost,
     isLoading,
     isLoadingMore,
     hasNextPage,
@@ -162,6 +164,10 @@ const HomePage = () => {
     createPost(formData);
   };
 
+  const handleDeletePost = (postId: number) => {
+    deletePost(postId);
+  };
+
   const handlePostSelect = async (index: number) => {
     if (isPopupOpen || isLoadingMore) return;
 
@@ -254,7 +260,11 @@ const HomePage = () => {
 
                 <div className="w-80 min-w-[500px] mx-12">
                   {posts.length > 0 ? (
-                    <PostDisplay {...posts[currentPostIndex]} />
+                    <PostDisplay
+                      {...posts[currentPostIndex]}
+                      onDeletePost={handleDeletePost}
+                      isDeletingPost={isDeletingPost}
+                    />
                   ) : (
                     <div className="flex items-center justify-center h-full text-[#BFBFBF]">
                       {isLoading ? "Loading posts..." : "No posts available"}
@@ -387,7 +397,11 @@ const HomePage = () => {
 
                 <div className="w-80 min-w-[500px] mx-12">
                   {posts.length > 0 ? (
-                    <PostDisplay {...posts[currentPostIndex]} />
+                    <PostDisplay
+                      {...posts[currentPostIndex]}
+                      onDeletePost={handleDeletePost}
+                      isDeletingPost={isDeletingPost}
+                    />
                   ) : (
                     <div className="flex items-center justify-center h-full text-[#BFBFBF]">
                       {isLoading ? "Loading posts..." : "No posts available"}
