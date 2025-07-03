@@ -57,8 +57,14 @@ export const usePosts = (): UsePostsReturn => {
   });
 
   const posts = useMemo(() => {
-    if (!infiniteData?.pages) return [];
-    return infiniteData.pages.flatMap((page) => page.posts);
+    if (!infiniteData?.pages || infiniteData.pages.length === 0) return [];
+
+    const allPosts = infiniteData.pages.flatMap((page) => {
+      if (!page?.posts || !Array.isArray(page.posts)) return [];
+      return page.posts;
+    });
+
+    return allPosts.filter((post) => post != null);
   }, [infiniteData]);
 
   const createPostMutation = postsClient.createPost.useMutation({

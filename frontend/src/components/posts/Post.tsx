@@ -21,15 +21,16 @@ const PostDisplay = (post: Post) => {
   };
   const backendUrl = "http://localhost:8080";
 
-  const validCategories = post.categories.filter(
-    (category) => category.trim() !== ""
+  const validCategories = (post.categories || []).filter(
+    (category) => category && category.trim() !== ""
   );
-  const activeReactions = Object.entries(post.reactions).filter(
+  const activeReactions = Object.entries(post.reactions || {}).filter(
     ([, count]) => count > 0
   );
   const hasContent = validCategories.length > 0 || activeReactions.length > 0;
 
   const isVideo = (mediaUrl: string) => {
+    if (!mediaUrl) return false;
     const videoExtensions = [".mp4", ".mov", ".avi", ".webm", ".mkv", ".flv"];
     const extension = mediaUrl.toLowerCase().split(".").pop();
     return extension && videoExtensions.includes(`.${extension}`);
@@ -47,6 +48,10 @@ const PostDisplay = (post: Post) => {
           controls
           className="rounded-md mb-2 w-full"
           preload="metadata"
+          onError={(e) => {
+            console.error("Video failed to load:", mediaUrl);
+            e.currentTarget.style.display = "none";
+          }}
         >
           Your browser does not support the video tag.
         </video>
@@ -57,6 +62,10 @@ const PostDisplay = (post: Post) => {
           src={mediaUrl}
           alt="Post media"
           className="rounded-md mb-2 w-full"
+          onError={(e) => {
+            console.error("Image failed to load:", mediaUrl);
+            e.currentTarget.style.display = "none";
+          }}
         />
       );
     }
@@ -83,16 +92,28 @@ const PostDisplay = (post: Post) => {
   const canDeletePost =
     user && (user.username === post.username || user.id === post.user_id);
 
+  if (!post) {
+    return (
+      <div className="w-full bg-[#00527A] rounded-md p-4 h-full flex items-center justify-center">
+        <span className="text-[#BFBFBF]">Post not available</span>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full bg-[#00527A] rounded-md p-4 transform hover:scale-102 transition-transform duration-300 h-full flex flex-col justify-between">
       <div className="flex justify-between items-center mb-2">
-        <h3 className="text-[#BFBFBF] font-bold">{post.username}</h3>
+        <h3 className="text-[#BFBFBF] font-bold">
+          {post.username || "Unknown User"}
+        </h3>
         <div className="flex items-center space-x-2">
           <div className="flex flex-col items-end space-y-1">
             <span className="text-sm text-[#BFBFBF]/70">
-              {formatTimestamp(post.created_at)}
+              {post.created_at
+                ? formatTimestamp(post.created_at)
+                : "Unknown date"}
             </span>
-            {post.comment_count > 0 && (
+            {(post.comment_count || 0) > 0 && (
               <span className="text-sm text-[#BFBFBF]/70">
                 Comments: {post.comment_count}
               </span>
@@ -133,7 +154,9 @@ const PostDisplay = (post: Post) => {
 
       {renderMedia()}
 
-      <p className="text-white text-xl">{post.content}</p>
+      <p className="text-white text-xl">
+        {post.content || "No content available"}
+      </p>
 
       <div
         className={`mt-4 flex ${
@@ -141,7 +164,7 @@ const PostDisplay = (post: Post) => {
         } space-x-3`}
       >
         {hasContent && (
-          <div className="flex space-x-2">
+          <div className="flex space-x-2 flex-wrap">
             {validCategories.map((category, index) => (
               <span
                 key={index}

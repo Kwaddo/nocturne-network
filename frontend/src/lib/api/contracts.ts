@@ -10,7 +10,10 @@ import {
 } from "@/types/dto/posts.dto";
 import { LoginRequest, AuthResponse } from "@/types/dto/auth.dto";
 import { GetMessagesRequest } from "@/types/dto/chat.dto";
-import { GetAllGroupsResponse as GetGroupsResponse } from "@/types/dto/group.dto";
+import {
+  CreateGroupResponse,
+  GetGroupsResponse as GetGroupsResponse,
+} from "@/types/dto/group.dto";
 
 const c = initContract();
 
@@ -139,6 +142,15 @@ export const groupsContract = c.router({
     path: "/api/group/my-groups",
     responses: {
       200: c.type<GetGroupsResponse>(),
+    },
+  },
+  createGroup: {
+    method: "POST",
+    path: "/api/group/create",
+    body: c.type<FormData>(),
+    contentType: "multipart/form-data",
+    responses: {
+      200: c.type<CreateGroupResponse>(),
     },
   },
 });

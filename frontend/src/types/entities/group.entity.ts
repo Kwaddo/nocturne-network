@@ -3,6 +3,6 @@ export interface Group {
   leader_id: number;
   title: string;
   description?: string;
-  avatar_url?: string;
+  avatar?: string;
   created_at: string;
 }

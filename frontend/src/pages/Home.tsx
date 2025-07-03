@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from "react";
+import { useLocation } from "react-router-dom";
 import { usePosts } from "@/hooks/usePosts";
 import PostDisplay from "@/components/posts/Post";
 import Stars from "@/components/ui/stars";
@@ -31,6 +32,8 @@ const HomePage = () => {
   const sliderRef = useRef<HTMLDivElement | null>(null);
   const profileBtnRef = useRef<HTMLButtonElement | null>(null);
   const chatBtnRef = useRef<HTMLButtonElement | null>(null);
+  const location = useLocation();
+  const isInitialLoad = useRef(true);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -171,164 +174,312 @@ const HomePage = () => {
     }
   };
 
+  useEffect(() => {
+    if (location.state?.fromNavigation) {
+      isInitialLoad.current = false;
+    }
+  }, [location]);
+
   return (
     <div className="flex flex-col w-full min-h-screen bg-[#00060a] relative overflow-hidden">
       <Stars topValue={600} stars={stars600} />
       <Stars topValue={1100} stars={stars1100} />
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{
-          type: "spring",
-          damping: 30,
-          mass: 0.7,
-          duration: 1,
-          delay: 0.5,
-        }}
-        className="flex flex-col flex-1 w-full"
-      >
-        <Header
-          onProfileToggle={() => setIsProfileOpen((prev) => !prev)}
-          onChatToggle={() => setIsChatOpen((prev) => !prev)}
-          profileBtnRef={profileBtnRef}
-          chatBtnRef={chatBtnRef}
-          isProfileOpen={isProfileOpen}
-          isChatOpen={isChatOpen}
-        />
 
-        <AnimatePresence>
-          {isProfileOpen && (
-            <motion.div
-              key="profileSlider"
-              initial={{ x: 100, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: 100, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="absolute right-0 z-100"
-            >
-              <div ref={sliderRef}>
-                <ProfileSlider />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+      {isInitialLoad.current ? (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            type: "spring",
+            damping: 30,
+            mass: 0.7,
+            duration: 1,
+            delay: 0.5,
+          }}
+          className="flex flex-col flex-1 w-full"
+          onAnimationComplete={() => {
+            isInitialLoad.current = false;
+          }}
+        >
+          <Header
+            onProfileToggle={() => setIsProfileOpen((prev) => !prev)}
+            onChatToggle={() => setIsChatOpen((prev) => !prev)}
+            profileBtnRef={profileBtnRef}
+            chatBtnRef={chatBtnRef}
+            isProfileOpen={isProfileOpen}
+            isChatOpen={isChatOpen}
+          />
 
-        <div className="flex-1 p-6">
-          <h2 className="text-2xl font-bold text-[#BFBFBF] mb-6 text-center">
-            Recent Posts
-          </h2>
-
-          {error && (
-            <div className="text-center text-red-400 mb-4">Error: {error}</div>
-          )}
-
-          <div className="w-full max-w-2xl mx-auto">
-            <div className="relative flex items-center justify-center">
-              <button
-                onClick={prevPost}
-                className={`absolute left-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${
-                  posts.length === 0 || isPopupOpen || isLoadingMore
-                    ? "opacity-50 cursor-not-allowed"
-                    : ""
-                }`}
-                disabled={posts.length === 0 || isPopupOpen || isLoadingMore}
+          <AnimatePresence>
+            {isProfileOpen && (
+              <motion.div
+                key="profileSlider"
+                initial={{ x: 100, opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }}
+                exit={{ x: 100, opacity: 0 }}
+                transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                className="absolute right-0 z-100"
               >
-                ←
-              </button>
+                <div ref={sliderRef}>
+                  <ProfileSlider />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-              <div className="w-80 min-w-[500px] mx-12">
-                {posts.length > 0 ? (
-                  <PostDisplay {...posts[currentPostIndex]} />
-                ) : (
-                  <div className="flex items-center justify-center h-full text-[#BFBFBF]">
-                    {isLoading ? "Loading posts..." : "No posts available"}
-                  </div>
-                )}
+          <div className="flex-1 p-6">
+            <h2 className="text-2xl font-bold text-[#BFBFBF] mb-6 text-center">
+              Recent Posts
+            </h2>
+
+            {error && (
+              <div className="text-center text-red-400 mb-4">
+                Error: {error}
               </div>
+            )}
 
-              <button
-                onClick={nextPost}
-                className={`absolute right-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${
-                  posts.length === 0 || isPopupOpen || isLoadingMore
-                    ? "opacity-50 cursor-not-allowed"
-                    : ""
-                }`}
-                disabled={posts.length === 0 || isPopupOpen || isLoadingMore}
-              >
-                {/* UPDATED: Show loading indicator when loading more */}
-                {isLoadingMore && currentPostIndex === posts.length - 1 ? (
-                  <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
-                ) : (
-                  "→"
-                )}
-              </button>
-            </div>
+            <div className="w-full max-w-2xl mx-auto">
+              <div className="relative flex items-center justify-center">
+                <button
+                  onClick={prevPost}
+                  className={`absolute left-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${
+                    posts.length === 0 || isPopupOpen || isLoadingMore
+                      ? "opacity-50 cursor-not-allowed"
+                      : ""
+                  }`}
+                  disabled={posts.length === 0 || isPopupOpen || isLoadingMore}
+                >
+                  ←
+                </button>
 
-            {posts.length > 0 && (
-              <>
-                {/* UPDATED: Show current position with pagination info */}
-                <p className="text-center text-[#BFBFBF]/70 text-sm mt-4">
-                  Post {currentPostIndex + 1} of {posts.length}
-                  {hasNextPage && " (more available)"}
-                  {isLoadingMore && " • Loading..."}
-                </p>
-
-                {/* UPDATED: Show first 20 dots, then ... if more posts */}
-                <div className="flex justify-center space-x-2 mt-2 flex-wrap">
-                  {posts
-                    .slice(0, Math.min(20, posts.length))
-                    .map((_, index) => (
-                      <button
-                        key={index}
-                        onClick={() => handlePostSelect(index)}
-                        className={`w-2 h-2 rounded-full transition-colors ${
-                          index === currentPostIndex
-                            ? "bg-[#00527A]"
-                            : "bg-gray-400"
-                        } ${
-                          isPopupOpen || isLoadingMore
-                            ? "cursor-not-allowed opacity-50"
-                            : "cursor-pointer"
-                        }`}
-                        disabled={isPopupOpen || isLoadingMore}
-                      />
-                    ))}
-
-                  {/* Show ellipsis if there are more than 20 posts */}
-                  {posts.length > 20 && (
-                    <span className="text-[#BFBFBF]/70 text-xs flex items-center">
-                      ... (+{posts.length - 20})
-                    </span>
-                  )}
-
-                  {/* Show loading dots if loading more */}
-                  {hasNextPage && (
-                    <span className="text-[#BFBFBF]/70 text-xs flex items-center">
-                      {isLoadingMore ? "●●●" : "+"}
-                    </span>
+                <div className="w-80 min-w-[500px] mx-12">
+                  {posts.length > 0 ? (
+                    <PostDisplay {...posts[currentPostIndex]} />
+                  ) : (
+                    <div className="flex items-center justify-center h-full text-[#BFBFBF]">
+                      {isLoading ? "Loading posts..." : "No posts available"}
+                    </div>
                   )}
                 </div>
-              </>
-            )}
+
+                <button
+                  onClick={nextPost}
+                  className={`absolute right-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${
+                    posts.length === 0 || isPopupOpen || isLoadingMore
+                      ? "opacity-50 cursor-not-allowed"
+                      : ""
+                  }`}
+                  disabled={posts.length === 0 || isPopupOpen || isLoadingMore}
+                >
+                  {/* UPDATED: Show loading indicator when loading more */}
+                  {isLoadingMore && currentPostIndex === posts.length - 1 ? (
+                    <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
+                  ) : (
+                    "→"
+                  )}
+                </button>
+              </div>
+
+              {posts.length > 0 && (
+                <>
+                  <p className="text-center text-[#BFBFBF]/70 text-sm mt-4">
+                    Post {currentPostIndex + 1} of {posts.length}
+                    {hasNextPage && " (more available)"}
+                    {isLoadingMore && " • Loading..."}
+                  </p>
+
+                  <div className="flex justify-center space-x-2 mt-2 flex-wrap">
+                    {posts
+                      .slice(0, Math.min(20, posts.length))
+                      .map((_, index) => (
+                        <button
+                          key={index}
+                          onClick={() => handlePostSelect(index)}
+                          className={`w-2 h-2 rounded-full transition-colors ${
+                            index === currentPostIndex
+                              ? "bg-[#00527A]"
+                              : "bg-gray-400"
+                          } ${
+                            isPopupOpen || isLoadingMore
+                              ? "cursor-not-allowed opacity-50"
+                              : "cursor-pointer"
+                          }`}
+                          disabled={isPopupOpen || isLoadingMore}
+                        />
+                      ))}
+
+                    {posts.length > 20 && (
+                      <span className="text-[#BFBFBF]/70 text-xs flex items-center">
+                        ... (+{posts.length - 20})
+                      </span>
+                    )}
+
+                    {hasNextPage && (
+                      <span className="text-[#BFBFBF]/70 text-xs flex items-center">
+                        {isLoadingMore ? "●●●" : "+"}
+                      </span>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
           </div>
+
+          <CreatePostButton onClick={() => setIsPopupOpen(true)} />
+          <CreatePostPopup
+            isOpen={isPopupOpen}
+            onSubmit={handleCreatePost}
+            onClose={() => setIsPopupOpen(false)}
+          />
+        </motion.div>
+      ) : (
+        <div className="flex flex-col flex-1 w-full">
+          <Header
+            onProfileToggle={() => setIsProfileOpen((prev) => !prev)}
+            onChatToggle={() => setIsChatOpen((prev) => !prev)}
+            profileBtnRef={profileBtnRef}
+            chatBtnRef={chatBtnRef}
+            isProfileOpen={isProfileOpen}
+            isChatOpen={isChatOpen}
+          />
+
+          <AnimatePresence>
+            {isProfileOpen && (
+              <motion.div
+                key="profileSlider"
+                initial={{ x: 100, opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }}
+                exit={{ x: 100, opacity: 0 }}
+                transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                className="absolute right-0 z-100"
+              >
+                <div ref={sliderRef}>
+                  <ProfileSlider />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <div className="flex-1 p-6">
+            <h2 className="text-2xl font-bold text-[#BFBFBF] mb-6 text-center">
+              Recent Posts
+            </h2>
+
+            {error && (
+              <div className="text-center text-red-400 mb-4">
+                Error: {error}
+              </div>
+            )}
+
+            <div className="w-full max-w-2xl mx-auto">
+              <div className="relative flex items-center justify-center">
+                <button
+                  onClick={prevPost}
+                  className={`absolute left-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${
+                    posts.length === 0 || isPopupOpen || isLoadingMore
+                      ? "opacity-50 cursor-not-allowed"
+                      : ""
+                  }`}
+                  disabled={posts.length === 0 || isPopupOpen || isLoadingMore}
+                >
+                  ←
+                </button>
+
+                <div className="w-80 min-w-[500px] mx-12">
+                  {posts.length > 0 ? (
+                    <PostDisplay {...posts[currentPostIndex]} />
+                  ) : (
+                    <div className="flex items-center justify-center h-full text-[#BFBFBF]">
+                      {isLoading ? "Loading posts..." : "No posts available"}
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  onClick={nextPost}
+                  className={`absolute right-0 z-10 bg-[#00527A] text-white p-2 rounded-full hover:bg-blue-700 transition-colors ${
+                    posts.length === 0 || isPopupOpen || isLoadingMore
+                      ? "opacity-50 cursor-not-allowed"
+                      : ""
+                  }`}
+                  disabled={posts.length === 0 || isPopupOpen || isLoadingMore}
+                >
+                  {isLoadingMore && currentPostIndex === posts.length - 1 ? (
+                    <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
+                  ) : (
+                    "→"
+                  )}
+                </button>
+              </div>
+
+              {posts.length > 0 && (
+                <>
+                  <p className="text-center text-[#BFBFBF]/70 text-sm mt-4">
+                    Post {currentPostIndex + 1} of {posts.length}
+                    {hasNextPage && " (more available)"}
+                    {isLoadingMore && " • Loading..."}
+                  </p>
+
+                  <div className="flex justify-center space-x-2 mt-2 flex-wrap">
+                    {posts
+                      .slice(0, Math.min(20, posts.length))
+                      .map((_, index) => (
+                        <button
+                          key={index}
+                          onClick={() => handlePostSelect(index)}
+                          className={`w-2 h-2 rounded-full transition-colors ${
+                            index === currentPostIndex
+                              ? "bg-[#00527A]"
+                              : "bg-gray-400"
+                          } ${
+                            isPopupOpen || isLoadingMore
+                              ? "cursor-not-allowed opacity-50"
+                              : "cursor-pointer"
+                          }`}
+                          disabled={isPopupOpen || isLoadingMore}
+                        />
+                      ))}
+
+                    {posts.length > 20 && (
+                      <span className="text-[#BFBFBF]/70 text-xs flex items-center">
+                        ... (+{posts.length - 20})
+                      </span>
+                    )}
+
+                    {hasNextPage && (
+                      <span className="text-[#BFBFBF]/70 text-xs flex items-center">
+                        {isLoadingMore ? "●●●" : "+"}
+                      </span>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          <CreatePostButton onClick={() => setIsPopupOpen(true)} />
+          <CreatePostPopup
+            isOpen={isPopupOpen}
+            onSubmit={handleCreatePost}
+            onClose={() => setIsPopupOpen(false)}
+          />
         </div>
+      )}
 
-        <CreatePostButton onClick={() => setIsPopupOpen(true)} />
-        <CreatePostPopup
-          isOpen={isPopupOpen}
-          onSubmit={handleCreatePost}
-          onClose={() => setIsPopupOpen(false)}
-        />
-      </motion.div>
-
-      <motion.div
-        className="flex justify-center"
-        initial={{ y: 200 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 1 }}
-      >
-        <BottomNav />
-      </motion.div>
+      {isInitialLoad.current ? (
+        <motion.div
+          className="flex justify-center"
+          initial={{ y: 200 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 1 }}
+        >
+          <BottomNav />
+        </motion.div>
+      ) : (
+        <div className="flex justify-center">
+          <BottomNav />
+        </div>
+      )}
 
       <ChatContainer isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
     </div>

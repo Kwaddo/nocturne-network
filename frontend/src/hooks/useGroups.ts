@@ -1,7 +1,8 @@
 import { groupsClient } from "@/lib/api/clients";
-import { useQuery } from "@tanstack/react-query";
-// import { toast } from "sonner";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { Group } from "@/types/entities/group.entity";
+import { getErrorMessage } from "@/lib/utils";
 
 interface UseGroupsReturn {
   allGroups: Group[];
@@ -10,11 +11,11 @@ interface UseGroupsReturn {
   userGroupsError?: string | null;
   isAllGroupsLoading: boolean;
   allGroupsError: string | null;
-  refreshUserGroups: () => void;
-  refreshAllGroups: () => void;
+  createGroup: (formData: FormData) => void;
 }
 
 export const useGroups = (): UseGroupsReturn => {
+  const queryClient = useQueryClient();
   const {
     data: allGroupsData,
     isLoading: isAllGroupsLoading,
@@ -53,13 +54,17 @@ export const useGroups = (): UseGroupsReturn => {
     },
   });
 
-  const refreshAllGroups = () => {
-    refetchAllGroups();
-  };
-
-  const refreshUserGroups = () => {
-    refetchUserGroups();
-  };
+  const createGroupMutation = groupsClient.createGroup.useMutation({
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["posts"] });
+      toast.success("Group created successfully!");
+      refetchUserGroups();
+      refetchAllGroups();
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error.body));
+    },
+  });
 
   return {
     allGroups: allGroupsData?.groups || [],
@@ -72,7 +77,8 @@ export const useGroups = (): UseGroupsReturn => {
     allGroupsError: isAllGroupsError
       ? allGroupsError?.message || "Failed to fetch groups"
       : null,
-    refreshAllGroups,
-    refreshUserGroups,
+    createGroup: (formData) => {
+      createGroupMutation.mutate({ body: formData });
+    },
   };
 };

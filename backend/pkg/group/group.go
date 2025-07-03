@@ -47,7 +47,7 @@ func CreateGroupHandler(w http.ResponseWriter, r *http.Request) {
 		CreatedAt:   time.Now(),
 	}
 
-	media, err := utils.HandleMedia(r, "avatarMedia", "avatar")
+	media, err := utils.HandleMedia(r, "avatar", "avatar")
 	if err != nil {
 		utils.WriteJSONError(w, err.Error(), http.StatusBadRequest)
 		return
@@ -60,7 +60,10 @@ func CreateGroupHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 
-	// Create group in the database
+	if media.TempFile != nil {
+		group.Avatar = media.MediaPath
+	}
+
 	groupID, err := GROUP.CreateGroup(group)
 	if err != nil {
 		utils.WriteJSONError(w, "Failed to create group: "+err.Error(), http.StatusInternalServerError)
@@ -68,13 +71,11 @@ func CreateGroupHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	group.ID = groupID
 
-	// If avatar was uploaded, move it to final destination
 	if media.TempFile != nil {
 		if err := os.Rename(media.TempFile.Name(), media.SavePath); err != nil {
 			utils.WriteJSONError(w, "Failed to save avatar", http.StatusInternalServerError)
 			return
 		}
-		group.Avatar = media.MediaPath
 	}
 
 	utils.RespondWithJSON(w, http.StatusOK, map[string]any{
@@ -287,4 +288,3 @@ func RemoveMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 		"message": "Member removed from group successfully",
 	})
 }
-
