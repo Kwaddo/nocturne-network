@@ -1,10 +1,15 @@
+import { useEffect, useState } from "react";
+
 type PostContentProps = {
   content: string;
   media?: string;
+  className?: string;
 };
 
-function PostContent({ content, media }: PostContentProps) {
+function PostContent({ content, media, className }: PostContentProps) {
   const backendUrl = "http://localhost:8080";
+  const [blurredImage, setBlurredImage] = useState<string | null>(null);
+  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
 
   const isVideo = (mediaUrl: string) => {
     const videoExtensions = [".mp4", ".mov", ".avi", ".webm", ".mkv", ".flv"];
@@ -12,37 +17,97 @@ function PostContent({ content, media }: PostContentProps) {
     return extension && videoExtensions.includes(`.${extension}`);
   };
 
+  useEffect(() => {
+    if (!media || isVideo(media)) return;
+
+    const createBlurredBackground = () => {
+      const img = new Image();
+      img.crossOrigin = "Anonymous";
+      img.src = backendUrl + media;
+
+      img.onload = () => {
+        setDimensions({ width: img.width, height: img.height });
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        canvas.width = Math.min(img.width, 800);
+        canvas.height = Math.min(img.height, 800) * (img.height / img.width);
+
+        ctx.filter = 'blur(20px) brightness(0.8)';
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        ctx.filter = 'none';
+
+        setBlurredImage(canvas.toDataURL());
+      };
+    };
+
+    createBlurredBackground();
+  }, [media]);
+
   const renderMedia = () => {
     if (!media) return null;
 
     const mediaUrl = backendUrl + media;
+    const aspectRatio = dimensions.width > 0 ? dimensions.width / dimensions.height : 1;
 
     if (isVideo(media)) {
       return (
-        <video
-          src={mediaUrl}
-          controls
-          className="rounded-md mb-2 w-full"
-          preload="metadata"
-        >
-          Your browser does not support the video tag.
-        </video>
+        <div className="relative w-full rounded-lg overflow-hidden bg-gray-900">
+          <video
+            src={mediaUrl}
+            controls
+            className="w-full h-auto max-h-[80vh] mx-auto block"
+            preload="metadata"
+            style={{ aspectRatio }}
+          >
+            Your browser does not support the video tag.
+          </video>
+        </div>
       );
     } else {
       return (
-        <img
-          src={mediaUrl}
-          alt="Post media"
-          className="rounded-md mb-2 w-full"
-        />
+        <div 
+          className="relative w-full rounded-lg overflow-hidden bg-gray-900"
+          style={{ aspectRatio }}
+        >
+          {blurredImage && (
+            <div className="absolute inset-0 overflow-hidden">
+              <img
+                src={blurredImage}
+                alt="Blurred background"
+                className="w-full h-full object-cover scale-105"
+                style={{ filter: 'blur(20px) brightness(0.7)' }}
+              />
+              <div className="absolute inset-0 bg-black/30"></div>
+            </div>
+          )}
+          <div className="relative flex items-center justify-center h-full w-full p-4">
+            <img
+              src={mediaUrl}
+              alt="Post media"
+              className="max-w-full max-h-[80vh] object-contain rounded-lg shadow-xl z-10"
+              style={{ 
+                aspectRatio,
+                maxHeight: '80vh'
+              }}
+            />
+          </div>
+        </div>
       );
     }
   };
 
   return (
-    <div className="flex flex-col justify-around">
+    <div className={`relative ${className}`}>
+      {content && (
+        <p className={`text-white text-base whitespace-pre-line break-words px-4 ${
+          media ? 'max-h-[100px] overflow-y-auto' : ''
+        }`}>
+          {content}
+        </p>
+      )}
       {renderMedia()}
-      <p className="text-white text-xl">{content}</p>
     </div>
   );
 }

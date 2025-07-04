@@ -37,32 +37,25 @@ const PostDisplay = (post: Post) => {
     setShowReactions(false);
   };
 
-  const canDeletePost =
-    user && (user.username === post.username || user.id === post.user_id);
-
   return (
-    <div className="w-full rounded-md p-4 duration-300 h-full flex flex-col justify-between">
+    <div className="relative flex flex-col justify-between bg-gradient-to-b from-[#001F2D] to-[#000F1A] rounded-xl shadow-lg p-1 h-full max-w-[360px] w-full border border-white/3">
       <PostHeader
         username={post.username}
         createdAt={post.created_at}
         commentCount={post.comment_count}
+        categories={validCategories}
       />
 
-      <div className="flex h-full justify-between">
-        <PostContent content={post.content} media={post.media} />
-
-        <PostSidebar
-          categories={validCategories}
-          reactions={activeReactions}
-          reactionEmojis={reactionEmojis}
-          showReactions={showReactions}
-          isAddingReaction={isAddingReaction}
-          onReactionClick={handleReaction}
-          toggleReactions={() => setShowReactions(!showReactions)}
-          canDeletePost={canDeletePost}
-          postId={post.id}
-        />
-      </div>
+      <PostContent content={post.content} media={post.media} />
+      <PostSidebar
+        reactions={activeReactions}
+        reactionEmojis={reactionEmojis}
+        showReactions={showReactions}
+        isAddingReaction={isAddingReaction}
+        onReactionClick={handleReaction}
+        toggleReactions={() => setShowReactions(!showReactions)}
+        postId={post.id}
+      />
     </div>
   );
 };

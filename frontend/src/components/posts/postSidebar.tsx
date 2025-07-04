@@ -1,139 +1,89 @@
 import { useAuth } from "@/contexts/AuthContext";
-import { usePosts } from "@/hooks/usePosts";
-import { useState } from "react";
+import { Heart, MessageSquare, Share2 } from "lucide-react";
 
 type PostSidebarProps = {
-  categories: string[];
-  reactions: [string, number][];
-  reactionEmojis: Record<string, string>;
-  showReactions: boolean;
-  isAddingReaction: boolean;
-  onReactionClick: (type: string) => void;
-  toggleReactions: () => void;
-  canDeletePost: boolean | null;
-  postId?: number;
+    reactions: [string, number][];
+    reactionEmojis: Record<string, string>;
+    showReactions: boolean;
+    isAddingReaction: boolean;
+    onReactionClick: (type: string) => void;
+    toggleReactions: () => void;
+    postId?: number;
 };
 
-function PostSidebar({
-  categories,
-  reactions,
-  reactionEmojis,
-  showReactions,
-  isAddingReaction,
-  onReactionClick,
-  toggleReactions,
-  canDeletePost,
-  postId,
-}: PostSidebarProps) {
-  const { user } = useAuth();
-  const { deletePost, isDeletingPost } = usePosts();
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+const PostSidebar = ({
+    reactions,
+    reactionEmojis,
+    showReactions,
+    isAddingReaction,
+    onReactionClick,
+    toggleReactions,
+}: PostSidebarProps) => {
+    const { user } = useAuth();
+    const hasReactions = reactions.length > 0;
 
-  const hasContent = categories.length > 0 || reactions.length > 0;
+    return (
+        <>
+            {/* Main action buttons */}
+            <div className="absolute right-0 top-[50%] flex flex-col items-center gap-2 z-10">
+                <div className="relative">
+                    <button
+                        className={`p-2 rounded-full transition-all duration-200 ${showReactions ? 'bg-white/10' : 'hover:bg-white/5'}`}
+                        onClick={toggleReactions}
+                        disabled={isAddingReaction || !user}
+                    >
+                        {isAddingReaction ? (
+                            <div className="size-5 flex items-center justify-center">...</div>
+                        ) : (
+                            <Heart className={`size-5 ${showReactions ? 'fill-red-500 text-red-500' : 'text-white'}`} />
+                        )}
+                    </button>
 
-  const handleDelete = () => {
-    if (!postId) return;
-    deletePost(postId);
-    setShowDeleteConfirm(false);
-  };
+                    {/* Reactions popup */}
+                    {showReactions && user && (
+                        <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-3 bg-gray-900/90 backdrop-blur-sm rounded-full p-2 shadow-xl flex gap-2 border border-gray-700 animate-fade-in-up">
+                            {Object.entries(reactionEmojis).map(([type, emoji]) => (
+                                <button
+                                    key={type}
+                                    onClick={() => onReactionClick(type)}
+                                    className="text-2xl hover:scale-125 transform transition-all duration-200 p-1 rounded-full hover:bg-white/10"
+                                    disabled={isAddingReaction}
+                                    title={type}
+                                >
+                                    {emoji}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </div>
 
-  return (
-    <div
-      className={`mt-4 flex flex-col ${
-        hasContent ? "justify-between" : "justify-end"
-      }`}
-    >
-      {hasContent && (
-        <div className="flex space-x-2">
-          {categories.map((category, index) => (
-            <span
-              key={index}
-              className="text-s text-[#BFBFBF] px-2 py-1 rounded-full"
-            >
-              {category.toUpperCase()}
-            </span>
-          ))}
-
-          {reactions.map(([reaction, count], index) => (
-            <span
-              key={index}
-              className="text-s text-[#BFBFBF] px-2 py-1 rounded-full flex items-center gap-1"
-            >
-              <span>{reactionEmojis[reaction.toUpperCase()] || "🤔"}</span>
-              <span>{count}</span>
-            </span>
-          ))}
-        </div>
-      )}
-
-      <div className="flex flex-col items-end space-x-2 relative">
-        <div className="relative">
-          <button
-            className="text-[#BFBFBF] hover:text-white py-1 rounded transition-colors duration-200 min-w-[60px]"
-            onClick={toggleReactions}
-            disabled={isAddingReaction || !user}
-          >
-            {isAddingReaction ? "..." : "Like"}
-          </button>
-
-          {showReactions && user && (
-            <div className="absolute bottom-full mb-2 left-0 bg-[#2F2F2F] rounded-lg p-2 shadow-lg flex space-x-2 z-10 border border-gray-600">
-              {Object.entries(reactionEmojis).map(([type, emoji]) => (
-                <button
-                  key={type}
-                  onClick={() => onReactionClick(type)}
-                  className="text-xl hover:scale-125 transition-transform duration-200 p-1 rounded hover:bg-gray-600"
-                  disabled={isAddingReaction}
-                  title={type}
-                >
-                  {emoji}
+                <button className="p-2 rounded-full hover:bg-white/5 transition-colors duration-200">
+                    <MessageSquare className="size-5 text-white" />
                 </button>
-              ))}
+
+                <button className="p-2 rounded-full hover:bg-white/5 transition-colors duration-200">
+                    <Share2 className="size-5 text-white" />
+                </button>
             </div>
-          )}
-        </div>
 
-        <button className="text-[#BFBFBF] hover:text-white py-1 rounded transition-colors duration-200 min-w-[60px]">
-          Comment
-        </button>
-
-        <button className="text-[#BFBFBF] hover:text-white px-3 py-1 rounded transition-colors duration-200 min-w-[60px]">
-          Share
-        </button>
-
-        {canDeletePost && (
-          <div className="relative">
-            {!showDeleteConfirm ? (
-              <button
-                onClick={() => setShowDeleteConfirm(true)}
-                className="text-red-400 hover:text-red-300 text-sm px-2 py-1 rounded transition-colors"
-                disabled={isDeletingPost}
-              >
-                🗑️
-              </button>
-            ) : (
-              <div className="flex space-x-1">
-                <button
-                  onClick={handleDelete}
-                  disabled={isDeletingPost}
-                  className="bg-red-600 hover:bg-red-700 text-white text-xs px-2 py-1 rounded transition-colors disabled:opacity-50"
-                >
-                  {isDeletingPost ? "..." : "Yes"}
-                </button>
-                <button
-                  onClick={() => setShowDeleteConfirm(false)}
-                  disabled={isDeletingPost}
-                  className="bg-gray-600 hover:bg-gray-700 text-white text-xs px-2 py-1 rounded transition-colors disabled:opacity-50"
-                >
-                  No
-                </button>
-              </div>
+            {/* Reactions footer */}
+            {hasReactions && (
+                <div className="absolute z-10 bottom-0 left-[-6rem] w-full flex justify-center py-2">
+                    <div className="px-4 py-2 flex gap-4">
+                        {reactions.map(([reaction, count], index) => (
+                            <span
+                                key={index}
+                                className="text-white flex items-center gap-1 text-sm font-medium"
+                            >
+                                <span className="text-lg">{reactionEmojis[reaction.toUpperCase()] || "🤔"}</span>
+                                <span>{count}</span>
+                            </span>
+                        ))}
+                    </div>
+                </div>
             )}
-          </div>
-        )}
-      </div>
-    </div>
-  );
+        </>
+    );
 }
 
 export default PostSidebar;
