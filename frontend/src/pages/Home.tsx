@@ -102,7 +102,8 @@ const HomePage = () => {
           >
             {posts.length > 0 ? (
               posts.map((post) => {
-                const canDeletePost = user && (user.username === post.username || user.id === post.user_id);
+                if (!post) return null;
+                const canDeletePost = user && (user.id === post.user_id || user.username === post.username);
 
                 return (
                   <div

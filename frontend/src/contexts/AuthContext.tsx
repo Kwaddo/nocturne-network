@@ -10,17 +10,24 @@ export interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  isLoggingIn: boolean;
+  isRegistering: boolean;
+  isLoggingOut: boolean;
+  isRefreshing: boolean;
   login: (credentials: LoginRequest) => Promise<AuthResponse>;
-  register: (userData: RegisterRequest, avatar?: File) => Promise<AuthResponse>;
-  logout: () => void;
-  refreshUser: () => void;
+  register: (
+    credentials: RegisterRequest,
+    avatar?: File
+  ) => Promise<AuthResponse>;
+  logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(
   undefined
 );
 
-export const useAuth = (): AuthContextType => {
+export const useAuth = () => {
   const context = useContext(AuthContext);
   if (context === undefined) {
     throw new Error("useAuth must be used within an AuthProvider");

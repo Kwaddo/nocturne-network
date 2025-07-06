@@ -15,9 +15,9 @@ func RoutesHandler() {
 	mux := http.NewServeMux()
 
 	// auth routes
+	mux.HandleFunc("/api/auth/register", auth.RegisterHandler)
 	mux.HandleFunc("/api/auth/login", auth.LoginHandler)
 	mux.HandleFunc("/api/auth/logout", auth.LogoutHandler)
-	mux.HandleFunc("/api/auth/register", auth.RegisterHandler)
 	mux.HandleFunc("/api/auth/validate", auth.ValidateSessionHandler)
 	mux.HandleFunc("/api/auth/me", auth.GetUserInfoHandler)
 
@@ -31,16 +31,18 @@ func RoutesHandler() {
 	// group related routes
 	mux.HandleFunc("/api/group/create", group.CreateGroupHandler)
 	mux.HandleFunc("/api/group/delete", group.DeleteGroupHandler)
-	mux.HandleFunc("/api/group/get-all-groups", group.GetAllGroupsHandler)
+	mux.HandleFunc("/api/group/get", group.GetAllGroupsHandler)
 	mux.HandleFunc("/api/group/my-groups", group.GetMyGroupsHandler)
 	mux.HandleFunc("/api/group/add-members", group.AddMemberToGroupHandler)
 	mux.HandleFunc("/api/group/remove-members", group.RemoveMemberToGroupHandler)
+	// group posts routes
 	mux.HandleFunc("/api/group/post/create", group.CreatePostForGroupHandler)
-	mux.HandleFunc("/api/group/post/get-posts", group.GetAllPostsForGroupHandler)
-	mux.HandleFunc("/api/group/post/get-comments", group.GetAllCommentsForGroupHandler)
 	mux.HandleFunc("/api/group/post/delete", group.DeleteGroupPostHandler)
-	mux.HandleFunc("/api/group/post/add-reaction", group.GroupAddReactionHandler)
+	mux.HandleFunc("/api/group/post/get", group.GetAllPostsForGroupHandler)
 	mux.HandleFunc("/api/group/post/comment", group.CreateGroupCommentHandler)
+	mux.HandleFunc("/api/group/post/get-comments", group.GetAllCommentsForGroupPostHandler)
+	mux.HandleFunc("/api/group/post/add-reaction", group.GroupAddReactionHandler)
+	// group messages routes
 	mux.HandleFunc("/api/group/chat/get-all-messages", group.GetAllGroupMessagesHandler)
 	mux.HandleFunc("/api/group/chat/add-reaction", group.GroupAddReactionHandler)
 
@@ -52,8 +54,10 @@ func RoutesHandler() {
 	mux.HandleFunc("/api/post/add-reaction", post.AddReactionHandler)
 	mux.HandleFunc("/api/post/comment", post.CreateCommentHandler)
 
+	// uploades route
 	mux.Handle("/uploads/", http.StripPrefix("/uploads/", http.FileServer(http.Dir("./internal/database/uploads/"))))
 
+	// middlewares
 	handler := mid.CorsMiddleware(mux)
 
 	log.Println("Backend Server is running on port :8080")

@@ -13,7 +13,11 @@ import { FaUser, FaLock, FaIdBadge } from "react-icons/fa";
 
 const steps = [<FaUser />, <FaLock />, <FaIdBadge />];
 
-const RegisterForm = ({ handleRegisterSuccess }: {handleRegisterSuccess: () => void}) => {
+const RegisterForm = ({
+  handleRegisterSuccess,
+}: {
+  handleRegisterSuccess: () => void;
+}) => {
   const { register, isLoading } = useAuth();
   const [step, setStep] = useState(0);
   const [formData, setFormData] = useState<RegisterRequest>({
@@ -64,16 +68,8 @@ const RegisterForm = ({ handleRegisterSuccess }: {handleRegisterSuccess: () => v
       });
       return;
     }
-    try {
-      const response = await register(formData, avatar || undefined);
-      if (!response.success) toast.error(response.message);
-      else {
-        toast.success("Account created successfully!"); 
-        handleRegisterSuccess();
-      }
-    } catch (error) {
-      toast.error((error as Error).message || "Registration failed");
-    }
+    await register(formData, avatar || undefined);
+    handleRegisterSuccess();
   };
 
   const renderStepInputs = () => {

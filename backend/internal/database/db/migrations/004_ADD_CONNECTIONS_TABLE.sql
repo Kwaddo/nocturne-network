@@ -8,6 +8,7 @@ CREATE TABLE connections (
     FOREIGN KEY (from_user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (to_user_id) REFERENCES users(id) ON DELETE CASCADE,
     UNIQUE (from_user_id, to_user_id)
+    
 );
 
 -- +migrate Down

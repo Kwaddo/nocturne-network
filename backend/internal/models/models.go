@@ -1,6 +1,9 @@
 package models
 
-import "time"
+import (
+	"os"
+	"time"
+)
 
 type User struct {
 	ID          int       `json:"id"`
@@ -20,8 +23,8 @@ type User struct {
 }
 
 type Post struct {
-	PostID       int `json:"id"`
-	UserID       int
+	PostID       int            `json:"id"`
+	UserID       int            `json:"user_id"`
 	Username     string         `json:"username"`
 	Content      string         `json:"content"`
 	CommentCount int            `json:"comment_count"`
@@ -31,13 +34,45 @@ type Post struct {
 	CreatedAt    time.Time      `json:"created_at"`
 }
 
+type GroupPost struct {
+	PostID       int            `json:"id"`
+	GroupID      int            `json:"group_id"`
+	UserID       int            `json:"user_id"`
+	Username     string         `json:"username"`
+	Content      string         `json:"content"`
+	CreatedAt    time.Time      `json:"created_at"`
+	CommentCount int            `json:"comment_count"`
+	Categories   []string       `json:"categories"`
+	Media        string         `json:"media,omitempty"`
+	Reactions    map[string]int `json:"reactions"`
+}
+
 type ReactionRequest struct {
 	ID       int    `json:"id"`
 	Type     string `json:"type"`
 	Reaction string `json:"reaction"`
 }
 
+type GroupReactionRequest struct {
+	GroupID  int    `json:"group_id"`
+	ID       int    `json:"id"`
+	Type     string `json:"type"`
+	Reaction string `json:"reaction"`
+}
+
 type Comment struct {
+	ID        int            `json:"id"`
+	PostID    int            `json:"post_id"`
+	UserID    int            `json:"user_id"`
+	Username  string         `json:"username"`
+	Content   string         `json:"content"`
+	CreatedAt time.Time      `json:"created_at"`
+	Media     string         `json:"media,omitempty"`
+	Reactions map[string]int `json:"reactions"`
+}
+
+type GroupComment struct {
+	GroupID   int            `json:"group_id"`
 	ID        int            `json:"id"`
 	PostID    int            `json:"post_id"`
 	UserID    int            `json:"user_id"`
@@ -71,14 +106,55 @@ type WSMessage struct {
 }
 
 type Group struct {
-	Leader      string      `json:"leader"`
-	Coleader    string      `json:"co_leader,omitempty"`
-	Type        string      `json:"type"`
-	Title       string      `json:"title"`
-	Description string      `json:"description,omitempty"`
-	Avatar      string      `json:"avatar,omitempty"`
-	CreatedAt   time.Time   `json:"created_at"`
-	Members     []string    `json:"members"`
-	Posts       []Post      `json:"posts,omitempty"`
-	Messages    []WSMessage `json:"messages,omitempty"`
+	ID          int       `json:"id"`
+	LeaderID    int       `json:"leader_id"`
+	Leader      string    `json:"leader"`
+	Title       string    `json:"title"`
+	Description string    `json:"description,omitempty"`
+	Avatar      string    `json:"avatar,omitempty"`
+	CreatedAt   time.Time `json:"created_at"`
+}
+
+type Pagination struct {
+	CurrentPage int  `json:"current_page"`
+	TotalPages  int  `json:"total_pages"`
+	TotalCount  int  `json:"total_Count"`
+	HasNext     bool `json:"has_next"`
+}
+
+type GroupInfo struct {
+	Members  []GroupMember `json:"members,omitempty"`
+	Messages []GroupChat   `json:"messages,omitempty"`
+}
+
+type GroupMember struct {
+	MemberID       int       `json:"member_id"`
+	MemberUsername string    `json:"member_username"`
+	JoinedAt       time.Time `json:"joined_at"`
+}
+
+type GroupMessage struct {
+	Type      string `json:"type"`
+	From      int    `json:"from"`
+	Text      string `json:"text,omitempty"`
+	Timestamp string `json:"timestamp,omitempty"`
+	IsTyping  bool   `json:"isTyping,omitempty"`
+}
+
+type GroupChat struct {
+	ID        int            `json:"id"`
+	GroupID   int            `json:"group_id"`
+	SenderID  int            `json:"sender_id"`
+	Username  string         `json:"username"`
+	Content   string         `json:"content"`
+	CreatedAt time.Time      `json:"created_at"`
+	Reactions map[string]int `json:"reactions"`
+	Media     string         `json:"media_url"`
+}
+
+type Media struct {
+	MediaPath string
+	SavePath  string
+	FileType  string
+	TempFile  *os.File
 }

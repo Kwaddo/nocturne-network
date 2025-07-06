@@ -69,7 +69,7 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 				continue
 			}
 
-			err = MESSAGE.InsertMessage(msg.From, msg.To, msg.Text)
+			err = MESSAGE.SaveMessage(msg.From, msg.To, msg.Text)
 			if err != nil {
 				fmt.Printf("Error storing message: %v\n", err)
 				continue

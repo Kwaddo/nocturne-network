@@ -3,6 +3,7 @@ package database
 import (
 	"database/sql"
 	"fmt"
+	"log"
 
 	_ "github.com/mattn/go-sqlite3"
 )
@@ -18,11 +19,16 @@ func ConnectDB(path string) (*sql.DB, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	_, err = db.Exec("PRAGMA foreign_keys = ON")
+	if err != nil {
+		log.Fatal("Failed to enable foreign keys:", err)
+	}
 	return db, nil
 }
 
 func InitDB() error {
-	db, err := ConnectDB("internal/database/db/app.db")
+	db, err := ConnectDB("./internal/database/db/app.db")
 	if err != nil {
 		return fmt.Errorf("failed to connect to database: %v", err)
 	}
