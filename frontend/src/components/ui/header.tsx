@@ -27,6 +27,7 @@ const Header = ({
 }) => {
   const { user } = useAuth();
   const { unreadCount } = useNotifications();
+  console.log(unreadCount);
 
   return (
     <header className="relative w-full h-18 flex items-center justify-between px-6 bg-transparent">

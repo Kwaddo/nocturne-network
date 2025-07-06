@@ -24,6 +24,7 @@ export const useNotifications = (): UseNotificationsReturn => {
     clearNotifications,
     markNotificationAsSeen,
     removeNotification,
+    unreadNotificationCount: realtimeUnreadCount,
   } = useWebSocket();
 
   const [hasInitialLoad, setHasInitialLoad] = useState(false);
@@ -70,6 +71,14 @@ export const useNotifications = (): UseNotificationsReturn => {
       onError: (error) => {
         console.error("Delete notification error:", error);
         toast.error("Failed to delete notification");
+      },
+    });
+
+  const deleteAllNotificationsMutation =
+    notificationsClient.deleteAllNotifications.useMutation({
+      onError: (error) => {
+        console.error("Delete all notifications error:", error);
+        toast.error("Failed to clear all notifications");
       },
     });
 
@@ -137,29 +146,36 @@ export const useNotifications = (): UseNotificationsReturn => {
 
     markNotificationAsSeen(notificationId);
 
-    await markAsSeenMutation.mutateAsync({
-      query: { notification_id: notificationId.toString() },
-      body: undefined,
-    });
+    try {
+      await markAsSeenMutation.mutateAsync({
+        query: { notification_id: notificationId.toString() },
+        body: undefined,
+      });
+    } catch (error) {
+      setInitialNotifications((prev) =>
+        prev.map((notif) =>
+          notif.id === notificationId ? { ...notif, seen: false } : notif
+        )
+      );
+      throw error;
+    }
   };
 
   const unreadCount = useMemo(() => {
-    return allNotifications.filter((notif) => !notif.seen).length;
-  }, [allNotifications]);
-
-  const clearAllNotifications = () => {
-    clearNotifications();
-
-    const unseenInitialNotifications = initialNotifications.filter(
+    const unreadInitialCount = initialNotifications.filter(
       (notif) => !notif.seen
-    );
-    unseenInitialNotifications.forEach((notif) => {
-      if (notif.id) {
-        markAsSeen(notif.id);
-      }
-    });
+    ).length;
 
+    return unreadInitialCount + realtimeUnreadCount;
+  }, [initialNotifications, realtimeUnreadCount]);
+
+  const clearAllNotifications = async () => {
+    clearNotifications();
     setInitialNotifications([]);
+
+    await deleteAllNotificationsMutation.mutateAsync({
+      body: undefined,
+    });
 
     toast.success("All notifications cleared!");
   };

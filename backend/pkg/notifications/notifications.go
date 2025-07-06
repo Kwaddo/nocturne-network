@@ -80,6 +80,30 @@ func DeleteNotification(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func DeleteAllNotifications(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodDelete {
+		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	userID, _, err := AUTH.GetUserFromSession(r)
+	if err != nil {
+		utils.WriteJSONError(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	err = NOTIFS.DeleteAllNotifications(userID)
+	if err != nil {
+		utils.WriteJSONError(w, "Failed to delete all notifications", http.StatusInternalServerError)
+		return
+	}
+
+	utils.RespondWithJSON(w, http.StatusOK, map[string]interface{}{
+		"success": true,
+		"message": "All notifications deleted successfully",
+	})
+}
+
 func MarkNotificationAsSeen(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)

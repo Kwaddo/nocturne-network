@@ -148,6 +148,9 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 					notificationID, err = NOTIFS.CreatePostReactionNotification(msg.From, notifData.To, *notifData.PostID)
 				}
 			default:
+				if notifData.NotificationType == "MESSAGE" {
+					continue
+				}
 				fmt.Printf("Unknown notification type: %s\n", notifData.NotificationType)
 				continue
 			}

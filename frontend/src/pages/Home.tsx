@@ -10,7 +10,7 @@ import Header from "@/components/ui/header";
 import BottomNav from "@/components/ui/bottomNav";
 import ProfileSlider from "@/components/ui/profileSlider";
 import ChatContainer from "@/components/home/ChatContainer";
-import NotificationContainer from "@/components/home/NotificationContainer";
+import NotificationContainer from "@/components/home/notificationContainer";
 
 const HomePage = () => {
   const {

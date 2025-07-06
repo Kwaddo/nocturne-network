@@ -145,6 +145,14 @@ export const notificationContract = c.router({
       200: c.type<void>(),
     },
   },
+  deleteAllNotifications: {
+    method: "DELETE",
+    path: "/api/notifications/delete-all",
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
   markAsSeen: {
     method: "POST",
     path: "/api/notifications/mark-as-seen",

@@ -29,6 +29,12 @@ func DeleteNotification(notificationID int) error {
 	return err
 }
 
+func DeleteAllNotifications(userID int) error {
+	query := `DELETE FROM notifications WHERE user_id = ?`
+	_, err := database.DB.Exec(query, userID)
+	return err
+}
+
 func GetUserNotifications(userID int, limit, offset int) ([]models.Notification, error) {
 	query := `
         SELECT n.id, n.user_id, n.from_user_id, n.type, n.post_id, n.comment_id, 
