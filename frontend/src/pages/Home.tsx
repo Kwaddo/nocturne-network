@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { usePosts } from "@/hooks/usePosts";
-import PostDisplay from "@/components/posts/Post";
+// import PostDisplay from "@/components/posts/Post";
 import Stars from "@/components/ui/stars";
 import { AnimatePresence, motion } from "framer-motion";
 import { useStars } from "@/contexts/StarsContext";
@@ -10,13 +10,14 @@ import Header from "@/components/ui/header";
 import BottomNav from "@/components/ui/bottomNav";
 import ProfileSlider from "@/components/ui/profileSlider";
 import ChatContainer from "@/components/home/ChatContainer";
+import NotificationContainer from "@/components/home/NotificationContainer";
 
 const HomePage = () => {
   const {
     posts,
     error,
     createPost,
-    isLoading,
+    // isLoading,
     isLoadingMore,
     hasNextPage,
     fetchNextPage,
@@ -26,11 +27,13 @@ const HomePage = () => {
   const [isNavigating, setIsNavigating] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const { stars600, stars1100 } = useStars();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const sliderRef = useRef<HTMLDivElement | null>(null);
   const profileBtnRef = useRef<HTMLButtonElement | null>(null);
   const chatBtnRef = useRef<HTMLButtonElement | null>(null);
+  const notificationBtnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -44,16 +47,24 @@ const HomePage = () => {
       ) {
         setIsProfileOpen(false);
       }
+
+      // Close notification container when clicking outside
+      if (
+        notificationBtnRef.current &&
+        !notificationBtnRef.current.contains(target)
+      ) {
+        setIsNotificationOpen(false);
+      }
     };
 
-    if (isProfileOpen || isChatOpen) {
+    if (isProfileOpen || isChatOpen || isNotificationOpen) {
       document.addEventListener("mousedown", handleClickOutside);
     }
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [isProfileOpen, isChatOpen]);
+  }, [isProfileOpen, isChatOpen, isNotificationOpen]);
 
   const nextPost = useCallback(async () => {
     if (isNavigating || isPopupOpen || isLoadingMore) return;
@@ -190,10 +201,13 @@ const HomePage = () => {
         <Header
           onProfileToggle={() => setIsProfileOpen((prev) => !prev)}
           onChatToggle={() => setIsChatOpen((prev) => !prev)}
+          onNotificationToggle={() => setIsNotificationOpen((prev) => !prev)}
           profileBtnRef={profileBtnRef}
           chatBtnRef={chatBtnRef}
+          notificationBtnRef={notificationBtnRef}
           isProfileOpen={isProfileOpen}
           isChatOpen={isChatOpen}
+          isNotificationOpen={isNotificationOpen}
         />
 
         <AnimatePresence>
@@ -237,13 +251,13 @@ const HomePage = () => {
               </button>
 
               <div className="w-80 min-w-[500px] mx-12">
-                {posts.length > 0 ? (
+                {/* {posts.length > 0 ? (
                   <PostDisplay {...posts[currentPostIndex]} />
                 ) : (
                   <div className="flex items-center justify-center h-full text-[#BFBFBF]">
                     {isLoading ? "Loading posts..." : "No posts available"}
                   </div>
-                )}
+                )} */}
               </div>
 
               <button
@@ -255,7 +269,6 @@ const HomePage = () => {
                 }`}
                 disabled={posts.length === 0 || isPopupOpen || isLoadingMore}
               >
-                {/* UPDATED: Show loading indicator when loading more */}
                 {isLoadingMore && currentPostIndex === posts.length - 1 ? (
                   <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
                 ) : (
@@ -266,14 +279,12 @@ const HomePage = () => {
 
             {posts.length > 0 && (
               <>
-                {/* UPDATED: Show current position with pagination info */}
                 <p className="text-center text-[#BFBFBF]/70 text-sm mt-4">
                   Post {currentPostIndex + 1} of {posts.length}
                   {hasNextPage && " (more available)"}
                   {isLoadingMore && " • Loading..."}
                 </p>
 
-                {/* UPDATED: Show first 20 dots, then ... if more posts */}
                 <div className="flex justify-center space-x-2 mt-2 flex-wrap">
                   {posts
                     .slice(0, Math.min(20, posts.length))
@@ -294,14 +305,12 @@ const HomePage = () => {
                       />
                     ))}
 
-                  {/* Show ellipsis if there are more than 20 posts */}
                   {posts.length > 20 && (
                     <span className="text-[#BFBFBF]/70 text-xs flex items-center">
                       ... (+{posts.length - 20})
                     </span>
                   )}
 
-                  {/* Show loading dots if loading more */}
                   {hasNextPage && (
                     <span className="text-[#BFBFBF]/70 text-xs flex items-center">
                       {isLoadingMore ? "●●●" : "+"}
@@ -331,6 +340,10 @@ const HomePage = () => {
       </motion.div>
 
       <ChatContainer isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
+      <NotificationContainer
+        isOpen={isNotificationOpen}
+        onClose={() => setIsNotificationOpen(false)}
+      />
     </div>
   );
 };

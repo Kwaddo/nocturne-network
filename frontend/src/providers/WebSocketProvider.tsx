@@ -6,6 +6,7 @@ import {
 } from "@/contexts/WebSocketContext";
 import { WSMessage, UserListEntry } from "@/types/websocket";
 import { chatClient } from "@/lib/api/clients";
+import { NotificationObject } from "@/types/entities/notification.entity";
 import { GetMessagesRequest } from "@/types/dto/chat.dto";
 
 const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
@@ -18,6 +19,8 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const [messages, setMessages] = useState<WSMessage[]>([]);
   const [users, setUsers] = useState<UserListEntry[]>([]);
   const [typingUsers, setTypingUsers] = useState<Set<number>>(new Set());
+  const [notifications, setNotifications] = useState<NotificationObject[]>([]);
+  const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
 
   const connect = useCallback(() => {
     if (!isAuthenticated || !user || ws.current?.readyState === WebSocket.OPEN)
@@ -90,6 +93,24 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
                 }, 3000);
               }
             }
+          } else if (data.type === "notification") {
+            const notification: NotificationObject = {
+              id: data.id,
+              user_id: data.user_id,
+              type: data.notification_type,
+              from_username: data.from_username,
+              from_user_id: data.from_user_id,
+              message_id: data.message_id,
+              post_id: data.post_id,
+              comment_id: data.comment_id,
+              group_id: data.group_id,
+              created_at: data.created_at,
+              seen: data.seen,
+            };
+
+            setNotifications((prev) => [notification, ...prev].slice(0, 100));
+
+            setUnreadNotificationCount((prev) => prev + 1);
           }
         } catch (error) {
           console.error("Error parsing WebSocket message:", error);
@@ -132,6 +153,8 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
       setMessages([]);
       setUsers([]);
       setTypingUsers(new Set());
+      setNotifications([]);
+      setUnreadNotificationCount(0);
     }
 
     return cleanup;
@@ -176,6 +199,39 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
     [user]
   );
 
+  const sendNotification = useCallback(
+    (
+      to: number,
+      notificationType: string,
+      messageId?: number,
+      postId?: number,
+      commentId?: number,
+      groupId?: number
+    ) => {
+      if (ws.current?.readyState === WebSocket.OPEN && user) {
+        const notificationData = {
+          to,
+          notification_type: notificationType,
+          ...(messageId && { message_id: messageId }),
+          ...(postId && { post_id: postId }),
+          ...(commentId && { comment_id: commentId }),
+          ...(groupId && { group_id: groupId }),
+        };
+
+        const message = {
+          Type: "notification",
+          From: user.id,
+          To: to,
+          Text: JSON.stringify(notificationData),
+          Timestamp: new Date().toISOString(),
+        };
+
+        ws.current.send(JSON.stringify(message));
+      }
+    },
+    [user]
+  );
+
   const sendTyping = useCallback(
     (to: number, isTyping: boolean) => {
       if (ws.current?.readyState === WebSocket.OPEN && user) {
@@ -192,6 +248,35 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
     },
     [user]
   );
+
+  const removeNotification = useCallback((notificationId: number) => {
+    setNotifications((prev) =>
+      prev.filter((notif) => notif.id !== notificationId)
+    );
+
+    setNotifications((prev) => {
+      const removedNotif = prev.find((notif) => notif.id === notificationId);
+      if (removedNotif && !removedNotif.seen) {
+        setUnreadNotificationCount((count) => Math.max(0, count - 1));
+      }
+      return prev.filter((notif) => notif.id !== notificationId);
+    });
+  }, []);
+
+  const clearNotifications = useCallback(() => {
+    setNotifications([]);
+    setUnreadNotificationCount(0);
+  }, []);
+
+  const markNotificationAsSeen = useCallback((notificationId: number) => {
+    setNotifications((prev) =>
+      prev.map((notif) =>
+        notif.id === notificationId ? { ...notif, seen: true } : notif
+      )
+    );
+
+    setUnreadNotificationCount((prev) => Math.max(0, prev - 1));
+  }, []);
 
   const isUserTyping = useCallback(
     (userId: number): boolean => {
@@ -329,11 +414,17 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
     messages,
     users,
     typingUsers,
+    notifications,
+    unreadNotificationCount,
     sendMessage,
+    sendNotification,
     sendTyping,
     isTyping: isUserTyping,
     getMessagesForUser,
+    clearNotifications,
     reconnect,
+    markNotificationAsSeen,
+    removeNotification,
   };
 
   return (

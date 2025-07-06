@@ -1,0 +1,185 @@
+import { notificationsClient } from "@/lib/api/clients";
+import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { NotificationObject } from "@/types/entities/notification.entity";
+import { useWebSocket } from "@/contexts/WebSocketContext";
+import { useMemo, useEffect, useState } from "react";
+
+interface UseNotificationsReturn {
+  notifications: NotificationObject[];
+  unreadCount: number;
+  isLoading: boolean;
+  error: string | null;
+  refreshNotifications: () => void;
+  deleteNotification: (notificationId: number) => Promise<void>;
+  markAsSeen: (notificationId: number) => Promise<void>;
+  clearAllNotifications: () => void;
+  isDeletingNotification: boolean;
+  isMarkingAsSeen: boolean;
+}
+
+export const useNotifications = (): UseNotificationsReturn => {
+  const {
+    notifications: realtimeNotifications,
+    clearNotifications,
+    markNotificationAsSeen,
+    removeNotification,
+  } = useWebSocket();
+
+  const [hasInitialLoad, setHasInitialLoad] = useState(false);
+  const [initialNotifications, setInitialNotifications] = useState<
+    NotificationObject[]
+  >([]);
+
+  const {
+    data: apiData,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ["notifications"],
+    queryFn: async () => {
+      const response = await notificationsClient.getNotifications.query({});
+
+      if (response.status !== 200) {
+        throw new Error(`Failed to fetch notifications: ${response.status}`);
+      }
+
+      return response.body;
+    },
+    staleTime: Infinity,
+    refetchInterval: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    enabled: !hasInitialLoad,
+  });
+
+  useEffect(() => {
+    if (apiData && !hasInitialLoad) {
+      setInitialNotifications(apiData.notifications || []);
+      setHasInitialLoad(true);
+    }
+  }, [apiData, hasInitialLoad]);
+
+  const deleteNotificationMutation =
+    notificationsClient.deleteNotification.useMutation({
+      onSuccess: () => {
+        toast.success("Notification deleted successfully!");
+      },
+      onError: (error) => {
+        console.error("Delete notification error:", error);
+        toast.error("Failed to delete notification");
+      },
+    });
+
+  const markAsSeenMutation = notificationsClient.markAsSeen.useMutation({
+    onError: (error) => {
+      console.error("Mark as seen error:", error);
+      toast.error("Failed to mark notification as seen");
+    },
+  });
+
+  const allNotifications = useMemo(() => {
+    const currentInitialNotifications = hasInitialLoad
+      ? initialNotifications
+      : [];
+
+    const formattedRealtimeNotifications: NotificationObject[] =
+      realtimeNotifications.map((notif) => ({
+        id: notif.id,
+        user_id: notif.user_id,
+        from_user_id: notif.from_user_id,
+        from_username: notif.from_username,
+        type: notif.type,
+        post_id: notif.post_id,
+        comment_id: notif.comment_id,
+        message_id: notif.message_id,
+        group_id: notif.group_id,
+        seen: notif.seen,
+        created_at: notif.created_at,
+      }));
+
+    const combined = [
+      ...formattedRealtimeNotifications,
+      ...currentInitialNotifications,
+    ];
+
+    return combined.sort(
+      (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+  }, [initialNotifications, realtimeNotifications, hasInitialLoad]);
+
+  const deleteNotification = async (notificationId: number): Promise<void> => {
+    if (notificationId === 0) {
+      toast.info("This notification will be removed when you refresh");
+      return;
+    }
+
+    removeNotification(notificationId);
+    setInitialNotifications((prev) =>
+      prev.filter((notif) => notif.id !== notificationId)
+    );
+
+    await deleteNotificationMutation.mutateAsync({
+      query: { notification_id: notificationId.toString() },
+      body: undefined,
+    });
+  };
+
+  const markAsSeen = async (notificationId: number): Promise<void> => {
+    setInitialNotifications((prev) =>
+      prev.map((notif) =>
+        notif.id === notificationId ? { ...notif, seen: true } : notif
+      )
+    );
+
+    markNotificationAsSeen(notificationId);
+
+    await markAsSeenMutation.mutateAsync({
+      query: { notification_id: notificationId.toString() },
+      body: undefined,
+    });
+  };
+
+  const unreadCount = useMemo(() => {
+    return allNotifications.filter((notif) => !notif.seen).length;
+  }, [allNotifications]);
+
+  const clearAllNotifications = () => {
+    clearNotifications();
+
+    const unseenInitialNotifications = initialNotifications.filter(
+      (notif) => !notif.seen
+    );
+    unseenInitialNotifications.forEach((notif) => {
+      if (notif.id) {
+        markAsSeen(notif.id);
+      }
+    });
+
+    setInitialNotifications([]);
+
+    toast.success("All notifications cleared!");
+  };
+
+  const refreshNotifications = () => {
+    setHasInitialLoad(false);
+    setInitialNotifications([]);
+    refetch();
+  };
+
+  return {
+    notifications: allNotifications,
+    unreadCount,
+    isLoading: isLoading && !hasInitialLoad,
+    error: isError ? error?.message || "Failed to fetch notifications" : null,
+    refreshNotifications,
+    deleteNotification,
+    markAsSeen,
+    clearAllNotifications,
+    isDeletingNotification: deleteNotificationMutation.isPending,
+    isMarkingAsSeen: markAsSeenMutation.isPending,
+  };
+};

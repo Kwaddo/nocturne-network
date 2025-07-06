@@ -10,6 +10,7 @@ import {
 } from "@/types/dto/posts.dto";
 import { LoginRequest, AuthResponse } from "@/types/dto/auth.dto";
 import { GetMessagesRequest } from "@/types/dto/chat.dto";
+import { GetNotificationsResponse } from "@/types/dto/notification.dto";
 
 const c = initContract();
 
@@ -121,6 +122,38 @@ export const chatContract = c.router({
     }),
     responses: {
       200: c.type<GetMessagesRequest>(),
+    },
+  },
+});
+
+export const notificationContract = c.router({
+  getNotifications: {
+    method: "GET",
+    path: "/api/notifications/get",
+    responses: {
+      200: c.type<GetNotificationsResponse>(),
+    },
+  },
+  deleteNotification: {
+    method: "DELETE",
+    path: "/api/notifications/delete",
+    query: z.object({
+      notification_id: z.string(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
+  markAsSeen: {
+    method: "POST",
+    path: "/api/notifications/mark-as-seen",
+    query: z.object({
+      notification_id: z.string(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
     },
   },
 });

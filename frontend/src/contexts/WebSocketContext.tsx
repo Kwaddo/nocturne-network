@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import { NotificationObject } from "@/types/entities/notification.entity";
 import { WSMessage, UserListEntry } from "@/types/websocket";
 
 export interface WebSocketContextType {
@@ -6,8 +7,19 @@ export interface WebSocketContextType {
   messages: WSMessage[];
   users: UserListEntry[];
   typingUsers: Set<number>;
+  notifications: NotificationObject[];
+  unreadNotificationCount: number;
   sendMessage: (to: number, text: string) => void;
+  sendNotification: (
+    to: number,
+    notificationType: string,
+    messageId?: number,
+    postId?: number,
+    commentId?: number,
+    groupId?: number
+  ) => void;
   sendTyping: (to: number, isTyping: boolean) => void;
+  isTyping: (userId: number) => boolean;
   getMessagesForUser: (
     userId: number,
     page?: number
@@ -20,7 +32,9 @@ export interface WebSocketContextType {
       has_next: boolean;
     };
   }>;
-  isTyping: (userId: number) => boolean;
+  markNotificationAsSeen: (notificationId: number) => void;
+  removeNotification: (notificationId: number) => void;
+  clearNotifications: () => void;
   reconnect: () => void;
 }
 

@@ -1,5 +1,10 @@
 import { initQueryClient } from "@ts-rest/react-query";
-import { authContract, postsContract, chatContract } from "./contracts";
+import {
+  authContract,
+  postsContract,
+  chatContract,
+  notificationContract,
+} from "./contracts";
 
 const API_BASE_URL = "http://localhost:8080";
 
@@ -18,5 +23,10 @@ export const chatClient = initQueryClient(chatContract, {
   headers: {
     "Content-Type": "application/json",
   },
+  credentials: "include",
+});
+
+export const notificationsClient = initQueryClient(notificationContract, {
+  baseUrl: API_BASE_URL,
   credentials: "include",
 });
