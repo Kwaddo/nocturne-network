@@ -1,6 +1,6 @@
 import { RefObject } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { useNotifications } from "@/hooks/useNotifications";
+import { useNotifications } from "@/contexts/NotificationContext";
 import { Bell, MessageCircle, CircleUserRound } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -27,7 +27,6 @@ const Header = ({
 }) => {
   const { user } = useAuth();
   const { unreadCount } = useNotifications();
-  console.log(unreadCount);
 
   return (
     <header className="relative w-full h-18 flex items-center justify-between px-6 bg-transparent">

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { NotificationObject } from "@/types/entities/notification.entity";
-import { useNotifications } from "@/hooks/useNotifications";
+import { useNotifications } from "@/contexts/NotificationContext";
 import NotificationHeader from "./notifications/header";
 import NotificationContent from "./notifications/content";
 
@@ -116,10 +116,8 @@ const NotificationContainer = ({
           >
             <NotificationHeader
               unreadCount={unreadCount}
-              isLoading={isLoading}
               notifications={notifications}
               onClose={onClose}
-              onRefresh={refreshNotifications}
               onClearAll={clearAllNotifications}
             />
 

@@ -8,7 +8,11 @@ import { useWebSocketMessaging } from "@/hooks/useWebSocketMessaging";
 import { useWebSocketNotifications } from "@/hooks/useWebSocketNotifications";
 import { useWebSocketChat } from "@/hooks/useWebSocketChat";
 
-const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
+interface WebSocketProviderProps {
+  children: ReactNode;
+}
+
+const WebSocketProvider: FC<WebSocketProviderProps> = ({ children }) => {
   const {
     ws,
     isConnected,
@@ -40,7 +44,7 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
     sendNotification
   );
 
-  const { isUserTyping, getMessagesForUser } = useWebSocketChat(ws);
+  const { isUserTyping, getMessagesForUser } = useWebSocketChat(messages);
 
   const value: WebSocketContextType = {
     isConnected,
@@ -52,7 +56,7 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
     sendMessage,
     sendNotification,
     sendTyping,
-    isTyping: isUserTyping,
+    isTyping: (userId: number) => isUserTyping(userId, typingUsers),
     getMessagesForUser,
     clearNotifications,
     reconnect,

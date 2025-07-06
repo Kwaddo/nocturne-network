@@ -1,162 +1,19 @@
-import { useState, useCallback, RefObject } from "react";
+import { useCallback } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { WSMessage, UserListEntry } from "@/types/websocket";
-import {
-  ChatMessageDto,
-  UserListUpdateDto,
-  TypingDto,
-} from "@/types/dto/websocket.dto";
+import { WSMessage } from "@/types/websocket";
 import { chatClient } from "@/lib/api/clients";
 import { GetMessagesRequest } from "@/types/dto/chat.dto";
 
-export const useWebSocketChat = (ws: RefObject<WebSocket | null>) => {
+const MESSAGE_DEDUPLICATION_THRESHOLD = 2000;
+
+export const useWebSocketChat = (messages: WSMessage[]) => {
   const { user } = useAuth();
-  const [messages, setMessages] = useState<WSMessage[]>([]);
-  const [users, setUsers] = useState<UserListEntry[]>([]);
-  const [typingUsers, setTypingUsers] = useState<Set<number>>(new Set());
-
-  const handleChatMessage = useCallback((data: ChatMessageDto) => {
-    const message: WSMessage = {
-      type: "chat",
-      from: data.from,
-      to: data.to,
-      text: data.text,
-      timestamp: new Date(data.timestamp),
-    };
-
-    setMessages((prev) => {
-      const exists = prev.some(
-        (msg) =>
-          msg.from === message.from &&
-          msg.to === message.to &&
-          msg.text === message.text &&
-          Math.abs(
-            new Date(msg.timestamp).getTime() -
-              new Date(message.timestamp).getTime()
-          ) < 2000
-      );
-
-      const newMessages = exists ? prev : [...prev, message];
-      return newMessages.slice(-100);
-    });
-  }, []);
-
-  const handleUserListUpdate = useCallback((data: UserListUpdateDto) => {
-    setUsers(data.users || []);
-  }, []);
-
-  const handleTyping = useCallback(
-    (data: TypingDto) => {
-      const typingFrom = data.from;
-      const typingTo = data.to;
-      const isTypingNow = data.isTyping;
-
-      if (typingTo === user?.id) {
-        setTypingUsers((prev) => {
-          const newSet = new Set(prev);
-          if (isTypingNow) {
-            newSet.add(typingFrom);
-          } else {
-            newSet.delete(typingFrom);
-          }
-          return newSet;
-        });
-
-        if (isTypingNow) {
-          setTimeout(() => {
-            setTypingUsers((prev) => {
-              const newSet = new Set(prev);
-              if (newSet.has(typingFrom)) {
-                newSet.delete(typingFrom);
-              }
-              return newSet;
-            });
-          }, 3000);
-        }
-      }
-    },
-    [user?.id]
-  );
-
-  const sendMessage = useCallback(
-    (to: number, text: string) => {
-      if (ws.current?.readyState === WebSocket.OPEN && user && text.trim()) {
-        const message = {
-          type: "chat",
-          from: user.id,
-          to: to,
-          text: text.trim(),
-          timestamp: new Date().toISOString(),
-        };
-
-        const localMessage: WSMessage = {
-          type: "chat",
-          from: user.id,
-          to: to,
-          text: text.trim(),
-          timestamp: new Date(),
-        };
-
-        setMessages((prev) => {
-          const exists = prev.some(
-            (msg) =>
-              msg.from === localMessage.from &&
-              msg.to === localMessage.to &&
-              msg.text === localMessage.text &&
-              Math.abs(
-                new Date(msg.timestamp).getTime() -
-                  new Date(localMessage.timestamp).getTime()
-              ) < 2000
-          );
-          return exists ? prev : [...prev, localMessage];
-        });
-
-        try {
-          ws.current.send(JSON.stringify(message));
-        } catch (error) {
-          console.error("Failed to send message:", error);
-          setMessages((prev) =>
-            prev.filter(
-              (msg) =>
-                !(
-                  msg.from === localMessage.from &&
-                  msg.to === localMessage.to &&
-                  msg.text === localMessage.text &&
-                  Math.abs(
-                    new Date(msg.timestamp).getTime() -
-                      new Date(localMessage.timestamp).getTime()
-                  ) < 2000
-                )
-            )
-          );
-        }
-      }
-    },
-    [user, ws]
-  );
-
-  const sendTyping = useCallback(
-    (to: number, isTyping: boolean) => {
-      if (ws.current?.readyState === WebSocket.OPEN && user) {
-        const typingMessage = {
-          type: "typing",
-          From: user.id,
-          To: to,
-          IsTyping: isTyping,
-          Timestamp: new Date().toISOString(),
-        };
-
-        ws.current.send(JSON.stringify(typingMessage));
-      }
-    },
-    [user, ws]
-  );
 
   const isUserTyping = useCallback(
-    (userId: number): boolean => {
+    (userId: number, typingUsers: Set<number>): boolean => {
       return typingUsers.has(userId);
     },
-    [typingUsers]
+    []
   );
 
   const getMessagesForUser = useCallback(
@@ -226,7 +83,7 @@ export const useWebSocketChat = (ws: RefObject<WebSocket | null>) => {
                       Math.abs(
                         new Date(apiMsg.timestamp).getTime() -
                           new Date(realtimeMsg.timestamp).getTime()
-                      ) < 2000
+                      ) < MESSAGE_DEDUPLICATION_THRESHOLD
                   )
               )
               .map((msg) => ({
@@ -276,23 +133,8 @@ export const useWebSocketChat = (ws: RefObject<WebSocket | null>) => {
     [user, messages]
   );
 
-  const resetChatState = useCallback(() => {
-    setMessages([]);
-    setUsers([]);
-    setTypingUsers(new Set());
-  }, []);
-
   return {
-    messages,
-    users,
-    typingUsers,
-    sendMessage,
-    sendTyping,
     isUserTyping,
     getMessagesForUser,
-    handleChatMessage,
-    handleUserListUpdate,
-    handleTyping,
-    resetChatState,
   };
 };

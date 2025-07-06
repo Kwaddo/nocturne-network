@@ -1,14 +1,12 @@
 import { useCallback, RefObject, Dispatch, SetStateAction } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { NotificationObject } from "@/types/entities/notification.entity";
-
 export const useWebSocketNotifications = (
   ws: RefObject<WebSocket | null>,
   setNotifications: Dispatch<SetStateAction<NotificationObject[]>>,
   setUnreadNotificationCount: Dispatch<SetStateAction<number>>
 ) => {
   const { user } = useAuth();
-
   const sendNotification = useCallback(
     (
       to: number,
@@ -39,7 +37,6 @@ export const useWebSocketNotifications = (
     },
     [user, ws]
   );
-
   const removeNotification = useCallback(
     (notificationId: number) => {
       setNotifications((prev) => {
@@ -52,30 +49,21 @@ export const useWebSocketNotifications = (
     },
     [setNotifications, setUnreadNotificationCount]
   );
-
   const clearNotifications = useCallback(() => {
     setNotifications([]);
     setUnreadNotificationCount(0);
   }, [setNotifications, setUnreadNotificationCount]);
-
   const markNotificationAsSeen = useCallback(
     (notificationId: number) => {
-      setNotifications((prev) => {
-        const updatedNotifications = prev.map((notif) =>
+      setNotifications((prev) =>
+        prev.map((notif) =>
           notif.id === notificationId ? { ...notif, seen: true } : notif
-        );
-
-        const updatedNotif = prev.find((notif) => notif.id === notificationId);
-        if (updatedNotif && !updatedNotif.seen) {
-          setUnreadNotificationCount((count) => Math.max(0, count - 1));
-        }
-
-        return updatedNotifications;
-      });
+        )
+      );
+      setUnreadNotificationCount((prev) => Math.max(0, prev - 1));
     },
     [setNotifications, setUnreadNotificationCount]
   );
-
   return {
     sendNotification,
     removeNotification,

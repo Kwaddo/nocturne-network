@@ -1,24 +1,22 @@
+import { FC, ReactNode } from "react";
 import { notificationsClient } from "@/lib/api/clients";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { NotificationObject } from "@/types/entities/notification.entity";
 import { useWebSocket } from "@/contexts/WebSocketContext";
 import { useMemo, useEffect, useState } from "react";
+import {
+  NotificationContext,
+  NotificationContextType,
+} from "@/contexts/NotificationContext";
 
-interface UseNotificationsReturn {
-  notifications: NotificationObject[];
-  unreadCount: number;
-  isLoading: boolean;
-  error: string | null;
-  refreshNotifications: () => void;
-  deleteNotification: (notificationId: number) => Promise<void>;
-  markAsSeen: (notificationId: number) => Promise<void>;
-  clearAllNotifications: () => void;
-  isDeletingNotification: boolean;
-  isMarkingAsSeen: boolean;
+interface NotificationProviderProps {
+  children: ReactNode;
 }
 
-export const useNotifications = (): UseNotificationsReturn => {
+export const NotificationProvider: FC<NotificationProviderProps> = ({
+  children,
+}) => {
   const {
     notifications: realtimeNotifications,
     clearNotifications,
@@ -186,7 +184,7 @@ export const useNotifications = (): UseNotificationsReturn => {
     refetch();
   };
 
-  return {
+  const value: NotificationContextType = {
     notifications: allNotifications,
     unreadCount,
     isLoading: isLoading && !hasInitialLoad,
@@ -198,4 +196,12 @@ export const useNotifications = (): UseNotificationsReturn => {
     isDeletingNotification: deleteNotificationMutation.isPending,
     isMarkingAsSeen: markAsSeenMutation.isPending,
   };
+
+  return (
+    <NotificationContext.Provider value={value}>
+      {children}
+    </NotificationContext.Provider>
+  );
 };
+
+export default NotificationProvider;

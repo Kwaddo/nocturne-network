@@ -2,6 +2,8 @@ import { useCallback } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { WSMessage } from "@/types/websocket";
 
+const MESSAGE_DEDUPLICATION_THRESHOLD = 2000;
+
 export const useWebSocketMessaging = (
   ws: React.MutableRefObject<WebSocket | null>,
   setMessages: React.Dispatch<React.SetStateAction<WSMessage[]>>,
@@ -16,77 +18,105 @@ export const useWebSocketMessaging = (
 ) => {
   const { user } = useAuth();
 
+  const createLocalMessage = useCallback(
+    (to: number, text: string): WSMessage => ({
+      type: "chat",
+      from: user!.id,
+      to,
+      text: text.trim(),
+      timestamp: new Date(),
+    }),
+    [user]
+  );
+
+  const isDuplicateMessage = useCallback(
+    (msg1: WSMessage, msg2: WSMessage): boolean => {
+      return (
+        msg1.from === msg2.from &&
+        msg1.to === msg2.to &&
+        msg1.text === msg2.text &&
+        Math.abs(
+          new Date(msg1.timestamp).getTime() -
+            new Date(msg2.timestamp).getTime()
+        ) < MESSAGE_DEDUPLICATION_THRESHOLD
+      );
+    },
+    []
+  );
+
+  const addMessageToState = useCallback(
+    (message: WSMessage) => {
+      setMessages((prev) => {
+        const exists = prev.some((msg) => isDuplicateMessage(msg, message));
+        return exists ? prev : [...prev, message];
+      });
+    },
+    [setMessages, isDuplicateMessage]
+  );
+
+  const removeMessageFromState = useCallback(
+    (message: WSMessage) => {
+      setMessages((prev) =>
+        prev.filter((msg) => !isDuplicateMessage(msg, message))
+      );
+    },
+    [setMessages, isDuplicateMessage]
+  );
+
   const sendMessage = useCallback(
     (to: number, text: string) => {
-      if (ws.current?.readyState === WebSocket.OPEN && user && text.trim()) {
-        const message = {
-          Type: "chat",
-          From: user.id,
-          To: to,
-          Text: text.trim(),
-          Timestamp: new Date().toISOString(),
-        };
+      if (ws.current?.readyState !== WebSocket.OPEN || !user || !text.trim()) {
+        return;
+      }
 
-        const localMessage: WSMessage = {
-          type: "chat",
-          from: user.id,
-          to: to,
-          text: text.trim(),
-          timestamp: new Date(),
-        };
+      const localMessage = createLocalMessage(to, text);
+      const wsMessage = {
+        Type: "chat",
+        From: user.id,
+        To: to,
+        Text: text.trim(),
+        Timestamp: new Date().toISOString(),
+      };
 
-        setMessages((prev) => {
-          const exists = prev.some(
-            (msg) =>
-              msg.from === localMessage.from &&
-              msg.to === localMessage.to &&
-              msg.text === localMessage.text &&
-              Math.abs(
-                new Date(msg.timestamp).getTime() -
-                  new Date(localMessage.timestamp).getTime()
-              ) < 2000
-          );
-          return exists ? prev : [...prev, localMessage];
-        });
+      addMessageToState(localMessage);
 
-        try {
-          ws.current.send(JSON.stringify(message));
-          sendNotification(to, "MESSAGE");
-        } catch (error) {
-          console.error("Failed to send message:", error);
+      try {
+        ws.current.send(JSON.stringify(wsMessage));
+        sendNotification(to, "MESSAGE");
+      } catch (error) {
+        console.error("Failed to send message:", error);
 
-          setMessages((prev) =>
-            prev.filter(
-              (msg) =>
-                !(
-                  msg.from === localMessage.from &&
-                  msg.to === localMessage.to &&
-                  msg.text === localMessage.text &&
-                  Math.abs(
-                    new Date(msg.timestamp).getTime() -
-                      new Date(localMessage.timestamp).getTime()
-                  ) < 2000
-                )
-            )
-          );
-        }
+        removeMessageFromState(localMessage);
       }
     },
-    [user, sendNotification, ws, setMessages]
+    [
+      user,
+      ws,
+      addMessageToState,
+      removeMessageFromState,
+      createLocalMessage,
+      sendNotification,
+    ]
   );
 
   const sendTyping = useCallback(
     (to: number, isTyping: boolean) => {
-      if (ws.current?.readyState === WebSocket.OPEN && user) {
-        const typingMessage = {
-          Type: "typing",
-          From: user.id,
-          To: to,
-          IsTyping: isTyping,
-          Timestamp: new Date().toISOString(),
-        };
+      if (ws.current?.readyState !== WebSocket.OPEN || !user) {
+        return;
+      }
 
+      const typingMessage = {
+        Type: "typing",
+        From: user.id,
+        To: to,
+        IsTyping: isTyping,
+        Timestamp: new Date().toISOString(),
+      };
+
+      try {
         ws.current.send(JSON.stringify(typingMessage));
+      } catch (error) {
+        console.error("Failed to send typing indicator:", error);
       }
     },
     [user, ws]
