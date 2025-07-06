@@ -181,10 +181,9 @@ const HomePage = () => {
               scrollPadding: "0 calc(50% - 165px)",
             }}
           >
-            {posts.length > 0 ? (
-              posts.map((post) => {
-                if (!post) return null;
-                const canDeletePost = user && (user.id === post.user_id || user.username === post.username);
+            {posts.map((post) => {
+              const canDeletePost = user && (user.username === post.username || user.id === post.user_id);
+              const isFocused = focusedPostId === post.id;
 
               return (
                 <div
