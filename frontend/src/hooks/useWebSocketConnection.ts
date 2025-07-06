@@ -219,7 +219,7 @@ export const useWebSocketConnection = () => {
     }
 
     return cleanup;
-  }, [isAuthenticated, user?.id, connect, cleanup]);
+  }, [isAuthenticated, connect, cleanup, user]);
 
   return {
     ws,
