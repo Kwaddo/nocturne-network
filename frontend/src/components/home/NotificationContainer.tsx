@@ -122,7 +122,7 @@ const NotificationContainer = ({
       case "COMMENT":
         return `${from_username} commented on your post`;
       case "REACTION":
-        return `${from_username} reacted to your message`;
+        return `${from_username} reacted to your post`;
       case "FOLLOW_REQUEST":
         return `${from_username} wants to follow you`;
       case "FOLLOW_ACCEPTED":

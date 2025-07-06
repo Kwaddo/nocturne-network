@@ -204,12 +204,12 @@ func CreateGroupJoinInviteNotification(fromUserID, toUserID, groupID int) (int, 
 	return int(id), nil
 }
 
-func CreateReactionNotification(fromUserID, toUserID, messageID int) (int, error) {
+func CreatePostReactionNotification(fromUserID, toUserID, postID int) (int, error) {
 	query := `
-        INSERT INTO notifications (user_id, from_user_id, type, message_id, seen, created_at)
+        INSERT INTO notifications (user_id, from_user_id, type, post_id, seen, created_at)
         VALUES (?, ?, 'REACTION', ?, FALSE, CURRENT_TIMESTAMP)
     `
-	result, err := database.DB.Exec(query, toUserID, fromUserID, messageID)
+	result, err := database.DB.Exec(query, toUserID, fromUserID, postID)
 	if err != nil {
 		return 0, err
 	}

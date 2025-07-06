@@ -145,7 +145,7 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 				}
 			case "REACTION":
 				if notifData.PostID != nil {
-					notificationID, err = NOTIFS.CreateReactionNotification(msg.From, notifData.To, *notifData.PostID)
+					notificationID, err = NOTIFS.CreatePostReactionNotification(msg.From, notifData.To, *notifData.PostID)
 				}
 			default:
 				fmt.Printf("Unknown notification type: %s\n", notifData.NotificationType)

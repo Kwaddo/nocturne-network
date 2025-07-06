@@ -160,6 +160,39 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
     return cleanup;
   }, [isAuthenticated, user?.id, connect, cleanup, user]);
 
+  const sendNotification = useCallback(
+    (
+      to: number,
+      notificationType: string,
+      messageId?: number,
+      postId?: number,
+      commentId?: number,
+      groupId?: number
+    ) => {
+      if (ws.current?.readyState === WebSocket.OPEN && user) {
+        const notificationData = {
+          to,
+          notification_type: notificationType,
+          ...(messageId && { message_id: messageId }),
+          ...(postId && { post_id: postId }),
+          ...(commentId && { comment_id: commentId }),
+          ...(groupId && { group_id: groupId }),
+        };
+
+        const message = {
+          Type: "notification",
+          From: user.id,
+          To: to,
+          Text: JSON.stringify(notificationData),
+          Timestamp: new Date().toISOString(),
+        };
+
+        ws.current.send(JSON.stringify(message));
+      }
+    },
+    [user]
+  );
+
   const sendMessage = useCallback(
     (to: number, text: string) => {
       if (ws.current?.readyState === WebSocket.OPEN && user && text.trim()) {
@@ -193,43 +226,38 @@ const WebSocketProvider: FC<{ children: ReactNode }> = ({ children }) => {
           return exists ? prev : [...prev, localMessage];
         });
 
-        ws.current.send(JSON.stringify(message));
+        try {
+          ws.current.send(JSON.stringify(message));
+
+          sendNotification(
+            to,
+            "MESSAGE",
+            undefined,
+            undefined,
+            undefined,
+            undefined
+          );
+        } catch (error) {
+          console.error("Failed to send message:", error);
+
+          setMessages((prev) =>
+            prev.filter(
+              (msg) =>
+                !(
+                  msg.from === localMessage.from &&
+                  msg.to === localMessage.to &&
+                  msg.text === localMessage.text &&
+                  Math.abs(
+                    new Date(msg.timestamp).getTime() -
+                      new Date(localMessage.timestamp).getTime()
+                  ) < 2000
+                )
+            )
+          );
+        }
       }
     },
-    [user]
-  );
-
-  const sendNotification = useCallback(
-    (
-      to: number,
-      notificationType: string,
-      messageId?: number,
-      postId?: number,
-      commentId?: number,
-      groupId?: number
-    ) => {
-      if (ws.current?.readyState === WebSocket.OPEN && user) {
-        const notificationData = {
-          to,
-          notification_type: notificationType,
-          ...(messageId && { message_id: messageId }),
-          ...(postId && { post_id: postId }),
-          ...(commentId && { comment_id: commentId }),
-          ...(groupId && { group_id: groupId }),
-        };
-
-        const message = {
-          Type: "notification",
-          From: user.id,
-          To: to,
-          Text: JSON.stringify(notificationData),
-          Timestamp: new Date().toISOString(),
-        };
-
-        ws.current.send(JSON.stringify(message));
-      }
-    },
-    [user]
+    [user, sendNotification]
   );
 
   const sendTyping = useCallback(
