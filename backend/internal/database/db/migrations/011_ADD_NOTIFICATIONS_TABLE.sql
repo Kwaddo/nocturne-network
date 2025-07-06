@@ -7,7 +7,6 @@ CREATE TABLE notifications (
         type IN (
             'FOLLOW_REQUEST',
             'FOLLOW_ACCEPTED',
-            'LIKE',
             'COMMENT',
             'REACTION',
             'MESSAGE',

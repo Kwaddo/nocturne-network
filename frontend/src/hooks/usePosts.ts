@@ -3,6 +3,7 @@ import { useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Post, Comment } from "@/types/entities/posts.entity";
 import { CreateCommentRequest, ReactionRequest } from "@/types/dto/posts.dto";
+import { useWebSocket } from "@/contexts/WebSocketContext";
 import { useMemo } from "react";
 
 interface UsePostsReturn {
@@ -25,6 +26,7 @@ interface UsePostsReturn {
 
 export const usePosts = (): UsePostsReturn => {
   const queryClient = useQueryClient();
+  const { sendNotification } = useWebSocket();
 
   const {
     data: infiniteData,
@@ -84,8 +86,21 @@ export const usePosts = (): UsePostsReturn => {
   });
 
   const addReactionMutation = postsClient.addReaction.useMutation({
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["posts"] });
+
+      const post = posts.find((p) => p.id === variables.body.id);
+
+      if (post && post.id) {
+        sendNotification(
+          post.user_id,
+          "REACTION",
+          undefined,
+          variables.body.id,
+          undefined,
+          undefined
+        );
+      }
     },
     onError: (error) => {
       console.error("Add reaction error:", error);

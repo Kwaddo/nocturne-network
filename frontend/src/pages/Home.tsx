@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { usePosts } from "@/hooks/usePosts";
-// import PostDisplay from "@/components/posts/Post";
+import PostDisplay from "@/components/posts/Post";
 import Stars from "@/components/ui/stars";
 import { AnimatePresence, motion } from "framer-motion";
 import { useStars } from "@/contexts/StarsContext";
@@ -17,7 +17,7 @@ const HomePage = () => {
     posts,
     error,
     createPost,
-    // isLoading,
+    isLoading,
     isLoadingMore,
     hasNextPage,
     fetchNextPage,
@@ -251,13 +251,13 @@ const HomePage = () => {
               </button>
 
               <div className="w-80 min-w-[500px] mx-12">
-                {/* {posts.length > 0 ? (
+                {posts.length > 0 ? (
                   <PostDisplay {...posts[currentPostIndex]} />
                 ) : (
                   <div className="flex items-center justify-center h-full text-[#BFBFBF]">
                     {isLoading ? "Loading posts..." : "No posts available"}
                   </div>
-                )} */}
+                )}
               </div>
 
               <button

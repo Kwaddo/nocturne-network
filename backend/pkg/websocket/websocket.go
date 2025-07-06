@@ -144,8 +144,8 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 					notificationID, err = NOTIFS.CreateGroupJoinInviteNotification(msg.From, notifData.To, *notifData.GroupID)
 				}
 			case "REACTION":
-				if notifData.MessageID != nil {
-					notificationID, err = NOTIFS.CreateReactionNotification(msg.From, notifData.To, *notifData.MessageID)
+				if notifData.PostID != nil {
+					notificationID, err = NOTIFS.CreateReactionNotification(msg.From, notifData.To, *notifData.PostID)
 				}
 			default:
 				fmt.Printf("Unknown notification type: %s\n", notifData.NotificationType)
