@@ -39,10 +39,8 @@ export const useWebSocketMessaging = (
         timestamp: new Date(),
       };
 
-      // Add to general messages
       setMessages((prev) => [...prev, localMessage].slice(-100));
 
-      // Add to user chat history
       setUserChatHistories((prev) => {
         const newHistories = new Map(prev);
         const currentHistory = newHistories.get(to);
