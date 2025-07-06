@@ -36,12 +36,12 @@ export default function PostHeader({
   const uniqueCategories = [...new Set(parsedCategories)];
 
   return (
-    <div className="flex p-4 flex-col justify-between">
+    <div className="flex py-3 px-2 flex-col justify-between">
       <div className="flex justify-between">
         <p className="text-white/80 font-semibold text-md">{username}</p>
 
         {commentCount > 0 && (
-          <p className="text-sm text-white/60 mt-1">💬 {commentCount} comments</p>
+          <p className="text-sm text-white/60 mt-1">💬 {commentCount}</p>
         )}
 
         <span className="text-sm text-white/50 whitespace-nowrap mt-1.5">

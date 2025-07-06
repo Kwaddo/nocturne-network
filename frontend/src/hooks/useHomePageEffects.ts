@@ -90,13 +90,13 @@ export const useHomePageEffects = ({
                     brightness = 1;
                 } else if (distance < 0 && absDistance < 400) {
                     transform = "perspective(1000px) rotateY(-30deg) translateZ(50px)";
-                    brightness = 0.5;
+                    brightness = 0.4;
                 } else if (distance > 0 && absDistance < 400) {
                     transform = "perspective(1000px) rotateY(30deg) translateZ(50px)";
-                    brightness = 0.5;
+                    brightness = 0.4;
                 } else {
                     transform = "perspective(1000px) rotateY(0deg) translateZ(-50px)";
-                    brightness = 0.2;
+                    brightness = 0.1;
                 }
 
                 card.style.transform = transform;

@@ -22,7 +22,6 @@ const Header = ({
 
   return (
     <header className="relative w-full h-18 flex items-center justify-between px-6 bg-transparent">
-      <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-neonBlueBorder to-transparent pointer-events-none z-10" />
       <Link to={'/'} className="">
         <h1 className="text-3xl font-bold text-neonBlue">Nocturne</h1>
       </Link>
