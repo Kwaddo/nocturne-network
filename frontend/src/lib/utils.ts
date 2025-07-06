@@ -1,4 +1,5 @@
 import { twMerge } from "tailwind-merge";
+import { WSMessage } from "@/types/entities/websocket.entity";
 
 export function cn(...inputs: (string | undefined | false)[]) {
   return twMerge(inputs.filter(Boolean).join(" "));
@@ -55,4 +56,15 @@ export const flattenZodErrors = (errorObj: Record<string, unknown>) =>
 export const getErrorMessage = (body: unknown) => {
   const errorMessage = body as { message: string };
   return errorMessage.message;
+};
+
+export const isDuplicateMessage = (a: WSMessage, b: WSMessage): boolean => {
+  return (
+    a.from === b.from &&
+    a.to === b.to &&
+    a.text === b.text &&
+    Math.abs(
+      new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+    ) < 2000
+  );
 };

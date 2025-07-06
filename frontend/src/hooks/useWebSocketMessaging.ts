@@ -1,6 +1,6 @@
 import { useCallback, RefObject, Dispatch, SetStateAction } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { WSMessage, UserChatHistory } from "@/types/websocket";
+import { WSMessage, UserChatHistory } from "@/types/entities/websocket.entity";
 
 export const useWebSocketMessaging = (
   ws: RefObject<WebSocket | null>,

@@ -1,19 +1,9 @@
 import { useCallback, Dispatch, SetStateAction } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { WSMessage, UserChatHistory } from "@/types/websocket";
+import { WSMessage, UserChatHistory } from "@/types/entities/websocket.entity";
 import { chatClient } from "@/lib/api/clients";
 import { GetMessagesRequest } from "@/types/dto/chat.dto";
-
-const isDuplicateMessage = (a: WSMessage, b: WSMessage): boolean => {
-  return (
-    a.from === b.from &&
-    a.to === b.to &&
-    a.text === b.text &&
-    Math.abs(
-      new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-    ) < 2000
-  );
-};
+import { isDuplicateMessage } from "@/lib/utils";
 
 export const useWebSocketChat = (
   userChatHistories: Map<number, UserChatHistory>,

@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, ChangeEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWebSocket } from "@/contexts/WebSocketContext";
-import type { UserListEntry } from "@/types/websocket";
+import type { UserListEntry } from "@/types/entities/websocket.entity";
 import ChatHeader from "./chat/ChatHeader";
 import UserList from "./chat/UserList";
 import ChatView from "./chat/ChatView";

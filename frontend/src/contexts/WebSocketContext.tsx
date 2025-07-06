@@ -1,6 +1,10 @@
 import { createContext, useContext } from "react";
 import { NotificationObject } from "@/types/entities/notification.entity";
-import { WSMessage, UserListEntry, UserChatHistory } from "@/types/websocket";
+import {
+  WSMessage,
+  UserListEntry,
+  UserChatHistory,
+} from "@/types/entities/websocket.entity";
 
 export interface WebSocketContextType {
   isConnected: boolean;

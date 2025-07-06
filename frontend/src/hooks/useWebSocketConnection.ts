@@ -1,27 +1,21 @@
 import { useRef, useState, useCallback, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { WSMessage, UserListEntry, UserChatHistory } from "@/types/websocket";
+import {
+  WSMessage,
+  UserListEntry,
+  UserChatHistory,
+} from "@/types/entities/websocket.entity";
 import {
   ChatMessageDto,
   NotificationDto,
   TypingDto,
 } from "@/types/dto/websocket.dto";
 import { NotificationObject } from "@/types/entities/notification.entity";
+import { isDuplicateMessage } from "@/lib/utils";
 
 const WS_URL = "ws://localhost:8080/ws";
 const MAX_RECONNECT_ATTEMPTS = 5;
 const MAX_MESSAGES = 100;
-
-const isDuplicateMessage = (a: WSMessage, b: WSMessage): boolean => {
-  return (
-    a.from === b.from &&
-    a.to === b.to &&
-    a.text === b.text &&
-    Math.abs(
-      new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-    ) < 2000
-  );
-};
 
 export const useWebSocketConnection = () => {
   const { user, isAuthenticated } = useAuth();
