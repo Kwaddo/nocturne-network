@@ -1,12 +1,11 @@
-import { useCallback } from "react";
+import { useCallback, RefObject, Dispatch, SetStateAction } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { WSMessage } from "@/types/websocket";
-
-const MESSAGE_DEDUPLICATION_THRESHOLD = 2000;
+import { WSMessage, UserChatHistory } from "@/types/websocket";
 
 export const useWebSocketMessaging = (
-  ws: React.MutableRefObject<WebSocket | null>,
-  setMessages: React.Dispatch<React.SetStateAction<WSMessage[]>>,
+  ws: RefObject<WebSocket | null>,
+  setMessages: Dispatch<SetStateAction<WSMessage[]>>,
+  setUserChatHistories: Dispatch<SetStateAction<Map<number, UserChatHistory>>>,
   sendNotification: (
     to: number,
     notificationType: string,
@@ -18,59 +17,13 @@ export const useWebSocketMessaging = (
 ) => {
   const { user } = useAuth();
 
-  const createLocalMessage = useCallback(
-    (to: number, text: string): WSMessage => ({
-      type: "chat",
-      from: user!.id,
-      to,
-      text: text.trim(),
-      timestamp: new Date(),
-    }),
-    [user]
-  );
-
-  const isDuplicateMessage = useCallback(
-    (msg1: WSMessage, msg2: WSMessage): boolean => {
-      return (
-        msg1.from === msg2.from &&
-        msg1.to === msg2.to &&
-        msg1.text === msg2.text &&
-        Math.abs(
-          new Date(msg1.timestamp).getTime() -
-            new Date(msg2.timestamp).getTime()
-        ) < MESSAGE_DEDUPLICATION_THRESHOLD
-      );
-    },
-    []
-  );
-
-  const addMessageToState = useCallback(
-    (message: WSMessage) => {
-      setMessages((prev) => {
-        const exists = prev.some((msg) => isDuplicateMessage(msg, message));
-        return exists ? prev : [...prev, message];
-      });
-    },
-    [setMessages, isDuplicateMessage]
-  );
-
-  const removeMessageFromState = useCallback(
-    (message: WSMessage) => {
-      setMessages((prev) =>
-        prev.filter((msg) => !isDuplicateMessage(msg, message))
-      );
-    },
-    [setMessages, isDuplicateMessage]
-  );
-
   const sendMessage = useCallback(
     (to: number, text: string) => {
       if (ws.current?.readyState !== WebSocket.OPEN || !user || !text.trim()) {
         return;
       }
 
-      const localMessage = createLocalMessage(to, text);
-      const wsMessage = {
+      const message = {
         Type: "chat",
         From: user.id,
         To: to,
@@ -78,25 +31,45 @@ export const useWebSocketMessaging = (
         Timestamp: new Date().toISOString(),
       };
 
-      addMessageToState(localMessage);
+      const localMessage: WSMessage = {
+        type: "chat",
+        from: user.id,
+        to: to,
+        text: text.trim(),
+        timestamp: new Date(),
+      };
+
+      // Add to general messages
+      setMessages((prev) => [...prev, localMessage].slice(-100));
+
+      // Add to user chat history
+      setUserChatHistories((prev) => {
+        const newHistories = new Map(prev);
+        const currentHistory = newHistories.get(to);
+
+        if (currentHistory) {
+          const updatedHistory = {
+            ...currentHistory,
+            messages: [...currentHistory.messages, localMessage].sort(
+              (a, b) =>
+                new Date(a.timestamp).getTime() -
+                new Date(b.timestamp).getTime()
+            ),
+          };
+          newHistories.set(to, updatedHistory);
+        }
+
+        return newHistories;
+      });
 
       try {
-        ws.current.send(JSON.stringify(wsMessage));
+        ws.current.send(JSON.stringify(message));
         sendNotification(to, "MESSAGE");
       } catch (error) {
         console.error("Failed to send message:", error);
-
-        removeMessageFromState(localMessage);
       }
     },
-    [
-      user,
-      ws,
-      addMessageToState,
-      removeMessageFromState,
-      createLocalMessage,
-      sendNotification,
-    ]
+    [user, ws, setMessages, setUserChatHistories, sendNotification]
   );
 
   const sendTyping = useCallback(

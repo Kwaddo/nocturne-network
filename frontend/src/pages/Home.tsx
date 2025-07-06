@@ -147,22 +147,10 @@ const HomePage = () => {
       }
     };
 
-    const handleWheel = (event: WheelEvent) => {
-      if (isNavigating || isPopupOpen || isLoadingMore) return;
-      event.preventDefault();
-      if (event.deltaY > 0) {
-        nextPost();
-      } else if (event.deltaY < 0) {
-        prevPost();
-      }
-    };
-
     window.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("wheel", handleWheel, { passive: false });
 
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("wheel", handleWheel);
     };
   }, [nextPost, prevPost, isNavigating, isPopupOpen, isLoadingMore]);
 

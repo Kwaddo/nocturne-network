@@ -1,16 +1,27 @@
 import { useRef, useState, useCallback, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { WSMessage, UserListEntry } from "@/types/websocket";
-import { NotificationObject } from "@/types/entities/notification.entity";
+import { WSMessage, UserListEntry, UserChatHistory } from "@/types/websocket";
 import {
   ChatMessageDto,
   NotificationDto,
   TypingDto,
 } from "@/types/dto/websocket.dto";
+import { NotificationObject } from "@/types/entities/notification.entity";
 
 const WS_URL = "ws://localhost:8080/ws";
 const MAX_RECONNECT_ATTEMPTS = 5;
-const RECONNECT_DELAY_MS = 1000;
+const MAX_MESSAGES = 100;
+
+const isDuplicateMessage = (a: WSMessage, b: WSMessage): boolean => {
+  return (
+    a.from === b.from &&
+    a.to === b.to &&
+    a.text === b.text &&
+    Math.abs(
+      new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+    ) < 2000
+  );
+};
 
 export const useWebSocketConnection = () => {
   const { user, isAuthenticated } = useAuth();
@@ -24,31 +35,53 @@ export const useWebSocketConnection = () => {
   const [typingUsers, setTypingUsers] = useState<Set<number>>(new Set());
   const [notifications, setNotifications] = useState<NotificationObject[]>([]);
   const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
+  const [userChatHistories, setUserChatHistories] = useState<
+    Map<number, UserChatHistory>
+  >(new Map());
 
-  const handleChatMessage = useCallback((data: ChatMessageDto) => {
-    const message: WSMessage = {
-      type: "chat",
-      from: data.from,
-      to: data.to,
-      text: data.text,
-      timestamp: new Date(data.timestamp),
-    };
+  const handleChatMessage = useCallback(
+    (data: ChatMessageDto) => {
+      const message: WSMessage = {
+        type: "chat",
+        from: data.from,
+        to: data.to,
+        text: data.text,
+        timestamp: new Date(data.timestamp),
+      };
 
-    setMessages((prev) => {
-      const isDuplicate = prev.some(
-        (msg) =>
-          msg.from === message.from &&
-          msg.to === message.to &&
-          msg.text === message.text &&
-          Math.abs(
-            new Date(msg.timestamp).getTime() -
-              new Date(message.timestamp).getTime()
-          ) < 2000
-      );
+      setMessages((prev) => {
+        const exists = prev.some((msg) => isDuplicateMessage(msg, message));
+        const newMessages = exists ? prev : [...prev, message];
+        return newMessages.slice(-MAX_MESSAGES);
+      });
 
-      return isDuplicate ? prev : [...prev, message].slice(-100);
-    });
-  }, []);
+      const otherUserId = message.from === user?.id ? message.to : message.from;
+      setUserChatHistories((prev) => {
+        const newHistories = new Map(prev);
+        const currentHistory = newHistories.get(otherUserId);
+
+        if (currentHistory) {
+          const exists = currentHistory.messages.some((msg) =>
+            isDuplicateMessage(msg, message)
+          );
+          if (!exists) {
+            const updatedHistory = {
+              ...currentHistory,
+              messages: [...currentHistory.messages, message].sort(
+                (a, b) =>
+                  new Date(a.timestamp).getTime() -
+                  new Date(b.timestamp).getTime()
+              ),
+            };
+            newHistories.set(otherUserId, updatedHistory);
+          }
+        }
+
+        return newHistories;
+      });
+    },
+    [user]
+  );
 
   const handleTypingMessage = useCallback(
     (data: TypingDto) => {
@@ -65,16 +98,6 @@ export const useWebSocketConnection = () => {
         }
         return newSet;
       });
-
-      if (isTyping) {
-        setTimeout(() => {
-          setTypingUsers((prev) => {
-            const newSet = new Set(prev);
-            newSet.delete(typingFrom);
-            return newSet;
-          });
-        }, 3000);
-      }
     },
     [user?.id]
   );
@@ -94,7 +117,7 @@ export const useWebSocketConnection = () => {
       seen: data.seen,
     };
 
-    setNotifications((prev) => [notification, ...prev].slice(0, 100));
+    setNotifications((prev) => [notification, ...prev].slice(0, MAX_MESSAGES));
     setUnreadNotificationCount((prev) => prev + 1);
   }, []);
 
@@ -107,14 +130,14 @@ export const useWebSocketConnection = () => {
           case "user_list_update":
             setUsers(data.users || []);
             break;
+          case "chat":
+            handleChatMessage(data);
+            break;
           case "typing":
             handleTypingMessage(data);
             break;
           case "notification":
             handleNotificationMessage(data);
-            break;
-          case "chat":
-            handleChatMessage(data);
             break;
         }
       } catch (error) {
@@ -165,7 +188,7 @@ export const useWebSocketConnection = () => {
           reconnectAttempts.current++;
           reconnectTimer.current = setTimeout(
             connect,
-            RECONNECT_DELAY_MS * reconnectAttempts.current
+            1000 * reconnectAttempts.current
           );
         }
       };
@@ -192,10 +215,11 @@ export const useWebSocketConnection = () => {
       setTypingUsers(new Set());
       setNotifications([]);
       setUnreadNotificationCount(0);
+      setUserChatHistories(new Map());
     }
 
     return cleanup;
-  }, [isAuthenticated, user?.id, connect, cleanup, user]);
+  }, [isAuthenticated, user?.id, connect, cleanup]);
 
   return {
     ws,
@@ -205,9 +229,11 @@ export const useWebSocketConnection = () => {
     typingUsers,
     notifications,
     unreadNotificationCount,
+    userChatHistories,
     setMessages,
     setNotifications,
     setUnreadNotificationCount,
+    setUserChatHistories,
     setTypingUsers,
     reconnect,
   };

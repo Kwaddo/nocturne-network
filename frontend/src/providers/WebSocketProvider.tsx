@@ -21,9 +21,11 @@ const WebSocketProvider: FC<WebSocketProviderProps> = ({ children }) => {
     typingUsers,
     notifications,
     unreadNotificationCount,
+    userChatHistories,
     setMessages,
     setNotifications,
     setUnreadNotificationCount,
+    setUserChatHistories,
     reconnect,
   } = useWebSocketConnection();
 
@@ -41,10 +43,17 @@ const WebSocketProvider: FC<WebSocketProviderProps> = ({ children }) => {
   const { sendMessage, sendTyping } = useWebSocketMessaging(
     ws,
     setMessages,
+    setUserChatHistories,
     sendNotification
   );
 
-  const { isUserTyping, getMessagesForUser } = useWebSocketChat(messages);
+  const {
+    isUserTyping,
+    getMessagesForUser,
+    getUserChatHistory,
+    loadMessagesForUser,
+    loadMoreMessages,
+  } = useWebSocketChat(userChatHistories, setUserChatHistories);
 
   const value: WebSocketContextType = {
     isConnected,
@@ -58,6 +67,9 @@ const WebSocketProvider: FC<WebSocketProviderProps> = ({ children }) => {
     sendTyping,
     isTyping: (userId: number) => isUserTyping(userId, typingUsers),
     getMessagesForUser,
+    getUserChatHistory,
+    loadMessagesForUser,
+    loadMoreMessages,
     clearNotifications,
     reconnect,
     markNotificationAsSeen,

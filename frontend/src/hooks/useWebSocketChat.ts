@@ -1,12 +1,24 @@
-import { useCallback } from "react";
+import { useCallback, Dispatch, SetStateAction } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { WSMessage } from "@/types/websocket";
+import { WSMessage, UserChatHistory } from "@/types/websocket";
 import { chatClient } from "@/lib/api/clients";
 import { GetMessagesRequest } from "@/types/dto/chat.dto";
 
-const MESSAGE_DEDUPLICATION_THRESHOLD = 2000;
+const isDuplicateMessage = (a: WSMessage, b: WSMessage): boolean => {
+  return (
+    a.from === b.from &&
+    a.to === b.to &&
+    a.text === b.text &&
+    Math.abs(
+      new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+    ) < 2000
+  );
+};
 
-export const useWebSocketChat = (messages: WSMessage[]) => {
+export const useWebSocketChat = (
+  userChatHistories: Map<number, UserChatHistory>,
+  setUserChatHistories: Dispatch<SetStateAction<Map<number, UserChatHistory>>>
+) => {
   const { user } = useAuth();
 
   const isUserTyping = useCallback(
@@ -16,39 +28,42 @@ export const useWebSocketChat = (messages: WSMessage[]) => {
     []
   );
 
-  const getMessagesForUser = useCallback(
-    async (
-      userId: number,
-      page: number = 1
-    ): Promise<{
-      messages: WSMessage[];
-      pagination: {
-        current_page: number;
-        total_pages: number;
-        total_messages: number;
-        has_next: boolean;
-      };
-    }> => {
-      if (!user || !userId) {
-        return {
+  const getUserChatHistory = useCallback(
+    (userId: number): UserChatHistory => {
+      return (
+        userChatHistories.get(userId) || {
           messages: [],
-          pagination: {
-            current_page: 1,
-            total_pages: 0,
-            total_messages: 0,
-            has_next: false,
-          },
-        };
-      }
+          currentPage: 0,
+          totalPages: 0,
+          hasMore: false,
+          isLoading: false,
+        }
+      );
+    },
+    [userChatHistories]
+  );
 
-      const realtimeMessages =
-        page === 1
-          ? messages.filter(
-              (msg) =>
-                (msg.from === user.id && msg.to === userId) ||
-                (msg.from === userId && msg.to === user.id)
-            )
-          : [];
+  const loadMessagesForUser = useCallback(
+    async (userId: number, page: number = 1, loadMore: boolean = false) => {
+      if (!user || !userId) return;
+
+      setUserChatHistories((prev) => {
+        const newHistories = new Map(prev);
+        const currentHistory = newHistories.get(userId) || {
+          messages: [],
+          currentPage: 0,
+          totalPages: 0,
+          hasMore: false,
+          isLoading: false,
+        };
+
+        newHistories.set(userId, {
+          ...currentHistory,
+          isLoading: true,
+        });
+
+        return newHistories;
+      });
 
       try {
         const response = (await chatClient.getAllMessages.query({
@@ -69,72 +84,125 @@ export const useWebSocketChat = (messages: WSMessage[]) => {
               timestamp: new Date(msg.timestamp),
             }));
 
-          let allMessages = apiMessages;
-          if (page === 1) {
-            const uniqueRealtimeMessages = realtimeMessages
-              .filter((msg) => msg.type === "chat")
-              .filter(
-                (realtimeMsg) =>
-                  !apiMessages.some(
-                    (apiMsg) =>
-                      apiMsg.from === realtimeMsg.from &&
-                      apiMsg.to === realtimeMsg.to &&
-                      apiMsg.text === realtimeMsg.text &&
-                      Math.abs(
-                        new Date(apiMsg.timestamp).getTime() -
-                          new Date(realtimeMsg.timestamp).getTime()
-                      ) < MESSAGE_DEDUPLICATION_THRESHOLD
-                  )
-              )
-              .map((msg) => ({
-                type: "chat" as const,
-                from: msg.from,
-                to: msg.to,
-                text: msg.text,
-                timestamp: msg.timestamp,
-              }));
+          setUserChatHistories((prev) => {
+            const newHistories = new Map(prev);
+            const currentHistory = newHistories.get(userId) || {
+              messages: [],
+              currentPage: 0,
+              totalPages: 0,
+              hasMore: false,
+              isLoading: false,
+            };
 
-            allMessages = [...apiMessages, ...uniqueRealtimeMessages].sort(
+            let updatedMessages: WSMessage[];
+
+            if (loadMore) {
+              const existingMessages = currentHistory.messages;
+              const newMessages = apiMessages.filter(
+                (apiMsg) =>
+                  !existingMessages.some((existing) =>
+                    isDuplicateMessage(existing, apiMsg)
+                  )
+              );
+              updatedMessages = [...newMessages, ...existingMessages];
+            } else {
+              updatedMessages = apiMessages;
+            }
+
+            updatedMessages.sort(
               (a, b) =>
                 new Date(a.timestamp).getTime() -
                 new Date(b.timestamp).getTime()
             );
-          }
 
-          return {
-            messages: allMessages,
-            pagination: response.body?.pagination || {
-              current_page: page,
-              total_pages: 1,
-              total_messages: allMessages.length,
-              has_next: false,
-            },
-          };
-        } else {
-          throw new Error(`Failed to fetch messages: ${response.status}`);
+            const updatedHistory: UserChatHistory = {
+              messages: updatedMessages,
+              currentPage: response.body?.pagination?.current_page || page,
+              totalPages: response.body?.pagination?.total_pages || 1,
+              hasMore: response.body?.pagination?.has_next || false,
+              isLoading: false,
+            };
+
+            newHistories.set(userId, updatedHistory);
+            return newHistories;
+          });
         }
       } catch (error) {
         console.error("Failed to fetch messages:", error);
 
+        setUserChatHistories((prev) => {
+          const newHistories = new Map(prev);
+          const currentHistory = newHistories.get(userId);
+          if (currentHistory) {
+            newHistories.set(userId, {
+              ...currentHistory,
+              isLoading: false,
+            });
+          }
+          return newHistories;
+        });
+      }
+    },
+    [user, setUserChatHistories]
+  );
+
+  const loadMoreMessages = useCallback(
+    async (userId: number) => {
+      const history = getUserChatHistory(userId);
+      if (history.hasMore && !history.isLoading) {
+        await loadMessagesForUser(userId, history.currentPage + 1, true);
+      }
+    },
+    [getUserChatHistory, loadMessagesForUser]
+  );
+
+  const getMessagesForUser = useCallback(
+    async (
+      userId: number,
+      page: number = 1
+    ): Promise<{
+      messages: WSMessage[];
+      pagination: {
+        current_page: number;
+        total_pages: number;
+        total_messages: number;
+        has_next: boolean;
+      };
+    }> => {
+      const history = getUserChatHistory(userId);
+
+      if (page === 1 && history.messages.length === 0) {
+        await loadMessagesForUser(userId, 1, false);
+        const updatedHistory = getUserChatHistory(userId);
         return {
-          messages: realtimeMessages.sort(
-            (a, b) =>
-              new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-          ),
+          messages: updatedHistory.messages,
           pagination: {
-            current_page: 1,
-            total_pages: 1,
-            total_messages: realtimeMessages.length,
-            has_next: false,
+            current_page: updatedHistory.currentPage,
+            total_pages: updatedHistory.totalPages,
+            total_messages: updatedHistory.messages.length,
+            has_next: updatedHistory.hasMore,
           },
         };
       }
+
+      return {
+        messages: history.messages,
+        pagination: {
+          current_page: history.currentPage,
+          total_pages: history.totalPages,
+          total_messages: history.messages.length,
+          has_next: history.hasMore,
+        },
+      };
     },
-    [user, messages]
+    [getUserChatHistory, loadMessagesForUser]
   );
 
   return {
     isUserTyping,
     getMessagesForUser,
+    getUserChatHistory,
+    loadMessagesForUser,
+    loadMoreMessages,
   };
 };

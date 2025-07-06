@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 import { NotificationObject } from "@/types/entities/notification.entity";
-import { WSMessage, UserListEntry } from "@/types/websocket";
+import { WSMessage, UserListEntry, UserChatHistory } from "@/types/websocket";
 
 export interface WebSocketContextType {
   isConnected: boolean;
@@ -32,11 +32,22 @@ export interface WebSocketContextType {
       has_next: boolean;
     };
   }>;
+  getUserChatHistory: (userId: number) => UserChatHistory;
+  loadMessagesForUser: (
+    userId: number,
+    page?: number,
+    loadMore?: boolean
+  ) => Promise<void>;
+  loadMoreMessages: (userId: number) => Promise<void>;
   markNotificationAsSeen: (notificationId: number) => void;
   removeNotification: (notificationId: number) => void;
   clearNotifications: () => void;
   reconnect: () => void;
 }
+
+export const WebSocketContext = createContext<WebSocketContextType | null>(
+  null
+);
 
 export const useWebSocket = () => {
   const context = useContext(WebSocketContext);
@@ -45,7 +56,3 @@ export const useWebSocket = () => {
   }
   return context;
 };
-
-export const WebSocketContext = createContext<WebSocketContextType | null>(
-  null
-);
