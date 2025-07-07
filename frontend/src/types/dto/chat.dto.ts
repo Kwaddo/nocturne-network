@@ -1,4 +1,4 @@
-import { WSMessage } from "../websocket";
+import { WSMessage } from "../entities/websocket.entity";
 
 export interface GetMessagesRequest {
   messages: WSMessage[];

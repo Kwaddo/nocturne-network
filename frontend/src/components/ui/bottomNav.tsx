@@ -60,7 +60,7 @@ const BottomNav = () => {
                 <Link
                   key={group.id}
                   to={`/channel/${group.id}`}
-                  state={{ fromNavigation: true }} // Add this
+                  state={{ fromNavigation: true }}
                   className="flex flex-col mb-3 items-center justify-center rounded-2xl text-whitesmoke group cursor-pointer transition-all shadow-sm flex-shrink-0"
                 >
                   <div className="relative h-4 w-[50px]">

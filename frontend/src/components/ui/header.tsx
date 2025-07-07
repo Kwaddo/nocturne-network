@@ -1,31 +1,38 @@
 import { RefObject } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useNotifications } from "@/contexts/NotificationContext";
 import { Bell, MessageCircle, CircleUserRound } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const Header = ({
   onProfileToggle,
   onChatToggle,
+  onNotificationToggle,
   isProfileOpen,
   isChatOpen,
+  isNotificationOpen,
   profileBtnRef,
   chatBtnRef,
+  notificationBtnRef,
 }: {
   onProfileToggle: () => void;
   onChatToggle: () => void;
+  onNotificationToggle: () => void;
   isProfileOpen: boolean;
   isChatOpen: boolean;
+  isNotificationOpen: boolean;
   profileBtnRef: RefObject<HTMLButtonElement | null>;
   chatBtnRef?: RefObject<HTMLButtonElement | null>;
+  notificationBtnRef?: RefObject<HTMLButtonElement | null>;
 }) => {
   const { user } = useAuth();
   const useravatar = user?.avatar
     ? `http://localhost:8080${user.avatar}`
     : null;
+  const { unreadCount } = useNotifications();
 
   return (
     <header className="relative w-full h-18 flex items-center justify-between px-6 bg-transparent">
-      <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-neonBlueBorder to-transparent pointer-events-none z-10" />
       <Link to={"/"} className="">
         <h1 className="text-3xl font-bold text-neonBlue">Nocturne</h1>
       </Link>
@@ -39,8 +46,19 @@ const Header = ({
         >
           <MessageCircle size={24} />
         </button>
-        <button className="cursor-pointer p-3 hover:text-neonBlue hover:scale-110 transform-all duration-300">
+        <button
+          ref={notificationBtnRef}
+          className={`cursor-pointer p-3 hover:text-neonBlue hover:scale-110 transition-all duration-300 relative ${
+            isNotificationOpen ? "text-neonBlue scale-110" : "text-whitesmoke"
+          }`}
+          onClick={onNotificationToggle}
+        >
           <Bell size={24} />
+          {unreadCount > 0 && (
+            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+              {unreadCount > 9 ? "9+" : unreadCount}
+            </span>
+          )}
         </button>
         <button
           ref={profileBtnRef}

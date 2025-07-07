@@ -161,7 +161,9 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 
 	var avatarPath string
 	if media.TempFile != nil {
-		if err := os.Rename(media.TempFile.Name(), media.SavePath); err != nil {
+		media.TempFile.Close()
+		if err := utils.SafeMove(media.TempFile.Name(), media.SavePath); err != nil {
+			log.Println("Failed to save avatar:", err)
 			utils.WriteJSONError(w, "Failed to save avatar", http.StatusInternalServerError)
 			return
 		}

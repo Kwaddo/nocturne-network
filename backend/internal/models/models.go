@@ -26,6 +26,7 @@ type Post struct {
 	PostID       int            `json:"id"`
 	UserID       int            `json:"user_id"`
 	Username     string         `json:"username"`
+	Avatar       string         `json:"avatar"`
 	Content      string         `json:"content"`
 	CommentCount int            `json:"comment_count"`
 	Categories   []string       `json:"categories"`
@@ -157,4 +158,19 @@ type Media struct {
 	SavePath  string
 	FileType  string
 	TempFile  *os.File
+}
+
+type Notification struct {
+	ID             int       `json:"id"`
+	UserID         int       `json:"user_id"`
+	FromUserID     *int      `json:"from_user_id"`
+	FromUsername   string    `json:"from_username"`
+	FromUserAvatar string    `json:"from_user_avatar"`
+	Type           string    `json:"type"`
+	PostID         *int      `json:"post_id"`
+	CommentID      *int      `json:"comment_id"`
+	MessageID      *int      `json:"message_id"`
+	GroupID        *int      `json:"group_id"`
+	Seen           bool      `json:"seen"`
+	CreatedAt      time.Time `json:"created_at"`
 }

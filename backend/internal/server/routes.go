@@ -7,6 +7,7 @@ import (
 	"socialnetwork/pkg/auth"
 	"socialnetwork/pkg/group"
 	"socialnetwork/pkg/messages"
+	"socialnetwork/pkg/notifications"
 	"socialnetwork/pkg/post"
 	"socialnetwork/pkg/websocket"
 )
@@ -53,6 +54,13 @@ func RoutesHandler() {
 	mux.HandleFunc("/api/post/delete", post.DeletePostHandler)
 	mux.HandleFunc("/api/post/add-reaction", post.AddReactionHandler)
 	mux.HandleFunc("/api/post/comment", post.CreateCommentHandler)
+
+	// notification related routes
+	mux.HandleFunc("/api/notifications/get", notifications.GetNotifications)
+	mux.HandleFunc("/api/notifications/delete", notifications.DeleteNotification)
+	mux.HandleFunc("/api/notifications/mark-as-seen", notifications.MarkNotificationAsSeen)
+	mux.HandleFunc("/api/notifications/delete-all", notifications.DeleteAllNotifications)
+	mux.HandleFunc("/api/notifications/mark-all-as-seen", notifications.MarkAllNotificationsAsSeen)
 
 	// uploades route
 	mux.Handle("/uploads/", http.StripPrefix("/uploads/", http.FileServer(http.Dir("./internal/database/uploads/"))))

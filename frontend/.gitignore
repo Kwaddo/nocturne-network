@@ -27,3 +27,13 @@ app.db
 package-lock.json
 bun.lock
 # Dependency directories
+
+# Ignore all images in media directories
+avatarMedia/*
+commentsMedia/*
+postsMedia/*
+
+# Keep the directories themselves (optional)
+!avatarMedia/.gitkeep
+!commentsMedia/.gitkeep
+!postsMedia/.gitkeep

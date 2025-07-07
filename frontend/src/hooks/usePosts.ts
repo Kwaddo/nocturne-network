@@ -3,7 +3,8 @@ import { useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Post, Comment } from "@/types/entities/posts.entity";
 import { CreateCommentRequest, ReactionRequest } from "@/types/dto/posts.dto";
-import { useMemo } from "react";
+import { useWebSocket } from "@/contexts/WebSocketContext";
+import { useMemo, useCallback } from "react";
 
 interface UsePostsReturn {
   posts: Post[];
@@ -25,6 +26,7 @@ interface UsePostsReturn {
 
 export const usePosts = (): UsePostsReturn => {
   const queryClient = useQueryClient();
+  const { sendNotification } = useWebSocket();
 
   const {
     data: infiniteData,
@@ -104,8 +106,21 @@ export const usePosts = (): UsePostsReturn => {
   });
 
   const addReactionMutation = postsClient.addReaction.useMutation({
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["posts"] });
+
+      const post = posts.find((p) => p.id === variables.body.id);
+
+      if (post && post.id) {
+        sendNotification(
+          post.user_id,
+          "REACTION",
+          undefined,
+          variables.body.id,
+          undefined,
+          undefined
+        );
+      }
     },
     onError: (error) => {
       console.error("Add reaction error:", error);
@@ -124,51 +139,73 @@ export const usePosts = (): UsePostsReturn => {
     },
   });
 
-  const getComments = async (postId: number): Promise<Comment[]> => {
-    try {
-      const result = await postsClient.getComments.mutation({
-        body: { post_id: postId },
-      });
+  const getComments = useCallback(
+    async (postId: number): Promise<Comment[]> => {
+      try {
+        const result = await postsClient.getComments.mutation({
+          body: { post_id: postId },
+        });
 
-      if (result.status === 200) {
-        return result.body as Comment[];
-      } else {
-        throw new Error(`Failed to fetch comments: ${result.status}`);
+        if (result.status === 200) {
+          return result.body as Comment[];
+        } else {
+          throw new Error(`Failed to fetch comments: ${result.status}`);
+        }
+      } catch (error) {
+        console.error("Get comments error:", error);
+        toast.error("Failed to fetch comments");
+        return [];
       }
-    } catch (error) {
-      console.error("Get comments error:", error);
-      toast.error("Failed to fetch comments");
-      return [];
-    }
-  };
-
-  const refreshPosts = () => {
-    refetch();
-  };
-
-  return {
-    posts,
-    isLoading,
-    isLoadingMore: isFetchingNextPage,
-    error: isError ? error?.message || "Failed to fetch posts" : null,
-    hasNextPage: hasNextPage || false,
-    fetchNextPage,
-    refreshPosts,
-    createPost: (formData) => {
-      createPostMutation.mutate({ body: formData });
     },
-    deletePost: (postId: number) =>
-      deletePostMutation.mutate({
-        query: { post_id: postId },
-        body: undefined,
-      }),
-    addReaction: (reactionData: ReactionRequest) =>
-      addReactionMutation.mutate({ body: reactionData }),
-    getComments,
-    createComment: (commentData: CreateCommentRequest) =>
-      createCommentMutation.mutate({ body: commentData }),
-    isCreatingPost: createPostMutation.isPending,
-    isDeletingPost: deletePostMutation.isPending,
-    isAddingReaction: addReactionMutation.isPending,
-  };
+    []
+  );
+
+  const refreshPosts = useCallback(() => {
+    refetch();
+  }, [refetch]);
+
+  const values = useMemo(
+    () => ({
+      posts,
+      isLoading,
+      isLoadingMore: isFetchingNextPage,
+      error: isError ? error?.message || "Failed to fetch posts" : null,
+      hasNextPage: hasNextPage || false,
+      fetchNextPage,
+      refreshPosts,
+      createPost: (formData: FormData) => {
+        createPostMutation.mutateAsync({ body: formData });
+      },
+      deletePost: (postId: number) =>
+        deletePostMutation.mutateAsync({
+          query: { post_id: postId },
+          body: undefined,
+        }),
+      addReaction: (reactionData: ReactionRequest) =>
+        addReactionMutation.mutateAsync({ body: reactionData }),
+      getComments,
+      createComment: (commentData: CreateCommentRequest) =>
+        createCommentMutation.mutateAsync({ body: commentData }),
+      isCreatingPost: createPostMutation.isPending,
+      isDeletingPost: deletePostMutation.isPending,
+      isAddingReaction: addReactionMutation.isPending,
+    }),
+    [
+      posts,
+      isLoading,
+      isFetchingNextPage,
+      isError,
+      error,
+      hasNextPage,
+      fetchNextPage,
+      createPostMutation,
+      deletePostMutation,
+      addReactionMutation,
+      createCommentMutation,
+      refreshPosts,
+      getComments,
+    ]
+  );
+
+  return values;
 };

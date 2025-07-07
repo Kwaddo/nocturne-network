@@ -10,10 +10,8 @@ import {
 } from "@/types/dto/posts.dto";
 import { LoginRequest, AuthResponse } from "@/types/dto/auth.dto";
 import { GetMessagesRequest } from "@/types/dto/chat.dto";
-import {
-  CreateGroupResponse,
-  GetGroupsResponse as GetGroupsResponse,
-} from "@/types/dto/group.dto";
+import { CreateGroupResponse, GetGroupsResponse } from "@/types/dto/group.dto";
+import { GetNotificationsResponse } from "@/types/dto/notification.dto";
 
 const c = initContract();
 
@@ -180,6 +178,54 @@ export const groupsContract = c.router({
       group_id: z.string(),
       post_id: z.string(),
     }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
+});
+
+export const notificationContract = c.router({
+  getNotifications: {
+    method: "GET",
+    path: "/api/notifications/get",
+    responses: {
+      200: c.type<GetNotificationsResponse>(),
+    },
+  },
+  deleteNotification: {
+    method: "DELETE",
+    path: "/api/notifications/delete",
+    query: z.object({
+      notification_id: z.string(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
+  deleteAllNotifications: {
+    method: "DELETE",
+    path: "/api/notifications/delete-all",
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
+  markAsSeen: {
+    method: "POST",
+    path: "/api/notifications/mark-as-seen",
+    query: z.object({
+      notification_id: z.string(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
+  markAllAsSeen: {
+    method: "POST",
+    path: "/api/notifications/mark-all-as-seen",
     body: c.type<void>(),
     responses: {
       200: c.type<void>(),

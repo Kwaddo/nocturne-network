@@ -3,6 +3,7 @@ import {
   authContract,
   postsContract,
   chatContract,
+  notificationContract,
   groupsContract,
 } from "./contracts";
 
@@ -28,5 +29,10 @@ export const chatClient = initQueryClient(chatContract, {
   headers: {
     "Content-Type": "application/json",
   },
+  credentials: "include",
+});
+
+export const notificationsClient = initQueryClient(notificationContract, {
+  baseUrl: API_BASE_URL,
   credentials: "include",
 });

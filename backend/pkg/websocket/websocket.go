@@ -6,11 +6,13 @@ import (
 	"net/http"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/database/dbFunctions/MESSAGE"
+	"socialnetwork/internal/database/dbFunctions/NOTIFS"
 	"socialnetwork/internal/database/dbFunctions/USER"
 	"socialnetwork/internal/models"
 	"socialnetwork/internal/utils"
 	"sort"
 	"sync"
+	"time"
 
 	"github.com/gorilla/websocket"
 )
@@ -58,21 +60,25 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 			break
 		}
 
-		msg.From = userID
-
 		fmt.Println("Received message:", msg)
 
 		switch msg.Type {
 		case "chat":
-			// Prevent sending messages to self
 			if msg.From == msg.To {
 				continue
 			}
 
-			err = MESSAGE.SaveMessage(msg.From, msg.To, msg.Text)
+			messageID, err := MESSAGE.SaveMessage(msg.From, msg.To, msg.Text)
 			if err != nil {
 				fmt.Printf("Error storing message: %v\n", err)
 				continue
+			}
+
+			notificationID, err := NOTIFS.CreateNotification(msg.From, msg.To, "MESSAGE", nil, nil, &messageID, nil)
+			if err != nil {
+				fmt.Printf("Error creating message notification: %v\n", err)
+			} else {
+				SendNotificationToUser(msg.To, "MESSAGE", msg.From, notificationID, &messageID, nil, nil, nil)
 			}
 
 			usersMutex.RLock()
@@ -90,18 +96,84 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 			}
 
 			BroadCastUserStatus()
+
+		case "notification":
+
+			var notifData struct {
+				To               int    `json:"to"`
+				NotificationType string `json:"notification_type"`
+				MessageID        *int   `json:"message_id,omitempty"`
+				PostID           *int   `json:"post_id,omitempty"`
+				CommentID        *int   `json:"comment_id,omitempty"`
+				GroupID          *int   `json:"group_id,omitempty"`
+			}
+
+			err := json.Unmarshal([]byte(msg.Text), &notifData)
+			if err != nil {
+				fmt.Printf("Error parsing notification data: %v\n", err)
+				continue
+			}
+
+			if notifData.To == msg.From {
+				continue
+			}
+
+			var notificationID int
+
+			switch notifData.NotificationType {
+			case "COMMENT":
+				if notifData.PostID != nil && notifData.CommentID != nil {
+					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "COMMENT", notifData.PostID, notifData.CommentID, nil, nil)
+				}
+			case "FOLLOW_REQUEST":
+				notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "FOLLOW_REQUEST", nil, nil, nil, nil)
+			case "FOLLOW_ACCEPTED":
+				notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "FOLLOW_ACCEPTED", nil, nil, nil, nil)
+			case "GROUP_JOIN_REQUEST":
+				if notifData.GroupID != nil {
+					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "GROUP_JOIN_REQUEST", nil, nil, nil, notifData.GroupID)
+				}
+			case "GROUP_JOIN_INVITE":
+				if notifData.GroupID != nil {
+					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "GROUP_JOIN_INVITE", nil, nil, nil, notifData.GroupID)
+				}
+			case "REACTION":
+				if notifData.PostID != nil {
+					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "REACTION", notifData.PostID, nil, nil, nil)
+				}
+			default:
+				if notifData.NotificationType == "MESSAGE" {
+					continue
+				}
+				fmt.Printf("Unknown notification type: %s\n", notifData.NotificationType)
+				continue
+			}
+
+			if err != nil {
+				fmt.Printf("Error creating %s notification: %v\n", notifData.NotificationType, err)
+			} else {
+
+				SendNotificationToUser(
+					notifData.To,
+					notifData.NotificationType,
+					msg.From,
+					notificationID,
+					notifData.MessageID,
+					notifData.PostID,
+					notifData.CommentID,
+					notifData.GroupID,
+				)
+			}
+
 		case "typing":
-			// Prevent sending typing notifications to self
 			if msg.From == msg.To {
 				continue
 			}
 
 			usersMutex.RLock()
-
 			if recipientConn, ok := users[msg.To]; ok {
 				recipientConn.WriteJSON(msg)
 			}
-
 			usersMutex.RUnlock()
 		}
 	}
@@ -162,4 +234,43 @@ func BuildSortedUserList(userID int) ([]models.UserListEntry, error) {
 	})
 
 	return userList, nil
+}
+
+func SendNotificationToUser(userID int, notificationType string, fromUserID int, notificationID int, messageID *int, postID *int, commentID *int, groupID *int) {
+	usersMutex.RLock()
+	defer usersMutex.RUnlock()
+
+	if conn, ok := users[userID]; ok {
+
+		fromUsername := ""
+		if fromUserID > 0 {
+			fromUsername, _ = AUTH.GetUsernameByID(fromUserID)
+		}
+
+		notification := map[string]interface{}{
+			"type":              "notification",
+			"user_id":           userID,
+			"id":                notificationID,
+			"notification_type": notificationType,
+			"from_user_id":      fromUserID,
+			"from_username":     fromUsername,
+			"message_id":        messageID,
+			"post_id":           postID,
+			"comment_id":        commentID,
+			"group_id":          groupID,
+			"created_at":        time.Now(),
+			"seen":              false,
+		}
+
+		messageBytes, err := json.Marshal(notification)
+		if err != nil {
+			fmt.Printf("Error marshaling notification: %v\n", err)
+			return
+		}
+
+		err = conn.WriteMessage(websocket.TextMessage, messageBytes)
+		if err != nil {
+			fmt.Printf("Error sending notification to user %d: %v\n", userID, err)
+		}
+	}
 }
