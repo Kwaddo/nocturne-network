@@ -10,6 +10,7 @@ import Header from "@/components/ui/header";
 import BottomNav from "@/components/ui/bottomNav";
 import ProfileSlider from "@/components/ui/profileSlider";
 import ChatContainer from "@/components/home/ChatContainer";
+import NotificationContainer from "@/components/home/notificationContainer";
 import { useHomePageEffects } from "@/hooks/useHomePageEffects";
 import { Trash } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -38,9 +39,15 @@ const HomePage = () => {
   const profileBtnRef = useRef<HTMLButtonElement | null>(null);
   const chatBtnRef = useRef<HTMLButtonElement | null>(null);
   const [focusedPostId, setFocusedPostId] = useState<number | null>(null);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState<number | null>(null);
-  const [reactionsOpenMap, setReactionsOpenMap] = useState<Record<number, boolean>>({});
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState<number | null>(
+    null
+  );
+  const [reactionsOpenMap, setReactionsOpenMap] = useState<
+    Record<number, boolean>
+  >({});
   const [zMap, setZMap] = useState<Record<number, number>>({});
+  const notificationBtnRef = useRef<HTMLButtonElement | null>(null);
+  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
 
   useHomePageEffects({
     scrollRef,
@@ -142,16 +149,25 @@ const HomePage = () => {
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ type: "spring", damping: 30, mass: 0.7, duration: 1, delay: 0.5 }}
+        transition={{
+          type: "spring",
+          damping: 30,
+          mass: 0.7,
+          duration: 1,
+          delay: 0.5,
+        }}
         className="flex flex-col flex-1 w-full"
       >
         <Header
           onProfileToggle={() => setIsProfileOpen((prev) => !prev)}
           onChatToggle={() => setIsChatOpen((prev) => !prev)}
+          onNotificationToggle={() => setIsNotificationOpen((prev) => !prev)}
           profileBtnRef={profileBtnRef}
           chatBtnRef={chatBtnRef}
+          notificationBtnRef={notificationBtnRef}
           isProfileOpen={isProfileOpen}
           isChatOpen={isChatOpen}
+          isNotificationOpen={isNotificationOpen}
         />
 
         <AnimatePresence>
@@ -183,7 +199,9 @@ const HomePage = () => {
             }}
           >
             {posts.map((post) => {
-              const canDeletePost = user && (user.username === post.username || user.id === post.user_id);
+              const canDeletePost =
+                user &&
+                (user.username === post.username || user.id === post.user_id);
               const isFocused = focusedPostId === post.id;
 
               return (
@@ -247,7 +265,9 @@ const HomePage = () => {
                         reactionEmojis={reactionEmojis}
                         showReactions={!!reactionsOpenMap[post.id]}
                         isAddingReaction={isAddingReaction}
-                        onReactionClick={(type) => handleReactionClick(post.id, type)}
+                        onReactionClick={(type) =>
+                          handleReactionClick(post.id, type)
+                        }
                         toggleReactions={() => toggleReactionsForPost(post.id)}
                         postId={post.id}
                       />
@@ -268,11 +288,24 @@ const HomePage = () => {
           onClose={() => setIsPopupOpen(false)}
         />
 
-        <motion.div className="flex justify-center" initial={{ y: 200 }} animate={{ y: 0 }} transition={{ duration: 1 }}>
+        <motion.div
+          className="flex justify-center"
+          initial={{ y: 200 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 1 }}
+        >
           <BottomNav />
         </motion.div>
 
-        <ChatContainer isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
+        <ChatContainer
+          isOpen={isChatOpen}
+          onClose={() => setIsChatOpen(false)}
+        />
+
+        <NotificationContainer
+          isOpen={isNotificationOpen}
+          onClose={() => setIsNotificationOpen(false)}
+        />
       </motion.div>
     </div>
   );

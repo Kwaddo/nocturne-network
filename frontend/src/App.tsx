@@ -8,6 +8,7 @@ import {
 } from "react-router-dom";
 import AuthProvider from "./providers/AuthProvider";
 import WebSocketProvider from "./providers/WebSocketProvider";
+import NotificationProvider from "./providers/NotificationProvider";
 import { useAuth } from "./contexts/AuthContext";
 import { StarsProvider } from "./providers/StarsProvider";
 import HomePage from "./pages/Home";
@@ -41,8 +42,12 @@ const AppRoutes = ({
       <Route
         path="/auth"
         element={
-          isAuthenticated && startNavigation ? (
-            <Navigate to="/" replace />
+          isAuthenticated ? (
+            startNavigation ? (
+              <Navigate to="/" replace />
+            ) : (
+              <Navigate to="/" replace />
+            )
           ) : (
             <AuthPage triggerAnimation={triggerAnimation} />
           )
@@ -85,12 +90,14 @@ function App() {
         <StarsProvider>
           <AuthProvider>
             <WebSocketProvider>
-              <Toaster richColors />
-              {showTransition && <FlyingTransition />}
-              <AppRoutes
-                triggerAnimation={triggerAnimation}
-                startNavigation={startNavigation}
-              />
+              <NotificationProvider>
+                <Toaster richColors />
+                {showTransition && <FlyingTransition />}
+                <AppRoutes
+                  triggerAnimation={triggerAnimation}
+                  startNavigation={startNavigation}
+                />
+              </NotificationProvider>
             </WebSocketProvider>
           </AuthProvider>
         </StarsProvider>

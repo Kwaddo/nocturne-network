@@ -1,13 +1,29 @@
 import { createContext, useContext } from "react";
-import { WSMessage, UserListEntry } from "@/types/websocket";
+import { NotificationObject } from "@/types/entities/notification.entity";
+import {
+  WSMessage,
+  UserListEntry,
+  UserChatHistory,
+} from "@/types/entities/websocket.entity";
 
 export interface WebSocketContextType {
   isConnected: boolean;
   messages: WSMessage[];
   users: UserListEntry[];
   typingUsers: Set<number>;
+  notifications: NotificationObject[];
+  unreadNotificationCount: number;
   sendMessage: (to: number, text: string) => void;
+  sendNotification: (
+    to: number,
+    notificationType: string,
+    messageId?: number,
+    postId?: number,
+    commentId?: number,
+    groupId?: number
+  ) => void;
   sendTyping: (to: number, isTyping: boolean) => void;
+  isTyping: (userId: number) => boolean;
   getMessagesForUser: (
     userId: number,
     page?: number
@@ -20,9 +36,23 @@ export interface WebSocketContextType {
       has_next: boolean;
     };
   }>;
-  isTyping: (userId: number) => boolean;
+  getUserChatHistory: (userId: number) => UserChatHistory;
+  loadMessagesForUser: (
+    userId: number,
+    page?: number,
+    loadMore?: boolean
+  ) => Promise<void>;
+  loadMoreMessages: (userId: number) => Promise<void>;
+  markNotificationAsSeen: (notificationId: number) => void;
+  markAllNotificationsAsSeen: () => void;
+  removeNotification: (notificationId: number) => void;
+  clearNotifications: () => void;
   reconnect: () => void;
 }
+
+export const WebSocketContext = createContext<WebSocketContextType | null>(
+  null
+);
 
 export const useWebSocket = () => {
   const context = useContext(WebSocketContext);
@@ -31,7 +61,3 @@ export const useWebSocket = () => {
   }
   return context;
 };
-
-export const WebSocketContext = createContext<WebSocketContextType | null>(
-  null
-);
