@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FaUsers } from "react-icons/fa";
 import { MdGroupAdd } from "react-icons/md";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import BrowseGroups from "./browseGroups";
 
 const fakeChannels = [
@@ -19,10 +19,31 @@ const utils = [
 
 const BottomNav = () => {
   const [showBrowser, setShowBrowser] = useState(false);
+  const [isShrunk, setIsShrunk] = useState(false);
+
+  useEffect(() => {
+    let lastScrollY = window.scrollY;
+
+    const handleScroll = () => {
+      if (window.scrollY > lastScrollY && window.scrollY > 20) {
+        setIsShrunk(true); 
+      } else {
+        setIsShrunk(false); 
+      }
+      lastScrollY = window.scrollY;
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   return (
-    <nav className="fixed bottom-0 left-0 w-full z-40">
-      <div className="relative max-w-5xl mx-auto z-40 h-20.5 bg-black/40 backdrop-blur-md border-t border-neonBlueBorder rounded-t-3xl shadow-[0_-2px_20px_rgba(255,255,255,0.05)] px-5 flex justify-between items-center gap-2 md:gap-4">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 flex justify-center bg-transparent pointer-events-none">
+      <motion.div
+        animate={{ height: isShrunk ? "3.5rem" : "5.25rem", paddingTop: isShrunk ? "0.25rem" : "0.75rem", paddingBottom: isShrunk ? "0.25rem" : "0.75rem" }}
+        transition={{ type: "spring", stiffness: 200, damping: 25 }}
+        className="w-full max-w-5xl mx-auto bg-black/20 backdrop-blur-md border-t border-neonBlueBorder rounded-t-3xl shadow-[0_-2px_20px_rgba(255,255,255,0.05)] px-5 flex justify-between items-center gap-2 md:gap-4 pointer-events-auto"
+      >
         <AnimatePresence>
           {showBrowser && (
             <BrowseGroups
@@ -32,6 +53,7 @@ const BottomNav = () => {
             />
           )}
         </AnimatePresence>
+
         {/* Channels */}
         <div className="flex flex-1 gap-3 overflow-x-auto no-scrollbar">
           {fakeChannels.map((item) => (
@@ -42,7 +64,7 @@ const BottomNav = () => {
               <div className="relative h-4 w-[50px]">
                 <div
                   title={item.name}
-                  className="absolute bg-black p-1 pb-0 left-1/2 group-hover:text-neonBlue -translate-x-1/2 text-xs text-white opacity-0 group-hover:opacity-100 group-hover:-translate-y-1.5 transition-all duration-300 pointer-events-none max-w-20 truncate whitespace-nowrap text-center"
+                  className="absolute p-1 pb-0 left-1/2 group-hover:text-neonBlue -translate-x-1/2 text-xs text-white opacity-0 group-hover:opacity-100 group-hover:-translate-y-1.5 transition-all duration-300 pointer-events-none max-w-20 truncate whitespace-nowrap text-center"
                 >
                   {item.name}
                 </div>
@@ -66,7 +88,11 @@ const BottomNav = () => {
               <button
                 id={item.tooltip === "Browse" ? "browseIcon" : "createIcon"}
                 onClick={item.tooltip === "Browse" ? () => setShowBrowser((prev) => !prev) : () => console.log("Create Channel")}
-                className={`flex peer cursor-pointer items-center justify-center size-10 rounded-xl transition-all shadow-sm ${showBrowser && item.tooltip === "Browse" ? "text-neonBlue" : "text-whitesmoke hover:text-neonBlue"}`}
+                className={`flex peer cursor-pointer items-center justify-center size-10 rounded-xl transition-all shadow-sm ${
+                  showBrowser && item.tooltip === "Browse"
+                    ? "text-neonBlue"
+                    : "text-whitesmoke hover:text-neonBlue"
+                }`}
               >
                 {item.icon}
               </button>
@@ -76,14 +102,14 @@ const BottomNav = () => {
                     ${item.tooltip === "Browse" && showBrowser
                     ? "opacity-100 -translate-y-1 text-neonBlue"
                     : "opacity-0 group-hover:opacity-100 group-hover:-translate-y-1 peer-hover:text-neonBlue"}
-                    `}
+                `}
               >
                 {item.tooltip}
               </span>
             </div>
           ))}
         </div>
-      </div>
+      </motion.div>
     </nav>
   );
 };

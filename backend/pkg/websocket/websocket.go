@@ -123,23 +123,23 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 			switch notifData.NotificationType {
 			case "COMMENT":
 				if notifData.PostID != nil && notifData.CommentID != nil {
-					notificationID, err = NOTIFS.CreateNotification(msg.From, notifData.To, "COMMENT", notifData.PostID, notifData.CommentID, nil, nil)
+					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "COMMENT", notifData.PostID, notifData.CommentID, nil, nil)
 				}
 			case "FOLLOW_REQUEST":
-				notificationID, err = NOTIFS.CreateNotification(msg.From, notifData.To, "FOLLOW_REQUEST", nil, nil, nil, nil)
+				notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "FOLLOW_REQUEST", nil, nil, nil, nil)
 			case "FOLLOW_ACCEPTED":
-				notificationID, err = NOTIFS.CreateNotification(msg.From, notifData.To, "FOLLOW_ACCEPTED", nil, nil, nil, nil)
+				notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "FOLLOW_ACCEPTED", nil, nil, nil, nil)
 			case "GROUP_JOIN_REQUEST":
 				if notifData.GroupID != nil {
-					notificationID, err = NOTIFS.CreateNotification(msg.From, notifData.To, "GROUP_JOIN_REQUEST", nil, nil, nil, notifData.GroupID)
+					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "GROUP_JOIN_REQUEST", nil, nil, nil, notifData.GroupID)
 				}
 			case "GROUP_JOIN_INVITE":
 				if notifData.GroupID != nil {
-					notificationID, err = NOTIFS.CreateNotification(msg.From, notifData.To, "GROUP_JOIN_INVITE", nil, nil, nil, notifData.GroupID)
+					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "GROUP_JOIN_INVITE", nil, nil, nil, notifData.GroupID)
 				}
 			case "REACTION":
 				if notifData.PostID != nil {
-					notificationID, err = NOTIFS.CreateNotification(msg.From, notifData.To, "REACTION", notifData.PostID, nil, nil, nil)
+					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "REACTION", notifData.PostID, nil, nil, nil)
 				}
 			default:
 				if notifData.NotificationType == "MESSAGE" {

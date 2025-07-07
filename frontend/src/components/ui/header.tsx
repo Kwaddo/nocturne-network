@@ -26,11 +26,13 @@ const Header = ({
   notificationBtnRef?: RefObject<HTMLButtonElement | null>;
 }) => {
   const { user } = useAuth();
+  const useravatar = user?.avatar
+    ? `http://localhost:8080${user.avatar}`
+    : null;
   const { unreadCount } = useNotifications();
 
   return (
     <header className="relative w-full h-18 flex items-center justify-between px-6 bg-transparent">
-      <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-neonBlueBorder to-transparent pointer-events-none z-10" />
       <Link to={"/"} className="">
         <h1 className="text-3xl font-bold text-neonBlue">Nocturne</h1>
       </Link>
@@ -65,7 +67,19 @@ const Header = ({
           } hover:text-neonBlue hover:scale-110`}
           onClick={onProfileToggle}
         >
-          {user?.avatar ? user.avatar : <CircleUserRound size={24} />}
+          {useravatar ? (
+            <img
+              src={useravatar}
+              alt="User avatar"
+              className="w-6 h-6 rounded-full object-cover"
+              onError={(e) => {
+                console.error("Failed to load avatar:", useravatar);
+                e.currentTarget.style.display = "none";
+              }}
+            />
+          ) : (
+            <CircleUserRound size={24} />
+          )}
         </button>
       </div>
     </header>

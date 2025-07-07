@@ -1,4 +1,4 @@
-import { useEffect, useState, ReactNode, FC } from "react";
+import { useEffect, useState, ReactNode, FC, useMemo, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { authClient } from "@/lib/api/clients";
 import { AuthContext, AuthContextType } from "../contexts/AuthContext";
@@ -110,12 +110,12 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
     initializeAuth();
   }, []);
 
-  const login = async (credentials: LoginRequest): Promise<AuthResponse> => {
+  const login = useCallback(async (credentials: LoginRequest): Promise<AuthResponse> => {
     const response = await loginMutation.mutateAsync({ body: credentials });
     return (response as { body: AuthResponse }).body;
-  };
+  }, [loginMutation]);
 
-  const register = async (
+  const register = useCallback(async (
     credentials: RegisterRequest,
     avatar?: File
   ): Promise<AuthResponse> => {
@@ -143,13 +143,13 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
 
     const response = await registerMutation.mutateAsync({ body: formData });
     return (response as { body: AuthResponse }).body;
-  };
+  }, [registerMutation]);
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     await logoutMutation.mutateAsync({ body: undefined });
-  };
+  }, [logoutMutation]);
 
-  const refreshUser = async () => {
+  const refreshUser = useCallback(async () => {
     setIsRefreshing(true);
     try {
       const response = (await authClient.me.query()) as {
@@ -167,9 +167,9 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
     } finally {
       setIsRefreshing(false);
     }
-  };
+  }, [logout, queryClient]);
 
-  const value: AuthContextType = {
+  const value = useMemo<AuthContextType>(() => ({
     user,
     isLoading,
     isAuthenticated: !!user,
@@ -181,7 +181,7 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
     register,
     logout,
     refreshUser,
-  };
+  }), [user, isLoading, login, register, logout, refreshUser, isLoggingIn, isLoggingOut, isRefreshing, isRegistering]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

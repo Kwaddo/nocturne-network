@@ -126,27 +126,56 @@ func HandleMedia(r *http.Request, uploadDir, mediaType string) (models.Media, er
 	return media, nil
 }
 
+func SafeMove(srcPath, dstPath string) error {
+    srcFile, err := os.Open(srcPath)
+    if err != nil {
+        return fmt.Errorf("failed to open temp file: %w", err)
+    }
+    defer srcFile.Close()
+
+    dstFile, err := os.Create(dstPath)
+    if err != nil {
+        return fmt.Errorf("failed to create destination file: %w", err)
+    }
+    defer dstFile.Close()
+
+    if _, err := io.Copy(dstFile, srcFile); err != nil {
+        return fmt.Errorf("failed to copy file: %w", err)
+    }
+
+    return os.Remove(srcPath) // clean up temp file after successful copy
+}
+
 func GetCategories(r *http.Request) []string {
-	categories := r.Form["categories"]
-	if len(categories) == 0 || (len(categories) == 1 && strings.TrimSpace(categories[0]) == "") {
-		categories = []string{"general"}
-	} else {
-		valid := map[string]bool{
-			"music": true, "art": true, "games": true, "sports": true, "general": true,
-		}
-		filtered := []string{}
-		for _, cat := range categories {
-			cat = strings.TrimSpace(cat)
-			if valid[cat] {
-				filtered = append(filtered, cat)
+	categoriesRaw := r.Form["categories"]
+	log.Println("Raw categories from form:", categoriesRaw)
+
+	categories := []string{}
+	for _, raw := range categoriesRaw {
+		parts := strings.Split(raw, ",")
+		for _, part := range parts {
+			part = strings.TrimSpace(part)
+			if part != "" {
+				categories = append(categories, part)
 			}
-		}
-		if len(filtered) == 0 {
-			categories = []string{"general"}
-		} else {
-			categories = filtered
 		}
 	}
 
-	return categories
+	// Validate and filter
+	valid := map[string]bool{
+		"music": true, "art": true, "games": true, "sport": true, "general": true,
+	}
+	filtered := []string{}
+	for _, cat := range categories {
+		if valid[cat] {
+			filtered = append(filtered, cat)
+		}
+	}
+
+	if len(filtered) == 0 {
+		filtered = []string{"general"}
+	}
+
+	log.Println("Selected categories:", filtered)
+	return filtered
 }
