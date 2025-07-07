@@ -64,10 +64,17 @@ export const useWebSocketNotifications = (
     },
     [setNotifications, setUnreadNotificationCount]
   );
+  const markAllNotificationsAsSeen = useCallback(() => {
+    setNotifications((prev) =>
+      prev.map((notif) => ({ ...notif, seen: true }))
+    );
+    setUnreadNotificationCount(0);
+  }, [setNotifications, setUnreadNotificationCount]);
   return {
     sendNotification,
     removeNotification,
     clearNotifications,
     markNotificationAsSeen,
+    markAllNotificationsAsSeen,
   };
 };

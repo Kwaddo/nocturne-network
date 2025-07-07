@@ -44,6 +44,7 @@ export interface WebSocketContextType {
   ) => Promise<void>;
   loadMoreMessages: (userId: number) => Promise<void>;
   markNotificationAsSeen: (notificationId: number) => void;
+  markAllNotificationsAsSeen: () => void;
   removeNotification: (notificationId: number) => void;
   clearNotifications: () => void;
   reconnect: () => void;

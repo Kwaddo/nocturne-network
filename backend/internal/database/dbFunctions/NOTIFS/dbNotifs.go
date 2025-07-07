@@ -85,6 +85,12 @@ func MarkNotificationAsSeen(notificationID int) error {
 	return err
 }
 
+func MarkAllNotificationAsSeen(userID int) error {
+	query := `UPDATE notifications SET seen = TRUE WHERE user_id = ? AND seen = FALSE`
+	_, err := database.DB.Exec(query, userID)
+	return err
+}
+
 func GetUnreadNotificationCount(userID int) (int, error) {
 	query := `SELECT COUNT(*) FROM notifications WHERE user_id = ? AND seen = FALSE`
 	var count int

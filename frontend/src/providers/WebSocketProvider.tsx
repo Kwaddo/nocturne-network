@@ -34,6 +34,7 @@ const WebSocketProvider: FC<WebSocketProviderProps> = ({ children }) => {
     removeNotification,
     clearNotifications,
     markNotificationAsSeen,
+    markAllNotificationsAsSeen,
   } = useWebSocketNotifications(
     ws,
     setNotifications,
@@ -73,6 +74,7 @@ const WebSocketProvider: FC<WebSocketProviderProps> = ({ children }) => {
     clearNotifications,
     reconnect,
     markNotificationAsSeen,
+    markAllNotificationsAsSeen,
     removeNotification,
   };
 

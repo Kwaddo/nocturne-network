@@ -39,11 +39,9 @@ const NotificationContent = ({
   const stackedNotifications = useMemo(() => {
     const grouped = new Map<string, NotificationObject[]>();
 
-    // Group notifications by type and related content
     notifications.forEach((notification) => {
       let groupKey = notification.type;
 
-      // For post-related notifications, group by post_id as well
       if (
         notification.post_id &&
         ["LIKE", "COMMENT", "REACTION"].includes(notification.type)
@@ -51,7 +49,6 @@ const NotificationContent = ({
         groupKey = `${notification.type}_${notification.post_id}`;
       }
 
-      // For group-related notifications, group by group_id
       if (
         notification.group_id &&
         ["GROUP_JOIN_REQUEST", "GROUP_JOIN_INVITE"].includes(notification.type)
@@ -65,11 +62,9 @@ const NotificationContent = ({
       grouped.get(groupKey)!.push(notification);
     });
 
-    // Convert to stacked format
     const stacked: StackedNotification[] = [];
 
     grouped.forEach((notificationGroup, groupKey) => {
-      // Sort by created_at desc to get the latest first
       const sortedGroup = notificationGroup.sort(
         (a, b) =>
           new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
@@ -88,7 +83,6 @@ const NotificationContent = ({
       });
     });
 
-    // Sort stacked notifications by latest activity
     return stacked.sort(
       (a, b) =>
         new Date(b.latestNotification.created_at).getTime() -

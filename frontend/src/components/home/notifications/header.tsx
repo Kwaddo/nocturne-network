@@ -6,6 +6,7 @@ interface NotificationHeaderProps {
   notifications: NotificationObject[];
   onClose: () => void;
   onClearAll: () => void;
+  onMarkAllAsSeen: () => void;
 }
 
 const NotificationHeader = ({
@@ -13,6 +14,7 @@ const NotificationHeader = ({
   notifications,
   onClose,
   onClearAll,
+  onMarkAllAsSeen,
 }: NotificationHeaderProps) => {
   return (
     <div className="flex items-center justify-between p-4 border-b border-neonBlueBorder">
@@ -25,6 +27,14 @@ const NotificationHeader = ({
         )}
       </div>
       <div className="flex items-center gap-2">
+        {unreadCount > 0 && (
+          <button
+            onClick={onMarkAllAsSeen}
+            className="text-xs text-gray-400 hover:text-neonBlue transition-colors"
+          >
+            Mark All Read
+          </button>
+        )}
         {notifications.length > 0 && (
           <button
             onClick={onClearAll}

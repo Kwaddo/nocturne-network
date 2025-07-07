@@ -164,4 +164,12 @@ export const notificationContract = c.router({
       200: c.type<void>(),
     },
   },
+  markAllAsSeen: {
+    method: "POST",
+    path: "/api/notifications/mark-all-as-seen",
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
 });

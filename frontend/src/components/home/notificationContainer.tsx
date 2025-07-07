@@ -30,6 +30,7 @@ const NotificationContainer = ({
     refreshNotifications,
     deleteNotification,
     markAsSeen,
+    markAllAsSeen,
     clearAllNotifications,
   } = useNotifications();
 
@@ -82,6 +83,16 @@ const NotificationContainer = ({
     }
   };
 
+  const handleMarkAllAsSeen = async () => {
+    if (unreadCount === 0) return;
+
+    try {
+      await markAllAsSeen();
+    } catch (error) {
+      console.error("Error marking all notifications as seen:", error);
+    }
+  };
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -119,6 +130,7 @@ const NotificationContainer = ({
               notifications={notifications}
               onClose={onClose}
               onClearAll={clearAllNotifications}
+              onMarkAllAsSeen={handleMarkAllAsSeen}
             />
 
             <NotificationContent

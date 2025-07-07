@@ -21,6 +21,7 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
     notifications: realtimeNotifications,
     clearNotifications,
     markNotificationAsSeen,
+    markAllNotificationsAsSeen,
     removeNotification,
     unreadNotificationCount: realtimeUnreadCount,
   } = useWebSocket();
@@ -84,6 +85,13 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
     onError: (error) => {
       console.error("Mark as seen error:", error);
       toast.error("Failed to mark notification as seen");
+    },
+  });
+
+  const markAllAsSeenMutation = notificationsClient.markAllAsSeen.useMutation({
+    onError: (error) => {
+      console.error("Mark all as seen error:", error);
+      toast.error("Failed to mark all notifications as seen");
     },
   });
 
@@ -159,6 +167,32 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
     }
   };
 
+  const markAllAsSeen = async (): Promise<void> => {
+    setInitialNotifications((prev) =>
+      prev.map((notif) => ({ ...notif, seen: true }))
+    );
+
+    markAllNotificationsAsSeen();
+
+    try {
+      await markAllAsSeenMutation.mutateAsync({
+        body: undefined,
+      });
+      toast.success("All notifications marked as seen!");
+    } catch (error) {
+      console.error("Failed to mark all notifications as seen:", error);
+      setInitialNotifications((prev) =>
+        prev.map((notif) => ({
+          ...notif,
+          seen:
+            apiData?.notifications.find((n) => n.id === notif.id)?.seen ||
+            false,
+        }))
+      );
+      throw error;
+    }
+  };
+
   const unreadCount = useMemo(() => {
     const unreadInitialCount = initialNotifications.filter(
       (notif) => !notif.seen
@@ -192,6 +226,7 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
     refreshNotifications,
     deleteNotification,
     markAsSeen,
+    markAllAsSeen,
     clearAllNotifications,
     isDeletingNotification: deleteNotificationMutation.isPending,
     isMarkingAsSeen: markAsSeenMutation.isPending,

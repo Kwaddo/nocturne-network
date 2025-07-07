@@ -150,18 +150,18 @@ export const usePosts = (): UsePostsReturn => {
     fetchNextPage,
     refreshPosts,
     createPost: (formData) => {
-      createPostMutation.mutate({ body: formData });
+      createPostMutation.mutateAsync({ body: formData });
     },
     deletePost: (postId: number) =>
-      deletePostMutation.mutate({
+      deletePostMutation.mutateAsync({
         query: { post_id: postId },
         body: undefined,
       }),
     addReaction: (reactionData: ReactionRequest) =>
-      addReactionMutation.mutate({ body: reactionData }),
+      addReactionMutation.mutateAsync({ body: reactionData }),
     getComments,
     createComment: (commentData: CreateCommentRequest) =>
-      createCommentMutation.mutate({ body: commentData }),
+      createCommentMutation.mutateAsync({ body: commentData }),
     isCreatingPost: createPostMutation.isPending,
     isDeletingPost: deletePostMutation.isPending,
     isAddingReaction: addReactionMutation.isPending,

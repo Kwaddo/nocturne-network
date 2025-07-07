@@ -9,6 +9,7 @@ export interface NotificationContextType {
   refreshNotifications: () => void;
   deleteNotification: (notificationId: number) => Promise<void>;
   markAsSeen: (notificationId: number) => Promise<void>;
+  markAllAsSeen: () => Promise<void>;
   clearAllNotifications: () => void;
   isDeletingNotification: boolean;
   isMarkingAsSeen: boolean;
