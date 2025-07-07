@@ -3,9 +3,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWebSocket } from "@/contexts/WebSocketContext";
 import type { UserListEntry } from "@/types/entities/websocket.entity";
-import ChatHeader from "./chat/ChatHeader";
-import UserList from "./chat/UserList";
-import ChatView from "./chat/ChatView";
+import ChatHeader from "./chat/header";
+import UserList from "./chat/userList";
+import ChatView from "./chat/view";
 
 interface ChatContainerProps {
   isOpen: boolean;

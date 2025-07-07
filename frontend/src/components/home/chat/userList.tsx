@@ -1,4 +1,4 @@
-import { UserListEntry } from "@/types/websocket";
+import { UserListEntry } from "@/types/entities/websocket.entity";
 
 interface UserListProps {
   users: UserListEntry[];

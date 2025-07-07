@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { WSMessage } from "@/types/websocket";
+import { WSMessage } from "@/types/entities/websocket.entity";
 
 interface MessageItemProps {
   message: WSMessage;

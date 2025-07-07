@@ -1,7 +1,7 @@
 import { useRef, forwardRef, UIEvent } from "react";
-import { WSMessage } from "@/types/websocket";
-import MessageItem from "./MessageItem";
-import LoadingIndicator from "./LoadingIndicator";
+import { WSMessage } from "@/types/entities/websocket.entity";
+import MessageItem from "./item";
+import LoadingIndicator from "./loading";
 
 interface MessageListProps {
   messages: WSMessage[];
