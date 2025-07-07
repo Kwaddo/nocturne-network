@@ -5,24 +5,6 @@ import (
 	"socialnetwork/internal/models"
 )
 
-func CreateMessageNotification(fromUserID, toUserID, messageID int) (int, error) {
-	query := `
-        INSERT INTO notifications (user_id, from_user_id, type, message_id, seen, created_at)
-        VALUES (?, ?, 'MESSAGE', ?, FALSE, CURRENT_TIMESTAMP)
-    `
-	result, err := database.DB.Exec(query, toUserID, fromUserID, messageID)
-	if err != nil {
-		return 0, err
-	}
-
-	id, err := result.LastInsertId()
-	if err != nil {
-		return 0, err
-	}
-
-	return int(id), nil
-}
-
 func DeleteNotification(notificationID int) error {
 	query := `DELETE FROM notifications WHERE id = ?`
 	_, err := database.DB.Exec(query, notificationID)
