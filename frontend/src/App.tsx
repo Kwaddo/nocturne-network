@@ -42,8 +42,12 @@ const AppRoutes = ({
       <Route
         path="/auth"
         element={
-          isAuthenticated && startNavigation ? (
-            <Navigate to="/" replace />
+          isAuthenticated ? (
+            startNavigation ? (
+              <Navigate to="/" replace />
+            ) : (
+              <Navigate to="/" replace />
+            )
           ) : (
             <AuthPage triggerAnimation={triggerAnimation} />
           )
