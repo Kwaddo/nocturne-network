@@ -217,8 +217,7 @@ const HomePage = () => {
                       {showDeleteConfirm !== post.id ? (
                         <motion.button
                           initial={{ x: 0, opacity: 0.7 }}
-                          animate={{ x: -20, opacity: 0.7 }}
-                          whileHover={{ x: -25, opacity: 1 }}
+                          animate={{ x: -25, opacity: 0.7 }}
                           onClick={() => setShowDeleteConfirm(post.id)}
                           disabled={isDeletingPost}
                           className="text-red-400 hover:text-red-300 cursor-pointer transition-all p-2"
