@@ -26,6 +26,7 @@ type Post struct {
 	PostID       int            `json:"id"`
 	UserID       int            `json:"user_id"`
 	Username     string         `json:"username"`
+	Avatar       string         `json:"avatar"`
 	Content      string         `json:"content"`
 	CommentCount int            `json:"comment_count"`
 	Categories   []string       `json:"categories"`

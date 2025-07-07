@@ -53,6 +53,7 @@ const HomePage = () => {
     isLoadingMore,
     fetchNextPage,
     posts,
+    setIsProfileOpen,
   });
 
   const handleCreatePost = (formData: FormData) => {
@@ -235,7 +236,7 @@ const HomePage = () => {
                   {isFocused && (
                     <motion.div
                       initial={{ x: 0, opacity: 0 }}
-                      animate={{ x: -27, opacity: 1 }}
+                      animate={{ x: -27.5, opacity: 1 }}
                       onAnimationComplete={() =>
                         setZMap((prev) => ({ ...prev, [post.id]: 20 }))
                       }

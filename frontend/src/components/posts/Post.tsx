@@ -19,11 +19,11 @@ const PostDisplay = (post: Post) => {
     ([, count]) => count > 0
   );
 
-  console.log("PostDisplay", post);
   return (
     <div className="relative flex flex-col h-full max-w-[360px] w-full border border-white/3 rounded-xl shadow-lg p-1 bg-gradient-to-b from-[#001F2D] to-[#000F1A]">
       <PostHeader
         username={post.username}
+        avatar={post.avatar}
         createdAt={post.created_at}
         commentCount={post.comment_count}
         categories={validCategories}

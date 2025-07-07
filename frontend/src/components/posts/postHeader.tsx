@@ -10,6 +10,7 @@ import { JSX } from "react";
 
 type PostHeaderProps = {
   username: string;
+  avatar?: string;
   createdAt: string;
   commentCount: number;
   categories: string[];
@@ -22,9 +23,11 @@ const categoryIcons: { [key: string]: JSX.Element } = {
   sport: <Dumbbell className="w-3.5 h-3.5" />,
   general: <Sparkles className="w-3.5 h-3.5" />,
 };
+const backendurl = 'http://localhost:8080';
 
 export default function PostHeader({
   username,
+  avatar,
   createdAt,
   commentCount,
   categories,
@@ -34,22 +37,24 @@ export default function PostHeader({
     .filter((cat) => cat.length > 0);
 
   const uniqueCategories = [...new Set(parsedCategories)];
-
   return (
-    <div className="flex py-3 px-2 flex-col justify-between">
-      <div className="flex justify-between">
-        <p className="text-white/80 font-semibold text-md">{username}</p>
-
-        {commentCount > 0 && (
-          <p className="text-sm text-white/60 mt-1">💬 {commentCount}</p>
-        )}
-
-        <span className="text-sm text-white/50 whitespace-nowrap mt-1.5">
-          {formatTimestamp(createdAt)}
-        </span>
-      </div>
+    <div className="flex py-3 px-2 justify-between">
       <div>
-        <div className="flex gap-3 mt-1 text-white/60">
+        {avatar && (
+          <img src={`${backendurl}${avatar}`} alt="Post avatar" className="rounded-full w-15.5" />
+        )}
+      </div>
+      <div className="flex flex-col justify-around w-full pl-2">
+        <div className="flex justify-between">
+          <p className="text-white/80 font-semibold text-md">{username}</p>
+          {commentCount > 0 && (
+            <p className="text-sm text-white/60">💬 {commentCount}</p>
+          )}
+          <span className="text-sm text-white/50 whitespace-nowrap">
+            {formatTimestamp(createdAt)}
+          </span>
+        </div>
+        <div className="flex gap-3 text-white/60">
           {uniqueCategories.map((cat) => (
             <span
               key={cat}

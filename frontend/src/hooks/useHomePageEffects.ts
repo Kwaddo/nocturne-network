@@ -12,6 +12,7 @@ interface UseHomePageEffectsProps {
     isLoadingMore: boolean;
     fetchNextPage: () => void;
     posts: Post[];
+    setIsProfileOpen: (isOpen: boolean) => void; // Added this prop
 }
 
 export const useHomePageEffects = ({
@@ -19,32 +20,33 @@ export const useHomePageEffects = ({
     sliderRef,
     profileBtnRef,
     isProfileOpen,
-    isChatOpen,
     hasNextPage,
     isLoadingMore,
     fetchNextPage,
     posts,
+    setIsProfileOpen, // Added this prop
 }: UseHomePageEffectsProps) => {
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {
             const target = e.target as Node;
+
+            // Check if click is outside both slider and profile button
             if (
+                isProfileOpen &&
                 sliderRef.current &&
                 !sliderRef.current.contains(target) &&
                 profileBtnRef.current &&
                 !profileBtnRef.current.contains(target)
             ) {
-                const closeEvent = new CustomEvent("closeProfileSlider");
-                window.dispatchEvent(closeEvent);
+                setIsProfileOpen(false);
             }
         };
 
-        if (isProfileOpen || isChatOpen) {
-            document.addEventListener("mousedown", handleClickOutside);
-        }
-
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, [isProfileOpen, isChatOpen, profileBtnRef, sliderRef]);
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, [isProfileOpen, sliderRef, profileBtnRef, setIsProfileOpen]);
 
     // Infinite scroll
     useEffect(() => {
@@ -110,7 +112,6 @@ export const useHomePageEffects = ({
 
         return () => container.removeEventListener("scroll", updateEffects);
     }, [posts, scrollRef]);
-
     useEffect(() => {
         const container = scrollRef.current;
         if (!container || !posts.length) return;
@@ -118,13 +119,21 @@ export const useHomePageEffects = ({
         const cardWidth = 330;
         const gap = 24;
         const fullCardWidth = cardWidth + gap;
+
         const index = { current: 0 };
+
+        const updateIndexFromScroll = () => {
+            const scrollLeft = container.scrollLeft;
+            index.current = Math.round(scrollLeft / fullCardWidth);
+        };
 
         const handleKeyDown = (e: KeyboardEvent) => {
             const direction = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
             if (direction === 0) return;
 
             e.preventDefault();
+
+            updateIndexFromScroll(); // Sync before applying
 
             index.current = Math.max(0, Math.min(posts.length - 1, index.current + direction));
             const scrollX = index.current * fullCardWidth;
@@ -135,13 +144,24 @@ export const useHomePageEffects = ({
             });
         };
 
-        container.focus();
+        const handleScroll = () => {
+            updateIndexFromScroll(); // Sync scroll into index
+        };
+
         container.setAttribute("tabindex", "0");
         container.style.outline = "none";
+        container.focus();
 
         container.addEventListener("keydown", handleKeyDown);
-        return () => container.removeEventListener("keydown", handleKeyDown);
+        container.addEventListener("scroll", handleScroll);
+
+        return () => {
+            container.removeEventListener("keydown", handleKeyDown);
+            container.removeEventListener("scroll", handleScroll);
+        };
     }, [posts, scrollRef]);
+
+
     useEffect(() => {
         scrollRef.current?.focus();
     }, [scrollRef]);
