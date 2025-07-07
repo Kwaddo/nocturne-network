@@ -5,7 +5,7 @@ import { AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import BrowseGroups from "./browseGroups";
 import CreateGroupPopup from "../home/createGroupPopup";
-import { useGroups } from "@/hooks/useGroups";
+import { useGroups } from "@/contexts/GroupsContext";
 
 const utils = [
   { icon: <MdGroupAdd size={26} />, name: "Create Channel", tooltip: "Create" },

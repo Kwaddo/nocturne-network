@@ -9,6 +9,7 @@ import {
 import AuthProvider from "./providers/AuthProvider";
 import WebSocketProvider from "./providers/WebSocketProvider";
 import NotificationProvider from "./providers/NotificationProvider";
+import GroupsProvider from "./providers/GroupsProvider";
 import { useAuth } from "./contexts/AuthContext";
 import { StarsProvider } from "./providers/StarsProvider";
 import HomePage from "./pages/Home";
@@ -96,16 +97,18 @@ function App() {
       <QueryProvider>
         <StarsProvider>
           <AuthProvider>
-            <WebSocketProvider>
-              <NotificationProvider>
-                <Toaster richColors />
-                {showTransition && <FlyingTransition />}
-                <AppRoutes
-                  triggerAnimation={triggerAnimation}
-                  startNavigation={startNavigation}
-                />
-              </NotificationProvider>
-            </WebSocketProvider>
+            <GroupsProvider>
+              <WebSocketProvider>
+                <NotificationProvider>
+                  <Toaster richColors />
+                  {showTransition && <FlyingTransition />}
+                  <AppRoutes
+                    triggerAnimation={triggerAnimation}
+                    startNavigation={startNavigation}
+                  />
+                </NotificationProvider>
+              </WebSocketProvider>
+            </GroupsProvider>
           </AuthProvider>
         </StarsProvider>
       </QueryProvider>

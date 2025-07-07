@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, FC } from "react";
-import { useGroups } from "@/hooks/useGroups";
+import { useGroups } from "@/contexts/GroupsContext";
 import { motion } from "framer-motion";
 
 interface BrowseGroupsProps {

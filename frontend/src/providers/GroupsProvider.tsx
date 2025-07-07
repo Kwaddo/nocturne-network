@@ -1,21 +1,17 @@
+import { FC, ReactNode } from "react";
 import { groupsClient } from "@/lib/api/clients";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Group } from "@/types/entities/group.entity";
 import { getErrorMessage } from "@/lib/utils";
+import { GroupsContext, GroupsContextType } from "@/contexts/GroupsContext";
 
-interface UseGroupsReturn {
-  allGroups: Group[];
-  userGroups?: Group[];
-  isUserGroupsLoading?: boolean;
-  userGroupsError?: string | null;
-  isAllGroupsLoading: boolean;
-  allGroupsError: string | null;
-  createGroup: (formData: FormData) => void;
+interface GroupsProviderProps {
+  children: ReactNode;
 }
 
-export const useGroups = (): UseGroupsReturn => {
+export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
   const queryClient = useQueryClient();
+
   const {
     data: allGroupsData,
     isLoading: isAllGroupsLoading,
@@ -23,7 +19,7 @@ export const useGroups = (): UseGroupsReturn => {
     error: allGroupsError,
     refetch: refetchAllGroups,
   } = useQuery({
-    queryKey: ["groups"],
+    queryKey: ["allGroups"],
     queryFn: async () => {
       const response = await groupsClient.getAllGroups.query();
 
@@ -42,7 +38,7 @@ export const useGroups = (): UseGroupsReturn => {
     error: userGroupsError,
     refetch: refetchUserGroups,
   } = useQuery({
-    queryKey: ["groups"],
+    queryKey: ["userGroups"],
     queryFn: async () => {
       const response = await groupsClient.getUserGroups.query();
 
@@ -57,28 +53,43 @@ export const useGroups = (): UseGroupsReturn => {
   const createGroupMutation = groupsClient.createGroup.useMutation({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["allGroups"] });
+      queryClient.invalidateQueries({ queryKey: ["userGroups"] });
       toast.success("Group created successfully!");
-      refetchUserGroups();
-      refetchAllGroups();
     },
     onError: (error) => {
       toast.error(getErrorMessage(error.body));
     },
   });
 
-  return {
+  const createGroup = (formData: FormData) => {
+    createGroupMutation.mutate({ body: formData });
+  };
+
+  const refreshGroups = () => {
+    refetchAllGroups();
+    refetchUserGroups();
+  };
+
+  const value: GroupsContextType = {
     allGroups: allGroupsData?.groups || [],
     userGroups: userGroupsData?.groups || [],
     isUserGroupsLoading: isUserGroupsLoading,
     userGroupsError: isUserGroupsError
-      ? userGroupsError?.message || "Failed to fetch groups"
+      ? userGroupsError?.message || "Failed to fetch user groups"
       : null,
     isAllGroupsLoading: isAllGroupsLoading,
     allGroupsError: isAllGroupsError
-      ? allGroupsError?.message || "Failed to fetch groups"
+      ? allGroupsError?.message || "Failed to fetch all groups"
       : null,
-    createGroup: (formData) => {
-      createGroupMutation.mutate({ body: formData });
-    },
+    createGroup,
+    refreshGroups,
+    isCreatingGroup: createGroupMutation.isPending,
   };
+
+  return (
+    <GroupsContext.Provider value={value}>{children}</GroupsContext.Provider>
+  );
 };
+
+export default GroupsProvider;
