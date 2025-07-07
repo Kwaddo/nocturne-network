@@ -2,6 +2,7 @@ export interface Post {
   id: number;
   user_id: number;
   username: string;
+  avatar?: string;
   content: string;
   comment_count: number;
   categories: string[];

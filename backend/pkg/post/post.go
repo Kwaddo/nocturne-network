@@ -77,7 +77,8 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 
 	// If media exists, move to final destination & insert into DB
 	if media.TempFile != nil {
-		if err := os.Rename(media.TempFile.Name(), media.SavePath); err != nil {
+		media.TempFile.Close()
+		if err := utils.SafeMove(media.TempFile.Name(), media.SavePath); err != nil {
 			log.Println(err)
 			utils.WriteJSONError(w, "Failed to save uploaded file", http.StatusInternalServerError)
 			return
