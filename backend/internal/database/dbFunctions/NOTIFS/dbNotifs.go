@@ -108,128 +108,34 @@ func VerifyNotificationOwnership(userID, notificationID int) bool {
 	return count > 0
 }
 
-func CreateLikeNotification(fromUserID, toUserID, postID int) (int, error) {
+func CreateNotification(
+	userID, fromUserID int,
+	notifType string,
+	postID, commentID, messageID, groupID *int,
+) (int, error) {
 	query := `
-        INSERT INTO notifications (user_id, from_user_id, type, post_id, seen, created_at)
-        VALUES (?, ?, 'LIKE', ?, FALSE, CURRENT_TIMESTAMP)
+        INSERT INTO notifications (
+            user_id,
+            from_user_id,
+            type,
+            post_id,
+            comment_id,
+            message_id,
+            group_id,
+            seen,
+            created_at
+        ) 
+        VALUES (?, ?, ?, ?, ?, ?, ?, FALSE, CURRENT_TIMESTAMP)
     `
-	result, err := database.DB.Exec(query, toUserID, fromUserID, postID)
+	result, err := database.DB.Exec(query, userID, fromUserID, notifType, postID, commentID, messageID, groupID)
 	if err != nil {
 		return 0, err
 	}
 
-	id, err := result.LastInsertId()
+	insertID, err := result.LastInsertId()
 	if err != nil {
 		return 0, err
 	}
 
-	return int(id), nil
-}
-
-func CreateCommentNotification(fromUserID, toUserID, postID, commentID int) (int, error) {
-	query := `
-        INSERT INTO notifications (user_id, from_user_id, type, post_id, comment_id, seen, created_at)
-        VALUES (?, ?, 'COMMENT', ?, ?, FALSE, CURRENT_TIMESTAMP)
-    `
-	result, err := database.DB.Exec(query, toUserID, fromUserID, postID, commentID)
-	if err != nil {
-		return 0, err
-	}
-
-	id, err := result.LastInsertId()
-	if err != nil {
-		return 0, err
-	}
-
-	return int(id), nil
-}
-
-func CreateFollowRequestNotification(fromUserID, toUserID int) (int, error) {
-	query := `
-        INSERT INTO notifications (user_id, from_user_id, type, seen, created_at)
-        VALUES (?, ?, 'FOLLOW_REQUEST', FALSE, CURRENT_TIMESTAMP)
-    `
-	result, err := database.DB.Exec(query, toUserID, fromUserID)
-	if err != nil {
-		return 0, err
-	}
-
-	id, err := result.LastInsertId()
-	if err != nil {
-		return 0, err
-	}
-
-	return int(id), nil
-}
-
-func CreateFollowAcceptedNotification(fromUserID, toUserID int) (int, error) {
-	query := `
-        INSERT INTO notifications (user_id, from_user_id, type, seen, created_at)
-        VALUES (?, ?, 'FOLLOW_ACCEPTED', FALSE, CURRENT_TIMESTAMP)
-    `
-	result, err := database.DB.Exec(query, toUserID, fromUserID)
-	if err != nil {
-		return 0, err
-	}
-
-	id, err := result.LastInsertId()
-	if err != nil {
-		return 0, err
-	}
-
-	return int(id), nil
-}
-
-func CreateGroupJoinRequestNotification(fromUserID, toUserID, groupID int) (int, error) {
-	query := `
-        INSERT INTO notifications (user_id, from_user_id, type, group_id, seen, created_at)
-        VALUES (?, ?, 'GROUP_JOIN_REQUEST', ?, FALSE, CURRENT_TIMESTAMP)
-    `
-	result, err := database.DB.Exec(query, toUserID, fromUserID, groupID)
-	if err != nil {
-		return 0, err
-	}
-
-	id, err := result.LastInsertId()
-	if err != nil {
-		return 0, err
-	}
-
-	return int(id), nil
-}
-
-func CreateGroupJoinInviteNotification(fromUserID, toUserID, groupID int) (int, error) {
-	query := `
-        INSERT INTO notifications (user_id, from_user_id, type, group_id, seen, created_at)
-        VALUES (?, ?, 'GROUP_JOIN_INVITE', ?, FALSE, CURRENT_TIMESTAMP)
-    `
-	result, err := database.DB.Exec(query, toUserID, fromUserID, groupID)
-	if err != nil {
-		return 0, err
-	}
-
-	id, err := result.LastInsertId()
-	if err != nil {
-		return 0, err
-	}
-
-	return int(id), nil
-}
-
-func CreatePostReactionNotification(fromUserID, toUserID, postID int) (int, error) {
-	query := `
-        INSERT INTO notifications (user_id, from_user_id, type, post_id, seen, created_at)
-        VALUES (?, ?, 'REACTION', ?, FALSE, CURRENT_TIMESTAMP)
-    `
-	result, err := database.DB.Exec(query, toUserID, fromUserID, postID)
-	if err != nil {
-		return 0, err
-	}
-
-	id, err := result.LastInsertId()
-	if err != nil {
-		return 0, err
-	}
-
-	return int(id), nil
+	return int(insertID), nil
 }

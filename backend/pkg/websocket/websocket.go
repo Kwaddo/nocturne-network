@@ -59,7 +59,7 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			break
 		}
-		
+
 		fmt.Println("Received message:", msg)
 
 		switch msg.Type {
@@ -74,7 +74,7 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 				continue
 			}
 
-			notificationID, err := NOTIFS.CreateMessageNotification(msg.From, msg.To, messageID)
+			notificationID, err := NOTIFS.CreateNotification(msg.From, msg.To, "MESSAGE", nil, nil, &messageID, nil)
 			if err != nil {
 				fmt.Printf("Error creating message notification: %v\n", err)
 			} else {
@@ -121,29 +121,25 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 			var notificationID int
 
 			switch notifData.NotificationType {
-			case "LIKE":
-				if notifData.PostID != nil {
-					notificationID, err = NOTIFS.CreateLikeNotification(msg.From, notifData.To, *notifData.PostID)
-				}
 			case "COMMENT":
 				if notifData.PostID != nil && notifData.CommentID != nil {
-					notificationID, err = NOTIFS.CreateCommentNotification(msg.From, notifData.To, *notifData.PostID, *notifData.CommentID)
+					notificationID, err = NOTIFS.CreateNotification(msg.From, notifData.To, "COMMENT", notifData.PostID, notifData.CommentID, nil, nil)
 				}
 			case "FOLLOW_REQUEST":
-				notificationID, err = NOTIFS.CreateFollowRequestNotification(msg.From, notifData.To)
+				notificationID, err = NOTIFS.CreateNotification(msg.From, notifData.To, "FOLLOW_REQUEST", nil, nil, nil, nil)
 			case "FOLLOW_ACCEPTED":
-				notificationID, err = NOTIFS.CreateFollowAcceptedNotification(msg.From, notifData.To)
+				notificationID, err = NOTIFS.CreateNotification(msg.From, notifData.To, "FOLLOW_ACCEPTED", nil, nil, nil, nil)
 			case "GROUP_JOIN_REQUEST":
 				if notifData.GroupID != nil {
-					notificationID, err = NOTIFS.CreateGroupJoinRequestNotification(msg.From, notifData.To, *notifData.GroupID)
+					notificationID, err = NOTIFS.CreateNotification(msg.From, notifData.To, "GROUP_JOIN_REQUEST", nil, nil, nil, notifData.GroupID)
 				}
 			case "GROUP_JOIN_INVITE":
 				if notifData.GroupID != nil {
-					notificationID, err = NOTIFS.CreateGroupJoinInviteNotification(msg.From, notifData.To, *notifData.GroupID)
+					notificationID, err = NOTIFS.CreateNotification(msg.From, notifData.To, "GROUP_JOIN_INVITE", nil, nil, nil, notifData.GroupID)
 				}
 			case "REACTION":
 				if notifData.PostID != nil {
-					notificationID, err = NOTIFS.CreatePostReactionNotification(msg.From, notifData.To, *notifData.PostID)
+					notificationID, err = NOTIFS.CreateNotification(msg.From, notifData.To, "REACTION", notifData.PostID, nil, nil, nil)
 				}
 			default:
 				if notifData.NotificationType == "MESSAGE" {
