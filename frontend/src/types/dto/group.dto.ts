@@ -16,3 +16,10 @@ export interface CreateGroupResponse {
   message: string;
   success: boolean;
 }
+
+export interface GroupPostReactionRequest {
+  group_id: number;
+  id: number;
+  type: "post" | "comment";
+  reaction: string;
+}

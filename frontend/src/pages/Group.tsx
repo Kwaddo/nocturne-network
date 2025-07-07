@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useGroups } from "@/contexts/GroupsContext";
-import { usePosts } from "@/hooks/usePosts";
 import { useGroupPosts } from "@/hooks/useGroupPosts";
 import { useModals } from "@/hooks/useModals";
 import { Group as GroupType } from "@/types/entities/group.entity";
@@ -36,9 +35,11 @@ const GroupPage = () => {
     isLoadingMore,
     hasNextPage,
     fetchNextPage,
+    addReaction,
+    isAddingReaction,
   } = useGroupPosts(groupId);
 
-  const { addReaction, isAddingReaction } = usePosts();
+  console.log(groupPosts);
 
   const {
     isPopupOpen,
@@ -224,7 +225,8 @@ const GroupPage = () => {
           posts={groupPosts}
           deletePost={handleDeletePost}
           isDeletingPost={isDeletingPost}
-          addReaction={addReaction}
+          groupId={group.id}
+          addGroupPostReaction={addReaction}
           isAddingReaction={isAddingReaction}
           hasNextPage={hasNextPage}
           isLoadingMore={isLoadingMore}

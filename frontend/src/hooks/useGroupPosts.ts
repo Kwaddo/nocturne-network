@@ -1,7 +1,9 @@
 import { groupsClient } from "@/lib/api/clients";
 import { useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
+import { useWebSocket } from "@/contexts/WebSocketContext";
 import { toast } from "sonner";
 import { Post } from "@/types/entities/posts.entity";
+import { GroupPostReactionRequest } from "@/types/dto/group.dto";
 import { getErrorMessage } from "@/lib/utils";
 import { useMemo } from "react";
 
@@ -15,12 +17,15 @@ interface UseGroupPostsReturn {
   refreshPosts: () => void;
   createPost: (formData: FormData) => void;
   deletePost: (groupId: number, userId: number) => void;
+  addReaction: (reactionData: GroupPostReactionRequest) => void;
   isCreatingPost: boolean;
   isDeletingPost: boolean;
+  isAddingReaction: boolean;
 }
 
 export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
   const queryClient = useQueryClient();
+  const { sendNotification } = useWebSocket();
 
   const {
     data: infiniteData,
@@ -115,6 +120,29 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
     },
   });
 
+  const addReactionMutation = groupsClient.addReaction.useMutation({
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["groupPosts"] });
+
+      const post = groupPosts.find((p) => p.id === variables.body.id);
+
+      if (post && post.id) {
+        sendNotification(
+          post.user_id,
+          "REACTION",
+          undefined,
+          variables.body.id,
+          undefined,
+          undefined
+        );
+      }
+    },
+    onError: (error) => {
+      console.error("Add reaction error:", error);
+      toast.error("Failed to add reaction");
+    },
+  });
+
   return {
     groupPosts,
     isLoading,
@@ -132,7 +160,10 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
         body: undefined,
       });
     },
+    addReaction: (reactionData: GroupPostReactionRequest) =>
+      addReactionMutation.mutateAsync({ body: reactionData }),
     isCreatingPost: createPostMutation.isPending,
     isDeletingPost: deletePostMutation.isPending,
+    isAddingReaction: addReactionMutation.isPending,
   };
 };

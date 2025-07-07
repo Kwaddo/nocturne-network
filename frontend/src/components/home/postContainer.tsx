@@ -13,14 +13,17 @@ import { useAuth } from "@/contexts/AuthContext";
 import PostDisplay from "@/components/posts/postDisplay";
 import PostSidebar from "@/components/posts/postSidebar";
 import { Post } from "@/types/entities/posts.entity";
-import { ReactionRequest } from "@/types/dto/posts.dto";
 import { usePostEffects } from "@/hooks/usePostEffects";
+import { ReactionRequest } from "@/types/dto/posts.dto";
+import { GroupPostReactionRequest } from "@/types/dto/group.dto";
 
 interface PostContainerProps {
   posts: Post[];
   deletePost: (postId: number) => void;
   isDeletingPost: boolean;
-  addReaction: (params: ReactionRequest) => void;
+  addReaction?: (params: ReactionRequest) => void;
+  addGroupPostReaction?: (params: GroupPostReactionRequest) => void;
+  groupId?: number;
   isAddingReaction: boolean;
   hasNextPage: boolean;
   isLoadingMore: boolean;
@@ -44,6 +47,8 @@ const PostContainer = ({
   profileBtnRef,
   isProfileOpen,
   setIsProfileOpen,
+  groupId,
+  addGroupPostReaction,
 }: PostContainerProps) => {
   const { user } = useAuth();
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -79,7 +84,20 @@ const PostContainer = ({
 
   const handleReactionClick = (postId: number, reactionType: string) => {
     if (!user) return;
-    addReaction({ id: postId, type: "post", reaction: reactionType });
+    if (addGroupPostReaction) {
+      addGroupPostReaction({
+        group_id: groupId ?? 0,
+        id: postId,
+        type: "post",
+        reaction: reactionType,
+      });
+    } else if (addReaction) {
+      addReaction({
+        id: postId,
+        type: "post",
+        reaction: reactionType,
+      });
+    }
     setReactionsOpenMap((prev) => ({ ...prev, [postId]: false }));
   };
 
@@ -125,7 +143,6 @@ const PostContainer = ({
     });
   }, []);
 
-  // Track focused post and infinite scroll
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -133,7 +150,6 @@ const PostContainer = ({
     const handleScroll = () => {
       trackFocusedPost();
 
-      // Infinite scroll
       const { scrollLeft, scrollWidth, clientWidth } = el;
       if (
         scrollLeft + clientWidth >= scrollWidth - 100 &&
@@ -146,7 +162,6 @@ const PostContainer = ({
 
     el.addEventListener("scroll", handleScroll);
 
-    // Initial focus tracking
     const timeout = setTimeout(trackFocusedPost, 50);
 
     return () => {

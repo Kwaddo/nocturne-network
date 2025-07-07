@@ -10,7 +10,11 @@ import {
 } from "@/types/dto/posts.dto";
 import { LoginRequest, AuthResponse } from "@/types/dto/auth.dto";
 import { GetMessagesRequest } from "@/types/dto/chat.dto";
-import { CreateGroupResponse, GetGroupsResponse } from "@/types/dto/group.dto";
+import {
+  CreateGroupResponse,
+  GetGroupsResponse,
+  GroupPostReactionRequest,
+} from "@/types/dto/group.dto";
 import { GetNotificationsResponse } from "@/types/dto/notification.dto";
 
 const c = initContract();
@@ -179,6 +183,14 @@ export const groupsContract = c.router({
       post_id: z.string(),
     }),
     body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
+  addReaction: {
+    method: "POST",
+    path: "/api/group/post/add-reaction",
+    body: c.type<GroupPostReactionRequest>(),
     responses: {
       200: c.type<void>(),
     },
