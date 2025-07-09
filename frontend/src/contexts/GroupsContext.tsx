@@ -1,0 +1,26 @@
+import { createContext, useContext } from "react";
+import { Group } from "@/types/entities/group.entity";
+
+export interface GroupsContextType {
+  allGroups: Group[];
+  userGroups: Group[];
+  isUserGroupsLoading: boolean;
+  userGroupsError: string | null;
+  isAllGroupsLoading: boolean;
+  allGroupsError: string | null;
+  createGroup: (formData: FormData) => void;
+  refreshGroups: () => void;
+  isCreatingGroup: boolean;
+}
+
+export const GroupsContext = createContext<GroupsContextType | undefined>(
+  undefined
+);
+
+export const useGroups = () => {
+  const context = useContext(GroupsContext);
+  if (!context) {
+    throw new Error("useGroups must be used within a GroupsProvider");
+  }
+  return context;
+};

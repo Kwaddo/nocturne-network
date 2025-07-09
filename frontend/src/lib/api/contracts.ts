@@ -8,6 +8,11 @@ import {
 } from "@/types/dto/posts.dto";
 import { LoginRequest, AuthResponse } from "@/types/dto/auth.dto";
 import { GetMessagesRequest } from "@/types/dto/chat.dto";
+import {
+  CreateGroupResponse,
+  GetGroupsResponse,
+  GroupPostReactionRequest,
+} from "@/types/dto/group.dto";
 import { GetNotificationsResponse } from "@/types/dto/notification.dto";
 
 const c = initContract();
@@ -105,7 +110,7 @@ export const postsContract = c.router({
   createComment: {
     method: "POST",
     path: "/api/post/comment",
-    body:  c.type<FormData>(),
+    body: c.type<FormData>(),
     contentType: "multipart/form-data",
     responses: {
       200: c.type<Comment>(),
@@ -123,6 +128,72 @@ export const chatContract = c.router({
     }),
     responses: {
       200: c.type<GetMessagesRequest>(),
+    },
+  },
+});
+
+export const groupsContract = c.router({
+  getAllGroups: {
+    method: "GET",
+    path: "/api/group/get",
+    responses: {
+      200: c.type<GetGroupsResponse>(),
+    },
+  },
+  getUserGroups: {
+    method: "GET",
+    path: "/api/group/my-groups",
+    responses: {
+      200: c.type<GetGroupsResponse>(),
+    },
+  },
+  createGroup: {
+    method: "POST",
+    path: "/api/group/create",
+    body: c.type<FormData>(),
+    contentType: "multipart/form-data",
+    responses: {
+      200: c.type<CreateGroupResponse>(),
+    },
+  },
+  getAllPosts: {
+    method: "GET",
+    path: "/api/group/post/get",
+    query: z.object({
+      group_id: z.string(),
+      page: z.string().optional(),
+    }),
+    responses: {
+      200: c.type<GetPostsRequest>(),
+    },
+  },
+  createPost: {
+    method: "POST",
+    path: "/api/group/post/create",
+    body: c.type<FormData>(),
+    contentType: "multipart/form-data",
+    responses: {
+      200: c.type<Post>(),
+    },
+  },
+  deletePost: {
+    method: "DELETE",
+    path: "/api/group/post/delete",
+    query: z.object({
+      group_id: z.string(),
+      post_id: z.string(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
+  addReaction: {
+    method: "POST",
+    path: "/api/group/post/add-reaction",
+    body: c.type<GroupPostReactionRequest>(),
+    responses: {
+      200: c.type<void>(),
     },
   },
 });

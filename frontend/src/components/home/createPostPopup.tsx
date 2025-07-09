@@ -9,6 +9,7 @@ interface CreatePostPopupProps {
   isOpen: boolean;
   onSubmit: (postData: FormData) => void;
   onClose: () => void;
+  groupId?: number;
 }
 
 const backdropVariants: Variants = {
@@ -59,6 +60,7 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
   isOpen,
   onSubmit,
   onClose,
+  groupId,
 }) => {
   const [postData, setPostData] = useState<CreatePostRequest>({
     content: "",
@@ -102,6 +104,10 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
 
     if (postData.media) {
       formData.append("media", postData.media);
+    }
+
+    if (groupId) {
+      formData.append("group_id", groupId.toString());
     }
 
     onSubmit(formData);

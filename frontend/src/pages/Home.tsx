@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect, useCallback } from "react";
 import { usePosts } from "@/hooks/usePosts";
+import { useModals } from "@/hooks/useModals";
 import Stars from "@/components/ui/stars";
 import { AnimatePresence, motion } from "framer-motion";
 import { useStars } from "@/contexts/StarsContext";
@@ -10,9 +10,7 @@ import BottomNav from "@/components/ui/bottomNav";
 import ProfileSlider from "@/components/ui/profileSlider";
 import ChatContainer from "@/components/home/ChatContainer";
 import NotificationContainer from "@/components/home/notificationContainer";
-import { useHomePageEffects } from "@/hooks/useHomePageEffects";
-import { useAuth } from "@/contexts/AuthContext";
-import PostCard from "@/components/posts/postCard";
+import PostContainer from "@/components/home/postContainer";
 
 const HomePage = () => {
   const {
@@ -23,110 +21,34 @@ const HomePage = () => {
     fetchNextPage,
     deletePost,
     isDeletingPost,
+    isAddingReaction,
     addReaction,
   } = usePosts();
-  const { user } = useAuth();
-  const [isPopupOpen, setIsPopupOpen] = useState(false);
-  const [isChatOpen, setIsChatOpen] = useState(false);
-  const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const { stars600, stars1100 } = useStars();
-  const scrollRef = useRef<HTMLDivElement | null>(null);
-  const sliderRef = useRef<HTMLDivElement | null>(null);
-  const profileBtnRef = useRef<HTMLButtonElement | null>(null);
-  const chatBtnRef = useRef<HTMLButtonElement | null>(null);
-  const [focusedPostId, setFocusedPostId] = useState<number | null>(null);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState<number | null>(
-    null
-  );
-  const [reactionsOpenMap, setReactionsOpenMap] = useState<
-    Record<number, boolean>
-  >({});
-  const [zMap, setZMap] = useState<Record<number, number>>({});
-  const notificationBtnRef = useRef<HTMLButtonElement | null>(null);
-  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
 
-  useHomePageEffects({
-    scrollRef,
+  const {
+    isPopupOpen,
+    isChatOpen,
+    isProfileOpen,
+    isNotificationOpen,
     sliderRef,
     profileBtnRef,
     chatBtnRef,
-    isProfileOpen,
-    isChatOpen,
-    hasNextPage,
-    isLoadingMore,
-    fetchNextPage,
-    posts,
+    notificationBtnRef,
+    toggleProfile,
+    toggleChat,
+    toggleNotification,
+    openPopup,
+    closePopup,
+    closeChat,
+    closeNotification,
     setIsProfileOpen,
-  });
+  } = useModals();
+
+  const { stars600, stars1100 } = useStars();
 
   const handleCreatePost = (formData: FormData) => {
     createPost(formData);
   };
-
-  const handleDelete = (postId: number) => {
-    deletePost(postId);
-    setShowDeleteConfirm(null);
-  };
-
-  const toggleReactionsForPost = (postId: number) => {
-    setReactionsOpenMap((prev) => ({ ...prev, [postId]: !prev[postId] }));
-  };
-
-  const handleReactionClick = (postId: number, reactionType: string) => {
-    if (!user) return;
-    addReaction({ id: postId, type: "post", reaction: reactionType });
-    setReactionsOpenMap((prev) => ({ ...prev, [postId]: false }));
-  };
-
-  const trackFocusedPost = useCallback(() => {
-    if (!scrollRef.current) return;
-
-    const container = scrollRef.current;
-    const cards = container.querySelectorAll("[data-post-id]");
-
-    let closestId: number | null = null;
-    let closestDistance = Infinity;
-
-    cards.forEach((card) => {
-      const rect = card.getBoundingClientRect();
-      const center = rect.left + rect.width / 2;
-      const distance = Math.abs(center - window.innerWidth / 2);
-
-      if (distance < closestDistance) {
-        closestDistance = distance;
-        closestId = Number(card.getAttribute("data-post-id"));
-      }
-    });
-
-    setFocusedPostId((prevId) => {
-      if (prevId !== closestId) {
-        setZMap((prev) => {
-          const updated = { ...prev };
-          if (prevId !== null) updated[prevId] = -1;
-          if (closestId !== null) updated[closestId] = -1;
-          return updated;
-        });
-      }
-      return closestId;
-    });
-  }, []);
-
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-
-    const handleScroll = () => trackFocusedPost();
-    el.addEventListener("scroll", handleScroll);
-
-    const timeout = setTimeout(() => {
-      trackFocusedPost();
-    }, 50);
-
-    return () => {
-      clearTimeout(timeout);
-      el.removeEventListener("scroll", handleScroll);
-    };
-  }, [trackFocusedPost, posts.length]);
 
   return (
     <div className="relative flex flex-col w-full min-h-screen bg-gradient-to-b from-[#00060a] via-[#000406] to-[#00131c] overflow-hidden">
@@ -146,9 +68,9 @@ const HomePage = () => {
         className="flex flex-col flex-1 w-full"
       >
         <Header
-          onProfileToggle={() => setIsProfileOpen((prev) => !prev)}
-          onChatToggle={() => setIsChatOpen((prev) => !prev)}
-          onNotificationToggle={() => setIsNotificationOpen((prev) => !prev)}
+          onProfileToggle={toggleProfile}
+          onChatToggle={toggleChat}
+          onNotificationToggle={toggleNotification}
           profileBtnRef={profileBtnRef}
           chatBtnRef={chatBtnRef}
           notificationBtnRef={notificationBtnRef}
@@ -174,50 +96,26 @@ const HomePage = () => {
           )}
         </AnimatePresence>
 
-        <div
-          ref={scrollRef}
-          className="flex-1 relative overflow-x-auto overflow-y-hidden scrollBar-Style snap-x snap-mandatory"
-        >
-          <div
-            className="pb-[10rem] absolute h-full flex items-center gap-6 px-[calc(50%-165px)] min-w-max"
-            style={{
-              scrollSnapType: "x mandatory",
-              scrollPadding: "0 calc(50% - 165px)",
-            }}
-          >
-            {posts.map((post) => {
-              if (!post) return null;
-              const canDeletePost =
-                user &&
-                (user.username === post.username || user.id === post.user_id);
-              const isFocused = focusedPostId === post.id;
+        <PostContainer
+          posts={posts}
+          deletePost={deletePost}
+          isDeletingPost={isDeletingPost}
+          addReaction={addReaction}
+          isAddingReaction={isAddingReaction}
+          hasNextPage={hasNextPage}
+          isLoadingMore={isLoadingMore}
+          fetchNextPage={fetchNextPage}
+          sliderRef={sliderRef}
+          profileBtnRef={profileBtnRef}
+          isProfileOpen={isProfileOpen}
+          setIsProfileOpen={setIsProfileOpen}
+        />
 
-              return (
-                <PostCard
-                  key={post.id}
-                  post={post}
-                  isFocused={isFocused}
-                  canDeletePost={canDeletePost}
-                  showDeleteConfirm={showDeleteConfirm}
-                  setShowDeleteConfirm={setShowDeleteConfirm}
-                  onDelete={handleDelete}
-                  isDeleting={isDeletingPost}
-                  reactionsOpenMap={reactionsOpenMap}
-                  toggleReactionsForPost={toggleReactionsForPost}
-                  handleReactionClick={handleReactionClick}
-                  zIndex={zMap[post.id] ?? -1}
-                  setZIndex={(z) => setZMap((prev) => ({ ...prev, [post.id]: z }))}
-                />
-              );
-            })}
-          </div>
-        </div>
-
-        <CreatePostButton onClick={() => setIsPopupOpen(true)} />
+        <CreatePostButton onClick={openPopup} />
         <CreatePostPopup
           isOpen={isPopupOpen}
           onSubmit={handleCreatePost}
-          onClose={() => setIsPopupOpen(false)}
+          onClose={closePopup}
         />
 
         <motion.div
@@ -229,14 +127,10 @@ const HomePage = () => {
           <BottomNav />
         </motion.div>
 
-        <ChatContainer
-          isOpen={isChatOpen}
-          onClose={() => setIsChatOpen(false)}
-        />
-
+        <ChatContainer isOpen={isChatOpen} onClose={closeChat} />
         <NotificationContainer
           isOpen={isNotificationOpen}
-          onClose={() => setIsNotificationOpen(false)}
+          onClose={closeNotification}
         />
       </motion.div>
     </div>

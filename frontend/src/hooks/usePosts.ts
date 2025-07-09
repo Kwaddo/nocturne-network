@@ -1,5 +1,9 @@
 import { postsClient } from "@/lib/api/clients";
-import { useQueryClient, useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import {
+  useQueryClient,
+  useInfiniteQuery,
+  useQuery,
+} from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Post, Comment } from "@/types/entities/posts.entity";
 import { ReactionRequest } from "@/types/dto/posts.dto";
@@ -50,15 +54,40 @@ export const usePosts = (): UsePostsReturn => {
       if (response.status !== 200) {
         throw new Error(`Failed to fetch posts: ${response.status}`);
       }
-      return response.body;
+
+      const responseBody = response.body;
+      if (!responseBody.pagination) {
+        responseBody.pagination = {
+          has_next: false,
+          current_page: pageParam,
+          total_pages: 1,
+          total_posts: responseBody.posts?.length || 0,
+        };
+      }
+
+      return responseBody;
     },
-    getNextPageParam: (lastPage) =>
-      lastPage.pagination.has_next ? lastPage.pagination.current_page + 1 : undefined,
+    getNextPageParam: (lastPage) => {
+      if (!lastPage || !lastPage.pagination) {
+        return undefined;
+      }
+
+      return lastPage.pagination.has_next
+        ? lastPage.pagination.current_page + 1
+        : undefined;
+    },
     initialPageParam: 1,
   });
 
   const posts = useMemo(() => {
-    return infiniteData?.pages.flatMap((page) => page.posts) ?? [];
+    if (!infiniteData?.pages || infiniteData.pages.length === 0) return [];
+
+    const allPosts = infiniteData.pages.flatMap((page) => {
+      if (!page?.posts || !Array.isArray(page.posts)) return [];
+      return page.posts;
+    });
+
+    return allPosts.filter((post) => post != null);
   }, [infiniteData]);
 
   const createPostMutation = postsClient.createPost.useMutation({
@@ -89,12 +118,7 @@ export const usePosts = (): UsePostsReturn => {
 
       const post = posts.find((p) => p.id === variables.body.id);
       if (post) {
-        sendNotification(
-          post.user_id,
-          "REACTION",
-          undefined,
-          post.id
-        );
+        sendNotification(post.user_id, "REACTION", undefined, post.id);
       }
     },
     onError: (error) => {
@@ -138,29 +162,46 @@ export const usePosts = (): UsePostsReturn => {
     refetch();
   }, [refetch]);
 
-  return {
-    posts,
-    isLoading,
-    isLoadingMore: isFetchingNextPage,
-    error: isError ? error?.message || "Failed to fetch posts" : null,
-    hasNextPage: hasNextPage || false,
-    fetchNextPage,
-    refreshPosts,
-    createPost: (formData: FormData) => {
-      createPostMutation.mutateAsync({ body: formData });
-    },
-    deletePost: (postId: number) =>
-      deletePostMutation.mutateAsync({
-        query: { post_id: postId },
-        body: undefined,
-      }),
-    addReaction: (reactionData: ReactionRequest) =>
-      addReactionMutation.mutateAsync({ body: reactionData }),
-    useGetComments,
-    createComment: (formData: FormData) =>
-      createCommentMutation.mutateAsync({ body: formData }),
-    isCreatingPost: createPostMutation.isPending,
-    isDeletingPost: deletePostMutation.isPending,
-    isAddingReaction: addReactionMutation.isPending,
-  };
+  const values = useMemo(
+    () => ({
+      posts,
+      isLoading,
+      isLoadingMore: isFetchingNextPage,
+      error: isError ? error?.message || "Failed to fetch posts" : null,
+      hasNextPage: hasNextPage || false,
+      fetchNextPage,
+      refreshPosts,
+      createPost: (formData: FormData) => {
+        createPostMutation.mutateAsync({ body: formData });
+      },
+      deletePost: (postId: number) =>
+        deletePostMutation.mutateAsync({
+          query: { post_id: postId },
+          body: undefined,
+        }),
+      addReaction: (reactionData: ReactionRequest) =>
+        addReactionMutation.mutateAsync({ body: reactionData }),
+      useGetComments,
+      createComment: (formData: FormData) =>
+        createCommentMutation.mutateAsync({ body: formData }),
+      isCreatingPost: createPostMutation.isPending,
+      isDeletingPost: deletePostMutation.isPending,
+      isAddingReaction: addReactionMutation.isPending,
+    }),
+    [
+      posts,
+      isLoading,
+      isFetchingNextPage,
+      isError,
+      error,
+      hasNextPage,
+      fetchNextPage,
+      createPostMutation,
+      deletePostMutation,
+      addReactionMutation,
+      createCommentMutation,
+      refreshPosts,
+    ]
+  );
+  return values;
 };
