@@ -92,7 +92,7 @@ func AddFollowRequestHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 
-func DeleteFollowRequest(w http.ResponseWriter, r *http.Request) {
+func DeleteFollowRequestHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodDelete {
 		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
