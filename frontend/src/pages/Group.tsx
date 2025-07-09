@@ -1,0 +1,267 @@
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { useGroups } from "@/contexts/GroupsContext";
+import { useGroupPosts } from "@/hooks/useGroupPosts";
+import { useModals } from "@/hooks/useModals";
+import { Group as GroupType } from "@/types/entities/group.entity";
+import Stars from "@/components/ui/stars";
+import { useStars } from "@/contexts/StarsContext";
+import Header from "@/components/ui/header";
+import BottomNav from "@/components/ui/bottomNav";
+import ProfileSlider from "@/components/ui/profileSlider";
+import ChatContainer from "@/components/home/ChatContainer";
+import NotificationContainer from "@/components/home/notificationContainer";
+import CreatePostButton from "@/components/home/createPostButton";
+import CreatePostPopup from "@/components/home/createPostPopup";
+import PostContainer from "@/components/home/postContainer";
+import GroupHeader from "@/components/group/GroupHeader";
+import { AnimatePresence, motion } from "framer-motion";
+
+const GroupPage = () => {
+  const { id } = useParams<{ id: string }>();
+  const groupId = id ? parseInt(id) : undefined;
+
+  const {
+    userGroups: groups,
+    isUserGroupsLoading: isLoading,
+    userGroupsError: error,
+  } = useGroups();
+
+  const {
+    groupPosts,
+    createPost,
+    deletePost,
+    isDeletingPost,
+    isLoadingMore,
+    hasNextPage,
+    fetchNextPage,
+    addReaction,
+    isAddingReaction,
+  } = useGroupPosts(groupId);
+
+  console.log(groupPosts);
+
+  const {
+    isPopupOpen,
+    isChatOpen,
+    isProfileOpen,
+    isNotificationOpen,
+    sliderRef,
+    profileBtnRef,
+    chatBtnRef,
+    notificationBtnRef,
+    toggleProfile,
+    toggleChat,
+    toggleNotification,
+    openPopup,
+    closePopup,
+    closeChat,
+    closeNotification,
+    setIsProfileOpen,
+  } = useModals();
+
+  const [group, setGroup] = useState<GroupType | null>(null);
+  const { stars600, stars1100 } = useStars();
+
+  const handleCreatePost = (formData: FormData) => {
+    createPost(formData);
+  };
+
+  const handleDeletePost = (postId: number) => {
+    if (group) {
+      deletePost(group.id, postId);
+    }
+  };
+
+  useEffect(() => {
+    if (!id || isLoading) return;
+
+    const foundGroup = groups?.find((g) => g.id === parseInt(id));
+    setGroup(foundGroup || null);
+  }, [id, groups, isLoading]);
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col w-full min-h-screen bg-[#00060a] relative overflow-hidden">
+        <Stars topValue={600} stars={stars600} />
+        <Stars topValue={1100} stars={stars1100} />
+        <Header
+          onProfileToggle={toggleProfile}
+          onChatToggle={toggleChat}
+          onNotificationToggle={toggleNotification}
+          profileBtnRef={profileBtnRef}
+          chatBtnRef={chatBtnRef}
+          notificationBtnRef={notificationBtnRef}
+          isProfileOpen={isProfileOpen}
+          isChatOpen={isChatOpen}
+          isNotificationOpen={isNotificationOpen}
+        />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center text-white">Loading group...</div>
+        </div>
+        <motion.div
+          className="flex justify-center"
+          initial={{ y: 200 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 1 }}
+        >
+          <BottomNav />
+        </motion.div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-col w-full min-h-screen bg-[#00060a] relative overflow-hidden">
+        <Stars topValue={600} stars={stars600} />
+        <Stars topValue={1100} stars={stars1100} />
+        <Header
+          onProfileToggle={toggleProfile}
+          onChatToggle={toggleChat}
+          onNotificationToggle={toggleNotification}
+          profileBtnRef={profileBtnRef}
+          chatBtnRef={chatBtnRef}
+          notificationBtnRef={notificationBtnRef}
+          isProfileOpen={isProfileOpen}
+          isChatOpen={isChatOpen}
+          isNotificationOpen={isNotificationOpen}
+        />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center text-red-400">Error: {error}</div>
+        </div>
+        <motion.div
+          className="flex justify-center"
+          initial={{ y: 200 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 1 }}
+        >
+          <BottomNav />
+        </motion.div>
+      </div>
+    );
+  }
+
+  if (!group) {
+    return (
+      <div className="flex flex-col w-full min-h-screen bg-[#00060a] relative overflow-hidden">
+        <Stars topValue={600} stars={stars600} />
+        <Stars topValue={1100} stars={stars1100} />
+        <Header
+          onProfileToggle={toggleProfile}
+          onChatToggle={toggleChat}
+          onNotificationToggle={toggleNotification}
+          profileBtnRef={profileBtnRef}
+          chatBtnRef={chatBtnRef}
+          notificationBtnRef={notificationBtnRef}
+          isProfileOpen={isProfileOpen}
+          isChatOpen={isChatOpen}
+          isNotificationOpen={isNotificationOpen}
+        />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center text-white">Group not found</div>
+        </div>
+        <motion.div
+          className="flex justify-center"
+          initial={{ y: 200 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 1 }}
+        >
+          <BottomNav />
+        </motion.div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative flex flex-col w-full min-h-screen bg-gradient-to-b from-[#00060a] via-[#000406] to-[#00131c] overflow-hidden">
+      <Stars topValue={600} stars={stars600} />
+      <Stars topValue={1100} stars={stars1100} />
+
+      <motion.div
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          type: "spring",
+          damping: 30,
+          mass: 0.7,
+          duration: 1,
+          delay: 0.5,
+        }}
+        className="flex flex-col flex-1 w-full"
+      >
+        <Header
+          onProfileToggle={toggleProfile}
+          onChatToggle={toggleChat}
+          onNotificationToggle={toggleNotification}
+          profileBtnRef={profileBtnRef}
+          chatBtnRef={chatBtnRef}
+          notificationBtnRef={notificationBtnRef}
+          isProfileOpen={isProfileOpen}
+          isChatOpen={isChatOpen}
+          isNotificationOpen={isNotificationOpen}
+        />
+
+        <AnimatePresence>
+          {isProfileOpen && (
+            <motion.div
+              key="profileSlider"
+              initial={{ x: 100, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: 100, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              className="absolute right-0 z-100"
+            >
+              <div ref={sliderRef}>
+                <ProfileSlider />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <GroupHeader group={group} />
+
+        <PostContainer
+          posts={groupPosts}
+          deletePost={handleDeletePost}
+          isDeletingPost={isDeletingPost}
+          groupId={group.id}
+          addGroupPostReaction={addReaction}
+          isAddingReaction={isAddingReaction}
+          hasNextPage={hasNextPage}
+          isLoadingMore={isLoadingMore}
+          fetchNextPage={fetchNextPage}
+          sliderRef={sliderRef}
+          profileBtnRef={profileBtnRef}
+          isProfileOpen={isProfileOpen}
+          setIsProfileOpen={setIsProfileOpen}
+        />
+
+        <CreatePostButton onClick={openPopup} />
+        <CreatePostPopup
+          isOpen={isPopupOpen}
+          onSubmit={handleCreatePost}
+          onClose={closePopup}
+          groupId={group.id}
+        />
+
+        <motion.div
+          className="flex justify-center"
+          initial={{ y: 200 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 1 }}
+        >
+          <BottomNav />
+        </motion.div>
+
+        <ChatContainer isOpen={isChatOpen} onClose={closeChat} />
+        <NotificationContainer
+          isOpen={isNotificationOpen}
+          onClose={closeNotification}
+        />
+      </motion.div>
+    </div>
+  );
+};
+
+export default GroupPage;

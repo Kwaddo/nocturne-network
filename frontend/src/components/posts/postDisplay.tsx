@@ -3,7 +3,6 @@ import PostHeader from "./postHeader";
 import PostContent from "./postContent";
 
 const PostDisplay = (post: Post) => {
-
   const reactionEmojis: Record<string, string> = {
     LIKE: "👍",
     LOVE: "❤️",
@@ -15,9 +14,17 @@ const PostDisplay = (post: Post) => {
   const validCategories = post.categories.filter(
     (category) => category.trim() !== ""
   );
-  const activeReactions = Object.entries(post.reactions).filter(
+  const activeReactions = Object.entries(post.reactions || {}).filter(
     ([, count]) => count > 0
   );
+
+  if (!post) {
+    return (
+      <div className="w-full bg-[#00527A] rounded-md p-4 h-full flex items-center justify-center">
+        <span className="text-[#BFBFBF]">Post not available</span>
+      </div>
+    );
+  }
 
   return (
     <div className="relative flex flex-col h-full max-w-[360px] w-full border border-white/3 rounded-xl shadow-lg p-1 bg-gradient-to-b from-[#001F2D] to-[#000F1A]">

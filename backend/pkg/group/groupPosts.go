@@ -85,10 +85,9 @@ func CreatePostForGroupHandler(w http.ResponseWriter, r *http.Request) {
 
 	// Only save media if post creation succeeded
 	if media.TempFile != nil {
-		if err := os.Rename(media.TempFile.Name(), media.SavePath); err != nil {
-			// If rename fails, consider deleting post to avoid inconsistency
-			log.Println(err)
-			utils.WriteJSONError(w, "Failed to save uploaded file", http.StatusInternalServerError)
+		media.TempFile.Close()
+		if err := utils.SafeMove(media.TempFile.Name(), media.SavePath); err != nil {
+			utils.WriteJSONError(w, "Failed to save avatar", http.StatusInternalServerError)
 			return
 		}
 
@@ -166,7 +165,7 @@ func GetAllPostsForGroupHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ok, err := GROUP.IsUserInGroup(userID, groupID) 
+	ok, err := GROUP.IsUserInGroup(userID, groupID)
 	if err != nil {
 		utils.WriteJSONError(w, "Error checking group membership", http.StatusInternalServerError)
 		return
@@ -217,8 +216,8 @@ func GetAllPostsForGroupHandler(w http.ResponseWriter, r *http.Request) {
 	pagination.CurrentPage = page
 
 	utils.RespondWithJSON(w, 200, map[string]any{
-		"success": true,
-		"posts":   posts,
+		"success":    true,
+		"posts":      posts,
 		"pagination": pagination,
 	})
 }
