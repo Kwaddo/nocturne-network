@@ -1,8 +1,12 @@
 import { postsClient } from "@/lib/api/clients";
-import { useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
+import {
+  useQueryClient,
+  useInfiniteQuery,
+  useQuery,
+} from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Post, Comment } from "@/types/entities/posts.entity";
-import { CreateCommentRequest, ReactionRequest } from "@/types/dto/posts.dto";
+import { ReactionRequest } from "@/types/dto/posts.dto";
 import { useWebSocket } from "@/contexts/WebSocketContext";
 import { useMemo, useCallback } from "react";
 
@@ -17,8 +21,12 @@ interface UsePostsReturn {
   createPost: (formData: FormData) => void;
   deletePost: (postId: number) => void;
   addReaction: (reactionData: ReactionRequest) => void;
-  getComments: (postId: number) => Promise<Comment[]>;
-  createComment: (commentData: CreateCommentRequest) => void;
+  useGetComments: (postId: number) => {
+    comments: Comment[];
+    isLoading: boolean;
+    isError: boolean;
+  };
+  createComment: (commentData: FormData) => void;
   isCreatingPost: boolean;
   isDeletingPost: boolean;
   isAddingReaction: boolean;
@@ -139,26 +147,25 @@ export const usePosts = (): UsePostsReturn => {
     },
   });
 
-  const getComments = useCallback(
-    async (postId: number): Promise<Comment[]> => {
-      try {
-        const result = await postsClient.getComments.mutation({
-          body: { post_id: postId },
+  const useGetComments = (postId: number) => {
+    const {
+      data = [],
+      isLoading,
+      isError,
+    } = useQuery<Comment[]>({
+      queryKey: ["comments", postId],
+      queryFn: async () => {
+        const response = await postsClient.getComments.query({
+          query: { post_id: postId },
         });
+        if (response.status === 200) return response.body;
+        throw new Error(`Failed to fetch comments: ${response.status}`);
+      },
+      enabled: !!postId,
+    });
 
-        if (result.status === 200) {
-          return result.body as Comment[];
-        } else {
-          throw new Error(`Failed to fetch comments: ${result.status}`);
-        }
-      } catch (error) {
-        console.error("Get comments error:", error);
-        toast.error("Failed to fetch comments");
-        return [];
-      }
-    },
-    []
-  );
+    return { comments: data, isLoading, isError };
+  };
 
   const refreshPosts = useCallback(() => {
     refetch();
@@ -183,9 +190,9 @@ export const usePosts = (): UsePostsReturn => {
         }),
       addReaction: (reactionData: ReactionRequest) =>
         addReactionMutation.mutateAsync({ body: reactionData }),
-      getComments,
-      createComment: (commentData: CreateCommentRequest) =>
-        createCommentMutation.mutateAsync({ body: commentData }),
+      useGetComments,
+      createComment: (formData: FormData) =>
+        createCommentMutation.mutateAsync({ body: formData }),
       isCreatingPost: createPostMutation.isPending,
       isDeletingPost: deletePostMutation.isPending,
       isAddingReaction: addReactionMutation.isPending,
@@ -203,9 +210,7 @@ export const usePosts = (): UsePostsReturn => {
       addReactionMutation,
       createCommentMutation,
       refreshPosts,
-      getComments,
     ]
   );
-
   return values;
 };
