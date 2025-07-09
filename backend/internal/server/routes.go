@@ -66,7 +66,7 @@ func RoutesHandler() {
 	// connections related routes
 	mux.HandleFunc("/api/connections/get-following-list", connections.GetFollowingListHandler)
 	mux.HandleFunc("/api/connections/add-follow-request", connections.AddFollowRequestHandler)
-	mux.HandleFunc("/api/connections/DeleteFollowRequest", connections.DeleteFollowRequestHandler)
+	mux.HandleFunc("/api/connections/delete-follow-request", connections.DeleteFollowRequestHandler)
 	mux.HandleFunc("/api/connections/accept-follow-request", connections.AcceptFollowRequestHandler)
 	mux.HandleFunc("/api/connections/reject-follow-request", connections.RejectFollowRequestHandler)
 	mux.HandleFunc("/api/connections/get-follow-requests", connections.GetFollowRequestsHandler)

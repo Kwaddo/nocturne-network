@@ -2,6 +2,7 @@ package Connections
 
 import (
 	"socialnetwork/internal/database"
+	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/models"
 )
 
@@ -134,17 +135,34 @@ func GetFollowRequests(userID int) ([]models.FollowRequests, error) {
 	return requests, nil
 }
 
-func InsertFollowRequest(from_user_id, to_user_id int) (int, error) {
-	query := `INSERT INTO connections (from_user_id, to_user_id) VALUES (?, ?)`
+func InsertFollowRequest(from_user_id, to_user_id int) (int, string, error) {
+	userType, err := AUTH.GetUserType(to_user_id)
+	if err != nil {
+		return 0, "", err
+	}
+
+	var query string
+	var status string
+
+	if userType == "PUBLIC" {
+		query = `INSERT INTO connections (from_user_id, to_user_id, status) VALUES (?, ?, 'FOLLOWING')`
+		status = "FOLLOWING"
+	} else {
+		query = `INSERT INTO connections (from_user_id, to_user_id) VALUES (?, ?)`
+		status = "PENDING"
+	}
+
 	result, err := database.DB.Exec(query, from_user_id, to_user_id)
 	if err != nil {
-		return 0, err
+		return 0, "", err
 	}
+
 	followRequest, err := result.LastInsertId()
 	if err != nil {
-		return 0, err
+		return 0, "", err
 	}
-	return int(followRequest), nil
+
+	return int(followRequest), status, nil
 }
 
 func DeleteFollowRequest(from_user_id, to_user_id int) (int, error) {

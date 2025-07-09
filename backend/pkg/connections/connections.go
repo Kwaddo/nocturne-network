@@ -27,7 +27,7 @@ func GetFollowingListHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	utils.RespondWithJSON(w, 200, map[string]any{
-		"success":      true,
+		"success":        true,
 		"following_list": followingList,
 	})
 }
@@ -51,7 +51,7 @@ func GetFollowersHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	utils.RespondWithJSON(w, 200, map[string]any{
-		"success":      true,
+		"success":        true,
 		"followers_list": followersList,
 	})
 }
@@ -68,7 +68,7 @@ func AddFollowRequestHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.FormValue("to_user_id") == "" {
-		utils.WriteJSONError(w, "Reciver is required", http.StatusBadRequest)
+		utils.WriteJSONError(w, "Receiver is required", http.StatusBadRequest)
 		return
 	}
 
@@ -79,18 +79,23 @@ func AddFollowRequestHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	following, err := Connections.InsertFollowRequest(userID, toUserID)
+	if userID == toUserID {
+		utils.WriteJSONError(w, "Cannot follow yourself", http.StatusBadRequest)
+		return
+	}
+
+	followingID, status, err := Connections.InsertFollowRequest(userID, toUserID)
 	if err != nil {
 		utils.WriteJSONError(w, "Error adding follow request", http.StatusInternalServerError)
 		return
 	}
 
 	utils.RespondWithJSON(w, 200, map[string]any{
-		"success":   true,
-		"following": following,
+		"success":      true,
+		"following_id": followingID,
+		"status":       status,
 	})
 }
-
 
 func DeleteFollowRequestHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodDelete {
@@ -104,7 +109,7 @@ func DeleteFollowRequestHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.FormValue("to_user_id") == "" {
-		utils.WriteJSONError(w, "Reciver is required", http.StatusBadRequest)
+		utils.WriteJSONError(w, "Receiver is required", http.StatusBadRequest)
 		return
 	}
 
