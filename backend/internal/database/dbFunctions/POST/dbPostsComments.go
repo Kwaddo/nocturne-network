@@ -8,7 +8,7 @@ import (
 )
 
 func CreateComment(comment models.Comment) (int, error) {
-	result, err := database.DB.Exec(`INSERT INTO COMMENTS (post_id, user_id, content) VALUES (?, ?, ?)`, comment.PostID, comment.UserID, comment.Username, comment.Content)
+	result, err := database.DB.Exec(`INSERT INTO COMMENTS (post_id, user_id, content) VALUES (?, ?, ?)`, comment.PostID, comment.UserID, comment.Content)
 	if err != nil {
 		return 0, err
 	}

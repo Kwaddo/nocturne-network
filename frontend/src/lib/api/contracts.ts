@@ -3,8 +3,6 @@ import { Post, Comment } from "@/types/entities/posts.entity";
 import { z } from "zod";
 import {
   ReactionRequest,
-  CreateCommentRequest,
-  GetCommentsRequest,
   GetPostsRequest,
   DeletePostQuery,
 } from "@/types/dto/posts.dto";
@@ -95,9 +93,11 @@ export const postsContract = c.router({
     },
   },
   getComments: {
-    method: "POST",
+    method: "GET",
     path: "/api/post/get-comments",
-    body: c.type<GetCommentsRequest>(),
+    query: z.object({
+      post_id: z.number(),
+    }),
     responses: {
       200: c.type<Comment[]>(),
     },
@@ -105,7 +105,8 @@ export const postsContract = c.router({
   createComment: {
     method: "POST",
     path: "/api/post/comment",
-    body: c.type<CreateCommentRequest>(),
+    body:  c.type<FormData>(),
+    contentType: "multipart/form-data",
     responses: {
       200: c.type<Comment>(),
     },
