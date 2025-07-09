@@ -8,6 +8,54 @@ import (
 	"strconv"
 )
 
+func GetFollowingListHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	userID, _, err := AUTH.GetUserFromSession(r)
+	if err != nil {
+		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
+		return
+	}
+
+	followingList, err := Connections.GetFollowingList(userID)
+	if err != nil {
+		utils.WriteJSONError(w, "Error fetching following list", http.StatusInternalServerError)
+		return
+	}
+
+	utils.RespondWithJSON(w, 200, map[string]any{
+		"success":      true,
+		"following_list": followingList,
+	})
+}
+
+func GetFollowersHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	userID, _, err := AUTH.GetUserFromSession(r)
+	if err != nil {
+		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
+		return
+	}
+
+	followersList, err := Connections.GetFollowers(userID)
+	if err != nil {
+		utils.WriteJSONError(w, "Error fetching followers list", http.StatusInternalServerError)
+		return
+	}
+
+	utils.RespondWithJSON(w, 200, map[string]any{
+		"success":      true,
+		"followers_list": followersList,
+	})
+}
+
 func AddFollowRequestHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)

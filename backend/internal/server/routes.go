@@ -5,6 +5,7 @@ import (
 	"net/http"
 	mid "socialnetwork/internal/middleware"
 	"socialnetwork/pkg/auth"
+	"socialnetwork/pkg/connections"
 	"socialnetwork/pkg/group"
 	"socialnetwork/pkg/messages"
 	"socialnetwork/pkg/notifications"
@@ -61,6 +62,14 @@ func RoutesHandler() {
 	mux.HandleFunc("/api/notifications/mark-as-seen", notifications.MarkNotificationAsSeen)
 	mux.HandleFunc("/api/notifications/delete-all", notifications.DeleteAllNotifications)
 	mux.HandleFunc("/api/notifications/mark-all-as-seen", notifications.MarkAllNotificationsAsSeen)
+
+	// connections related routes
+	mux.HandleFunc("/api/connections/get-following-list", connections.GetFollowingListHandler)
+	mux.HandleFunc("/api/connections/add-follow-request", connections.AddFollowRequestHandler)
+	mux.HandleFunc("/api/connections/accept-follow-request", connections.AcceptFollowRequestHandler)
+	mux.HandleFunc("/api/connections/reject-follow-request", connections.RejectFollowRequestHandler)
+	mux.HandleFunc("/api/connections/get-follow-requests", connections.GetFollowRequestsHandler)
+	mux.HandleFunc("/api/connections/get-followers", connections.GetFollowersHandler)
 
 	// uploades route
 	mux.Handle("/uploads/", http.StripPrefix("/uploads/", http.FileServer(http.Dir("./internal/database/uploads/"))))

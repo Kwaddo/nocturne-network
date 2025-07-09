@@ -49,6 +49,50 @@ func GetFollowingList(userID int) ([]models.FollowingList, error) {
 	return followingList, nil
 }
 
+func GetFollowers(userID int) ([]models.FollowingList, error) {
+	query := `
+		SELECT 
+			c.id,
+			c.to_user_id,
+			u_to.username AS to_username,
+			u_to.avatar AS to_avatar,
+			c.from_user_id,
+			u_from.username AS from_username,
+			u_from.avatar AS from_avatar,
+			c.created_at
+		FROM connections c
+		JOIN users u_from ON c.from_user_id = u_from.id
+		JOIN users u_to ON c.to_user_id = u_to.id
+		WHERE c.to_user_id = ?
+		AND c.status = 'FOLLOWING'
+		ORDER BY c.created_at DESC
+	`
+	rows, err := database.DB.Query(query, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var followersList []models.FollowingList
+	for rows.Next() {
+		var follow models.FollowingList
+		if err := rows.Scan(
+			&follow.ID,
+			&follow.ToUserID,
+			&follow.ToUsername,
+			&follow.ToUserAvatar,
+			&follow.FromUserID,
+			&follow.FromUsername,
+			&follow.FromUserAvatar,
+			&follow.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		followersList = append(followersList, follow)
+	}
+	return followersList, nil
+}
+
 func GetFollowRequests(userID int) ([]models.FollowRequests, error) {
 	query := `
         SELECT 
