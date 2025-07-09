@@ -1,4 +1,11 @@
-import { useEffect, useState, ReactNode, FC, useMemo, useCallback } from "react";
+import {
+  useEffect,
+  useState,
+  ReactNode,
+  FC,
+  useMemo,
+  useCallback,
+} from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { authClient } from "@/lib/api/clients";
 import { AuthContext, AuthContextType } from "../contexts/AuthContext";
@@ -54,8 +61,8 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
       if (body.user) {
         setUser(body.user);
         queryClient.invalidateQueries({ queryKey: ["user"] });
-        toast.success("Registration successful!");
       }
+      toast.success("Registration successful!");
     },
     onError: (error) => {
       toast.error(getErrorMessage(error.body));
@@ -110,40 +117,46 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
     initializeAuth();
   }, []);
 
-  const login = useCallback(async (credentials: LoginRequest): Promise<AuthResponse> => {
-    const response = await loginMutation.mutateAsync({ body: credentials });
-    return (response as { body: AuthResponse }).body;
-  }, [loginMutation]);
+  const login = useCallback(
+    async (credentials: LoginRequest): Promise<AuthResponse> => {
+      const response = await loginMutation.mutateAsync({ body: credentials });
+      return (response as { body: AuthResponse }).body;
+    },
+    [loginMutation]
+  );
 
-  const register = useCallback(async (
-    credentials: RegisterRequest,
-    avatar?: File
-  ): Promise<AuthResponse> => {
-    const formData = new FormData();
+  const register = useCallback(
+    async (
+      credentials: RegisterRequest,
+      avatar?: File
+    ): Promise<AuthResponse> => {
+      const formData = new FormData();
 
-    formData.append("email", credentials.email);
-    formData.append("password", credentials.password);
-    formData.append("first_name", credentials.first_name);
-    formData.append("last_name", credentials.last_name);
-    formData.append("username", credentials.username);
-    formData.append("nickname", credentials.nickname || "");
-    formData.append("about_me", credentials.about_me || "");
-    formData.append("gender", credentials.gender);
-    formData.append("type", credentials.type || "public");
+      formData.append("email", credentials.email);
+      formData.append("password", credentials.password);
+      formData.append("first_name", credentials.first_name);
+      formData.append("last_name", credentials.last_name);
+      formData.append("username", credentials.username);
+      formData.append("nickname", credentials.nickname || "");
+      formData.append("about_me", credentials.about_me || "");
+      formData.append("gender", credentials.gender);
+      formData.append("type", credentials.type || "public");
 
-    if (credentials.date_of_birth) {
-      const date = new Date(credentials.date_of_birth);
-      const formattedDate = date.toISOString().split("T")[0];
-      formData.append("date_of_birth", formattedDate);
-    }
+      if (credentials.date_of_birth) {
+        const date = new Date(credentials.date_of_birth);
+        const formattedDate = date.toISOString().split("T")[0];
+        formData.append("date_of_birth", formattedDate);
+      }
 
-    if (avatar) {
-      formData.append("avatar", avatar);
-    }
+      if (avatar) {
+        formData.append("avatar", avatar);
+      }
 
-    const response = await registerMutation.mutateAsync({ body: formData });
-    return (response as { body: AuthResponse }).body;
-  }, [registerMutation]);
+      const response = await registerMutation.mutateAsync({ body: formData });
+      return (response as { body: AuthResponse }).body;
+    },
+    [registerMutation]
+  );
 
   const logout = useCallback(async () => {
     await logoutMutation.mutateAsync({ body: undefined });
@@ -169,19 +182,33 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
     }
   }, [logout, queryClient]);
 
-  const value = useMemo<AuthContextType>(() => ({
-    user,
-    isLoading,
-    isAuthenticated: !!user,
-    isLoggingIn,
-    isRegistering,
-    isLoggingOut,
-    isRefreshing,
-    login,
-    register,
-    logout,
-    refreshUser,
-  }), [user, isLoading, login, register, logout, refreshUser, isLoggingIn, isLoggingOut, isRefreshing, isRegistering]);
+  const value = useMemo<AuthContextType>(
+    () => ({
+      user,
+      isLoading,
+      isAuthenticated: !!user,
+      isLoggingIn,
+      isRegistering,
+      isLoggingOut,
+      isRefreshing,
+      login,
+      register,
+      logout,
+      refreshUser,
+    }),
+    [
+      user,
+      isLoading,
+      login,
+      register,
+      logout,
+      refreshUser,
+      isLoggingIn,
+      isLoggingOut,
+      isRefreshing,
+      isRegistering,
+    ]
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

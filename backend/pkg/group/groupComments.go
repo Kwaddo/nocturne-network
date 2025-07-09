@@ -86,8 +86,9 @@ func CreateGroupCommentHandler(w http.ResponseWriter, r *http.Request) {
 
 	// Move and save media file only after DB success
 	if media.TempFile != nil {
-		if err := os.Rename(media.TempFile.Name(), media.SavePath); err != nil {
-			utils.WriteJSONError(w, "Failed to save media file", http.StatusInternalServerError)
+		media.TempFile.Close()
+		if err := utils.SafeMove(media.TempFile.Name(), media.SavePath); err != nil {
+			utils.WriteJSONError(w, "Failed to save avatar", http.StatusInternalServerError)
 			return
 		}
 
@@ -141,7 +142,6 @@ func GetAllCommentsForGroupPostHandler(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "Error getting comments", http.StatusInternalServerError)
 		return
 	}
-
 
 	utils.RespondWithJSON(w, 200, map[string]any{
 		"success":  true,

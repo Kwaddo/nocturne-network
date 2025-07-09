@@ -48,9 +48,23 @@ export const usePosts = (): UsePostsReturn => {
         throw new Error(`Failed to fetch posts: ${response.status}`);
       }
 
-      return response.body;
+      const responseBody = response.body;
+      if (!responseBody.pagination) {
+        responseBody.pagination = {
+          has_next: false,
+          current_page: pageParam,
+          total_pages: 1,
+          total_posts: responseBody.posts?.length || 0,
+        };
+      }
+
+      return responseBody;
     },
     getNextPageParam: (lastPage) => {
+      if (!lastPage || !lastPage.pagination) {
+        return undefined;
+      }
+
       return lastPage.pagination.has_next
         ? lastPage.pagination.current_page + 1
         : undefined;
@@ -59,8 +73,14 @@ export const usePosts = (): UsePostsReturn => {
   });
 
   const posts = useMemo(() => {
-    if (!infiniteData?.pages) return [];
-    return infiniteData.pages.flatMap((page) => page.posts);
+    if (!infiniteData?.pages || infiniteData.pages.length === 0) return [];
+
+    const allPosts = infiniteData.pages.flatMap((page) => {
+      if (!page?.posts || !Array.isArray(page.posts)) return [];
+      return page.posts;
+    });
+
+    return allPosts.filter((post) => post != null);
   }, [infiniteData]);
 
   const createPostMutation = postsClient.createPost.useMutation({

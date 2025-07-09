@@ -47,7 +47,7 @@ func CreateGroupHandler(w http.ResponseWriter, r *http.Request) {
 		CreatedAt:   time.Now(),
 	}
 
-	media, err := utils.HandleMedia(r, "avatar", "avatar")
+	media, err := utils.HandleMedia(r, "avatarMedia", "avatar")
 	if err != nil {
 		utils.WriteJSONError(w, err.Error(), http.StatusBadRequest)
 		return
@@ -72,7 +72,9 @@ func CreateGroupHandler(w http.ResponseWriter, r *http.Request) {
 	group.ID = groupID
 
 	if media.TempFile != nil {
-		if err := os.Rename(media.TempFile.Name(), media.SavePath); err != nil {
+		media.TempFile.Close()
+		if err := utils.SafeMove(media.TempFile.Name(), media.SavePath); err != nil {
+			log.Println("Failed to save avatar:", err)
 			utils.WriteJSONError(w, "Failed to save avatar", http.StatusInternalServerError)
 			return
 		}

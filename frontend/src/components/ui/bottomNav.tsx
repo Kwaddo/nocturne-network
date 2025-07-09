@@ -1,16 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { FaUsers } from "react-icons/fa";
 import { MdGroupAdd } from "react-icons/md";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
+import { Link } from "react-router-dom";
 import BrowseGroups from "./browseGroups";
-
-const fakeChannels = [
-  { icon: "http://localhost:8080/uploads/postsMedia/1749753481691176288_creepy.png", name: "bobo" },
-  { icon: "http://localhost:8080/uploads/postsMedia/1749753481691176288_creepy.png", name: "bebe" },
-  { icon: "http://localhost:8080/uploads/postsMedia/1749753481691176288_creepy.png", name: "haha" },
-  { icon: "http://localhost:8080/uploads/postsMedia/1749753481691176288_creepy.png", name: "Noctorneeeeeeeeeeeeeeeee" },
-  { icon: "http://localhost:8080/uploads/postsMedia/1749753481691176288_creepy.png", name: "yoyo" },
-];
+import CreateGroupPopup from "../home/createGroupPopup";
+import { useGroups } from "@/contexts/GroupsContext";
 
 const utils = [
   { icon: <MdGroupAdd size={26} />, name: "Create Channel", tooltip: "Create" },
@@ -19,98 +14,134 @@ const utils = [
 
 const BottomNav = () => {
   const [showBrowser, setShowBrowser] = useState(false);
-  const [isShrunk, setIsShrunk] = useState(false);
+  const [showCreateGroup, setShowCreateGroup] = useState(false);
+  const {
+    userGroups,
+    isUserGroupsLoading: isLoading,
+    userGroupsError: error,
+    createGroup,
+  } = useGroups();
 
-  useEffect(() => {
-    let lastScrollY = window.scrollY;
+  const groups = Array.isArray(userGroups) ? userGroups : [];
+  const hasUserGroups = groups.length > 0;
 
-    const handleScroll = () => {
-      if (window.scrollY > lastScrollY && window.scrollY > 20) {
-        setIsShrunk(true); 
-      } else {
-        setIsShrunk(false); 
-      }
-      lastScrollY = window.scrollY;
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  const handleCreateGroup = (formData: FormData) => {
+    createGroup(formData);
+  };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 flex justify-center bg-transparent pointer-events-none">
-      <motion.div
-        animate={{ height: isShrunk ? "3.5rem" : "5.25rem", paddingTop: isShrunk ? "0.25rem" : "0.75rem", paddingBottom: isShrunk ? "0.25rem" : "0.75rem" }}
-        transition={{ type: "spring", stiffness: 200, damping: 25 }}
-        className="w-full max-w-5xl mx-auto bg-black/20 backdrop-blur-md border-t border-neonBlueBorder rounded-t-3xl shadow-[0_-2px_20px_rgba(255,255,255,0.05)] px-5 flex justify-between items-center gap-2 md:gap-4 pointer-events-auto"
-      >
-        <AnimatePresence>
-          {showBrowser && (
-            <BrowseGroups
-              show={showBrowser}
-              setShowBrowser={setShowBrowser}
-              channels={fakeChannels}
-            />
-          )}
-        </AnimatePresence>
-
-        {/* Channels */}
-        <div className="flex flex-1 gap-3 overflow-x-auto no-scrollbar">
-          {fakeChannels.map((item) => (
-            <button
-              key={item.name}
-              className="flex flex-col mb-3 items-center justify-center rounded-2xl text-whitesmoke group cursor-pointer transition-all shadow-sm"
-            >
-              <div className="relative h-4 w-[50px]">
-                <div
-                  title={item.name}
-                  className="absolute p-1 pb-0 left-1/2 group-hover:text-neonBlue -translate-x-1/2 text-xs text-white opacity-0 group-hover:opacity-100 group-hover:-translate-y-1.5 transition-all duration-300 pointer-events-none max-w-20 truncate whitespace-nowrap text-center"
-                >
-                  {item.name}
-                </div>
-              </div>
-              <img
-                src={item.icon}
-                alt={item.name}
-                className="w-8 h-8 rounded-full object-cover"
+    <>
+      <nav className="fixed bottom-0 left-0 w-full z-40">
+        <div className="relative max-w-5xl mx-auto z-40 h-20.5 bg-black/40 backdrop-blur-md border-t border-neonBlueBorder rounded-t-3xl shadow-[0_-2px_20px_rgba(255,255,255,0.05)] px-5 flex justify-between items-center gap-2 md:gap-4">
+          <AnimatePresence>
+            {showBrowser && (
+              <BrowseGroups
+                show={showBrowser}
+                setShowBrowser={setShowBrowser}
               />
-            </button>
-          ))}
+            )}
+          </AnimatePresence>
+
+          <div className="flex flex-1 gap-3 overflow-x-auto no-scrollbar">
+            {isLoading ? (
+              <div className="text-xs text-gray-400 p-2 whitespace-nowrap">
+                Loading groups...
+              </div>
+            ) : error ? (
+              <div className="text-xs text-red-400 p-2 whitespace-nowrap">
+                Error loading groups
+              </div>
+            ) : !hasUserGroups ? (
+              <div className="text-xs text-gray-500 p-2 whitespace-nowrap">
+                No groups yet
+              </div>
+            ) : (
+              groups.map((group) => (
+                <Link
+                  key={group.id}
+                  to={`/channel/${group.id}`}
+                  state={{ fromNavigation: true }}
+                  className="flex flex-col mb-3 items-center justify-center rounded-2xl text-whitesmoke group cursor-pointer transition-all shadow-sm flex-shrink-0"
+                >
+                  <div className="relative h-4 w-[50px]">
+                    <div
+                      title={group.title || "Unnamed Group"}
+                      className="absolute bg-black p-1 pb-0 left-1/2 group-hover:text-neonBlue -translate-x-1/2 text-xs text-white opacity-0 group-hover:opacity-100 group-hover:-translate-y-1.5 transition-all duration-300 pointer-events-none max-w-20 truncate whitespace-nowrap text-center"
+                    >
+                      {group.title || "Unnamed Group"}
+                    </div>
+                  </div>
+                  {group.avatar ? (
+                    <img
+                      src={`http://localhost:8080${group.avatar}`}
+                      alt={group.title || "Group"}
+                      className="w-8 h-8 rounded-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                        const nextSibling = e.currentTarget
+                          .nextElementSibling as HTMLElement;
+                        if (nextSibling) {
+                          nextSibling.style.display = "flex";
+                        }
+                      }}
+                    />
+                  ) : null}
+                  <div
+                    className={`w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-white font-semibold text-sm ${
+                      group.avatar ? "hidden" : "flex"
+                    }`}
+                  >
+                    {(group.title || "G").charAt(0).toUpperCase()}
+                  </div>
+                </Link>
+              ))
+            )}
+          </div>
+
+          <div className="h-full w-px bg-gradient-to-b from-transparent via-neonBlueBorder to-transparent" />
+
+          <div className="flex gap-2 sm:gap-3 flex-shrink-0">
+            {utils.map((item) => (
+              <div key={item.name} className="relative group">
+                <button
+                  id={item.tooltip === "Browse" ? "browseIcon" : "createIcon"}
+                  onClick={
+                    item.tooltip === "Browse"
+                      ? () => setShowBrowser((prev) => !prev)
+                      : () => setShowCreateGroup(true)
+                  }
+                  className={`flex peer cursor-pointer items-center justify-center size-10 rounded-xl transition-all shadow-sm ${
+                    showBrowser && item.tooltip === "Browse"
+                      ? "text-neonBlue"
+                      : "text-whitesmoke hover:text-neonBlue"
+                  }`}
+                >
+                  {item.icon}
+                </button>
+
+                <span
+                  className={`absolute bottom-7 left-1/2 -translate-x-1/2 px-2 py-1 text-xs rounded-md shadow-lg transition-all duration-300 pointer-events-none whitespace-nowrap
+                      ${
+                        item.tooltip === "Browse" && showBrowser
+                          ? "opacity-100 -translate-y-1 text-neonBlue"
+                          : "opacity-0 group-hover:opacity-100 group-hover:-translate-y-1 peer-hover:text-neonBlue"
+                      }
+                      `}
+                >
+                  {item.tooltip}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
+      </nav>
 
-        {/* Divider */}
-        <div className="h-full w-px bg-gradient-to-b from-transparent via-neonBlueBorder to-transparent" />
-
-        {/* Utilities */}
-        <div className="flex gap-2 sm:gap-3">
-          {utils.map((item) => (
-            <div key={item.name} className="relative group">
-              <button
-                id={item.tooltip === "Browse" ? "browseIcon" : "createIcon"}
-                onClick={item.tooltip === "Browse" ? () => setShowBrowser((prev) => !prev) : () => console.log("Create Channel")}
-                className={`flex peer cursor-pointer items-center justify-center size-10 rounded-xl transition-all shadow-sm ${
-                  showBrowser && item.tooltip === "Browse"
-                    ? "text-neonBlue"
-                    : "text-whitesmoke hover:text-neonBlue"
-                }`}
-              >
-                {item.icon}
-              </button>
-
-              <span
-                className={`absolute bottom-7 left-1/2 -translate-x-1/2 px-2 py-1 text-xs rounded-md shadow-lg transition-all duration-300 pointer-events-none
-                    ${item.tooltip === "Browse" && showBrowser
-                    ? "opacity-100 -translate-y-1 text-neonBlue"
-                    : "opacity-0 group-hover:opacity-100 group-hover:-translate-y-1 peer-hover:text-neonBlue"}
-                `}
-              >
-                {item.tooltip}
-              </span>
-            </div>
-          ))}
-        </div>
-      </motion.div>
-    </nav>
+      <CreateGroupPopup
+        isOpen={showCreateGroup}
+        onSubmit={handleCreateGroup}
+        onClose={() => setShowCreateGroup(false)}
+      />
+    </>
   );
 };
 
