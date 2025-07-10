@@ -41,6 +41,14 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 	defer conn.Close()
 
 	usersMutex.Lock()
+	if oldConn, exists := users[userID]; exists {
+		logoutMsg := map[string]interface{}{
+			"type":    "force_logout",
+			"message": "You have been logged out because your account was opened elsewhere.",
+		}
+		oldConn.WriteJSON(logoutMsg)
+		oldConn.Close()
+	}
 	users[userID] = conn
 	usersMutex.Unlock()
 
