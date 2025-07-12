@@ -102,6 +102,16 @@ export const usePostEffects = ({
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      const tagName = target.tagName.toLowerCase();
+      const isEditable =
+        tagName === "input" ||
+        tagName === "textarea" ||
+        target.isContentEditable;
+
+      if (isEditable) {
+        return;
+      }
       const direction =
         e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
       if (direction === 0) return;

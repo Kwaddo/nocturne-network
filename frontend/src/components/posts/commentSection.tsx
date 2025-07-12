@@ -82,7 +82,7 @@ const CommentSection = ({ post_id }: CommentSectionProps) => {
   return (
     <div className="absolute z-9 text-center -translate-y-[100%] h-80 w-full bg-black/50 border-t border-neonBlueBorder rounded-xl rounded-t-4xl p-2">
       <div className="flex flex-col text-xs justify-between h-full mt-2">
-        <div className="scrollBar-Style overflow-y-auto pr-2">
+        <div className="scrollBar-Style2 overflow-y-auto pr-2">
           {comments.length > 0 ? (
             [...comments].reverse().map((comment) => (
               <div
@@ -128,7 +128,7 @@ const CommentSection = ({ post_id }: CommentSectionProps) => {
             />
             <button
               onClick={clearMedia}
-              className="absolute top-0 right-0 bg-black/60 rounded-full p-1 hover:bg-black/80 transition"
+              className="absolute top-0 right-0 cursor-pointer bg-black/30 rounded-full p-1 m-1 hover:bg-black/80 transition"
             >
               <X size={14} className="text-white" />
             </button>
@@ -142,29 +142,38 @@ const CommentSection = ({ post_id }: CommentSectionProps) => {
           }}
           className="flex items-center gap-2 mb-3.5"
         >
-          <label className="cursor-pointer text-neonBlue hover:text-neonBlueBorder transition-colors">
-            <ImageIcon className="w-5 h-5" />
-            <input
-              ref={inputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleMediaChange}
-              className="hidden"
-            />
-          </label>
+          <div className="flex items-center space-x-2">
+            <button
+              type="submit"
+              aria-label="Submit comment"
+              className="text-white hover:text-neonBlue transition-colors cursor-pointer p-1"
+            >
+              <SendHorizontal className="w-4.5 h-4.5 rotate-340" />
+            </button>
+
+            <label
+              className={`cursor-pointer transition-colors ${commentMedia ? "text-neonBlue" : "text-white hover:text-neonBlue"
+                }`}
+              aria-label="Upload image"
+            >
+              <ImageIcon className="w-4.5 h-4.5 mt-1" />
+              <input
+                ref={inputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleMediaChange}
+                className="hidden"
+              />
+            </label>
+          </div>
+
           <input
             value={commentText}
             onChange={(e) => setCommentText(e.target.value)}
             type="text"
             placeholder="Add a comment..."
-            className="w-full p-2 bg-transparent border-b h-10 border-neonBlue focus:outline-none text-white"
+            className="w-[74.5%] p-2 bg-transparent border-b h-10 border-neonBlue focus:outline-none text-white"
           />
-          <button
-            type="submit"
-            className="text-neonBlue hover:text-neonBlueBorder transition-colors cursor-pointer"
-          >
-            <SendHorizontal className="w-4 h-4" />
-          </button>
         </form>
       </div>
     </div>
