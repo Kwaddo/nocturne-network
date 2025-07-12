@@ -4,7 +4,6 @@ import PostSidebar from "./postSidebar";
 import PostDisplay from "./postDisplay";
 import { Post } from "@/types/entities/posts.entity";
 import CommentSection from "./commentSection";
-import { useState } from "react";
 
 type PostCardProps = {
   post: Post;
@@ -17,6 +16,8 @@ type PostCardProps = {
   reactionsOpenMap: Record<number, boolean>;
   toggleReactionsForPost: (id: number) => void;
   handleReactionClick: (postId: number, type: string) => void;
+  commentsOpenMap: Record<number, boolean>;
+  toggleCommentsForPost: (id: number) => void;
   zIndex: number;
   setZIndex: (z: number) => void;
 };
@@ -41,10 +42,16 @@ const PostCard = ({
   reactionsOpenMap,
   toggleReactionsForPost,
   handleReactionClick,
+  commentsOpenMap,
+  toggleCommentsForPost,
   zIndex,
   setZIndex,
 }: PostCardProps) => {
-  const [showComments, setShowComments] = useState(false);
+  const showComments = commentsOpenMap[post.id] || false;
+
+  const handleToggleComments = () => {
+    toggleCommentsForPost(post.id);
+  };
 
   return (
     <div
@@ -61,7 +68,7 @@ const PostCard = ({
               animate={{ x: 25, opacity: 0.7 }}
               onClick={() => setShowDeleteConfirm(post.id)}
               disabled={isDeleting}
-              className="text-red-400 hover:text-red-300 cursor-pointer transition-all p-2"
+              className="text-red-400 hover:text-red-300 outline-none cursor-pointer transition-all p-2"
               title="Delete Post"
             >
               <Trash className="size-4" />
@@ -94,7 +101,7 @@ const PostCard = ({
       {isFocused && (
         <motion.div
           initial={{ x: 0, opacity: 0 }}
-          animate={{ x: 29, opacity: 1 }}
+          animate={{ x: 28, opacity: 1 }}
           onAnimationComplete={() => setZIndex(20)}
           className="relative transition-all"
           style={{ zIndex }}
@@ -108,9 +115,10 @@ const PostCard = ({
               toggleReactionsForPost(post.id);
               setZIndex(20);
             }}
+            commentCount={post.comment_count}
             postId={post.id}
             zIndex={zIndex}
-            onToggleComments={() => setShowComments((prev) => !prev)}
+            onToggleComments={handleToggleComments}
             showComments={showComments}
           />
         </motion.div>
@@ -118,16 +126,28 @@ const PostCard = ({
 
       <PostDisplay {...post} />
 
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {isFocused && showComments && (
           <motion.div
-            initial={{ x: 1, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: 1, opacity: 0 }}
-            onAnimationComplete={() => setZIndex(20)}
-            className="relative transform-all"
+            key="comment-section"
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{
+              scale: 1,
+              opacity: 1,
+              transition: {
+                type: "spring",
+                stiffness: 300,
+                damping: 20,
+              },
+            }}
+            exit={{
+              scale: 0.8,
+              opacity: 0,
+              transition: { duration: 0.2 },
+            }}
+            className="relative origin-bottom-center"
           >
-            <CommentSection zIndex={zIndex} post_id={post.id} />
+            <CommentSection post_id={post.id} />
           </motion.div>
         )}
       </AnimatePresence>

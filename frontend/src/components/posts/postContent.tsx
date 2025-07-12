@@ -91,7 +91,7 @@ const PostContent = ({
             <img
               src={mediaUrl}
               alt="Post media"
-              className="max-w-full max-h-[80vh] object-contain rounded-lg shadow-xl z-10"
+              className="max-w-full max-h-[80vh] object-contain rounded-lg shadow-xl"
               style={{
                 aspectRatio,
                 maxHeight: "80vh",
@@ -130,7 +130,7 @@ const PostContent = ({
             const emoji = reactionEmojis[reaction.toUpperCase()] || "❓";
             const rotateDeg = emojiRotations[reaction.toUpperCase()] ?? 0;
             return (
-              <div key={reaction} className="flex items-center gap-1">
+              <div key={reaction} className="flex items-center gap-1 z-10">
                 <span
                   style={{
                     display: "inline-block",

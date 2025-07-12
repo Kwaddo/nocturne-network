@@ -9,6 +9,7 @@ type PostSidebarProps = {
   isAddingReaction: boolean;
   onReactionClick: (type: string) => void;
   toggleReactions: () => void;
+  commentCount: number;
   postId?: number;
   zIndex?: number;
   onToggleComments?: () => void;
@@ -21,6 +22,7 @@ const PostSidebar = ({
   isAddingReaction,
   onReactionClick,
   toggleReactions,
+  commentCount,
   zIndex = -1,
   onToggleComments,
   showComments,
@@ -45,14 +47,13 @@ const PostSidebar = ({
 
   return (
     <div
-      className="absolute mt-80 right-0 flex flex-col items-center gap-2"
+      className="absolute mt-75 right-0 flex flex-col items-center gap-2"
       style={{ zIndex }}
     >
       <div className="relative">
         <button
-          className={`p-2 rounded-full transition-all cursor-pointer hover:text-neonBlue duration-200 ${
-            showReactions || reacted ? "text-neonBlue" : "text-white"
-          }`}
+          className={`p-2 rounded-full outline-none transition-all cursor-pointer hover:text-neonBlue duration-200 ${showReactions || reacted ? "text-neonBlue" : "text-white"
+            }`}
           onClick={toggleReactions}
           disabled={isAddingReaction || !user}
         >
@@ -60,9 +61,8 @@ const PostSidebar = ({
             <div className="size-4.5 flex items-center justify-center">...</div>
           ) : (
             <Heart
-              className={`size-4.5 ${
-                showReactions || reacted ? "fill-neonBlue" : "fill-none"
-              }`}
+              className={`size-4.5 ${showReactions || reacted ? "fill-neonBlue" : "fill-none"
+                }`}
             />
           )}
         </button>
@@ -96,17 +96,19 @@ const PostSidebar = ({
       </div>
 
       <button
-        className={`${
-          showComments ? "text-neonBlue" : "text-white"
-        } p-2 hover:text-neonBlue cursor-pointer transition-colors duration-200`}
+        className={`${showComments ? "text-neonBlue" : "text-white"
+          } p-2 hover:text-neonBlue cursor-pointer transition-colors duration-200 outline-none`}
         onClick={onToggleComments}
       >
         <MessageSquare
           className={`size-4.5 ${showComments ? "fill-neonBlue" : "fill-none"}`}
         />
+        <span className="text-sm">
+          {commentCount > 0 ? commentCount : 0}
+        </span>
       </button>
 
-      <button className="p-2 text-white hover:text-neonBlue cursor-pointer transition-colors duration-200">
+      <button className="p-2 text-white outline-none hover:text-neonBlue cursor-pointer transition-colors duration-200">
         <Share2 className="size-4.5" />
       </button>
     </div>

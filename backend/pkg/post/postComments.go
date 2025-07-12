@@ -31,8 +31,8 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	content := strings.TrimSpace(r.FormValue("content"))
-	if content == "" {
-		utils.WriteJSONError(w, "Comment cannot be empty", http.StatusBadRequest)
+	if content == "" || len(content) > 100 {
+		utils.WriteJSONError(w, "Comment must be between 1 and 100 characters", http.StatusBadRequest)
 		return
 	}
 
@@ -42,10 +42,17 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	_, userInfo, err := AUTH.GetUserInfo(username)
+	if err != nil {
+		log.Println("Error fetching user info:", err)
+		return
+	}
+
 	comment := models.Comment{
 		UserID:    userID,
 		Username:  username,
 		PostID:    postID,
+		UserAvatar: userInfo.Avatar,
 		Content:   content,
 		CreatedAt: time.Now(),
 	}
@@ -78,7 +85,8 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 
 	// Move and save media file only after DB success
 	if media.TempFile != nil {
-		if err := os.Rename(media.TempFile.Name(), media.SavePath); err != nil {
+		media.TempFile.Close()
+		if err := utils.SafeMove(media.TempFile.Name(), media.SavePath); err != nil {
 			utils.WriteJSONError(w, "Failed to save media file", http.StatusInternalServerError)
 			return
 		}
@@ -117,7 +125,6 @@ func GetAllCommentsHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	comments, err := POST.GetAllComment(postID)
-
 	if err != nil {
 		utils.WriteJSONError(w, "Error getting all posts", http.StatusInternalServerError)
 		return

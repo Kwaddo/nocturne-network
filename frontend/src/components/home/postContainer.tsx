@@ -121,6 +121,32 @@ const PostContainer = ({
 
     setFocusedPostId((prevId) => {
       if (prevId !== closestId) {
+        // Close reactions and comments for all unfocused posts when focus changes
+        setReactionsOpenMap((prev) => {
+          const updated = { ...prev };
+          // Close reactions for all posts that are not focused
+          Object.keys(updated).forEach((postIdStr) => {
+            const postId = Number(postIdStr);
+            if (postId !== closestId) {
+              updated[postId] = false;
+            }
+          });
+          return updated;
+        });
+
+        // Close comments for all unfocused posts
+        setCommentsOpenMap((prev) => {
+          const updated = { ...prev };
+          Object.keys(updated).forEach((postIdStr) => {
+            const postId = Number(postIdStr);
+            if (postId !== closestId) {
+              updated[postId] = false;
+            }
+          });
+          return updated;
+        });
+
+        // Update z-index map
         setZMap((prev) => {
           const updated = { ...prev };
           if (prevId !== null) updated[prevId] = -1;
@@ -131,6 +157,53 @@ const PostContainer = ({
       return closestId;
     });
   }, []);
+
+  // State to track which post has comments open
+  const [commentsOpenMap, setCommentsOpenMap] = useState<
+    Record<number, boolean>
+  >({});
+
+  // Function to toggle comments for a specific post
+  const toggleCommentsForPost = (postId: number) => {
+    setCommentsOpenMap((prev) => ({ ...prev, [postId]: !prev[postId] }));
+  };
+
+  // Close reactions and comments when focus changes
+  useEffect(() => {
+    if (focusedPostId !== null) {
+      // Close reactions for all posts except the focused one
+      setReactionsOpenMap((prev) => {
+        const updated = { ...prev };
+        Object.keys(updated).forEach((postIdStr) => {
+          const postId = Number(postIdStr);
+          if (postId !== focusedPostId && updated[postId]) {
+            updated[postId] = false;
+          }
+        });
+        return updated;
+      });
+
+      // Close comments for all posts except the focused one
+      setCommentsOpenMap((prev) => {
+        const updated = { ...prev };
+        Object.keys(updated).forEach((postIdStr) => {
+          const postId = Number(postIdStr);
+          if (postId !== focusedPostId && updated[postId]) {
+            updated[postId] = false;
+          }
+        });
+        return updated;
+      });
+
+      // Close delete confirmation for unfocused posts
+      setShowDeleteConfirm((prev) => {
+        if (prev !== null && prev !== focusedPostId) {
+          return null;
+        }
+        return prev;
+      });
+    }
+  }, [focusedPostId]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -205,6 +278,8 @@ const PostContainer = ({
               reactionsOpenMap={reactionsOpenMap}
               toggleReactionsForPost={toggleReactionsForPost}
               handleReactionClick={handleReactionClick}
+              commentsOpenMap={commentsOpenMap}
+              toggleCommentsForPost={toggleCommentsForPost}
               zIndex={zMap[post.id] ?? -1}
               setZIndex={(z) => setZMap((prev) => ({ ...prev, [post.id]: z }))}
             />

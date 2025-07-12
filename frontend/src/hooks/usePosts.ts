@@ -127,35 +127,45 @@ export const usePosts = (): UsePostsReturn => {
     },
   });
 
-  const createCommentMutation = postsClient.createComment.useMutation({
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["posts"] });
-      toast.success("Comment created successfully!");
-    },
-    onError: (error) => {
-      console.error("Create comment error:", error);
-      toast.error("Failed to create comment");
-    },
-  });
-
+const createCommentMutation = postsClient.createComment.useMutation({
+  onSuccess: (_, variables) => {
+    queryClient.invalidateQueries({ queryKey: ["posts"] });
+        const formData = variables.body as FormData;
+    const postId = formData.get('post_id');
+    
+    if (postId) {
+      queryClient.invalidateQueries({ 
+        queryKey: ["comments", parseInt(postId as string)] 
+      });
+    }
+    toast.success("Comment created successfully!");
+  },
+  onError: (error) => {
+    toast.error((error as { body: { message: string } }).body.message || "Failed to create comment");
+  },
+});
   const useGetComments = (postId: number) => {
     const {
-      data = [],
+      data,
       isLoading,
       isError,
-    } = useQuery<Comment[]>({
+    } = useQuery<{ comments: Comment[] }>({
       queryKey: ["comments", postId],
       queryFn: async () => {
         const response = await postsClient.getComments.query({
           query: { post_id: postId },
         });
-        if (response.status === 200) return response.body;
+        if (response.status === 200) return { comments: response.body };
         throw new Error(`Failed to fetch comments: ${response.status}`);
       },
       enabled: !!postId,
     });
-
-    return { comments: data, isLoading, isError };
+    const commentsArray =  Object.entries(data?.comments || []);
+    return {
+      comments: commentsArray.map(([, comment]) => comment),
+      isLoading,
+      isError,
+    };
   };
 
   const refreshPosts = useCallback(() => {

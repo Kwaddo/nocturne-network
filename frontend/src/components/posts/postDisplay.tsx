@@ -32,7 +32,6 @@ const PostDisplay = (post: Post) => {
         username={post.username}
         avatar={post.avatar}
         createdAt={post.created_at}
-        commentCount={post.comment_count}
         categories={validCategories}
       />
 
