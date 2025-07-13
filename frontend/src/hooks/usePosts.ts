@@ -116,9 +116,17 @@ export const usePosts = (): UsePostsReturn => {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["posts"] });
 
-      const post = posts.find((p) => p.id === variables.body.id);
-      if (post) {
-        sendNotification(post.user_id, "REACTION", undefined, post.id);
+      if (variables.body.type === "comment" && variables.body.post_id) {
+        queryClient.invalidateQueries({
+          queryKey: ["comments", variables.body.post_id],
+        });
+      }
+
+      if (variables.body.type === "post") {
+        const post = posts.find((p) => p.id === variables.body.id);
+        if (post) {
+          sendNotification(post.user_id, "REACTION", undefined, post.id);
+        }
       }
     },
     onError: (error) => {
@@ -127,23 +135,23 @@ export const usePosts = (): UsePostsReturn => {
     },
   });
 
-const createCommentMutation = postsClient.createComment.useMutation({
-  onSuccess: (_, variables) => {
-    queryClient.invalidateQueries({ queryKey: ["posts"] });
-        const formData = variables.body as FormData;
-    const postId = formData.get('post_id');
-    
-    if (postId) {
-      queryClient.invalidateQueries({ 
-        queryKey: ["comments", parseInt(postId as string)] 
-      });
-    }
-    toast.success("Comment created successfully!");
-  },
-  onError: (error) => {
-    toast.error((error as { body: { message: string } }).body.message || "Failed to create comment");
-  },
-});
+  const createCommentMutation = postsClient.createComment.useMutation({
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["posts"] });
+      const formData = variables.body as FormData;
+      const postId = formData.get('post_id');
+
+      if (postId) {
+        queryClient.invalidateQueries({
+          queryKey: ["comments", parseInt(postId as string)]
+        });
+      }
+      toast.success("Comment created successfully!");
+    },
+    onError: (error) => {
+      toast.error((error as { body: { message: string } }).body.message || "Failed to create comment");
+    },
+  });
   const useGetComments = (postId: number) => {
     const {
       data,
@@ -160,7 +168,7 @@ const createCommentMutation = postsClient.createComment.useMutation({
       },
       enabled: !!postId,
     });
-    const commentsArray =  Object.entries(data?.comments || []);
+    const commentsArray = Object.entries(data?.comments || []);
     return {
       comments: commentsArray.map(([, comment]) => comment),
       isLoading,

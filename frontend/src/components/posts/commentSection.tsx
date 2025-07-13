@@ -1,14 +1,17 @@
 import { useRef, useState, useEffect, ChangeEvent } from "react";
-import { SendHorizontal, Image as ImageIcon, X } from "lucide-react";
+import { SendHorizontal, Image as ImageIcon, X, Heart } from "lucide-react";
 import { usePosts } from "@/hooks/usePosts";
+import { useAuth } from "@/contexts/AuthContext";
+import { motion } from "framer-motion";
 
 type CommentSectionProps = {
   post_id: number;
 };
 
 const CommentSection = ({ post_id }: CommentSectionProps) => {
-  const { useGetComments, createComment } = usePosts();
+  const { useGetComments, createComment, addReaction } = usePosts();
   const { comments: commentsData, isLoading, isError } = useGetComments(post_id);
+  const { user } = useAuth();
   const backend_url = "http://localhost:8080";
 
   const comments = Array.isArray(commentsData) && Array.isArray(commentsData[0])
@@ -19,6 +22,8 @@ const CommentSection = ({ post_id }: CommentSectionProps) => {
   const [commentMedia, setCommentMedia] = useState<File | undefined>();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [imageJustSubmitted, setImageJustSubmitted] = useState(false);
+  const [activeReactionCommentId, setActiveReactionCommentId] = useState<number | null>(null);
+
   const inputRef = useRef<HTMLInputElement | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -79,15 +84,50 @@ const CommentSection = ({ post_id }: CommentSectionProps) => {
     setImageJustSubmitted(true);
   };
 
+  const wrapperVariants = {
+    hidden: { x: 5, opacity: 0 },
+    visible: {
+      x: 1,
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.06,
+        delayChildren: 0.05,
+      },
+    },
+  };
+
+  const emojiVariants = {
+    hidden: { opacity: 0, y: 10 },
+    visible: { opacity: 1, y: 0 },
+  };
+
+
+  const reactionEmojis = {
+    LIKE: "👍",
+    LOVE: "❤️",
+    HAHA: "😂",
+    WOW: "😮",
+    SAD: "😢",
+    ANGRY: "😡",
+  };
+
+  const emojiRotations: Record<string, number> = {
+    LIKE: -25,
+    LOVE: 0,
+    HAHA: 25,
+    WOW: 15,
+    SAD: -8,
+    ANGRY: 0,
+  };
   return (
-    <div className="absolute z-9 text-center -translate-y-[100%] h-80 w-full bg-black/50 border-t border-neonBlueBorder rounded-xl rounded-t-4xl p-2">
+    <div className="absolute z-9 text-center -translate-y-[100%] h-80 w-full bg-black/90 border-t border-neonBlueBorder rounded-xl rounded-t-4xl p-2">
       <div className="flex flex-col text-xs justify-between h-full mt-2">
-        <div className="scrollBar-Style2 overflow-y-auto pr-2">
+        <div className="scrollBar-Style2 overflow-y-auto overflow-x-hidden pr-2">
           {comments.length > 0 ? (
             [...comments].reverse().map((comment) => (
               <div
                 key={comment.id}
-                className="text-white p-2 flex rounded-lg mb-2 hover:bg-white/10 transition-all"
+                className="relative group text-white p-2 ml-2 flex rounded-lg mb-1 hover:bg-white/10 transition-all"
               >
                 <div className="size-8 shrink-0">
                   {comment.avatar && (
@@ -96,7 +136,7 @@ const CommentSection = ({ post_id }: CommentSectionProps) => {
                 </div>
                 <div className="flex flex-col text-start ml-2 w-0 flex-1">
                   <strong className="truncate">{comment.username}</strong>
-                  <p className="break-words whitespace-pre-wrap text-white text-left max-w-full">
+                  <p className="break-words whitespace-pre-wrap text-white text-left max-w-[90%]">
                     {comment.content}
                   </p>
                   {comment.media && (
@@ -105,6 +145,82 @@ const CommentSection = ({ post_id }: CommentSectionProps) => {
                       alt="comment media"
                       className="mt-2 rounded max-w-[150px] max-h-[150px] object-contain"
                     />
+                  )}
+                </div>
+
+                {comment.reactions && (
+                  <div className="absolute flex gap-3 justify-center w-full bottom-[-8%] text-shadow-gray-500 text-shadow-md/40 cursor-default text-white text-sm font-semibold">
+                    {Object.entries(comment.reactions)
+                      .filter(([, count]) => Number(count) > 0)
+                      .map(([reaction, count]) => {
+                        const upperReaction = reaction.toUpperCase() as keyof typeof reactionEmojis;
+                        const emoji = reactionEmojis[upperReaction] || "❓";
+                        const rotateDeg = emojiRotations[upperReaction] ?? 0;
+
+                        return (
+                          <div key={reaction} className="flex items-center gap-1 bg-white/10 rounded px-2 py-1">
+                            <span
+                              style={{
+                                display: "inline-block",
+                                transform: `rotate(${rotateDeg}deg)`,
+                              }}
+                            >
+                              {emoji}
+                            </span>
+                            <span>{String(count)}</span>
+                          </div>
+                        );
+                      })}
+                  </div>
+                )}
+
+                {/* Heart and emoji popup */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveReactionCommentId(
+                        activeReactionCommentId === comment.id ? null : comment.id
+                      )
+                    }
+                    className="absolute cursor-pointer top-1/2 left-0 translate-x-[-85%] -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                    disabled={!user}
+                  >
+                    <Heart className="size-4.5 hover:fill-neonBlue hover:text-neonBlue transition-all" />
+                  </button>
+
+                  {activeReactionCommentId === comment.id && user && (
+                    <motion.div
+                      key={`reactions-${comment.id}`}
+                      className="absolute bottom-full left-1/2 -translate-x-1/2 rounded-full p-2 flex flex-col bg-black/90 shadow-md z-50"
+                      variants={wrapperVariants}
+                      initial="hidden"
+                      animate="visible"
+                    >
+                      {Object.entries(reactionEmojis).map(([type, emoji]) => (
+                        <motion.button
+                          key={type}
+                          variants={emojiVariants}
+                          onClick={async () => {
+                            try {
+                              await addReaction({
+                                id: comment.id,
+                                type: 'comment',
+                                reaction: type,
+                                post_id: post_id
+                              });
+                              setActiveReactionCommentId(null);
+                            } catch (error) {
+                              console.error("Failed to react to comment:", error);
+                            }
+                          }}
+                          className="text-md cursor-pointer scale-90 hover:scale-110 duration-200"
+                          title={type}
+                        >
+                          {emoji}
+                        </motion.button>
+                      ))}
+                    </motion.div>
                   )}
                 </div>
               </div>

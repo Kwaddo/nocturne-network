@@ -63,7 +63,7 @@ const PostSidebar = ({
             <Heart
               className={`size-4.5 ${showReactions || reacted ? "fill-neonBlue" : "fill-none"
                 }`}
-            />
+            /> 
           )}
         </button>
 
