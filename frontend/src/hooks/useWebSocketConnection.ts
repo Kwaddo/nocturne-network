@@ -32,6 +32,9 @@ export const useWebSocketConnection = () => {
   const [userChatHistories, setUserChatHistories] = useState<
     Map<number, UserChatHistory>
   >(new Map());
+  const [groupChatHistories, setGroupChatHistories] = useState<
+    Map<number, UserChatHistory>
+  >(new Map());
 
   const handleChatMessage = useCallback(
     (data: ChatMessageDto) => {
@@ -51,6 +54,9 @@ export const useWebSocketConnection = () => {
 
       const otherUserId = message.from === user?.id ? message.to : message.from;
       setUserChatHistories((prev) => {
+        if (typeof otherUserId !== "number") {
+          return prev;
+        }
         const newHistories = new Map(prev);
         const currentHistory = newHistories.get(otherUserId);
 
@@ -76,6 +82,45 @@ export const useWebSocketConnection = () => {
     },
     [user]
   );
+
+  const handleGroupChatMessage = useCallback((data: ChatMessageDto) => {
+    const message: WSMessage = {
+      type: "group_chat",
+      from: data.from,
+      to: typeof data.group_id === "number" ? data.group_id : 0,
+      text: data.text,
+      timestamp: new Date(data.timestamp),
+    };
+
+    setGroupChatHistories((prev) => {
+      if (typeof message.to !== "number") {
+        return prev;
+      }
+      const newHistories = new Map(prev);
+      const currentHistory = newHistories.get(message.to) || {
+        messages: [],
+        currentPage: 1,
+        totalPages: 1,
+        hasMore: false,
+        isLoading: false,
+      };
+
+      const exists = currentHistory.messages.some((msg) =>
+        isDuplicateMessage(msg, message)
+      );
+      if (!exists) {
+        const updatedHistory = {
+          ...currentHistory,
+          messages: [...currentHistory.messages, message].sort(
+            (a, b) =>
+              new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+          ),
+        };
+        newHistories.set(message.to, updatedHistory);
+      }
+      return newHistories;
+    });
+  }, []);
 
   const handleTypingMessage = useCallback(
     (data: TypingDto) => {
@@ -127,6 +172,9 @@ export const useWebSocketConnection = () => {
           case "chat":
             handleChatMessage(data);
             break;
+          case "group_chat":
+            handleGroupChatMessage(data);
+            break;
           case "typing":
             handleTypingMessage(data);
             break;
@@ -138,7 +186,12 @@ export const useWebSocketConnection = () => {
         console.error("Error parsing WebSocket message:", error);
       }
     },
-    [handleChatMessage, handleTypingMessage, handleNotificationMessage]
+    [
+      handleChatMessage,
+      handleGroupChatMessage,
+      handleTypingMessage,
+      handleNotificationMessage,
+    ]
   );
 
   const cleanup = useCallback(() => {
@@ -210,6 +263,7 @@ export const useWebSocketConnection = () => {
       setNotifications([]);
       setUnreadNotificationCount(0);
       setUserChatHistories(new Map());
+      setGroupChatHistories(new Map());
     }
 
     return cleanup;
@@ -224,10 +278,12 @@ export const useWebSocketConnection = () => {
     notifications,
     unreadNotificationCount,
     userChatHistories,
+    groupChatHistories,
     setMessages,
     setNotifications,
     setUnreadNotificationCount,
     setUserChatHistories,
+    setGroupChatHistories,
     setTypingUsers,
     reconnect,
   };

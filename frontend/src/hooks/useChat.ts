@@ -5,7 +5,7 @@ import { chatClient } from "@/lib/api/clients";
 import { GetMessagesRequest } from "@/types/dto/chat.dto";
 import { isDuplicateMessage } from "@/lib/utils";
 
-export const useWebSocketChat = (
+export const useChat = (
   userChatHistories: Map<number, UserChatHistory>,
   setUserChatHistories: Dispatch<SetStateAction<Map<number, UserChatHistory>>>
 ) => {

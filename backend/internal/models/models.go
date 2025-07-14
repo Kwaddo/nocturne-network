@@ -144,14 +144,13 @@ type GroupMessage struct {
 }
 
 type GroupChat struct {
-	ID        int            `json:"id"`
-	GroupID   int            `json:"group_id"`
-	SenderID  int            `json:"sender_id"`
-	Username  string         `json:"username"`
-	Content   string         `json:"content"`
-	CreatedAt time.Time      `json:"created_at"`
-	Reactions map[string]int `json:"reactions"`
-	Media     string         `json:"media_url"`
+	ID        int       `json:"id"`
+	GroupID   int       `json:"to"`
+	SenderID  int       `json:"from"`
+	Username  string    `json:"username"`
+	Content   string    `json:"content"`
+	CreatedAt time.Time `json:"created_at"`
+	Media     string    `json:"media_url"`
 }
 
 type Media struct {
@@ -176,23 +175,23 @@ type Notification struct {
 	CreatedAt      time.Time `json:"created_at"`
 }
 
-type FollowRequests struct{
-	ID 		int       `json:"id"`
-	FromUserID int       `json:"from_user_id"`
+type FollowRequests struct {
+	ID           int       `json:"id"`
+	FromUserID   int       `json:"from_user_id"`
 	FromUsername string    `json:"from_username"`
-	ToUserID int       `json:"to_user_id"`
-	ToUsername string    `json:"to_username"`
-	CreatedAt time.Time `json:"created_at"`
-	Status string    `json:"status"` // "pending", "accepted", "rejected"
+	ToUserID     int       `json:"to_user_id"`
+	ToUsername   string    `json:"to_username"`
+	CreatedAt    time.Time `json:"created_at"`
+	Status       string    `json:"status"` // "pending", "accepted", "rejected"
 }
 
 type FollowingList struct {
-	ID           int       `json:"id"`
-    FromUserID   int       `json:"from_user_id"`
-    FromUsername string    `json:"from_username"`
-	FromUserAvatar string    `json:"from_user_avatar"`
-    ToUserID     int       `json:"to_user_id"`
-    ToUsername   string    `json:"to_username"`
-	ToUserAvatar string    `json:"to_user_avatar"`
-    CreatedAt    string    `json:"created_at"`
+	ID             int    `json:"id"`
+	FromUserID     int    `json:"from_user_id"`
+	FromUsername   string `json:"from_username"`
+	FromUserAvatar string `json:"from_user_avatar"`
+	ToUserID       int    `json:"to_user_id"`
+	ToUsername     string `json:"to_username"`
+	ToUserAvatar   string `json:"to_user_avatar"`
+	CreatedAt      string `json:"created_at"`
 }

@@ -5,10 +5,23 @@ import (
 	"log"
 	"socialnetwork/internal/database"
 	"socialnetwork/internal/models"
+	"time"
 )
 
-func GetAllGroupMessages(groupID, limit, offset int) ([]models.GroupChat, int, error) {
+func SaveGroupMessage(senderID int, groupID int, content string) error {
+	stmt := `
+        INSERT INTO group_messages (user_id, group_id, content, sent_at)
+        VALUES (?, ?, ?, ?)
+    `
+	_, err := database.DB.Exec(stmt, senderID, groupID, content, time.Now())
+	if err != nil {
+		log.Println("Error saving group message:", err)
+		return err
+	}
+	return nil
+}
 
+func GetAllGroupMessages(groupID, limit, offset int) ([]models.GroupChat, int, error) {
 	var totalCount int
 	countQuery := `
         SELECT COUNT(*) 
@@ -34,12 +47,6 @@ func GetAllGroupMessages(groupID, limit, offset int) ([]models.GroupChat, int, e
 		u.username, 
 		m.content, 
 		m.sent_at,
-		(SELECT COUNT(*) FROM group_message_reactions WHERE message_id = m.id AND reaction = 'LIKE') AS like_count,
-		(SELECT COUNT(*) FROM group_message_reactions WHERE message_id = m.id AND reaction = 'LOVE') AS love_count,
-		(SELECT COUNT(*) FROM group_message_reactions WHERE message_id = m.id AND reaction = 'HAHA') AS haha_count,
-		(SELECT COUNT(*) FROM group_message_reactions WHERE message_id = m.id AND reaction = 'WOW') AS wow_count,
-		(SELECT COUNT(*) FROM group_message_reactions WHERE message_id = m.id AND reaction = 'SAD') AS sad_count,
-		(SELECT COUNT(*) FROM group_message_reactions WHERE message_id = m.id AND reaction = 'ANGRY') AS angry_count
 	FROM group_messages m
 	JOIN users u ON m.user_id = u.id
 	LEFT JOIN group_media gm ON gm.message_id = m.id
@@ -59,7 +66,6 @@ func GetAllGroupMessages(groupID, limit, offset int) ([]models.GroupChat, int, e
 
 	for rows.Next() {
 		var message models.GroupChat
-		var likeCount, loveCount, hahaCount, wowCount, sadCount, angryCount int
 
 		err := rows.Scan(
 			&message.ID,
@@ -67,12 +73,6 @@ func GetAllGroupMessages(groupID, limit, offset int) ([]models.GroupChat, int, e
 			&message.Username,
 			&message.Content,
 			&message.CreatedAt,
-			&likeCount,
-			&loveCount,
-			&hahaCount,
-			&wowCount,
-			&sadCount,
-			&angryCount,
 		)
 
 		if err != nil {
@@ -80,17 +80,34 @@ func GetAllGroupMessages(groupID, limit, offset int) ([]models.GroupChat, int, e
 			return nil, 0, err
 		}
 
-		message.Reactions = map[string]int{
-			"LIKE":  likeCount,
-			"LOVE":  loveCount,
-			"HAHA":  hahaCount,
-			"WOW":   wowCount,
-			"SAD":   sadCount,
-			"ANGRY": angryCount,
-		}
-
 		messages = append(messages, message)
 	}
 
 	return messages, totalCount, nil
+}
+
+// GetGroupMembers returns all user IDs in a group except the sender
+func GetGroupMembers(groupID int) ([]int, error) {
+	stmt := `
+        SELECT user_id
+        FROM group_members
+        WHERE group_id = ?
+    `
+	rows, err := database.DB.Query(stmt, groupID)
+	if err != nil {
+		log.Println("Error fetching group members:", err)
+		return nil, err
+	}
+	defer rows.Close()
+
+	var members []int
+	for rows.Next() {
+		var userID int
+		if err := rows.Scan(&userID); err != nil {
+			log.Println("Error scanning group member:", err)
+			continue
+		}
+		members = append(members, userID)
+	}
+	return members, nil
 }

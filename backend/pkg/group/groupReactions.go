@@ -45,13 +45,6 @@ func GroupAddReactionHandler(w http.ResponseWriter, r *http.Request) {
 		err = GROUP.AddReactionToGroupPost(req, userID)
 	case "comment":
 		err = GROUP.AddReactionToGroupComment(req, userID)
-	case "chat":
-		if r.URL.Path == "/api/group/chat/add-reaction" {
-			err = GROUP.AddReactionToGroupMessage(req, userID)
-		} else {
-			utils.WriteJSONError(w, "Invalid path to add reaction for chat message", http.StatusBadRequest)
-			return
-		}
 	default:
 		utils.WriteJSONError(w, "Invalid type: must be 'post' or 'comment'", http.StatusBadRequest)
 		return
@@ -59,7 +52,7 @@ func GroupAddReactionHandler(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 		if err.Error() == "FOREIGN KEY constraint failed" {
-			utils.WriteJSONError(w, strings.ToUpper(string(req.Type[0])) + req.Type[1:] + " Not found", http.StatusBadRequest)
+			utils.WriteJSONError(w, strings.ToUpper(string(req.Type[0]))+req.Type[1:]+" Not found", http.StatusBadRequest)
 			return
 		}
 		if strings.Contains(err.Error(), "group_post_reactions.post_id, group_post_reactions.user_id") {

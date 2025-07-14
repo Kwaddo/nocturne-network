@@ -86,7 +86,7 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
       sendTyping(selectedUser.user_id, false);
     }
 
-    sendMessage(selectedUser.user_id, messageText.trim());
+    sendMessage(selectedUser.user_id, messageText.trim(), false);
     setMessageText("");
   };
 

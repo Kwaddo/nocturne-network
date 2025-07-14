@@ -1,9 +1,10 @@
 import { UserListEntry } from "../entities/websocket.entity";
 
 export interface ChatMessageDto {
-  Type: string;
+  type: string;
   from: number;
   to: number;
+  group_id?: number;
   text: string;
   timestamp: string;
 }

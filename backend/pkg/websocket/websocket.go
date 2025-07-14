@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
+	"socialnetwork/internal/database/dbFunctions/GROUP"
 	"socialnetwork/internal/database/dbFunctions/MESSAGE"
 	"socialnetwork/internal/database/dbFunctions/NOTIFS"
 	"socialnetwork/internal/database/dbFunctions/USER"
@@ -97,6 +98,40 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 			usersMutex.RUnlock()
+
+			err = conn.WriteJSON(msg)
+			if err != nil {
+				fmt.Printf("Error sending confirmation to sender: %v\n", err)
+			}
+
+			BroadCastUserStatus()
+
+		case "group_chat":
+			err := GROUP.SaveGroupMessage(msg.From, msg.To, msg.Text)
+			if err != nil {
+				fmt.Printf("Error storing group message: %v\n", err)
+				continue
+			}
+
+			members, err := GROUP.GetGroupMembers(msg.To)
+			if err != nil {
+				fmt.Printf("Error fetching group members: %v\n", err)
+				continue
+			}
+
+			for _, memberID := range members {
+				if memberID == msg.From {
+					continue
+				}
+				usersMutex.RLock()
+				if memberConn, ok := users[memberID]; ok {
+					err = memberConn.WriteJSON(msg)
+					if err != nil {
+						fmt.Printf("Error sending group message to member %d: %v\n", memberID, err)
+					}
+				}
+				usersMutex.RUnlock()
+			}
 
 			err = conn.WriteJSON(msg)
 			if err != nil {

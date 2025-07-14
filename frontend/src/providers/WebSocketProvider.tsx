@@ -4,9 +4,10 @@ import {
   WebSocketContextType,
 } from "@/contexts/WebSocketContext";
 import { useWebSocketConnection } from "@/hooks/useWebSocketConnection";
-import { useWebSocketMessaging } from "@/hooks/useWebSocketMessaging";
-import { useWebSocketNotifications } from "@/hooks/useWebSocketNotifications";
-import { useWebSocketChat } from "@/hooks/useWebSocketChat";
+import { useMessaging } from "@/hooks/useMessaging";
+import { useNofifications } from "@/hooks/useNotifications";
+import { useChat } from "@/hooks/useChat";
+import { useGroupChat } from "@/hooks/useGroupChat";
 
 interface WebSocketProviderProps {
   children: ReactNode;
@@ -22,10 +23,12 @@ const WebSocketProvider: FC<WebSocketProviderProps> = ({ children }) => {
     notifications,
     unreadNotificationCount,
     userChatHistories,
+    groupChatHistories,
     setMessages,
     setNotifications,
     setUnreadNotificationCount,
     setUserChatHistories,
+    setGroupChatHistories,
     reconnect,
   } = useWebSocketConnection();
 
@@ -35,13 +38,9 @@ const WebSocketProvider: FC<WebSocketProviderProps> = ({ children }) => {
     clearNotifications,
     markNotificationAsSeen,
     markAllNotificationsAsSeen,
-  } = useWebSocketNotifications(
-    ws,
-    setNotifications,
-    setUnreadNotificationCount
-  );
+  } = useNofifications(ws, setNotifications, setUnreadNotificationCount);
 
-  const { sendMessage, sendTyping } = useWebSocketMessaging(
+  const { sendMessage, sendTyping } = useMessaging(
     ws,
     setMessages,
     setUserChatHistories,
@@ -54,7 +53,13 @@ const WebSocketProvider: FC<WebSocketProviderProps> = ({ children }) => {
     getUserChatHistory,
     loadMessagesForUser,
     loadMoreMessages,
-  } = useWebSocketChat(userChatHistories, setUserChatHistories);
+  } = useChat(userChatHistories, setUserChatHistories);
+
+  const {
+    getGroupChatHistory,
+    loadGroupMessagesForChat,
+    loadMoreGroupMessages,
+  } = useGroupChat(groupChatHistories, setGroupChatHistories);
 
   const value: WebSocketContextType = {
     isConnected,
@@ -71,6 +76,9 @@ const WebSocketProvider: FC<WebSocketProviderProps> = ({ children }) => {
     getUserChatHistory,
     loadMessagesForUser,
     loadMoreMessages,
+    getGroupChatHistory,
+    loadGroupMessagesForChat,
+    loadMoreGroupMessages,
     clearNotifications,
     reconnect,
     markNotificationAsSeen,
