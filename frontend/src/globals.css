@@ -51,6 +51,10 @@ h3 {
   font-family: "Megrim";
 }
 
+.clip-right-triangle {
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
 .scrollBar-Style {
   scrollbar-width: none;
   /* Firefox */

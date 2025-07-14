@@ -2,9 +2,11 @@ import { useRef, useEffect, useCallback, ChangeEvent, UIEvent } from "react";
 import { UserListEntry, WSMessage } from "@/types/entities/websocket.entity";
 import MessageList from "./messageList";
 import MessageInput from "./input";
+import TypingIndicator from "./typing";
 
 interface ChatViewProps {
   selectedUser: UserListEntry;
+  selectedUserIsTyping: boolean;
   chatHistory: {
     messages: WSMessage[];
     hasMore: boolean;
@@ -20,6 +22,7 @@ interface ChatViewProps {
 
 const ChatView = ({
   selectedUser,
+  selectedUserIsTyping,
   chatHistory,
   messageText,
   isConnected,
@@ -94,6 +97,7 @@ const ChatView = ({
     <div className="h-full flex flex-col">
       <MessageList
         ref={messagesContainerRef}
+        selectedUserIsTyping={selectedUserIsTyping}
         messages={chatHistory?.messages || []}
         currentUserId={currentUserId}
         isLoading={chatHistory?.isLoading || false}

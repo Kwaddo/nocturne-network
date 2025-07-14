@@ -9,7 +9,7 @@ import (
 
 func FetchAllUsersWithLastMessage(currentUserID int) ([]models.UserWithLastMessage, error) {
 	query := `
-        SELECT u.id, u.username,
+        SELECT u.id, u.username, u.avatar,
             (
                 SELECT MAX(m.sent_at)
                 FROM messages m
@@ -30,7 +30,7 @@ func FetchAllUsersWithLastMessage(currentUserID int) ([]models.UserWithLastMessa
 	for rows.Next() {
 		var u models.UserWithLastMessage
 		var lastMsgStr sql.NullString
-		if err := rows.Scan(&u.UserID, &u.Username, &lastMsgStr); err != nil {
+		if err := rows.Scan(&u.UserID, &u.Username, &u.Avatar, &lastMsgStr); err != nil {
 			return nil, err
 		}
 

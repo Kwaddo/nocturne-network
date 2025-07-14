@@ -1,4 +1,5 @@
 import { UserListEntry } from "@/types/entities/websocket.entity";
+import TypingIndicator from "./typing";
 
 interface ChatHeaderProps {
   selectedUser: UserListEntry | null;
@@ -14,11 +15,20 @@ const ChatHeader = ({
   onClose,
 }: ChatHeaderProps) => {
   return (
-    <div className="flex items-center justify-between p-4 border-b border-gray-600">
-      <h3 className="text-white font-semibold">
-        {selectedUser ? selectedUser.username : "Chat"}
-        {selectedUserIsTyping && " [is typing...]"}
-      </h3>
+    <div className="flex items-center justify-between p-3 border-b border-gray-600">
+
+      {selectedUser && <div className={`w-6 h-6 ${selectedUser.avatar ? 'bg-none' : 'bg-gradient-to-b from-[#003852] to-[#000F1A]'} rounded-full flex items-center justify-center`}>
+        {selectedUser.avatar ?
+          <img src={"http://localhost:8080" + selectedUser.avatar} /> :
+          <span className="text-white font-semibold">
+            {selectedUser.username.charAt(0).toUpperCase()}
+          </span>}
+      </div>}
+      <div className="flex-1 ml-2">
+        <p className="text-neonBlue font-semibold text-lg">
+          {selectedUser ? selectedUser.username : "Chat"}
+        </p>
+      </div>
       <div className="flex space-x-2">
         {selectedUser && (
           <button

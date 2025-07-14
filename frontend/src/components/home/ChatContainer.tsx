@@ -6,6 +6,7 @@ import type { UserListEntry } from "@/types/entities/websocket.entity";
 import ChatHeader from "./chat/header";
 import UserList from "./chat/userList";
 import ChatView from "./chat/view";
+import TypingIndicator from "./chat/typing";
 
 interface ChatContainerProps {
   isOpen: boolean;
@@ -123,7 +124,7 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: 300 }}
           transition={{ duration: 0.3 }}
-          className="fixed right-4 bottom-20 w-80 h-96 bg-[#2F2F2F] rounded-lg shadow-xl border border-gray-600 z-40 flex flex-col"
+          className="fixed right-4 bottom-20 w-80 h-96 bg-[#000F1A] rounded-2xl shadow-xl border border-gray-600 z-40 flex flex-col"
         >
           <ChatHeader
             selectedUser={selectedUser}
@@ -142,6 +143,7 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
             ) : (
               <ChatView
                 selectedUser={selectedUser}
+                selectedUserIsTyping={selectedUserIsTyping}
                 chatHistory={chatHistory}
                 messageText={messageText}
                 isConnected={isConnected}

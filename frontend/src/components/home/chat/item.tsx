@@ -18,17 +18,19 @@ const MessageItem = ({ message, isOwnMessage }: MessageItemProps) => {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
-      className={`mb-3 flex ${isOwnMessage ? "justify-end" : "justify-start"}`}
+      className={`mb-2 flex relative ${isOwnMessage ? "justify-end" : "justify-start"}`}
     >
+      <div className={`w-[20px] h-[20px] absolute bottom-0 ${ isOwnMessage ? 'right-[-8px] rotate-360 bg-[#08bada]' : 'bg-[#002a3d] left-[-8px]  rotate-270'} clip-right-triangle`}></div>
+
       <div
         className={`
-          p-3 rounded-lg max-w-[70%] sm:max-w-md 
+          px-3 py-1.5 rounded-lg sm:max-w-md 
           break-all overflow-wrap-anywhere word-break-break-all
-          ${isOwnMessage ? "bg-blue-600 text-white" : "bg-gray-700 text-white"}
+          ${isOwnMessage ? "bg-[#08bada] text-white" : "bg-[#002a3d] text-white"}
         `}
       >
-        <div className="leading-relaxed break-all">{message.text}</div>
-        <div className="text-xs mt-1 opacity-75 text-right">
+        <div className="leading-relaxed break-all max-w-52">{message.text}</div>
+        <div className="text-[0.65em] mt-1 opacity-75 text-right">
           {formatTime(message.timestamp)}
         </div>
       </div>
