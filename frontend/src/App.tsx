@@ -50,12 +50,8 @@ const AppRoutes = ({
       <Route
         path="/auth"
         element={
-          isAuthenticated ? (
-            startNavigation ? (
-              <Navigate to="/" replace />
-            ) : (
-              <Navigate to="/" replace />
-            )
+          isAuthenticated && startNavigation ? (
+            <Navigate to="/" replace />
           ) : (
             <AuthPage triggerAnimation={triggerAnimation} />
           )
@@ -75,7 +71,7 @@ const AppRoutes = ({
   );
 };
 
-function App() {
+const App = () => {
   const [showTransition, setShowTransition] = useState(false);
   const [startNavigation, setStartNavigation] = useState(false);
 
@@ -114,6 +110,6 @@ function App() {
       </QueryProvider>
     </BrowserRouter>
   );
-}
+};
 
 export default App;
