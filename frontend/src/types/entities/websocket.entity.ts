@@ -34,6 +34,8 @@ export interface UserChatHistory {
   totalPages: number;
   hasMore: boolean;
   isLoading: boolean;
+  hasInitialLoad: boolean;
+  lastLoadAttempt?: number;
 }
 
 export interface WSUserListUpdate {
