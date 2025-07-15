@@ -7,11 +7,11 @@ export interface ChatMessageDto {
   group_id?: number;
   text: string;
   timestamp: string;
+  avatar?: string;
 }
 
 export interface GroupChatMessageDto extends ChatMessageDto {
   username: string;
-  avatar?: string;
   id: number;
 }
 

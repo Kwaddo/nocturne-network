@@ -104,6 +104,7 @@ type WSMessage struct {
 	To        int    `json:"to"`
 	Text      string `json:"text,omitempty"`
 	Timestamp string `json:"timestamp,omitempty"`
+	Avatar    string `json:"avatar,omitempty"`
 	IsTyping  bool   `json:"isTyping,omitempty"`
 }
 

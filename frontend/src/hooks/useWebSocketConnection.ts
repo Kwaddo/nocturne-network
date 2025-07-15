@@ -7,6 +7,7 @@ import {
 } from "@/types/entities/websocket.entity";
 import {
   ChatMessageDto,
+  GroupChatMessageDto,
   NotificationDto,
   TypingDto,
 } from "@/types/dto/websocket.dto";
@@ -83,14 +84,17 @@ export const useWebSocketConnection = () => {
     [user]
   );
 
-  const handleGroupChatMessage = useCallback((data: ChatMessageDto) => {
+  const handleGroupChatMessage = useCallback((data: GroupChatMessageDto) => {
     const message: WSMessage = {
       type: "group_chat",
       from: data.from,
       to: data.to,
       text: data.text,
       timestamp: new Date(data.timestamp),
+      avatar: data.avatar,
     };
+
+    console.log(data);
 
     setGroupChatHistories((prev) => {
       if (typeof message.to !== "number") {
@@ -164,6 +168,7 @@ export const useWebSocketConnection = () => {
     (event: MessageEvent) => {
       try {
         const data = JSON.parse(event.data);
+        console.log(data);
 
         switch (data.type) {
           case "user_list_update":

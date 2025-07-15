@@ -29,6 +29,7 @@ export const useMessaging = (
           From: user.id,
           To: to,
           Text: text.trim(),
+          Avatar: user.avatar || "",
           Timestamp: new Date().toISOString(),
         };
 

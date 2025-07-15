@@ -114,6 +114,8 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 				continue
 			}
 
+			log.Println("Group message sent:", msg)
+
 			members, err := GROUP.GetGroupMembers(msg.To)
 			if err != nil {
 				fmt.Printf("Error fetching group members: %v\n", err)
