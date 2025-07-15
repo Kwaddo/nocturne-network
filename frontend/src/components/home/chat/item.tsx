@@ -20,7 +20,7 @@ const MessageItem = ({ message, isOwnMessage }: MessageItemProps) => {
       transition={{ duration: 0.2 }}
       className={`mb-2 flex relative ${isOwnMessage ? "justify-end" : "justify-start"}`}
     >
-      <div className={`w-[20px] h-[20px] absolute bottom-0 ${ isOwnMessage ? 'right-[-8px] rotate-360 bg-[#08bada]' : 'bg-[#002a3d] left-[-8px]  rotate-270'} clip-right-triangle`}></div>
+      <div className={`w-[20px] h-[20px] absolute bottom-0 ${ isOwnMessage ? 'right-[-5px] rotate-360 bg-[#08bada]' : 'bg-[#002a3d] left-[-5px] rotate-270'} clip-right-triangle`}></div>
 
       <div
         className={`

@@ -2,7 +2,6 @@ import { useRef, useEffect, useCallback, ChangeEvent, UIEvent } from "react";
 import { UserListEntry, WSMessage } from "@/types/entities/websocket.entity";
 import MessageList from "./messageList";
 import MessageInput from "./input";
-import TypingIndicator from "./typing";
 
 interface ChatViewProps {
   selectedUser: UserListEntry;

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, ChangeEvent } from "react";
+import { useState, useRef, useEffect, ChangeEvent, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWebSocket } from "@/contexts/WebSocketContext";
@@ -6,7 +6,6 @@ import type { UserListEntry } from "@/types/entities/websocket.entity";
 import ChatHeader from "./chat/header";
 import UserList from "./chat/userList";
 import ChatView from "./chat/view";
-import TypingIndicator from "./chat/typing";
 
 interface ChatContainerProps {
   isOpen: boolean;
@@ -26,31 +25,34 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
     loadMoreMessages,
   } = useWebSocket();
 
-  const [selectedUser, setSelectedUser] = useState<UserListEntry | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [messageText, setMessageText] = useState("");
   const [isUserTyping, setIsUserTyping] = useState(false);
 
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isInitialLoadRef = useRef(false);
 
-  const chatHistory = selectedUser
-    ? getUserChatHistory(selectedUser.user_id)
+  const selectedUser: UserListEntry | null = useMemo(() => {
+    if (!selectedUserId) return null;
+    return users.find((u) => u.user_id === selectedUserId) ?? null;
+  }, [selectedUserId, users]);
+
+  const chatHistory = selectedUserId
+    ? getUserChatHistory(selectedUserId)
     : null;
 
   useEffect(() => {
-    if (selectedUser) {
+    if (selectedUserId && (!chatHistory || chatHistory.messages.length === 0)) {
       isInitialLoadRef.current = true;
-      if (!chatHistory || chatHistory.messages.length === 0) {
-        loadMessagesForUser(selectedUser.user_id, 1, false);
-      }
+      loadMessagesForUser(selectedUserId, 1, false);
     }
-  }, [selectedUser?.user_id, loadMessagesForUser, chatHistory, selectedUser]);
+  }, [selectedUserId, loadMessagesForUser, chatHistory]);
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setMessageText(value);
 
-    if (!selectedUser || !isConnected) return;
+    if (!selectedUserId || !isConnected) return;
 
     if (typingTimeoutRef.current) {
       clearTimeout(typingTimeoutRef.current);
@@ -59,35 +61,36 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
     if (value.trim()) {
       if (!isUserTyping) {
         setIsUserTyping(true);
-        sendTyping(selectedUser.user_id, true);
+        sendTyping(selectedUserId, true);
       }
 
       typingTimeoutRef.current = setTimeout(() => {
         setIsUserTyping(false);
-        sendTyping(selectedUser.user_id, false);
+        sendTyping(selectedUserId, false);
         typingTimeoutRef.current = null;
       }, 2000);
     } else {
       if (isUserTyping) {
         setIsUserTyping(false);
-        sendTyping(selectedUser.user_id, false);
+        sendTyping(selectedUserId, false);
       }
     }
   };
 
   const handleSendMessage = () => {
-    if (!selectedUser || !messageText.trim() || !isConnected) return;
+    if (!selectedUserId || !messageText.trim() || !isConnected) return;
 
     if (typingTimeoutRef.current) {
       clearTimeout(typingTimeoutRef.current);
       typingTimeoutRef.current = null;
     }
+
     if (isUserTyping) {
       setIsUserTyping(false);
-      sendTyping(selectedUser.user_id, false);
+      sendTyping(selectedUserId, false);
     }
 
-    sendMessage(selectedUser.user_id, messageText.trim());
+    sendMessage(selectedUserId, messageText.trim());
     setMessageText("");
   };
 
@@ -96,16 +99,18 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
       clearTimeout(typingTimeoutRef.current);
       typingTimeoutRef.current = null;
     }
-    if (isUserTyping && selectedUser) {
+
+    if (isUserTyping && selectedUserId) {
       setIsUserTyping(false);
-      sendTyping(selectedUser.user_id, false);
+      sendTyping(selectedUserId, false);
     }
-    setSelectedUser(null);
+
+    setSelectedUserId(null);
     setMessageText("");
   };
 
-  const selectedUserIsTyping = selectedUser
-    ? isTyping(selectedUser.user_id)
+  const selectedUserIsTyping = selectedUserId
+    ? isTyping(selectedUserId)
     : false;
 
   useEffect(() => {
@@ -114,7 +119,7 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
         clearTimeout(typingTimeoutRef.current);
       }
     };
-  }, [selectedUser?.user_id]);
+  }, [selectedUserId]);
 
   return (
     <AnimatePresence>
@@ -138,7 +143,7 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
               <UserList
                 users={users}
                 currentUserId={user?.id}
-                onUserSelect={setSelectedUser}
+                onUserSelect={(u) => setSelectedUserId(u.user_id)}
               />
             ) : (
               <ChatView
