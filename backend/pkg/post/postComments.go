@@ -31,14 +31,19 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	content := strings.TrimSpace(r.FormValue("content"))
-	if content == "" || len(content) > 100 {
-		utils.WriteJSONError(w, "Comment must be between 1 and 100 characters", http.StatusBadRequest)
-		return
-	}
 
 	postID, err := strconv.Atoi(r.FormValue("post_id"))
 	if err != nil || postID <= 0 {
 		utils.WriteJSONError(w, "Invalid or missing post_id", http.StatusBadRequest)
+		return
+	}
+
+	_, header, _ := r.FormFile("media")
+	hasMedia := header != nil
+	hasContent := content != ""
+
+	if hasMedia && hasContent {
+		utils.WriteJSONError(w, "You can either upload media or write content, not both.", http.StatusBadRequest)
 		return
 	}
 

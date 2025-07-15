@@ -1,6 +1,6 @@
 import { useAuth } from "@/contexts/AuthContext";
 import { motion } from "framer-motion";
-import { Heart, MessageSquare, Share2 } from "lucide-react";
+import { MessageSquare, Share2, SmilePlus } from "lucide-react";
 import { useState } from "react";
 
 type PostSidebarProps = {
@@ -60,9 +60,8 @@ const PostSidebar = ({
           {isAddingReaction ? (
             <div className="size-4.5 flex items-center justify-center">...</div>
           ) : (
-            <Heart
-              className={`size-4.5 ${showReactions || reacted ? "fill-neonBlue" : "fill-none"
-                }`}
+            <SmilePlus
+              className="size-4.5"
             /> 
           )}
         </button>
