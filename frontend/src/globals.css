@@ -67,6 +67,34 @@ h3 {
   /* Chrome, Safari, Edge */
 }
 
+.scrollBar-Style2 {
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: #3b3a3a transparent; /* Thumb color & track color */
+  -ms-overflow-style: none; /* Hide scrollbar arrows on IE/Edge */
+}
+
+.scrollBar-Style2::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.scrollBar-Style2::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 6px 0; /* hide scrollbar arrows space by pushing track */
+}
+
+.scrollBar-Style2::-webkit-scrollbar-thumb {
+  background-color: #3b3a3a;
+  border-radius: 10px;
+  box-shadow: 0 0 5px rgba(136, 136, 136, 0.6);
+  border: 1px solid transparent;
+}
+
+.scrollBar-Style2::-webkit-scrollbar-thumb:hover {
+  background-color: #555;
+  box-shadow: 0 0 8px rgba(85, 85, 85, 0.8);
+}
+
 .postContainer {
   transform-style: preserve-3d;
   transform: perspective(1000px);

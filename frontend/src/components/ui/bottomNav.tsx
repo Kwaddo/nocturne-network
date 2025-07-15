@@ -32,7 +32,7 @@ const BottomNav = () => {
   return (
     <>
       <nav className="fixed bottom-0 left-0 w-full z-40">
-        <div className="relative max-w-5xl mx-auto z-40 h-20.5 bg-black/40 backdrop-blur-md border-t border-neonBlueBorder rounded-t-3xl shadow-[0_-2px_20px_rgba(255,255,255,0.05)] px-5 flex justify-between items-center gap-2 md:gap-4">
+        <div className="relative max-w-5xl mx-auto z-40 h-20.5 bg-black/15 backdrop-blur-md border-t border-neonBlueBorder rounded-t-3xl  px-5 flex justify-between items-center gap-2 md:gap-4">
           <AnimatePresence>
             {showBrowser && (
               <BrowseGroups
@@ -99,7 +99,7 @@ const BottomNav = () => {
           </div>
 
           <div className="h-full w-px bg-gradient-to-b from-transparent via-neonBlueBorder to-transparent" />
-
+          
           <div className="flex gap-2 sm:gap-3 flex-shrink-0">
             {utils.map((item) => (
               <div key={item.name} className="relative group">

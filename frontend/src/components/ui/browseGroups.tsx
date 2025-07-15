@@ -52,7 +52,7 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({ show, setShowBrowser }) => {
 
   return (
     <motion.div
-      ref={containerRef} // 🟡 Step 3: Attach ref
+      ref={containerRef}
       initial={{ height: "20vh", opacity: 0 }}
       animate={{ height: "34vh", opacity: 1 }}
       exit={{ height: "20vh", opacity: 0 }}
@@ -62,7 +62,7 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({ show, setShowBrowser }) => {
         damping: 20,
         duration: 0.5,
       }}
-      className="absolute bottom-[5.2rem] right-0 w-35 z-30 bg-transparent border-t border-neonBlueBorder flex flex-col rounded-2xl"
+      className="absolute bottom-[5.2rem] right-0 w-35 z-30 bg-gradient-to-b from-[#001f2d]/60 to-transparent border-t border-neonBlueBorder flex flex-col rounded-2xl"
       onAnimationComplete={() => setAnimationDone(true)}
       onAnimationStart={() => setAnimationDone(false)}
     >

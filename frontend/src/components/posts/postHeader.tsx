@@ -12,7 +12,6 @@ type PostHeaderProps = {
   username: string;
   avatar?: string;
   createdAt: string;
-  commentCount: number;
   categories: string[];
 };
 
@@ -29,7 +28,6 @@ export default function PostHeader({
   username,
   avatar,
   createdAt,
-  commentCount,
   categories,
 }: PostHeaderProps) {
   const parsedCategories = categories
@@ -47,9 +45,6 @@ export default function PostHeader({
       <div className="flex flex-col justify-around w-full pl-2">
         <div className="flex justify-between">
           <p className="text-white/80 font-semibold text-md">{username}</p>
-          {commentCount > 0 && (
-            <p className="text-sm text-white/60">💬 {commentCount}</p>
-          )}
           <span className="text-sm text-white/50 whitespace-nowrap">
             {formatTimestamp(createdAt)}
           </span>
