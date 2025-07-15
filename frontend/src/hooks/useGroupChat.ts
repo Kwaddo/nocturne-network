@@ -16,6 +16,7 @@ export const useGroupChat = (
           totalPages: 0,
           hasMore: false,
           isLoading: false,
+          hasInitialLoad: false,
         }
       );
     },
@@ -32,11 +33,13 @@ export const useGroupChat = (
           totalPages: 0,
           hasMore: false,
           isLoading: false,
+          hasInitialLoad: false,
         };
 
         newHistories.set(groupId, {
           ...currentHistory,
           isLoading: true,
+          hasInitialLoad: true,
         });
 
         return newHistories;
@@ -100,6 +103,7 @@ export const useGroupChat = (
               totalPages: response.body?.pagination?.total_pages || 1,
               hasMore: response.body?.pagination?.has_next || false,
               isLoading: false,
+              hasInitialLoad: true,
             };
 
             newHistories.set(groupId, updatedHistory);

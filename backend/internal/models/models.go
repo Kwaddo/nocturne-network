@@ -94,6 +94,7 @@ type UserWithLastMessage struct {
 
 type UserListEntry struct {
 	UserID          int        `json:"user_id"`
+	GroupID         *int       `json:"group_id,omitempty"`
 	Avatar          string     `json:"avatar"`
 	Username        string     `json:"username"`
 	Online          bool       `json:"online"`

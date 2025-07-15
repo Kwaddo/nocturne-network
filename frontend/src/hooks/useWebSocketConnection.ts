@@ -107,6 +107,7 @@ export const useWebSocketConnection = () => {
         totalPages: 1,
         hasMore: false,
         isLoading: false,
+        hasInitialLoad: false,
       };
 
       const exists = currentHistory.messages.some((msg) =>
