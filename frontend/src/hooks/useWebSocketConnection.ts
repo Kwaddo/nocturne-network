@@ -87,7 +87,7 @@ export const useWebSocketConnection = () => {
     const message: WSMessage = {
       type: "group_chat",
       from: data.from,
-      to: typeof data.group_id === "number" ? data.group_id : 0,
+      to: data.to,
       text: data.text,
       timestamp: new Date(data.timestamp),
     };
