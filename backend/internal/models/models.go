@@ -89,11 +89,13 @@ type GroupComment struct {
 type UserWithLastMessage struct {
 	UserID          int
 	Username        string
+	Avatar          string
 	LastMessageTime *time.Time
 }
 
 type UserListEntry struct {
 	UserID          int        `json:"user_id"`
+	Avatar          string     `json:"avatar"`
 	Username        string     `json:"username"`
 	Online          bool       `json:"online"`
 	LastMessageTime *time.Time `json:"lastMessageTime,omitempty"`
@@ -175,4 +177,25 @@ type Notification struct {
 	GroupID        *int      `json:"group_id"`
 	Seen           bool      `json:"seen"`
 	CreatedAt      time.Time `json:"created_at"`
+}
+
+type FollowRequests struct {
+	ID           int       `json:"id"`
+	FromUserID   int       `json:"from_user_id"`
+	FromUsername string    `json:"from_username"`
+	ToUserID     int       `json:"to_user_id"`
+	ToUsername   string    `json:"to_username"`
+	CreatedAt    time.Time `json:"created_at"`
+	Status       string    `json:"status"` // "pending", "accepted", "rejected"
+}
+
+type FollowingList struct {
+	ID             int    `json:"id"`
+	FromUserID     int    `json:"from_user_id"`
+	FromUsername   string `json:"from_username"`
+	FromUserAvatar string `json:"from_user_avatar"`
+	ToUserID       int    `json:"to_user_id"`
+	ToUsername     string `json:"to_username"`
+	ToUserAvatar   string `json:"to_user_avatar"`
+	CreatedAt      string `json:"created_at"`
 }

@@ -83,6 +83,16 @@ func GetUserFromSession(r *http.Request) (int, string, error) {
 	return userID, username, nil
 }
 
+func GetUserType(userID int) (string, error) {
+	query := `SELECT type FROM users WHERE id = ?`
+	var userType string
+	err := database.DB.QueryRow(query, userID).Scan(&userType)
+	if err != nil {
+		return "", err
+	}
+	return userType, nil
+}
+
 func GetUsernameByID(userID int) (string, error) {
 	var username string
 

@@ -18,6 +18,7 @@ import GroupPage from "./pages/Group";
 import FlyingTransition from "@/components/auth/flyingTransition";
 import { Toaster } from "@/components/ui/sonner";
 import { useState } from "react";
+import ErrorPage from "./pages/Error";
 
 const AppRoutes = ({
   triggerAnimation,
@@ -50,12 +51,8 @@ const AppRoutes = ({
       <Route
         path="/auth"
         element={
-          isAuthenticated ? (
-            startNavigation ? (
-              <Navigate to="/" replace />
-            ) : (
-              <Navigate to="/" replace />
-            )
+          isAuthenticated && startNavigation ? (
+            <Navigate to="/" replace />
           ) : (
             <AuthPage triggerAnimation={triggerAnimation} />
           )
@@ -69,13 +66,14 @@ const AppRoutes = ({
       )}
       <Route
         path="*"
-        element={<Navigate to={isAuthenticated ? "/" : "/auth"} replace />}
+        element={<ErrorPage status={404} message="Page Not Found" />}
       />
+      <Route path="/500" element={<ErrorPage status={500} message="Internal Server Error" />} />
     </Routes>
   );
 };
 
-function App() {
+const App = () => {
   const [showTransition, setShowTransition] = useState(false);
   const [startNavigation, setStartNavigation] = useState(false);
 
@@ -114,6 +112,6 @@ function App() {
       </QueryProvider>
     </BrowserRouter>
   );
-}
+};
 
 export default App;

@@ -81,7 +81,6 @@ const PostContainer = ({
 
   const handleReactionClick = (postId: number, reactionType: string) => {
     if (!user) return;
-
     if (addGroupPostReaction) {
       addGroupPostReaction({
         group_id: groupId ?? 0,
