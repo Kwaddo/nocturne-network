@@ -15,6 +15,7 @@ export interface ReactionRequest {
   id: number;
   type: "post" | "comment";
   reaction: string;
+  post_id?: number;
 }
 
 export interface CreatePostRequest {

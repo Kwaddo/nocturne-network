@@ -21,8 +21,8 @@ const HomePage = () => {
     fetchNextPage,
     deletePost,
     isDeletingPost,
-    addReaction,
     isAddingReaction,
+    addReaction,
   } = usePosts();
 
   const {

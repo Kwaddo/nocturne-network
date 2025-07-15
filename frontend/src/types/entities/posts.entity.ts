@@ -15,6 +15,7 @@ export interface Comment {
   id: number;
   post_id: number;
   user_id: number;
+  avatar: string;
   username: string;
   content: string;
   created_at: string;

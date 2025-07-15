@@ -8,10 +8,8 @@ import {
   SetStateAction,
 } from "react";
 import { motion } from "framer-motion";
-import { Trash } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import PostDisplay from "@/components/posts/postDisplay";
-import PostSidebar from "@/components/posts/postSidebar";
+import PostCard from "@/components/posts/postCard";
 import { Post } from "@/types/entities/posts.entity";
 import { usePostEffects } from "@/hooks/usePostEffects";
 import { ReactionRequest } from "@/types/dto/posts.dto";
@@ -39,7 +37,6 @@ const PostContainer = ({
   deletePost,
   isDeletingPost,
   addReaction,
-  isAddingReaction,
   hasNextPage,
   isLoadingMore,
   fetchNextPage,
@@ -101,15 +98,6 @@ const PostContainer = ({
     setReactionsOpenMap((prev) => ({ ...prev, [postId]: false }));
   };
 
-  const reactionEmojis: Record<string, string> = {
-    LIKE: "👍",
-    LOVE: "❤️",
-    HAHA: "😂",
-    WOW: "😮",
-    SAD: "😢",
-    ANGRY: "😡",
-  };
-
   const trackFocusedPost = useCallback(() => {
     if (!scrollRef.current) return;
 
@@ -132,6 +120,32 @@ const PostContainer = ({
 
     setFocusedPostId((prevId) => {
       if (prevId !== closestId) {
+        // Close reactions and comments for all unfocused posts when focus changes
+        setReactionsOpenMap((prev) => {
+          const updated = { ...prev };
+          // Close reactions for all posts that are not focused
+          Object.keys(updated).forEach((postIdStr) => {
+            const postId = Number(postIdStr);
+            if (postId !== closestId) {
+              updated[postId] = false;
+            }
+          });
+          return updated;
+        });
+
+        // Close comments for all unfocused posts
+        setCommentsOpenMap((prev) => {
+          const updated = { ...prev };
+          Object.keys(updated).forEach((postIdStr) => {
+            const postId = Number(postIdStr);
+            if (postId !== closestId) {
+              updated[postId] = false;
+            }
+          });
+          return updated;
+        });
+
+        // Update z-index map
         setZMap((prev) => {
           const updated = { ...prev };
           if (prevId !== null) updated[prevId] = -1;
@@ -142,6 +156,53 @@ const PostContainer = ({
       return closestId;
     });
   }, []);
+
+  // State to track which post has comments open
+  const [commentsOpenMap, setCommentsOpenMap] = useState<
+    Record<number, boolean>
+  >({});
+
+  // Function to toggle comments for a specific post
+  const toggleCommentsForPost = (postId: number) => {
+    setCommentsOpenMap((prev) => ({ ...prev, [postId]: !prev[postId] }));
+  };
+
+  // Close reactions and comments when focus changes
+  useEffect(() => {
+    if (focusedPostId !== null) {
+      // Close reactions for all posts except the focused one
+      setReactionsOpenMap((prev) => {
+        const updated = { ...prev };
+        Object.keys(updated).forEach((postIdStr) => {
+          const postId = Number(postIdStr);
+          if (postId !== focusedPostId && updated[postId]) {
+            updated[postId] = false;
+          }
+        });
+        return updated;
+      });
+
+      // Close comments for all posts except the focused one
+      setCommentsOpenMap((prev) => {
+        const updated = { ...prev };
+        Object.keys(updated).forEach((postIdStr) => {
+          const postId = Number(postIdStr);
+          if (postId !== focusedPostId && updated[postId]) {
+            updated[postId] = false;
+          }
+        });
+        return updated;
+      });
+
+      // Close delete confirmation for unfocused posts
+      setShowDeleteConfirm((prev) => {
+        if (prev !== null && prev !== focusedPostId) {
+          return null;
+        }
+        return prev;
+      });
+    }
+  }, [focusedPostId]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -204,77 +265,23 @@ const PostContainer = ({
           const isFocused = focusedPostId === post.id;
 
           return (
-            <div
+            <PostCard
               key={post.id}
-              data-post-id={post.id}
-              className="relative w-[330px] h-[450px] transition-all flex-shrink-0 rounded-lg overflow-visible snap-center skew-card"
-              style={{ scrollSnapAlign: "center" }}
-            >
-              {isFocused && canDeletePost && (
-                <div className="absolute left-0.5">
-                  {showDeleteConfirm !== post.id ? (
-                    <motion.button
-                      initial={{ x: 0, opacity: 0.7 }}
-                      animate={{ x: -20, opacity: 0.7 }}
-                      whileHover={{ x: -25, opacity: 1 }}
-                      onClick={() => setShowDeleteConfirm(post.id)}
-                      disabled={isDeletingPost}
-                      className="text-red-400 hover:text-red-300 cursor-pointer transition-all p-2"
-                      title="Delete Post"
-                    >
-                      <Trash className="size-4" />
-                    </motion.button>
-                  ) : (
-                    <motion.div
-                      initial={{ scale: 0.9, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0.9, opacity: 0 }}
-                      className="absolute left-full z-10 top-0 bg-gray-900/95 backdrop-blur-md rounded-lg p-1 shadow-xl flex gap-1 border border-gray-700"
-                    >
-                      <button
-                        onClick={() => handleDelete(post.id)}
-                        disabled={isDeletingPost}
-                        className="bg-red-600 hover:bg-red-700 text-white text-xs px-2 py-1 rounded transition-colors disabled:opacity-50"
-                      >
-                        {isDeletingPost ? "..." : "Delete"}
-                      </button>
-                      <button
-                        onClick={() => setShowDeleteConfirm(null)}
-                        disabled={isDeletingPost}
-                        className="bg-gray-600 hover:bg-gray-700 text-white text-xs px-2 py-1 rounded transition-colors disabled:opacity-50"
-                      >
-                        Cancel
-                      </button>
-                    </motion.div>
-                  )}
-                </div>
-              )}
-
-              {isFocused && (
-                <motion.div
-                  initial={{ x: 0, opacity: 0 }}
-                  animate={{ x: -27.5, opacity: 1 }}
-                  onAnimationComplete={() =>
-                    setZMap((prev) => ({ ...prev, [post.id]: 20 }))
-                  }
-                  className="relative transition-all"
-                  style={{ zIndex: zMap[post.id] ?? -1 }}
-                >
-                  <PostSidebar
-                    reactionEmojis={reactionEmojis}
-                    showReactions={!!reactionsOpenMap[post.id]}
-                    isAddingReaction={isAddingReaction}
-                    onReactionClick={(type) =>
-                      handleReactionClick(post.id, type)
-                    }
-                    toggleReactions={() => toggleReactionsForPost(post.id)}
-                    postId={post.id}
-                  />
-                </motion.div>
-              )}
-
-              <PostDisplay {...post} />
-            </div>
+              post={post}
+              isFocused={isFocused}
+              canDeletePost={canDeletePost}
+              showDeleteConfirm={showDeleteConfirm}
+              setShowDeleteConfirm={setShowDeleteConfirm}
+              onDelete={handleDelete}
+              isDeleting={isDeletingPost}
+              reactionsOpenMap={reactionsOpenMap}
+              toggleReactionsForPost={toggleReactionsForPost}
+              handleReactionClick={handleReactionClick}
+              commentsOpenMap={commentsOpenMap}
+              toggleCommentsForPost={toggleCommentsForPost}
+              zIndex={zMap[post.id] ?? -1}
+              setZIndex={(z) => setZMap((prev) => ({ ...prev, [post.id]: z }))}
+            />
           );
         })}
       </div>
