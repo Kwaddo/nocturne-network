@@ -9,6 +9,12 @@ export interface ChatMessageDto {
   timestamp: string;
 }
 
+export interface GroupChatMessageDto extends ChatMessageDto {
+  username: string;
+  avatar?: string;
+  id: number;
+}
+
 export interface UserListUpdateDto {
   type: "user_list_update";
   users: UserListEntry[];

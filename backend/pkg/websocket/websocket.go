@@ -3,6 +3,7 @@ package websocket
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/database/dbFunctions/GROUP"
@@ -120,12 +121,10 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 			}
 
 			for _, memberID := range members {
-				if memberID == msg.From {
-					continue
-				}
 				usersMutex.RLock()
 				if memberConn, ok := users[memberID]; ok {
 					err = memberConn.WriteJSON(msg)
+					log.Println(msg)
 					if err != nil {
 						fmt.Printf("Error sending group message to member %d: %v\n", memberID, err)
 					}

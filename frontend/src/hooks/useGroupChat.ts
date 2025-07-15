@@ -1,9 +1,5 @@
 import { useCallback, Dispatch, SetStateAction } from "react";
-import {
-  GroupMessage,
-  UserChatHistory,
-  WSMessage,
-} from "@/types/entities/websocket.entity";
+import { UserChatHistory, WSMessage } from "@/types/entities/websocket.entity";
 import { chatClient } from "@/lib/api/clients";
 import { isDuplicateMessage } from "@/lib/utils";
 
@@ -56,15 +52,14 @@ export const useGroupChat = (
 
         if (response.status === 200) {
           const apiMessages = (response.body?.messages || []).map(
-            (msg: GroupMessage) => ({
+            (msg: WSMessage) => ({
               type: "group_chat" as const,
-              from: msg.sender_id,
+              from: msg.from,
               to: groupId,
-              text: msg.content,
-              timestamp: new Date(msg.created_at),
+              text: msg.text,
+              timestamp: new Date(msg.timestamp),
               username: msg.username,
-              media: msg.media_url,
-              id: msg.id,
+              avatar: msg.avatar,
             })
           );
 

@@ -40,8 +40,6 @@ const GroupPage = () => {
     isAddingReaction,
   } = useGroupPosts(groupId);
 
-  console.log(groupPosts);
-
   const {
     isPopupOpen,
     isChatOpen,

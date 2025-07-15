@@ -34,14 +34,6 @@ export const useMessaging = (
 
         try {
           ws.current.send(JSON.stringify(message));
-          sendNotification(
-            to,
-            "GROUP_MESSAGE",
-            undefined,
-            undefined,
-            undefined,
-            to
-          );
         } catch (error) {
           console.error("Failed to send group chat message:", error);
         }

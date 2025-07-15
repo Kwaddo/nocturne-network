@@ -148,9 +148,9 @@ type GroupChat struct {
 	GroupID   int       `json:"to"`
 	SenderID  int       `json:"from"`
 	Username  string    `json:"username"`
-	Content   string    `json:"content"`
-	CreatedAt time.Time `json:"created_at"`
-	Media     string    `json:"media_url"`
+	Content   string    `json:"text"`
+	CreatedAt time.Time `json:"timestamp"`
+	Avatar    string    `json:"avatar,omitempty"`
 }
 
 type Media struct {

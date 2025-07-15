@@ -1,4 +1,4 @@
-import { WSMessage, GroupMessage } from "../entities/websocket.entity";
+import { WSMessage } from "../entities/websocket.entity";
 
 export interface GetMessagesRequest {
   messages: WSMessage[];
@@ -12,7 +12,7 @@ export interface GetMessagesRequest {
 }
 
 export interface GetGroupMessagesRequest {
-  messages: GroupMessage[];
+  messages: WSMessage[];
   success: boolean;
   pagination: {
     current_page: number;

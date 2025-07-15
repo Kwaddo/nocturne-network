@@ -24,18 +24,11 @@ export interface WSMessage {
   from: number;
   to: number;
   text: string;
+  username?: string;
+  avatar?: string;
   timestamp: Date;
   isTyping?: boolean;
-}
-
-export interface GroupMessage {
-  id: number;
-  to: number;
-  sender_id: number;
-  username: string;
-  content: string;
-  created_at: Date;
-  media_url?: string;
+  id?: number;
 }
 
 export interface UserChatHistory {

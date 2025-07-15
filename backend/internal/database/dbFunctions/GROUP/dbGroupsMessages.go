@@ -38,15 +38,14 @@ func GetAllGroupMessages(groupID, limit, offset int) ([]models.GroupChat, int, e
 		return nil, 0, fmt.Errorf("No previuos messages")
 	}
 
-	fmt.Println(totalCount)
-
 	stmt := `
 	SELECT 
 		m.id, 
 		m.user_id, 
-		u.username, 
+		u.username,
+		u.avatar, 
 		m.content, 
-		m.sent_at,
+		m.sent_at
 	FROM group_messages m
 	JOIN users u ON m.user_id = u.id
 	LEFT JOIN group_media gm ON gm.message_id = m.id
@@ -71,6 +70,7 @@ func GetAllGroupMessages(groupID, limit, offset int) ([]models.GroupChat, int, e
 			&message.ID,
 			&message.SenderID,
 			&message.Username,
+			&message.Avatar,
 			&message.Content,
 			&message.CreatedAt,
 		)
@@ -89,11 +89,11 @@ func GetAllGroupMessages(groupID, limit, offset int) ([]models.GroupChat, int, e
 // GetGroupMembers returns all user IDs in a group except the sender
 func GetGroupMembers(groupID int) ([]int, error) {
 	stmt := `
-        SELECT user_id
-        FROM group_members
-        WHERE group_id = ?
+        SELECT user_id FROM group_members WHERE group_id = ?
+        UNION
+        SELECT leader_id FROM groups WHERE id = ?
     `
-	rows, err := database.DB.Query(stmt, groupID)
+	rows, err := database.DB.Query(stmt, groupID, groupID)
 	if err != nil {
 		log.Println("Error fetching group members:", err)
 		return nil, err

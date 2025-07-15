@@ -1,7 +1,6 @@
 package group
 
 import (
-	"fmt"
 	"net/http"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/database/dbFunctions/GROUP"
@@ -50,8 +49,6 @@ func GetAllGroupMessagesHandler(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "Failed to retrieve username", http.StatusInternalServerError)
 		return
 	}
-
-	fmt.Println(groupMessages)
 
 	pagination.TotalPages = (totalCount + limit - 1) / limit
 	pagination.HasNext = pagination.CurrentPage < pagination.TotalPages
