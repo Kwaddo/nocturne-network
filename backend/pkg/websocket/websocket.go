@@ -84,7 +84,7 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 				continue
 			}
 
-			notificationID, err := NOTIFS.CreateNotification(msg.From, msg.To, "MESSAGE", nil, nil, &messageID, nil)
+			notificationID, err := NOTIFS.CreateNotification(msg.To, msg.From, "MESSAGE", nil, nil, &messageID, nil)
 			if err != nil {
 				fmt.Printf("Error creating message notification: %v\n", err)
 			} else {
@@ -234,6 +234,8 @@ func BroadCastUserStatus() {
 			continue
 		}
 
+		fmt.Println(userList)
+
 		message := map[string]interface{}{
 			"type":  "user_list_update",
 			"users": userList,
@@ -257,6 +259,7 @@ func BuildSortedUserList(userID int) ([]models.UserListEntry, error) {
 		isOnline := users[u.UserID] != nil
 		entry := models.UserListEntry{
 			UserID:          u.UserID,
+			Avatar:          u.Avatar,
 			Username:        u.Username,
 			Online:          isOnline,
 			LastMessageTime: u.LastMessageTime,

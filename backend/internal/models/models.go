@@ -88,11 +88,13 @@ type GroupComment struct {
 type UserWithLastMessage struct {
 	UserID          int
 	Username        string
+	Avatar          string
 	LastMessageTime *time.Time
 }
 
 type UserListEntry struct {
 	UserID          int        `json:"user_id"`
+	Avatar          string     `json:"avatar"`
 	Username        string     `json:"username"`
 	Online          bool       `json:"online"`
 	LastMessageTime *time.Time `json:"lastMessageTime,omitempty"`

@@ -15,6 +15,7 @@ export interface UserListUpdateEntity {
 export interface UserListEntry {
   user_id: number;
   username: string;
+  avatar: string;
   online: boolean;
   lastMessageTime?: Date;
 }
@@ -37,6 +38,8 @@ export interface UserChatHistory {
   totalPages: number;
   hasMore: boolean;
   isLoading: boolean;
+  hasInitialLoad: boolean;
+  lastLoadAttempt?: number;
 }
 
 export interface WSUserListUpdate {
