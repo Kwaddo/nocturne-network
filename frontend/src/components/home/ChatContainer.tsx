@@ -78,7 +78,8 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
   };
 
   const handleSendMessage = () => {
-    if (!selectedUserId || !messageText.trim() || !isConnected) return;
+    if (!selectedUserId || !messageText.trim() || !isConnected || !selectedUser)
+      return;
 
     if (typingTimeoutRef.current) {
       clearTimeout(typingTimeoutRef.current);
@@ -90,7 +91,7 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
       sendTyping(selectedUserId, false);
     }
 
-    sendMessage(selectedUserId, messageText.trim());
+    sendMessage(selectedUser.user_id, messageText.trim(), false);
     setMessageText("");
   };
 

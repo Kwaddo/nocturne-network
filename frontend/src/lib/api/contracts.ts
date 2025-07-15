@@ -7,7 +7,10 @@ import {
   DeletePostQuery,
 } from "@/types/dto/posts.dto";
 import { LoginRequest, AuthResponse } from "@/types/dto/auth.dto";
-import { GetMessagesRequest } from "@/types/dto/chat.dto";
+import {
+  GetMessagesRequest,
+  GetGroupMessagesRequest,
+} from "@/types/dto/chat.dto";
 import {
   CreateGroupResponse,
   GetGroupsResponse,
@@ -128,6 +131,17 @@ export const chatContract = c.router({
     }),
     responses: {
       200: c.type<GetMessagesRequest>(),
+    },
+  },
+  getGroupChatMessages: {
+    method: "GET",
+    path: "/api/group/chat/get-all-messages",
+    query: z.object({
+      group_id: z.string(),
+      page: z.string().optional(),
+    }),
+    responses: {
+      200: c.type<GetGroupMessagesRequest>(),
     },
   },
 });

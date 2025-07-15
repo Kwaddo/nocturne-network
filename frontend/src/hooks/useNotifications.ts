@@ -1,7 +1,8 @@
 import { useCallback, RefObject, Dispatch, SetStateAction } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { NotificationObject } from "@/types/entities/notification.entity";
-export const useWebSocketNotifications = (
+
+export const useNofifications = (
   ws: RefObject<WebSocket | null>,
   setNotifications: Dispatch<SetStateAction<NotificationObject[]>>,
   setUnreadNotificationCount: Dispatch<SetStateAction<number>>
@@ -65,9 +66,7 @@ export const useWebSocketNotifications = (
     [setNotifications, setUnreadNotificationCount]
   );
   const markAllNotificationsAsSeen = useCallback(() => {
-    setNotifications((prev) =>
-      prev.map((notif) => ({ ...notif, seen: true }))
-    );
+    setNotifications((prev) => prev.map((notif) => ({ ...notif, seen: true })));
     setUnreadNotificationCount(0);
   }, [setNotifications, setUnreadNotificationCount]);
   return {

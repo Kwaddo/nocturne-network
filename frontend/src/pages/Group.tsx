@@ -15,6 +15,7 @@ import CreatePostButton from "@/components/home/createPostButton";
 import CreatePostPopup from "@/components/home/createPostPopup";
 import PostContainer from "@/components/home/postContainer";
 import GroupHeader from "@/components/group/GroupHeader";
+import GroupChat from "@/components/group/GroupChat";
 import { AnimatePresence, motion } from "framer-motion";
 
 const GroupPage = () => {
@@ -38,8 +39,6 @@ const GroupPage = () => {
     addReaction,
     isAddingReaction,
   } = useGroupPosts(groupId);
-
-  console.log(groupPosts);
 
   const {
     isPopupOpen,
@@ -251,6 +250,7 @@ const GroupPage = () => {
           animate={{ y: 0 }}
           transition={{ duration: 1 }}
         >
+          <GroupChat groupId={group.id} />
           <BottomNav />
         </motion.div>
 

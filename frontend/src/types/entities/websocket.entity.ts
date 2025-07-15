@@ -21,12 +21,15 @@ export interface UserListEntry {
 }
 
 export interface WSMessage {
-  type: "chat" | "typing";
+  type: "chat" | "typing" | "group_chat";
   from: number;
   to: number;
   text: string;
+  username?: string;
+  avatar?: string;
   timestamp: Date;
   isTyping?: boolean;
+  id?: number;
 }
 
 export interface UserChatHistory {

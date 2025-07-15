@@ -95,6 +95,7 @@ type UserWithLastMessage struct {
 
 type UserListEntry struct {
 	UserID          int        `json:"user_id"`
+	GroupID         *int       `json:"group_id,omitempty"`
 	Avatar          string     `json:"avatar"`
 	Username        string     `json:"username"`
 	Online          bool       `json:"online"`
@@ -107,6 +108,7 @@ type WSMessage struct {
 	To        int    `json:"to"`
 	Text      string `json:"text,omitempty"`
 	Timestamp string `json:"timestamp,omitempty"`
+	Avatar    string `json:"avatar,omitempty"`
 	IsTyping  bool   `json:"isTyping,omitempty"`
 }
 
@@ -147,14 +149,13 @@ type GroupMessage struct {
 }
 
 type GroupChat struct {
-	ID        int            `json:"id"`
-	GroupID   int            `json:"group_id"`
-	SenderID  int            `json:"sender_id"`
-	Username  string         `json:"username"`
-	Content   string         `json:"content"`
-	CreatedAt time.Time      `json:"created_at"`
-	Reactions map[string]int `json:"reactions"`
-	Media     string         `json:"media_url"`
+	ID        int       `json:"id"`
+	GroupID   int       `json:"to"`
+	SenderID  int       `json:"from"`
+	Username  string    `json:"username"`
+	Content   string    `json:"text"`
+	CreatedAt time.Time `json:"timestamp"`
+	Avatar    string    `json:"avatar,omitempty"`
 }
 
 type Media struct {

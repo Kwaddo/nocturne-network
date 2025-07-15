@@ -13,7 +13,7 @@ export interface WebSocketContextType {
   typingUsers: Set<number>;
   notifications: NotificationObject[];
   unreadNotificationCount: number;
-  sendMessage: (to: number, text: string) => void;
+  sendMessage: (to: number, text: string, isGroup: boolean) => void;
   sendNotification: (
     to: number,
     notificationType: string,
@@ -43,6 +43,13 @@ export interface WebSocketContextType {
     loadMore?: boolean
   ) => Promise<void>;
   loadMoreMessages: (userId: number) => Promise<void>;
+  getGroupChatHistory: (groupId: number) => UserChatHistory;
+  loadGroupMessagesForChat: (
+    groupId: number,
+    page?: number,
+    loadMore?: boolean
+  ) => Promise<void>;
+  loadMoreGroupMessages: (groupId: number) => Promise<void>;
   markNotificationAsSeen: (notificationId: number) => void;
   markAllNotificationsAsSeen: () => void;
   removeNotification: (notificationId: number) => void;
