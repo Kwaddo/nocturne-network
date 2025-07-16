@@ -8,39 +8,19 @@ import AuthHeader from "@/components/auth/authHeader";
 import AuthFooter from "@/components/auth/authFooter";
 import { motion, AnimatePresence } from "framer-motion";
 import Stars from "@/components/ui/stars";
-import { useNavigate } from "react-router-dom";
 import { useStars } from "@/contexts/StarsContext";
 
-const AuthPage = ({ triggerAnimation }: { triggerAnimation: () => void }) => {
+const AuthPage = () => {
   const { isAuthenticated } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
   const [nSwing, setNSwing] = useState(false);
-  const [isAnimating, setIsAnimating] = useState(false);
   const [fadeOut, setFadeOut] = useState(false);
   const [hideWaves, setHideWaves] = useState(false);
-  const [startTransition, setStartTransition] = useState(false);
-  const navigate = useNavigate();
-
-  if (isAuthenticated) {
-    setTimeout(() => {
-      navigate("/");
-    }, 1500);
-  }
 
   useEffect(() => {
     const timer = setTimeout(() => setNSwing(true), 400);
     return () => clearTimeout(timer);
   }, []);
-
-  useEffect(() => {
-    if (fadeOut) {
-      setTimeout(() => {
-        setHideWaves(true);
-        setStartTransition(true);
-        triggerAnimation();
-      }, 500);
-    }
-  }, [fadeOut, triggerAnimation, navigate]);
 
   const handleLoginSuccess = () => {
     setFadeOut(true);
@@ -50,12 +30,7 @@ const AuthPage = ({ triggerAnimation }: { triggerAnimation: () => void }) => {
   };
 
   const handleToggle = () => {
-    if (isAnimating) return;
-    setIsAnimating(true);
-    setTimeout(() => {
-      setIsLogin((prev) => !prev);
-      setIsAnimating(false);
-    }, 300);
+    setIsLogin((prev) => !prev);
   };
   const { stars600 } = useStars();
 
@@ -162,7 +137,6 @@ const AuthPage = ({ triggerAnimation }: { triggerAnimation: () => void }) => {
                       transition: {
                         duration: 0.3,
                         ease: "easeOut",
-                        delay: startTransition ? 0 : 0.1,
                       },
                     }}
                   >
