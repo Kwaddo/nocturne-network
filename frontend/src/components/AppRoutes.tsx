@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import HomePage from "../pages/Home";
+import ProfilePage from "../pages/Profile";
 import AuthPage from "../pages/Auth";
 import GroupPage from "../pages/Group";
 import ErrorPage from "../pages/Error";
@@ -19,6 +20,12 @@ const AppRoutes = () => {
         path="/"
         element={
           isAuthenticated ? <HomePage /> : <Navigate to="/auth" replace />
+        }
+      />
+      <Route
+        path="/profile/:username"
+        element={
+          isAuthenticated ? <ProfilePage /> : <Navigate to="/auth" replace />
         }
       />
       <Route

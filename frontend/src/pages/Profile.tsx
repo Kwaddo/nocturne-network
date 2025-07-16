@@ -1,0 +1,178 @@
+import { usePosts } from "@/hooks/usePosts";
+import { useModals } from "@/hooks/useModals";
+import Stars from "@/components/ui/stars";
+import { AnimatePresence, motion } from "framer-motion";
+import { useStars } from "@/contexts/StarsContext";
+import CreatePostButton from "@/components/home/createPostButton";
+import CreatePostPopup from "@/components/home/createPostPopup";
+import Header from "@/components/ui/header";
+import BottomNav from "@/components/ui/bottomNav";
+import ProfileSlider from "@/components/ui/profileSlider";
+import ChatContainer from "@/components/home/ChatContainer";
+import NotificationContainer from "@/components/home/notificationContainer";
+import { useState } from "react";
+import { Lock, Unlock } from "lucide-react";
+
+const ProfilePage = () => {
+    const {
+        createPost,
+    } = usePosts();
+
+    const {
+        isPopupOpen,
+        isChatOpen,
+        isProfileOpen,
+        isNotificationOpen,
+        sliderRef,
+        profileBtnRef,
+        chatBtnRef,
+        notificationBtnRef,
+        toggleProfile,
+        toggleChat,
+        toggleNotification,
+        openPopup,
+        closePopup,
+        closeChat,
+        closeNotification,
+    } = useModals();
+
+    const { stars600, stars1100 } = useStars();
+
+    const handleCreatePost = (formData: FormData) => {
+        createPost(formData);
+    };
+
+    const [isPublic, setIsPublic] = useState(true);
+
+    const toggleVisibility = () => {
+        setIsPublic((prev) => !prev);
+    };
+
+
+    return (
+        <div className="relative flex flex-col w-full min-h-screen bg-gradient-to-b from-[#00060a] via-[#000406] to-[#00131c] overflow-hidden">
+            <Stars topValue={600} stars={stars600} />
+            <Stars topValue={1100} stars={stars1100} />
+
+            <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                    type: "spring",
+                    damping: 30,
+                    mass: 0.7,
+                    duration: 1,
+                    delay: 0.5,
+                }}
+                className="flex flex-col flex-1 w-full h-full"
+            >
+                <Header
+                    onProfileToggle={toggleProfile}
+                    onChatToggle={toggleChat}
+                    onNotificationToggle={toggleNotification}
+                    profileBtnRef={profileBtnRef}
+                    chatBtnRef={chatBtnRef}
+                    notificationBtnRef={notificationBtnRef}
+                    isProfileOpen={isProfileOpen}
+                    isChatOpen={isChatOpen}
+                    isNotificationOpen={isNotificationOpen}
+                />
+
+                <AnimatePresence>
+                    {isProfileOpen && (
+                        <motion.div
+                            key="profileSlider"
+                            initial={{ x: 100, opacity: 0 }}
+                            animate={{ x: 0, opacity: 1 }}
+                            exit={{ x: 100, opacity: 0 }}
+                            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                            className="absolute right-0 z-100"
+                        >
+                            <div ref={sliderRef}>
+                                <ProfileSlider />
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+
+                <div className="w-[30%] h-125 place-self-center mt-11 rounded-2xl flex flex-col bg-[#010f16b0] backdrop-blur-md border-t border-t-neonBlueBorder backdrop-opacity-10">
+                    <div className="flex justify-center-safe">
+                        <div className="flex flex-col items-center w-40 ml-10 mt-6 relative gap-1">
+                            <img src="http://localhost:8080/uploads/avatarMedia/1751535530196882941_top-down-sprite-pokemon-diamon-pearl.png" className="w-40 h-40 bg-black object-cover rounded-full" />
+                            <button
+                                onClick={toggleVisibility}
+                                className="relative w-6 h-6"
+                                title={isPublic ? "Click to make private" : "Click to make public"}
+                            >
+                                <AnimatePresence mode="wait">
+                                    <motion.div
+                                        key={isPublic ? "unlock" : "lock"}
+                                        initial={{ opacity: 0, y: -5 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, y: 5 }}
+                                        transition={{ duration: 0.25, ease: "easeInOut" }}
+                                        className="absolute cursor-pointer"
+                                    >
+                                        {isPublic ? (
+                                            <Unlock className="text-white" size={22} />
+                                        ) : (
+                                            <Lock className="text-white" size={22} />
+                                        )}
+                                    </motion.div>
+                                </AnimatePresence>
+                            </button>
+                        </div>
+
+                        <div className="flex flex-col items-center flex-1 justify-center self-start mt-8 gap-2">
+                            <div className="flex flex-col items-center">
+                                <h1 className="text-5xl mt-7">MOA</h1>
+                                <p className="text-white/70">Moataz Ibrahim</p>
+                            </div>
+                            <div className="text-sm text-white/60 flex justify-center-safe gap-2 mt-4 w-full">
+                                <p className="hover:text-neonBlue transition-all cursor-pointer hover:underline">Followers <span>20</span></p>
+                                <span>|</span>
+                                <p className="hover:text-neonBlue transition-all cursor-pointer hover:underline">Following <span>243</span></p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <span className="h-px bg-gradient-to-r from-transparent mt-8 via-gray-400/40 to-transparent"></span>
+
+                    <div className="w-full h-20 p-5 flex-1">
+                        <h1>ABOUT ME</h1>
+                        <p className="text-[0.75em]">Hey! I'm someone who finds joy in the small things — like perfectly brewed coffee, rainy mornings, and random deep conversations at 2 AM. I'm a bit of a tech nerd, a design enthusiast, and always curious about how things work (and how to make them better). When I'm not working or building stuff, you’ll probably find me exploring music, sketching weird ideas, or trying to convince myself that “just one more episode” won’t ruin my sleep schedule. Let's connect — I'm always up for learning, laughing, or collaborating on something awesome.</p>
+                    </div>
+                    <div className="self-center mb-3 text-white/70 text-xs ">
+                        User Joined At 10-10-2010
+                    </div>
+                </div>
+
+
+                <CreatePostButton onClick={openPopup} />
+                <CreatePostPopup
+                    isOpen={isPopupOpen}
+                    onSubmit={handleCreatePost}
+                    onClose={closePopup}
+                />
+
+                <motion.div
+                    className="flex justify-center"
+                    initial={{ y: 200 }}
+                    animate={{ y: 0 }}
+                    transition={{ duration: 1 }}
+                >
+                    <BottomNav />
+                </motion.div>
+
+                <ChatContainer isOpen={isChatOpen} onClose={closeChat} />
+                <NotificationContainer
+                    isOpen={isNotificationOpen}
+                    onClose={closeNotification}
+                />
+            </motion.div>
+        </div>
+    );
+};
+
+export default ProfilePage;
