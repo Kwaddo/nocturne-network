@@ -9,9 +9,7 @@ interface NotificationContentProps {
   error: string | null;
   loadingStates: {
     deleting: Set<number>;
-    markingAsSeen: Set<number>;
   };
-  onMarkAsSeen: (notification: NotificationObject) => void;
   onDeleteNotification: (notification: NotificationObject) => void;
   onClose: () => void;
   onRefresh: () => void;
@@ -31,7 +29,6 @@ const NotificationContent = ({
   isLoading,
   error,
   loadingStates,
-  onMarkAsSeen,
   onDeleteNotification,
   onClose,
   onRefresh,
@@ -129,7 +126,6 @@ const NotificationContent = ({
             <NotificationItem
               notification={stackedNotification.latestNotification}
               loadingStates={loadingStates}
-              onMarkAsSeen={onMarkAsSeen}
               onDeleteNotification={onDeleteNotification}
               onClose={onClose}
             />

@@ -17,9 +17,16 @@ export interface CreateGroupResponse {
   success: boolean;
 }
 
-export interface GroupPostReactionRequest {
+export interface GroupReactionRequest {
   group_id: number;
   id: number;
   type: "post" | "comment";
   reaction: string;
+  post_id?: number;
+}
+
+export interface GroupReactionResponse {
+  success: boolean;
+  isRemoved: boolean;
+  message: string;
 }

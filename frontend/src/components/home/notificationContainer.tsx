@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { NotificationObject } from "@/types/entities/notification.entity";
 import { useNotifications } from "@/contexts/NotificationContext";
@@ -29,37 +29,18 @@ const NotificationContainer = ({
     error,
     refreshNotifications,
     deleteNotification,
-    markAsSeen,
     markAllAsSeen,
     clearAllNotifications,
   } = useNotifications();
 
-  const handleMarkAsSeen = async (notification: NotificationObject) => {
-    if (notification.seen) return;
-
-    if (!notification.id || notification.id === 0) {
-      markAsSeen(notification.id || 0);
-      return;
+  useEffect(() => {
+    if (isOpen && unreadCount > 0) {
+      // Mark all as seen when container opens
+      markAllAsSeen().catch((error) => {
+        console.error("Error marking all notifications as seen:", error);
+      });
     }
-
-    setLoadingStates((prev) => ({
-      ...prev,
-      markingAsSeen: new Set([...prev.markingAsSeen, notification.id!]),
-    }));
-
-    try {
-      await markAsSeen(notification.id);
-    } catch (error) {
-      console.error("Error marking notification as seen:", error);
-    } finally {
-      setLoadingStates((prev) => ({
-        ...prev,
-        markingAsSeen: new Set(
-          [...prev.markingAsSeen].filter((id) => id !== notification.id)
-        ),
-      }));
-    }
-  };
+  }, [isOpen, unreadCount, markAllAsSeen]);
 
   const handleDeleteNotification = async (notification: NotificationObject) => {
     if (!notification.id) return;
@@ -80,16 +61,6 @@ const NotificationContainer = ({
           [...prev.deleting].filter((id) => id !== notification.id)
         ),
       }));
-    }
-  };
-
-  const handleMarkAllAsSeen = async () => {
-    if (unreadCount === 0) return;
-
-    try {
-      await markAllAsSeen();
-    } catch (error) {
-      console.error("Error marking all notifications as seen:", error);
     }
   };
 
@@ -130,7 +101,6 @@ const NotificationContainer = ({
               notifications={notifications}
               onClose={onClose}
               onClearAll={clearAllNotifications}
-              onMarkAllAsSeen={handleMarkAllAsSeen}
             />
 
             <NotificationContent
@@ -138,7 +108,6 @@ const NotificationContainer = ({
               isLoading={isLoading}
               error={error}
               loadingStates={loadingStates}
-              onMarkAsSeen={handleMarkAsSeen}
               onDeleteNotification={handleDeleteNotification}
               onClose={onClose}
               onRefresh={refreshNotifications}

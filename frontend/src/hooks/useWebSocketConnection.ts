@@ -187,6 +187,7 @@ export const useWebSocketConnection = () => {
           case "notification":
             handleNotificationMessage(data);
             break;
+          default:
         }
       } catch (error) {
         console.error("Error parsing WebSocket message:", error);

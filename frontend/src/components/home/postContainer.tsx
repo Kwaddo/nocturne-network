@@ -3,24 +3,24 @@ import {
   useRef,
   useEffect,
   useCallback,
-  RefObject,
-  Dispatch,
-  SetStateAction,
+  type RefObject,
+  type Dispatch,
+  type SetStateAction,
 } from "react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import PostCard from "@/components/posts/postCard";
-import { Post } from "@/types/entities/posts.entity";
+import type { Post } from "@/types/entities/posts.entity";
 import { usePostEffects } from "@/hooks/usePostEffects";
-import { ReactionRequest } from "@/types/dto/posts.dto";
-import { GroupPostReactionRequest } from "@/types/dto/group.dto";
+import type { ReactionRequest } from "@/types/dto/posts.dto";
+import type { GroupReactionRequest } from "@/types/dto/group.dto";
 
 interface PostContainerProps {
   posts: Post[];
   deletePost: (postId: number) => void;
   isDeletingPost: boolean;
   addReaction?: (params: ReactionRequest) => void;
-  addGroupPostReaction?: (params: GroupPostReactionRequest) => void;
+  addGroupPostReaction?: (params: GroupReactionRequest) => void;
   groupId?: number;
   isAddingReaction: boolean;
   hasNextPage: boolean;
@@ -57,6 +57,9 @@ const PostContainer = ({
     Record<number, boolean>
   >({});
   const [zMap, setZMap] = useState<Record<number, number>>({});
+  const [commentsOpenMap, setCommentsOpenMap] = useState<
+    Record<number, boolean>
+  >({});
 
   usePostEffects({
     scrollRef,
@@ -81,6 +84,7 @@ const PostContainer = ({
 
   const handleReactionClick = (postId: number, reactionType: string) => {
     if (!user) return;
+
     if (addGroupPostReaction) {
       addGroupPostReaction({
         group_id: groupId ?? 0,
@@ -95,6 +99,7 @@ const PostContainer = ({
         reaction: reactionType,
       });
     }
+
     setReactionsOpenMap((prev) => ({ ...prev, [postId]: false }));
   };
 
@@ -103,9 +108,8 @@ const PostContainer = ({
 
     const container = scrollRef.current;
     const cards = container.querySelectorAll("[data-post-id]");
-
     let closestId: number | null = null;
-    let closestDistance = Infinity;
+    let closestDistance = Number.POSITIVE_INFINITY;
 
     cards.forEach((card) => {
       const rect = card.getBoundingClientRect();
@@ -120,10 +124,8 @@ const PostContainer = ({
 
     setFocusedPostId((prevId) => {
       if (prevId !== closestId) {
-        // Close reactions and comments for all unfocused posts when focus changes
         setReactionsOpenMap((prev) => {
           const updated = { ...prev };
-          // Close reactions for all posts that are not focused
           Object.keys(updated).forEach((postIdStr) => {
             const postId = Number(postIdStr);
             if (postId !== closestId) {
@@ -133,7 +135,6 @@ const PostContainer = ({
           return updated;
         });
 
-        // Close comments for all unfocused posts
         setCommentsOpenMap((prev) => {
           const updated = { ...prev };
           Object.keys(updated).forEach((postIdStr) => {
@@ -145,7 +146,6 @@ const PostContainer = ({
           return updated;
         });
 
-        // Update z-index map
         setZMap((prev) => {
           const updated = { ...prev };
           if (prevId !== null) updated[prevId] = -1;
@@ -157,20 +157,12 @@ const PostContainer = ({
     });
   }, []);
 
-  // State to track which post has comments open
-  const [commentsOpenMap, setCommentsOpenMap] = useState<
-    Record<number, boolean>
-  >({});
-
-  // Function to toggle comments for a specific post
   const toggleCommentsForPost = (postId: number) => {
     setCommentsOpenMap((prev) => ({ ...prev, [postId]: !prev[postId] }));
   };
 
-  // Close reactions and comments when focus changes
   useEffect(() => {
     if (focusedPostId !== null) {
-      // Close reactions for all posts except the focused one
       setReactionsOpenMap((prev) => {
         const updated = { ...prev };
         Object.keys(updated).forEach((postIdStr) => {
@@ -182,7 +174,6 @@ const PostContainer = ({
         return updated;
       });
 
-      // Close comments for all posts except the focused one
       setCommentsOpenMap((prev) => {
         const updated = { ...prev };
         Object.keys(updated).forEach((postIdStr) => {
@@ -194,7 +185,6 @@ const PostContainer = ({
         return updated;
       });
 
-      // Close delete confirmation for unfocused posts
       setShowDeleteConfirm((prev) => {
         if (prev !== null && prev !== focusedPostId) {
           return null;
@@ -210,7 +200,6 @@ const PostContainer = ({
 
     const handleScroll = () => {
       trackFocusedPost();
-
       const { scrollLeft, scrollWidth, clientWidth } = el;
       if (
         scrollLeft + clientWidth >= scrollWidth - 100 &&
@@ -222,7 +211,6 @@ const PostContainer = ({
     };
 
     el.addEventListener("scroll", handleScroll);
-
     const timeout = setTimeout(trackFocusedPost, 50);
 
     return () => {
@@ -236,6 +224,23 @@ const PostContainer = ({
     isLoadingMore,
     fetchNextPage,
   ]);
+
+  const focusedIndex = posts.findIndex((post) => post.id === focusedPostId);
+
+  const scrollToFirstPost = () => {
+    if (!scrollRef.current || posts.length === 0) return;
+
+    scrollRef.current.scrollTo({
+      left: 0,
+      behavior: "smooth",
+    });
+
+    setTimeout(() => {
+      if (posts.length > 0) {
+        setFocusedPostId(posts[0].id);
+      }
+    }, 300);
+  };
 
   return (
     <motion.div
@@ -251,6 +256,46 @@ const PostContainer = ({
       ref={scrollRef}
       className="flex-1 relative overflow-x-auto overflow-y-hidden scrollBar-Style snap-x snap-mandatory"
     >
+      {focusedIndex >= 10 && (
+        <button
+          className="
+      fixed
+      top-1/2
+      left-4
+      md:left-12
+      lg:left-24
+      z-30
+      flex items-center justify-center
+      w-10 h-10
+      md:w-12 md:h-12
+      rounded-full
+      bg-[#00131c]
+      border border-neonBlue
+      cursor-pointer
+      transition-all duration-200
+      shadow
+    "
+          style={{ transform: "translateY(-50%)" }}
+          onClick={scrollToFirstPost}
+          aria-label="Go to first post"
+        >
+          <svg
+            width="28"
+            height="28"
+            className="transition-all duration-200"
+            fill="none"
+            stroke="#00bfff"
+            strokeWidth="3"
+            viewBox="0 0 24 24"
+            style={{
+              filter: "drop-shadow(0 0 8px #00bfff)",
+            }}
+          >
+            <path d="M5 12h14M5 12l7-7M5 12l7 7" />
+          </svg>
+        </button>
+      )}
+
       <div
         className="pb-[10rem] absolute h-full flex items-center gap-6 px-[calc(50%-165px)] min-w-max"
         style={{
@@ -268,6 +313,7 @@ const PostContainer = ({
             <PostCard
               key={post.id}
               post={post}
+              groupId={groupId}
               isFocused={isFocused}
               canDeletePost={canDeletePost}
               showDeleteConfirm={showDeleteConfirm}
@@ -281,6 +327,7 @@ const PostContainer = ({
               toggleCommentsForPost={toggleCommentsForPost}
               zIndex={zMap[post.id] ?? -1}
               setZIndex={(z) => setZMap((prev) => ({ ...prev, [post.id]: z }))}
+              data-post-id={post.id}
             />
           );
         })}

@@ -68,7 +68,7 @@ const GroupPage = () => {
 
   const handleDeletePost = (postId: number) => {
     if (group) {
-      deletePost(group.id, postId);
+      deletePost(postId);
     }
   };
 
