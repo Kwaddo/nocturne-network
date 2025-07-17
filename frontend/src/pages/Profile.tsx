@@ -11,9 +11,13 @@ import ProfileSlider from "@/components/ui/profileSlider";
 import ChatContainer from "@/components/home/ChatContainer";
 import NotificationContainer from "@/components/home/notificationContainer";
 import { useState } from "react";
-import { Lock, PencilLine, Smile, Unlock, UserRoundPen, UsersRound } from "lucide-react";
+import { Check, Grid3x2, Lock, MessageSquareText, PencilLine, Smile, Unlock, UserPlus, UserRoundPen, UsersRound } from "lucide-react";
+import { FaUsers } from "react-icons/fa";
 
 const ProfilePage = () => {
+
+    const [followed, setFollowed] = useState(false);
+
     const {
         createPost,
     } = usePosts();
@@ -96,14 +100,14 @@ const ProfilePage = () => {
                 </AnimatePresence>
 
                 <div className="flex items-center justify-center">
-                    <div className="flex w-120 justify-center items-center relative">
-                        <div className="w-120 h-130 place-self-center mt-8 rounded-2xl flex flex-col bg-[#010f16b0] backdrop-blur-md border-t border-t-neonBlueBorder backdrop-opacity-10">
+                    <div className="flex w-130 justify-center items-center relative">
+                        <div className="w-130 h-130 place-self-center mt-5 rounded-2xl flex flex-col bg-profileBg backdrop-blur-md border-t border-t-neonBlueBorder backdrop-opacity-10">
                             <div className="flex justify-center-safe">
                                 <div className="flex flex-col items-center w-40 ml-10 mt-6 relative gap-1">
                                     <img src="http://localhost:8080/uploads/avatarMedia/1751535530196882941_top-down-sprite-pokemon-diamon-pearl.png" className="w-40 h-40 bg-black object-cover rounded-full" />
                                 </div>
 
-                                <div className="flex flex-col items-center flex-1 justify-center self-start mt-8 gap-2">
+                                <div className="flex flex-col items-center flex-1 justify-center self-start mt-4 gap-2">
                                     <div className="flex flex-col items-center">
                                         <div className="flex items-center gap-4">
                                             <h3 className="text-5xl mt-7">MOA</h3>
@@ -137,9 +141,46 @@ const ProfilePage = () => {
                                         <span>|</span>
                                         <p className="hover:text-neonBlue transition-all cursor-pointer hover:underline">Following <span>243</span></p>
                                     </div>
-                                    <div className="flex justify-center-safe gap-5">
-                                        <button className="w-19 h-7 bg-black">Follow</button>
-                                        <button className="w-19 h-7 bg-black mr-2">Message</button>
+                                    <div className="mx-2.2 mt-3 w-full flex justify-around relative">
+                                        <motion.button
+                                            whileTap={{ scale: 0.95 }}
+                                            onClick={() => setFollowed(!followed)}
+                                            className={`fixed mr-35 overflow-hidden flex items-center justify-center w-27 px-4 py-2 rounded-full text-xs font-semibold transition-colors duration-300 bg-black text-white`}
+                                        >
+                                            <AnimatePresence mode="wait">
+                                                {followed ? (
+                                                    <motion.div
+                                                        key="followed"
+                                                        initial={{ y: 20, opacity: 0 }}
+                                                        animate={{ y: 0, opacity: 1 }}
+                                                        exit={{ y: -20, opacity: 0 }}
+                                                        transition={{ duration: 0.2 }}
+                                                        className="flex items-center gap-2"
+                                                    >
+                                                        <Check className="w-4 h-4" />
+                                                        Followed
+                                                    </motion.div>
+                                                ) : (
+                                                    <motion.div
+                                                        key="follow"
+                                                        initial={{ y: -20, opacity: 0 }}
+                                                        animate={{ y: 0, opacity: 1 }}
+                                                        exit={{ y: 20, opacity: 0 }}
+                                                        transition={{ duration: 0.2 }}
+                                                        className="flex items-center gap-2"
+                                                    >
+                                                        <UserPlus className="w-4 h-4" />
+                                                        Follow
+                                                    </motion.div>
+                                                )}
+                                            </AnimatePresence>
+                                        </motion.button>
+                                        <button className="ml-30 flex items-center justify-center overflow-hidden px-4 py-2 rounded-full w-27 text-xs font-semibold transition-colors duration-300 bg-black text-white">
+                                            <div className="flex items-center gap-2">
+                                                <MessageSquareText className="w-4 h-4" />
+                                                Message
+                                            </div>
+                                        </button>
                                     </div>
 
                                 </div>
@@ -156,10 +197,31 @@ const ProfilePage = () => {
                             </div>
                         </div>
                         <div className="flex flex-col gap-5 w-20 items-center justify-center absolute -right-20">
-                            <div className="w-13 h-13 bg-[#010f16b0] backdrop-blur-md rounded-full border border-gray-500 hover:-translate-y-0.5 cursor-pointer hover:border-neonBlueBorder transition-all flex items-center justify-center text-white/70 hover:text-white"><UserRoundPen /></div>
-                            <div className="w-13 h-13 bg-[#010f16b0] backdrop-blur-md rounded-full border border-gray-500 hover:-translate-y-0.5 cursor-pointer hover:border-neonBlueBorder transition-all flex items-center justify-center text-white/70 hover:text-white"><PencilLine /></div>
-                            <div className="w-13 h-13 bg-[#010f16b0] backdrop-blur-md rounded-full border border-gray-500 hover:-translate-y-0.5 cursor-pointer hover:border-neonBlueBorder transition-all flex items-center justify-center text-white/70 hover:text-white"><Smile /></div>
-                            <div className="w-13 h-13 bg-[#010f16b0] backdrop-blur-md rounded-full border border-gray-500 hover:-translate-y-0.5 cursor-pointer hover:border-neonBlueBorder transition-all flex items-center justify-center text-white/70 hover:text-white"><UsersRound /></div>
+                            <div className="flex items-center justify-center flex-col gap-1.5 text-[0.7em] group">
+                                <p className="group-hover:text-neonBlue">Edit Profile</p>
+                                <div className="w-13 h-13 bg-profileBg backdrop-blur-md rounded-full border border-gray-500 hover:-translate-y-0.5 cursor-pointer group-hover:border-neonBlueBorder transition-all flex items-center justify-center text-gray-400 group-hover:text-neonBlue">
+                                    <UserRoundPen />
+                                </div>
+                            </div>
+                            <div className="flex items-center justify-center flex-col gap-1.5 text-[0.7em] group">
+                                <p className="group-hover:text-neonBlue">Posts</p>
+                                <div className="w-13 h-13 bg-profileBg backdrop-blur-md rounded-full border border-gray-500 hover:-translate-y-0.5 cursor-pointer group-hover:border-neonBlueBorder transition-all flex items-center justify-center text-gray-400 group-hover:text-neonBlue">
+                                    <Grid3x2 />
+                                </div>
+                            </div>
+                            <div className="flex items-center justify-center flex-col gap-1.5 text-[0.65em] group">
+                                <p className="group-hover:text-neonBlue">Reacted Posts</p>
+                                <div className="w-13 h-13 bg-profileBg backdrop-blur-md rounded-full border border-gray-500 hover:-translate-y-0.5 cursor-pointer group-hover:border-neonBlueBorder transition-all flex items-center justify-center text-gray-400 group-hover:text-neonBlue relative">
+                                    <Grid3x2 className="absolute" />
+                                    <Smile className="absolute w-4 h-4 top-[10px] right-[8px] bg-profileBg rounded-full" />
+                                </div>
+                            </div>
+                            <div className="flex items-center justify-center flex-col gap-1.5 text-[0.7em] group">
+                                <p className="group-hover:text-neonBlue">Groups</p>
+                                <div className="w-13 h-13 bg-profileBg backdrop-blur-md rounded-full border border-gray-500 hover:-translate-y-0.5 cursor-pointer group-hover:border-neonBlueBorder transition-all flex items-center justify-center text-white group-hover:text-neonBlue">
+                                    <FaUsers className="w-6 h-6" />
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
