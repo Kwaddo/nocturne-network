@@ -117,6 +117,27 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
     initializeAuth();
   }, []);
 
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      try {
+        const validateResponse = await authClient.validate.query();
+        const body = validateResponse.body as { valid: boolean };
+        if (!body.valid) {
+          setUser(null);
+          queryClient.clear();
+          toast.error("Session expired. You have been signed out.");
+        }
+      } catch (error) {
+        setUser(null);
+        queryClient.clear();
+        const errorObj = error as Error;
+        toast.error(getErrorMessage(errorObj));
+      }
+    }, 30000);
+
+    return () => clearInterval(interval);
+  }, [queryClient]);
+
   const login = useCallback(
     async (credentials: LoginRequest): Promise<AuthResponse> => {
       const response = await loginMutation.mutateAsync({ body: credentials });
