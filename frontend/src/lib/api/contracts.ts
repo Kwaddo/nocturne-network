@@ -15,6 +15,7 @@ import {
   CreateGroupResponse,
   GetGroupsResponse,
   GroupReactionRequest,
+  JoinGroupRequest,
 } from "@/types/dto/group.dto";
 import { GetNotificationsResponse } from "@/types/dto/notification.dto";
 
@@ -168,6 +169,30 @@ export const groupsContract = c.router({
     contentType: "multipart/form-data",
     responses: {
       200: c.type<CreateGroupResponse>(),
+    },
+  },
+  requestJoinGroup: {
+    method: "POST",
+    path: "/api/group/request-join",
+    body: c.type<{ group_id: number }>(),
+    responses: {
+      200: c.type<{ success: boolean; message: string }>(),
+    },
+  },
+  declineJoinGroup: {
+    method: "POST",
+    path: "/api/group/decline-invite",
+    body: c.type<{ group_id: number }>(),
+    responses: {
+      200: c.type<{ success: boolean; message: string }>(),
+    },
+  },
+  joinGroup: {
+    method: "POST",
+    path: "/api/group/join-group",
+    body: c.type<JoinGroupRequest>(),
+    responses: {
+      200: c.type<{ success: boolean; message: string }>(),
     },
   },
   getAllPosts: {

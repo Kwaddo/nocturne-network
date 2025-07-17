@@ -170,7 +170,7 @@ func GetMyGroupsHandler(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func AddMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
+func JoinGroupHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
@@ -183,8 +183,8 @@ func AddMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var req struct {
-		Group_id       int    `json:"group_id"`
-		MemberUsername string `json:"member_username"`
+		Group_id int `json:"group_id"`
+		UserID   int `json:"user_id,omitempty"`
 	}
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -193,46 +193,35 @@ func AddMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if req.Group_id < 1 {
-		utils.WriteJSONError(w, "invalid group id", http.StatusBadRequest)
+		utils.WriteJSONError(w, "Invalid group ID", http.StatusBadRequest)
 		return
 	}
 
-	if strings.TrimSpace(req.MemberUsername) == "" {
-		utils.WriteJSONError(w, "username cannot be empty", http.StatusBadRequest)
-		return
-	}
-
-	leaderID, err := GROUP.GetGroupLeader(req.Group_id)
+	group, err := GROUP.GetGroupByID(req.Group_id)
 	if err != nil {
 		utils.WriteJSONError(w, "Group not found", http.StatusBadRequest)
 		return
 	}
 
-	if leaderID != userID {
-		utils.WriteJSONError(w, "You are not the group leader, get out!!!", http.StatusBadRequest)
+	if group == nil {
+		utils.WriteJSONError(w, "Group not found", http.StatusBadRequest)
 		return
 	}
 
-	memberID, err := AUTH.GetIDByUsername(req.MemberUsername)
+	if req.UserID != 0 {
+		log.Println("Joining group as user:", req.UserID)
+		err = GROUP.AddMemberToGroup(req.Group_id, req.UserID, "MEMBER")
+	} else {
+		err = GROUP.AddMemberToGroup(req.Group_id, userID, "MEMBER")
+	}
 	if err != nil {
-		utils.WriteJSONError(w, "User not found", http.StatusBadRequest)
+		utils.WriteJSONError(w, "Failed to join group: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 
-	if memberID == leaderID {
-		utils.WriteJSONError(w, "member is already the group leader", http.StatusBadRequest)
-		return
-	}
-
-	err = GROUP.AddMemberToGroup(req.Group_id, memberID, "")
-	if err != nil {
-		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-
-	utils.RespondWithJSON(w, 200, map[string]any{
+	utils.RespondWithJSON(w, http.StatusOK, map[string]any{
 		"success": true,
-		"message": "Member added to group successfully",
+		"message": "Joined group successfully",
 	})
 }
 
@@ -288,5 +277,136 @@ func RemoveMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 	utils.RespondWithJSON(w, 200, map[string]any{
 		"success": true,
 		"message": "Member removed from group successfully",
+	})
+}
+
+func InviteMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	userID, _, err := AUTH.GetUserFromSession(r)
+	if err != nil {
+		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
+		return
+	}
+
+	var req struct {
+		Group_id int `json:"group_id"`
+		UserId   int `json:"user_id"`
+	}
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		utils.WriteJSONError(w, "Malformed JSON payload", http.StatusBadRequest)
+		return
+	}
+
+	if req.Group_id < 1 {
+		utils.WriteJSONError(w, "Invalid group id or userID", http.StatusBadRequest)
+		return
+	}
+
+	leaderID, err := GROUP.GetGroupLeader(req.Group_id)
+	if err != nil || leaderID != userID {
+		utils.WriteJSONError(w, "You are not the group leader", http.StatusBadRequest)
+		return
+	}
+
+	err = GROUP.SendInvite(req.UserId, req.Group_id)
+	if err != nil {
+		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	utils.RespondWithJSON(w, 200, map[string]any{
+		"success": true,
+		"message": "Member invited and added to group successfully",
+	})
+}
+
+func RequestMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	userID, _, err := AUTH.GetUserFromSession(r)
+	if err != nil {
+		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
+		return
+	}
+
+	var req struct {
+		Group_id int `json:"group_id"`
+	}
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		utils.WriteJSONError(w, "Malformed JSON payload", http.StatusBadRequest)
+		return
+	}
+
+	if req.Group_id < 1 {
+		utils.WriteJSONError(w, "Invalid group id", http.StatusBadRequest)
+		return
+	}
+
+	hasPending, err := GROUP.HasPendingJoinRequest(userID, req.Group_id)
+	if err != nil {
+		utils.WriteJSONError(w, "Database error", http.StatusInternalServerError)
+		return
+	}
+	if hasPending {
+		utils.WriteJSONError(w, "Already requested to join this group", http.StatusBadRequest)
+		return
+	}
+
+	err = GROUP.SendJoinRequest(userID, req.Group_id)
+	if err != nil {
+		utils.WriteJSONError(w, "Failed to send join request", http.StatusInternalServerError)
+		return
+	}
+
+	utils.RespondWithJSON(w, 200, map[string]any{
+		"success": true,
+		"message": "Join request sent",
+	})
+}
+
+func DeclineGroupRequestHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	userID, _, err := AUTH.GetUserFromSession(r)
+	if err != nil {
+		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
+		return
+	}
+
+	var req struct {
+		Group_id int `json:"group_id"`
+	}
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		utils.WriteJSONError(w, "Malformed JSON payload", http.StatusBadRequest)
+		return
+	}
+
+	if req.Group_id < 1 {
+		utils.WriteJSONError(w, "Invalid group id", http.StatusBadRequest)
+		return
+	}
+
+	err = GROUP.DeclineJoinRequest(userID, req.Group_id)
+	if err != nil {
+		utils.WriteJSONError(w, "Failed to decline join request: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	utils.RespondWithJSON(w, 200, map[string]any{
+		"success": true,
+		"message": "Join request declined",
 	})
 }

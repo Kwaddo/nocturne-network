@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import BrowseGroups from "./browseGroups";
 import CreateGroupPopup from "../home/createGroupPopup";
 import { useGroups } from "@/contexts/GroupsContext";
+import GroupInfo from "../home/groupInfoPopup";
 
 const utils = [
   { icon: <MdGroupAdd size={26} />, name: "Create Channel", tooltip: "Create" },
@@ -15,11 +16,19 @@ const utils = [
 const BottomNav = () => {
   const [showBrowser, setShowBrowser] = useState(false);
   const [showCreateGroup, setShowCreateGroup] = useState(false);
+  const [selectedGroup, setSelectedGroup] = useState<null | {
+    id: number;
+    name: string;
+    icon: string;
+    description?: string;
+  }>(null);
+
   const {
     userGroups,
     isUserGroupsLoading: isLoading,
     userGroupsError: error,
     createGroup,
+    sendGroupJoinRequest,
   } = useGroups();
 
   const groups = Array.isArray(userGroups) ? userGroups : [];
@@ -27,6 +36,24 @@ const BottomNav = () => {
 
   const handleCreateGroup = (formData: FormData) => {
     createGroup(formData);
+  };
+
+  const handleGroupClick = (group: {
+    id: number;
+    name: string;
+    icon: string;
+    description?: string;
+  }) => {
+    setSelectedGroup(group);
+  };
+
+  const handleCloseGroupInfo = () => {
+    setSelectedGroup(null);
+  };
+
+  const handleRequestJoin = (groupId: number) => {
+    sendGroupJoinRequest(groupId);
+    setSelectedGroup(null);
   };
 
   return (
@@ -38,6 +65,7 @@ const BottomNav = () => {
               <BrowseGroups
                 show={showBrowser}
                 setShowBrowser={setShowBrowser}
+                onGroupClick={handleGroupClick}
               />
             )}
           </AnimatePresence>
@@ -62,6 +90,15 @@ const BottomNav = () => {
                   to={`/channel/${group.id}`}
                   state={{ fromNavigation: true }}
                   className="flex flex-col mb-3 items-center justify-center rounded-2xl text-whitesmoke group cursor-pointer transition-all shadow-sm flex-shrink-0"
+                  onClick={() =>
+                    handleGroupClick({
+                      id: group.id,
+                      name: group.title || "Unnamed Group",
+                      icon: group.avatar
+                        ? `http://localhost:8080${group.avatar}`
+                        : "",
+                    })
+                  }
                 >
                   <div className="relative h-4 w-[50px]">
                     <div
@@ -99,7 +136,7 @@ const BottomNav = () => {
           </div>
 
           <div className="h-full w-px bg-gradient-to-b from-transparent via-neonBlueBorder to-transparent" />
-          
+
           <div className="flex gap-2 sm:gap-3 flex-shrink-0">
             {utils.map((item) => (
               <div key={item.name} className="relative group">
@@ -140,6 +177,12 @@ const BottomNav = () => {
         isOpen={showCreateGroup}
         onSubmit={handleCreateGroup}
         onClose={() => setShowCreateGroup(false)}
+      />
+
+      <GroupInfo
+        group={selectedGroup}
+        onClose={handleCloseGroupInfo}
+        onRequestJoin={handleRequestJoin}
       />
     </>
   );

@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
 import { GroupsContext, GroupsContextType } from "@/contexts/GroupsContext";
+import { useWebSocket } from "@/contexts/WebSocketContext";
 
 interface GroupsProviderProps {
   children: ReactNode;
@@ -11,6 +12,7 @@ interface GroupsProviderProps {
 
 export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
   const queryClient = useQueryClient();
+  const { sendNotification } = useWebSocket();
 
   const {
     data: allGroupsData,
@@ -62,8 +64,73 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
     },
   });
 
-  const createGroup = (formData: FormData) => {
-    createGroupMutation.mutate({ body: formData });
+  const requestJoinGroupMutation = groupsClient.requestJoinGroup.useMutation({
+    onSuccess: (response, variables) => {
+      toast.success(response.body.message);
+
+      const groupId = variables.body.group_id;
+      const group = allGroupsData?.groups?.find((g) => g.id === groupId);
+      const leaderId = group?.leader_id;
+
+      if (leaderId) {
+        sendNotification(
+          leaderId,
+          "GROUP_JOIN_REQUEST",
+          undefined,
+          undefined,
+          undefined,
+          groupId
+        );
+      }
+
+      queryClient.invalidateQueries({ queryKey: ["userGroups"] });
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error.body));
+    },
+  });
+
+  const declineGroupRequestMutation = groupsClient.declineJoinGroup.useMutation(
+    {
+      onSuccess: (response, variables) => {
+        toast.success(response.body.message);
+
+        const groupId = variables.body.group_id;
+        const group = allGroupsData?.groups?.find((g) => g.id === groupId);
+        const leaderId = group?.leader_id;
+
+        if (leaderId) {
+          sendNotification(
+            leaderId,
+            "GROUP_JOIN_REJECTED",
+            undefined,
+            undefined,
+            undefined,
+            groupId
+          );
+        }
+
+        queryClient.invalidateQueries({ queryKey: ["userGroups"] });
+      },
+      onError: (error) => {
+        toast.error(getErrorMessage(error.body));
+      },
+    }
+  );
+
+  const joinGroupMutation = groupsClient.joinGroup.useMutation({
+    onSuccess: (response) => {
+      toast.success(response.body.message);
+      queryClient.invalidateQueries({ queryKey: ["userGroups"] });
+      queryClient.invalidateQueries({ queryKey: ["allGroups"] });
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error.body));
+    },
+  });
+
+  const sendGroupJoinRequest = (groupId: number) => {
+    requestJoinGroupMutation.mutate({ body: { group_id: groupId } });
   };
 
   const refreshGroups = () => {
@@ -82,7 +149,18 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
     allGroupsError: isAllGroupsError
       ? allGroupsError?.message || "Failed to fetch all groups"
       : null,
-    createGroup,
+    createGroup: (formData: FormData) => {
+      createGroupMutation.mutate({ body: formData });
+    },
+    joinGroup: (groupId: number, userId?: number) => {
+      joinGroupMutation.mutate({
+        body: { group_id: groupId, user_id: userId },
+      });
+    },
+    declineGroup: (groupId: number) => {
+      declineGroupRequestMutation.mutate({ body: { group_id: groupId } });
+    },
+    sendGroupJoinRequest,
     refreshGroups,
     isCreatingGroup: createGroupMutation.isPending,
   };

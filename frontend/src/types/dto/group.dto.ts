@@ -11,6 +11,11 @@ export interface CreateGroupRequest {
   avatar: File | undefined;
 }
 
+export interface JoinGroupRequest {
+  group_id: number;
+  user_id?: number;
+}
+
 export interface CreateGroupResponse {
   group: Group;
   message: string;

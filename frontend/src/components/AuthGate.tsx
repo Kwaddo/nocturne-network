@@ -41,13 +41,13 @@ const AuthGate = () => {
     <>
       {showFlying && <FlyingTransition />}
       {!showFlying && (
-        <GroupsProvider>
-          <WebSocketProvider>
+        <WebSocketProvider>
+          <GroupsProvider>
             <NotificationProvider>
               <AppRoutes />
             </NotificationProvider>
-          </WebSocketProvider>
-        </GroupsProvider>
+          </GroupsProvider>
+        </WebSocketProvider>
       )}
     </>
   );

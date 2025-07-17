@@ -9,6 +9,9 @@ export interface GroupsContextType {
   isAllGroupsLoading: boolean;
   allGroupsError: string | null;
   createGroup: (formData: FormData) => void;
+  sendGroupJoinRequest: (groupId: number) => void;
+  joinGroup: (groupId: number, userId?: number) => void;
+  declineGroup: (groupId: number) => void;
   refreshGroups: () => void;
   isCreatingGroup: boolean;
 }

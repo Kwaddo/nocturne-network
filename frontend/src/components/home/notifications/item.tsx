@@ -3,6 +3,7 @@ import { Trash2 } from "lucide-react";
 import { NotificationObject } from "@/types/entities/notification.entity";
 import { formatTimestamp } from "@/lib/date";
 import NotificationIcon from "./icon";
+import { useGroups } from "@/contexts/GroupsContext";
 
 interface NotificationItemProps {
   notification: NotificationObject;
@@ -19,9 +20,17 @@ const NotificationItem = ({
   onDeleteNotification,
   onClose,
 }: NotificationItemProps) => {
-  const getNotificationText = (notification: NotificationObject) => {
-    const { type, from_username } = notification;
+  const { allGroups, joinGroup, declineGroup } = useGroups();
 
+  const getNotificationText = (notification: NotificationObject) => {
+    const { type, from_username, group_id } = notification;
+    let groupName = "";
+    if (group_id !== undefined && group_id !== null) {
+      const group = allGroups.find((g) => g.id === group_id);
+      if (group) {
+        groupName = group.title;
+      }
+    }
     switch (type) {
       case "MESSAGE":
         return `${from_username} sent you a message`;
@@ -36,13 +45,48 @@ const NotificationItem = ({
       case "FOLLOW_ACCEPTED":
         return `${from_username} accepted your follow request`;
       case "GROUP_JOIN_REQUEST":
-        return `${from_username} wants to join your group`;
+        return groupName
+          ? `${from_username} wants to join your group "${groupName}"`
+          : `${from_username} wants to join your group`;
       case "GROUP_JOIN_INVITE":
-        return `${from_username} invited you to join a group`;
+        return groupName
+          ? `${from_username} invited you to join the group "${groupName}"`
+          : `${from_username} invited you to join a group`;
+      case "GROUP_JOIN_ACCEPTED":
+        return groupName
+          ? `${from_username} accepted your request to join "${groupName}"`
+          : `${from_username} accepted your request to join the group`;
+      case "GROUP_JOIN_REJECTED":
+        return groupName
+          ? `${from_username} rejected your request to join "${groupName}"`
+          : `${from_username} rejected your request to join the group`;
       case "GROUP_MESSAGE_REACTION":
-        return `${from_username} reacted to your group message`;
+        return groupName
+          ? `${from_username} reacted to a message in "${groupName}"`
+          : `${from_username} reacted to your group message`;
       default:
         return `New notification from ${from_username}`;
+    }
+  };
+
+  const handleAccept = () => {
+    if (notification.type === "GROUP_JOIN_REQUEST") {
+      if (notification.group_id) {
+        joinGroup(notification.group_id, notification.from_user_id);
+        onDeleteNotification(notification);
+      }
+    } else if (notification.type === "GROUP_JOIN_INVITE") {
+      if (notification.group_id) {
+        joinGroup(notification.group_id);
+        onDeleteNotification(notification);
+      }
+    }
+  };
+
+  const handleDecline = () => {
+    if (notification.group_id) {
+      declineGroup(notification.group_id);
+      onDeleteNotification(notification);
     }
   };
 
@@ -85,7 +129,6 @@ const NotificationItem = ({
       }`}
       onClick={(e) => e.stopPropagation()}
     >
-      {/* Main notification content - clickable to mark as seen */}
       <div className="cursor-pointer">
         <div className="flex items-start gap-3">
           <div className="flex-shrink-0 mt-1">
@@ -103,18 +146,37 @@ const NotificationItem = ({
       </div>
 
       <div className="flex items-center justify-between mt-2 gap-2">
-        {/* Navigation button (opens/navigates to content) */}
-        <button
-          type="button"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            handleNotificationNavigation(notification);
-          }}
-          className="text-xs text-neonBlue hover:text-neonBlue/80 transition-colors px-2 py-1 rounded"
-        >
-          View
-        </button>
+        {notification.type === "GROUP_JOIN_REQUEST" ||
+        notification.type === "GROUP_JOIN_INVITE" ? (
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={handleAccept}
+              className="text-xs bg-gray-700 text-white px-3 py-1 rounded hover:bg-blue-600 transition"
+            >
+              Accept
+            </button>
+            <button
+              type="button"
+              onClick={handleDecline}
+              className="text-xs bg-gray-700 text-white px-3 py-1 rounded hover:bg-red-600 transition"
+            >
+              Decline
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              handleNotificationNavigation(notification);
+            }}
+            className="text-xs text-neonBlue hover:text-neonBlue/80 transition-colors px-2 py-1 rounded"
+          >
+            View
+          </button>
+        )}
 
         {notification.id && notification.id > 0 && (
           <button
@@ -138,12 +200,9 @@ const NotificationItem = ({
         )}
       </div>
 
-      {/* Unread indicator */}
       {!notification.seen && (
         <div className="absolute right-2 top-3 w-2 h-2 bg-neonBlue rounded-full" />
       )}
-
-      {/* Real-time indicator for new notifications */}
       {notification.id === 0 && (
         <div className="absolute left-1 top-1 w-1 h-1 bg-green-400 rounded-full animate-pulse" />
       )}
