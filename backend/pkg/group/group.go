@@ -387,6 +387,7 @@ func DeclineGroupRequestHandler(w http.ResponseWriter, r *http.Request) {
 
 	var req struct {
 		Group_id int `json:"group_id"`
+		UserId   int `json:"user_id,omitempty"`
 	}
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -399,7 +400,11 @@ func DeclineGroupRequestHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = GROUP.DeclineJoinRequest(userID, req.Group_id)
+	if req.UserId == 0 {
+		err = GROUP.DeclineJoinRequest(userID, req.Group_id)
+	} else {
+		err = GROUP.DeclineJoinRequest(req.UserId, req.Group_id)
+	}
 	if err != nil {
 		utils.WriteJSONError(w, "Failed to decline join request: "+err.Error(), http.StatusInternalServerError)
 		return

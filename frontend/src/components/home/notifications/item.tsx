@@ -20,7 +20,7 @@ const NotificationItem = ({
   onDeleteNotification,
   onClose,
 }: NotificationItemProps) => {
-  const { allGroups, joinGroup, declineGroup } = useGroups();
+  const { allGroups, joinGroup, declineGroup, refreshGroups } = useGroups();
 
   const getNotificationText = (notification: NotificationObject) => {
     const { type, from_username, group_id } = notification;
@@ -53,10 +53,12 @@ const NotificationItem = ({
           ? `${from_username} invited you to join the group "${groupName}"`
           : `${from_username} invited you to join a group`;
       case "GROUP_JOIN_ACCEPTED":
+        refreshGroups();
         return groupName
           ? `${from_username} accepted your request to join "${groupName}"`
           : `${from_username} accepted your request to join the group`;
       case "GROUP_JOIN_REJECTED":
+        refreshGroups();
         return groupName
           ? `${from_username} rejected your request to join "${groupName}"`
           : `${from_username} rejected your request to join the group`;
@@ -84,9 +86,16 @@ const NotificationItem = ({
   };
 
   const handleDecline = () => {
-    if (notification.group_id) {
-      declineGroup(notification.group_id);
-      onDeleteNotification(notification);
+    if (notification.type === "GROUP_JOIN_REQUEST") {
+      if (notification.group_id) {
+        declineGroup(notification.group_id, notification.from_user_id);
+        onDeleteNotification(notification);
+      }
+    } else if (notification.type === "GROUP_JOIN_INVITE") {
+      if (notification.group_id) {
+        declineGroup(notification.group_id);
+        onDeleteNotification(notification);
+      }
     }
   };
 
@@ -178,26 +187,32 @@ const NotificationItem = ({
           </button>
         )}
 
-        {notification.id && notification.id > 0 && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              onDeleteNotification(notification);
-            }}
-            disabled={
-              !!(notification.id && loadingStates.deleting.has(notification.id))
-            }
-            className="text-gray-400 hover:text-red-400 transition-colors disabled:opacity-50 p-1 rounded"
-          >
-            {notification.id && loadingStates.deleting.has(notification.id) ? (
-              <div className="w-4 h-4 border border-gray-400 border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <Trash2 size={14} />
-            )}
-          </button>
-        )}
+        {notification.id &&
+          notification.id > 0 &&
+          notification.type !== "GROUP_JOIN_REQUEST" &&
+          notification.type !== "GROUP_JOIN_INVITE" && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onDeleteNotification(notification);
+              }}
+              disabled={
+                !!(
+                  notification.id && loadingStates.deleting.has(notification.id)
+                )
+              }
+              className="text-gray-400 hover:text-red-400 transition-colors disabled:opacity-50 p-1 rounded"
+            >
+              {notification.id &&
+              loadingStates.deleting.has(notification.id) ? (
+                <div className="w-4 h-4 border border-gray-400 border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <Trash2 size={14} />
+              )}
+            </button>
+          )}
       </div>
 
       {!notification.seen && (

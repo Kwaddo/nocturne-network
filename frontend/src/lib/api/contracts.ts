@@ -182,7 +182,7 @@ export const groupsContract = c.router({
   declineJoinGroup: {
     method: "POST",
     path: "/api/group/decline-invite",
-    body: c.type<{ group_id: number }>(),
+    body: c.type<{ group_id: number; user_id?: number }>(),
     responses: {
       200: c.type<{ success: boolean; message: string }>(),
     },

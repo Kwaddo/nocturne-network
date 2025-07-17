@@ -12,7 +12,11 @@ func DeleteNotification(notificationID int) error {
 }
 
 func DeleteAllNotifications(userID int) error {
-	query := `DELETE FROM notifications WHERE user_id = ?`
+	query := `
+        DELETE FROM notifications 
+        WHERE user_id = ? 
+        AND type NOT IN ('GROUP_JOIN_REQUEST', 'GROUP_JOIN_INVITE')
+    `
 	_, err := database.DB.Exec(query, userID)
 	return err
 }

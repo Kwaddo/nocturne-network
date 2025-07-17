@@ -75,7 +75,7 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
       if (leaderId) {
         sendNotification(
           leaderId,
-          "GROUP_JOIN_ACCEPTED",
+          "GROUP_JOIN_REQUEST",
           undefined,
           undefined,
           undefined,
@@ -98,16 +98,28 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
         const groupId = variables.body.group_id;
         const group = allGroupsData?.groups?.find((g) => g.id === groupId);
         const leaderId = group?.leader_id;
+        const userId = variables.body.user_id;
 
-        if (leaderId) {
+        if (userId) {
           sendNotification(
-            leaderId,
+            userId,
             "GROUP_JOIN_REJECTED",
             undefined,
             undefined,
             undefined,
             groupId
           );
+        } else {
+          if (leaderId) {
+            sendNotification(
+              leaderId,
+              "GROUP_JOIN_REJECTED",
+              undefined,
+              undefined,
+              undefined,
+              groupId
+            );
+          }
         }
 
         queryClient.invalidateQueries({ queryKey: ["userGroups"] });
@@ -119,7 +131,34 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
   );
 
   const joinGroupMutation = groupsClient.joinGroup.useMutation({
-    onSuccess: (response) => {
+    onSuccess: (response, variables) => {
+      const groupId = variables.body.group_id;
+      const group = allGroupsData?.groups?.find((g) => g.id === groupId);
+      const leaderId = group?.leader_id;
+      const userId = variables.body.user_id;
+
+      if (userId) {
+        sendNotification(
+          userId,
+          "GROUP_JOIN_ACCEPTED",
+          undefined,
+          undefined,
+          undefined,
+          groupId
+        );
+      } else {
+        if (leaderId) {
+          sendNotification(
+            leaderId,
+            "GROUP_JOIN_ACCEPTED",
+            undefined,
+            undefined,
+            undefined,
+            groupId
+          );
+        }
+      }
+
       toast.success(response.body.message);
       queryClient.invalidateQueries({ queryKey: ["userGroups"] });
       queryClient.invalidateQueries({ queryKey: ["allGroups"] });
@@ -157,8 +196,10 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
         body: { group_id: groupId, user_id: userId },
       });
     },
-    declineGroup: (groupId: number) => {
-      declineGroupRequestMutation.mutate({ body: { group_id: groupId } });
+    declineGroup: (groupId: number, userId?: number) => {
+      declineGroupRequestMutation.mutate({
+        body: { group_id: groupId, user_id: userId },
+      });
     },
     sendGroupJoinRequest,
     refreshGroups,
