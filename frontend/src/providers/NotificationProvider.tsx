@@ -63,9 +63,6 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
 
   const deleteNotificationMutation =
     notificationsClient.deleteNotification.useMutation({
-      onSuccess: () => {
-        toast.success("Notification deleted successfully!");
-      },
       onError: (error) => {
         console.error("Delete notification error:", error);
         toast.error("Failed to delete notification");

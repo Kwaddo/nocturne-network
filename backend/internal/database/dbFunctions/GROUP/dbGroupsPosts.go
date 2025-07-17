@@ -45,7 +45,7 @@ func GetAllGroupPosts(groupID, limit, offset int) ([]models.GroupPost, int, erro
 		p.created_at,
 		p.categories,
 		m.url AS media_url,
-		(SELECT COUNT(*) FROM group_comments WHERE post_id = p.id) AS comment_count,
+		(SELECT COUNT(*) FROM group_comments WHERE group_post_id = p.id) AS comment_count,
 		(SELECT COUNT(*) FROM group_post_reactions WHERE post_id = p.id AND reaction = 'LIKE') AS like_count,
 		(SELECT COUNT(*) FROM group_post_reactions WHERE post_id = p.id AND reaction = 'LOVE') AS love_count,
 		(SELECT COUNT(*) FROM group_post_reactions WHERE post_id = p.id AND reaction = 'HAHA') AS haha_count,

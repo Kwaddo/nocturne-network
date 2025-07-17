@@ -29,7 +29,6 @@ func GroupAddReactionHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Validate reaction type
 	validReactions := map[string]bool{
 		"LIKE": true, "LOVE": true, "HAHA": true,
 		"WOW": true, "SAD": true, "ANGRY": true,
@@ -40,11 +39,24 @@ func GroupAddReactionHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	var doesExist bool
 	switch req.Type {
 	case "post":
-		err = GROUP.AddReactionToGroupPost(req, userID)
+		existingReaction, getErr := GROUP.GetUserReactionToGroupPost(req.ID, userID, req.GroupID)
+		if getErr == nil && existingReaction == req.Reaction {
+			doesExist = true
+			err = GROUP.DeleteReactionFromGroupPost(req.ID, userID, req.GroupID)
+		} else {
+			err = GROUP.AddReactionToGroupPost(req, userID)
+		}
 	case "comment":
-		err = GROUP.AddReactionToGroupComment(req, userID)
+		existingReaction, getErr := GROUP.GetUserReactionToGroupComment(req.ID, userID, req.GroupID)
+		if getErr == nil && existingReaction == req.Reaction {
+			doesExist = true
+			err = GROUP.DeleteReactionFromGroupComment(req.ID, userID, req.GroupID)
+		} else {
+			err = GROUP.AddReactionToGroupComment(req, userID)
+		}
 	default:
 		utils.WriteJSONError(w, "Invalid type: must be 'post' or 'comment'", http.StatusBadRequest)
 		return
@@ -64,7 +76,8 @@ func GroupAddReactionHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	utils.RespondWithJSON(w, http.StatusOK, map[string]any{
-		"success": true,
-		"message": fmt.Sprintf("Reaction added successfully to %s", req.Type),
+		"success":   true,
+		"isRemoved": doesExist,
+		"message":   fmt.Sprintf("Reaction added successfully to %s", req.Type),
 	})
 }

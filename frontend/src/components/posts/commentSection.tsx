@@ -1,30 +1,51 @@
-"use client";
-
 import { useRef, useState, useEffect, ChangeEvent } from "react";
 import { SendHorizontal, Image as ImageIcon, X, SmilePlus } from "lucide-react";
 import { motion } from "framer-motion";
 import { usePosts } from "@/hooks/usePosts";
+import { useGroupPosts } from "@/hooks/useGroupPosts";
 import { useAuth } from "@/contexts/AuthContext";
 
 type CommentSectionProps = {
   post_id: number;
+  group_id?: number;
 };
 
-const CommentSection = ({ post_id }: CommentSectionProps) => {
-  const { useGetComments, createComment, addReaction } = usePosts();
-  const { comments: commentsData, isLoading, isError } = useGetComments(post_id);
+const CommentSection = ({ post_id, group_id }: CommentSectionProps) => {
   const { user } = useAuth();
   const backend_url = "http://localhost:8080";
 
-  const comments = Array.isArray(commentsData) && Array.isArray(commentsData[0])
-    ? commentsData[0]
-    : [];
+  const groupPostsHooks = useGroupPosts(group_id);
+  const postsHooks = usePosts();
+
+  const postHooks = group_id ? groupPostsHooks : postsHooks;
+  const useGetComments = postHooks.useGetComments;
+  const createComment = postHooks.createComment;
+  const addReaction = postHooks.addReaction;
+
+  console.log(
+    "CommentSection rendered for post_id:",
+    post_id,
+    "group_id:",
+    group_id
+  );
+
+  const {
+    comments: commentsData,
+    isLoading,
+    isError,
+  } = useGetComments(post_id);
+  const comments =
+    Array.isArray(commentsData) && Array.isArray(commentsData[0])
+      ? commentsData[0]
+      : [];
 
   const [commentText, setCommentText] = useState("");
   const [commentMedia, setCommentMedia] = useState<File | undefined>();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [imageJustSubmitted, setImageJustSubmitted] = useState(false);
-  const [activeReactionCommentId, setActiveReactionCommentId] = useState<number | null>(null);
+  const [activeReactionCommentId, setActiveReactionCommentId] = useState<
+    number | null
+  >(null);
   const [hoveredCommentId, setHoveredCommentId] = useState<number | null>(null);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -41,7 +62,7 @@ const CommentSection = ({ post_id }: CommentSectionProps) => {
   useEffect(() => {
     const timeout = setTimeout(() => {
       scrollToBottom(false);
-    }, 0); 
+    }, 0);
     return () => clearTimeout(timeout);
   }, [comments.length]);
 
@@ -83,6 +104,7 @@ const CommentSection = ({ post_id }: CommentSectionProps) => {
 
     const formData = new FormData();
     formData.append("post_id", post_id.toString());
+    if (group_id) formData.append("group_id", group_id.toString());
     formData.append("content", commentText);
     if (isImage) formData.append("media", commentMedia);
 
@@ -127,7 +149,9 @@ const CommentSection = ({ post_id }: CommentSectionProps) => {
   };
 
   const handleReactionButtonClick = (commentId: number) => {
-    setActiveReactionCommentId(activeReactionCommentId === commentId ? null : commentId);
+    setActiveReactionCommentId(
+      activeReactionCommentId === commentId ? null : commentId
+    );
   };
 
   const handleCommentMouseEnter = (commentId: number) => {
@@ -159,10 +183,11 @@ const CommentSection = ({ post_id }: CommentSectionProps) => {
       <div className="flex flex-col text-xs justify-between h-full mt-2">
         <div className="scrollBar-Style2 overflow-y-auto overflow-x-hidden pr-2">
           {comments.length > 0 ? (
-            [...comments].reverse().map((comment) => (
+            [...comments].reverse().map((comment, idx) => (
               <div
                 key={comment.id}
-                className="relative group text-white p-2 ml-2 flex rounded-lg mb-3 hover:bg-white/10 transition-all"
+                className={`relative group text-white p-2 ml-2 flex rounded-lg mb-3 hover:bg-white/10 transition-all
+        ${idx === 0 ? "mt-6" : ""}`}
                 onMouseEnter={() => handleCommentMouseEnter(comment.id)}
                 onMouseLeave={handleCommentMouseLeave}
               >
@@ -172,12 +197,16 @@ const CommentSection = ({ post_id }: CommentSectionProps) => {
                     {Object.entries(comment.reactions)
                       .filter(([, count]) => Number(count) > 0)
                       .map(([reaction, count]) => {
-                        const upperReaction = reaction.toUpperCase() as keyof typeof reactionEmojis;
+                        const upperReaction =
+                          reaction.toUpperCase() as keyof typeof reactionEmojis;
                         const emoji = reactionEmojis[upperReaction] || "❓";
                         const rotateDeg = emojiRotations[upperReaction] ?? 0;
 
                         return (
-                          <div key={reaction} className="flex items-center gap-1 rounded px-2 py-1">
+                          <div
+                            key={reaction}
+                            className="flex items-center gap-1 rounded px-2 py-1"
+                          >
                             <span
                               style={{
                                 display: "inline-block",
@@ -194,9 +223,17 @@ const CommentSection = ({ post_id }: CommentSectionProps) => {
                 )}
 
                 {/* Avatar + Content */}
-                <div className="size-8 shrink-0">
-                  {comment.avatar && (
-                    <img src={`${backend_url}${comment.avatar}`} alt="avatar" className="rounded-full" />
+                <div className="size-8 shrink-0 flex items-center justify-center rounded-full bg-gradient-to-b from-[#003852] to-[#000F1A]">
+                  {comment.avatar ? (
+                    <img
+                      src={`${backend_url}${comment.avatar}`}
+                      alt="avatar"
+                      className="rounded-full w-8 h-8 object-cover"
+                    />
+                  ) : (
+                    <span className="text-white font-semibold text-lg">
+                      {comment.username.charAt(0).toUpperCase()}
+                    </span>
                   )}
                 </div>
                 <div className="flex flex-col text-start ml-2 w-0 flex-1">
@@ -217,8 +254,11 @@ const CommentSection = ({ post_id }: CommentSectionProps) => {
                 <button
                   type="button"
                   onClick={() => handleReactionButtonClick(comment.id)}
-                  className={`absolute right-3 top-4 z-20 cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity ${activeReactionCommentId === comment.id ? 'text-neonBlue' : ''
-                    }`}
+                  className={`absolute right-3 top-4 z-20 cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity ${
+                    activeReactionCommentId === comment.id
+                      ? "text-neonBlue"
+                      : ""
+                  }`}
                   disabled={!user}
                 >
                   <SmilePlus className="size-4.5 hover:text-neonBlue transition-all" />
@@ -240,6 +280,7 @@ const CommentSection = ({ post_id }: CommentSectionProps) => {
                         onClick={async () => {
                           try {
                             await addReaction({
+                              group_id: group_id ?? 0,
                               id: comment.id,
                               type: "comment",
                               reaction: type,
@@ -299,17 +340,24 @@ const CommentSection = ({ post_id }: CommentSectionProps) => {
             <button
               type="submit"
               aria-label="Submit comment"
-              className={`text-white hover:text-neonBlue transition-colors cursor-pointer p-1 ${(!commentText.trim() && !commentMedia) || (commentText.trim() && commentMedia)
-                ? "opacity-50 pointer-events-none"
-                : ""
-                }`}
+              className={`text-white hover:text-neonBlue transition-colors cursor-pointer p-1 ${
+                (!commentText.trim() && !commentMedia) ||
+                (commentText.trim() && commentMedia)
+                  ? "opacity-50 pointer-events-none"
+                  : ""
+              }`}
             >
               <SendHorizontal className="w-4.5 h-4.5 rotate-340" />
             </button>
 
             <label
-              className={`cursor-pointer transition-colors ${commentMedia ? "text-neonBlue" : commentText ? "text-gray-400 pointer-events-none" : "text-white hover:text-neonBlue"
-                }`}
+              className={`cursor-pointer transition-colors ${
+                commentMedia
+                  ? "text-neonBlue"
+                  : commentText
+                  ? "text-gray-400 pointer-events-none"
+                  : "text-white hover:text-neonBlue"
+              }`}
               aria-label="Upload image"
             >
               <ImageIcon className="w-4.5 h-4.5 mt-1" />

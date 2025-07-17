@@ -4,7 +4,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import GroupsProvider from "@/providers/GroupsProvider";
 import WebSocketProvider from "@/providers/WebSocketProvider";
 import NotificationProvider from "@/providers/NotificationProvider";
-import { Toaster } from "@/components/ui/sonner";
 import AuthPage from "@/pages/Auth";
 import AppRoutes from "@/components/AppRoutes";
 import FlyingTransition from "@/components/auth/flyingTransition";
@@ -45,7 +44,6 @@ const AuthGate = () => {
         <GroupsProvider>
           <WebSocketProvider>
             <NotificationProvider>
-              <Toaster richColors />
               <AppRoutes />
             </NotificationProvider>
           </WebSocketProvider>

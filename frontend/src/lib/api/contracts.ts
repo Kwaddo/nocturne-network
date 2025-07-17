@@ -14,7 +14,7 @@ import {
 import {
   CreateGroupResponse,
   GetGroupsResponse,
-  GroupPostReactionRequest,
+  GroupReactionRequest,
 } from "@/types/dto/group.dto";
 import { GetNotificationsResponse } from "@/types/dto/notification.dto";
 
@@ -181,6 +181,26 @@ export const groupsContract = c.router({
       200: c.type<GetPostsRequest>(),
     },
   },
+  getComments: {
+    method: "GET",
+    path: "/api/group/post/get-comments",
+    query: z.object({
+      group_id: z.number(),
+      post_id: z.number(),
+    }),
+    responses: {
+      200: c.type<Comment[]>(),
+    },
+  },
+  createComment: {
+    method: "POST",
+    path: "/api/group/post/comment",
+    body: c.type<FormData>(),
+    contentType: "multipart/form-data",
+    responses: {
+      200: c.type<Comment>(),
+    },
+  },
   createPost: {
     method: "POST",
     path: "/api/group/post/create",
@@ -205,7 +225,7 @@ export const groupsContract = c.router({
   addReaction: {
     method: "POST",
     path: "/api/group/post/add-reaction",
-    body: c.type<GroupPostReactionRequest>(),
+    body: c.type<GroupReactionRequest>(),
     responses: {
       200: c.type<void>(),
     },

@@ -7,6 +7,7 @@ import CommentSection from "./commentSection";
 
 type PostCardProps = {
   post: Post;
+  groupId?: number;
   isFocused: boolean;
   canDeletePost: boolean | null;
   showDeleteConfirm: number | null;
@@ -33,6 +34,7 @@ const reactionEmojis = {
 
 const PostCard = ({
   post,
+  groupId,
   isFocused,
   canDeletePost,
   showDeleteConfirm,
@@ -147,7 +149,7 @@ const PostCard = ({
             }}
             className="relative origin-bottom-center"
           >
-            <CommentSection post_id={post.id} />
+            <CommentSection post_id={post.id} group_id={groupId} />
           </motion.div>
         )}
       </AnimatePresence>

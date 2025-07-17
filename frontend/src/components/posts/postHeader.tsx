@@ -1,11 +1,5 @@
 import { formatTimestamp } from "@/lib/date";
-import {
-  Dumbbell,
-  Gamepad2,
-  Music,
-  Paintbrush,
-  Sparkles,
-} from "lucide-react";
+import { Dumbbell, Gamepad2, Music, Paintbrush, Sparkles } from "lucide-react";
 import { JSX } from "react";
 
 type PostHeaderProps = {
@@ -22,7 +16,7 @@ const categoryIcons: { [key: string]: JSX.Element } = {
   sport: <Dumbbell className="w-3.5 h-3.5" />,
   general: <Sparkles className="w-3.5 h-3.5" />,
 };
-const backendurl = 'http://localhost:8080';
+const backendurl = "http://localhost:8080";
 
 export default function PostHeader({
   username,
@@ -38,9 +32,19 @@ export default function PostHeader({
   return (
     <div className="flex py-3 px-2 justify-between">
       <div>
-        {avatar && (
-          <img src={`${backendurl}${avatar}`} alt="Post avatar" className="rounded-full w-15.5" />
-        )}
+        <div className="rounded-full w-15.5 h-15.5 flex items-center justify-center bg-gradient-to-b from-[#003852] to-[#000F1A]">
+          {avatar ? (
+            <img
+              src={`${backendurl}${avatar}`}
+              alt="Post avatar"
+              className="rounded-full w-15.5 h-15.5 object-cover"
+            />
+          ) : (
+            <span className="text-white font-semibold text-2xl">
+              {username.charAt(0).toUpperCase()}
+            </span>
+          )}
+        </div>
       </div>
       <div className="flex flex-col justify-around w-full pl-2">
         <div className="flex justify-between">
@@ -51,10 +55,7 @@ export default function PostHeader({
         </div>
         <div className="flex gap-3 text-white/60">
           {uniqueCategories.map((cat) => (
-            <span
-              key={cat}
-              title={cat}
-            >
+            <span key={cat} title={cat}>
               {categoryIcons[cat] || categoryIcons["general"]}
             </span>
           ))}
