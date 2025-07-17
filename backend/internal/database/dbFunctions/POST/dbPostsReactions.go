@@ -39,3 +39,25 @@ func AddReactionToComment(commentID int, userID int, reaction string) error {
 		commentID, userID, reaction)
 	return err
 }
+
+func GetUserReactionToPost(postID int, userID int) (string, error) {
+	var reaction string
+	err := database.DB.QueryRow(`SELECT reaction FROM post_reactions WHERE post_id = ? AND user_id = ?`, postID, userID).Scan(&reaction)
+	return reaction, err
+}
+
+func DeleteReactionFromPost(postID int, userID int) error {
+	_, err := database.DB.Exec(`DELETE FROM post_reactions WHERE post_id = ? AND user_id = ?`, postID, userID)
+	return err
+}
+
+func GetUserReactionToComment(commentID int, userID int) (string, error) {
+	var reaction string
+	err := database.DB.QueryRow(`SELECT reaction FROM comment_reactions WHERE comment_id = ? AND user_id = ?`, commentID, userID).Scan(&reaction)
+	return reaction, err
+}
+
+func DeleteReactionFromComment(commentID int, userID int) error {
+	_, err := database.DB.Exec(`DELETE FROM comment_reactions WHERE comment_id = ? AND user_id = ?`, commentID, userID)
+	return err
+}

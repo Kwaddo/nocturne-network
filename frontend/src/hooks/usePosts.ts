@@ -6,7 +6,7 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Post, Comment } from "@/types/entities/posts.entity";
-import { ReactionRequest } from "@/types/dto/posts.dto";
+import { ReactionRequest, ReactionResponse } from "@/types/dto/posts.dto";
 import { useWebSocket } from "@/contexts/WebSocketContext";
 import { useMemo, useCallback } from "react";
 
@@ -113,7 +113,7 @@ export const usePosts = (): UsePostsReturn => {
   });
 
   const addReactionMutation = postsClient.addReaction.useMutation({
-    onSuccess: (_, variables) => {
+    onSuccess: (response, variables) => {
       queryClient.invalidateQueries({ queryKey: ["posts"] });
 
       if (variables.body.type === "comment" && variables.body.post_id) {
@@ -121,8 +121,12 @@ export const usePosts = (): UsePostsReturn => {
           queryKey: ["comments", variables.body.post_id],
         });
       }
-
-      if (variables.body.type === "post") {
+      if (
+        variables.body.type === "post" &&
+        response &&
+        response.body &&
+        (response.body as ReactionResponse).isRemoved === false
+      ) {
         const post = posts.find((p) => p.id === variables.body.id);
         if (post) {
           sendNotification(post.user_id, "REACTION", undefined, post.id);
@@ -139,25 +143,24 @@ export const usePosts = (): UsePostsReturn => {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["posts"] });
       const formData = variables.body as FormData;
-      const postId = formData.get('post_id');
+      const postId = formData.get("post_id");
 
       if (postId) {
         queryClient.invalidateQueries({
-          queryKey: ["comments", parseInt(postId as string)]
+          queryKey: ["comments", parseInt(postId as string)],
         });
       }
       toast.success("Comment created successfully!");
     },
     onError: (error) => {
-      toast.error((error as { body: { message: string } }).body.message || "Failed to create comment");
+      toast.error(
+        (error as { body: { message: string } }).body.message ||
+          "Failed to create comment"
+      );
     },
   });
   const useGetComments = (postId: number) => {
-    const {
-      data,
-      isLoading,
-      isError,
-    } = useQuery<{ comments: Comment[] }>({
+    const { data, isLoading, isError } = useQuery<{ comments: Comment[] }>({
       queryKey: ["comments", postId],
       queryFn: async () => {
         const response = await postsClient.getComments.query({

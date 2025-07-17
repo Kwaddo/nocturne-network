@@ -18,6 +18,12 @@ export interface ReactionRequest {
   post_id?: number;
 }
 
+export interface ReactionResponse {
+  success: boolean;
+  isRemoved: boolean;
+  message: string;
+}
+
 export interface CreatePostRequest {
   content: string;
   categories: string[];

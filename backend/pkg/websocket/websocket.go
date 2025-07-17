@@ -44,11 +44,6 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 
 	usersMutex.Lock()
 	if oldConn, exists := users[userID]; exists {
-		logoutMsg := map[string]interface{}{
-			"type":    "force_logout",
-			"message": "You have been logged out because your account was opened elsewhere.",
-		}
-		oldConn.WriteJSON(logoutMsg)
 		oldConn.Close()
 	}
 	users[userID] = conn
@@ -233,8 +228,6 @@ func BroadCastUserStatus() {
 			fmt.Println("Error building user list for user", targetUserID, ":", err)
 			continue
 		}
-
-		fmt.Println(userList)
 
 		message := map[string]interface{}{
 			"type":  "user_list_update",
