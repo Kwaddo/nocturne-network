@@ -75,7 +75,7 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
       if (leaderId) {
         sendNotification(
           leaderId,
-          "GROUP_JOIN_REQUEST",
+          "GROUP_JOIN_ACCEPTED",
           undefined,
           undefined,
           undefined,
