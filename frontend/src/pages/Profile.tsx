@@ -11,7 +11,7 @@ import ProfileSlider from "@/components/ui/profileSlider";
 import ChatContainer from "@/components/home/ChatContainer";
 import NotificationContainer from "@/components/home/notificationContainer";
 import { useState } from "react";
-import { Lock, Unlock } from "lucide-react";
+import { Lock, PencilLine, Smile, Unlock, UserRoundPen, UsersRound } from "lucide-react";
 
 const ProfilePage = () => {
     const {
@@ -95,58 +95,76 @@ const ProfilePage = () => {
                     )}
                 </AnimatePresence>
 
-                <div className="w-[30%] h-125 place-self-center mt-11 rounded-2xl flex flex-col bg-[#010f16b0] backdrop-blur-md border-t border-t-neonBlueBorder backdrop-opacity-10">
-                    <div className="flex justify-center-safe">
-                        <div className="flex flex-col items-center w-40 ml-10 mt-6 relative gap-1">
-                            <img src="http://localhost:8080/uploads/avatarMedia/1751535530196882941_top-down-sprite-pokemon-diamon-pearl.png" className="w-40 h-40 bg-black object-cover rounded-full" />
-                            <button
-                                onClick={toggleVisibility}
-                                className="relative w-6 h-6"
-                                title={isPublic ? "Click to make private" : "Click to make public"}
-                            >
-                                <AnimatePresence mode="wait">
-                                    <motion.div
-                                        key={isPublic ? "unlock" : "lock"}
-                                        initial={{ opacity: 0, y: -5 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        exit={{ opacity: 0, y: 5 }}
-                                        transition={{ duration: 0.25, ease: "easeInOut" }}
-                                        className="absolute cursor-pointer"
-                                    >
-                                        {isPublic ? (
-                                            <Unlock className="text-white" size={22} />
-                                        ) : (
-                                            <Lock className="text-white" size={22} />
-                                        )}
-                                    </motion.div>
-                                </AnimatePresence>
-                            </button>
-                        </div>
+                <div className="flex items-center justify-center">
+                    <div className="flex w-120 justify-center items-center relative">
+                        <div className="w-120 h-130 place-self-center mt-8 rounded-2xl flex flex-col bg-[#010f16b0] backdrop-blur-md border-t border-t-neonBlueBorder backdrop-opacity-10">
+                            <div className="flex justify-center-safe">
+                                <div className="flex flex-col items-center w-40 ml-10 mt-6 relative gap-1">
+                                    <img src="http://localhost:8080/uploads/avatarMedia/1751535530196882941_top-down-sprite-pokemon-diamon-pearl.png" className="w-40 h-40 bg-black object-cover rounded-full" />
+                                </div>
 
-                        <div className="flex flex-col items-center flex-1 justify-center self-start mt-8 gap-2">
-                            <div className="flex flex-col items-center">
-                                <h1 className="text-5xl mt-7">MOA</h1>
-                                <p className="text-white/70">Moataz Ibrahim</p>
+                                <div className="flex flex-col items-center flex-1 justify-center self-start mt-8 gap-2">
+                                    <div className="flex flex-col items-center">
+                                        <div className="flex items-center gap-4">
+                                            <h3 className="text-5xl mt-7">MOA</h3>
+                                            <button
+                                                onClick={toggleVisibility}
+                                                className="relative w-6 h-6"
+                                                title={isPublic ? "Click to make private" : "Click to make public"}
+                                            >
+                                                <AnimatePresence mode="wait">
+                                                    <motion.div
+                                                        key={isPublic ? "unlock" : "lock"}
+                                                        initial={{ opacity: 0, y: -5 }}
+                                                        animate={{ opacity: 1, y: 0 }}
+                                                        exit={{ opacity: 0, y: 5 }}
+                                                        transition={{ duration: 0.25, ease: "easeInOut" }}
+                                                        className="absolute cursor-pointer"
+                                                    >
+                                                        {isPublic ? (
+                                                            <Unlock className="text-white" size={22} />
+                                                        ) : (
+                                                            <Lock className="text-white" size={22} />
+                                                        )}
+                                                    </motion.div>
+                                                </AnimatePresence>
+                                            </button>
+                                        </div>
+                                        <p className="text-white/60">Moataz Ibrahim</p>
+                                    </div>
+                                    <div className="text-sm text-white/60 flex justify-center-safe gap-2 mt-4 w-full">
+                                        <p className="hover:text-neonBlue transition-all cursor-pointer hover:underline">Followers <span>20</span></p>
+                                        <span>|</span>
+                                        <p className="hover:text-neonBlue transition-all cursor-pointer hover:underline">Following <span>243</span></p>
+                                    </div>
+                                    <div className="flex justify-center-safe gap-5">
+                                        <button className="w-19 h-7 bg-black">Follow</button>
+                                        <button className="w-19 h-7 bg-black mr-2">Message</button>
+                                    </div>
+
+                                </div>
                             </div>
-                            <div className="text-sm text-white/60 flex justify-center-safe gap-2 mt-4 w-full">
-                                <p className="hover:text-neonBlue transition-all cursor-pointer hover:underline">Followers <span>20</span></p>
-                                <span>|</span>
-                                <p className="hover:text-neonBlue transition-all cursor-pointer hover:underline">Following <span>243</span></p>
+
+                            <span className="h-px bg-gradient-to-r from-transparent mt-8 via-gray-400/40 to-transparent"></span>
+
+                            <div className="w-full h-20 p-8 flex-1">
+                                <h3 className="text-lg mb-1">ABOUT ME</h3>
+                                <p className="text-[0.75em]">Hey! I'm someone who finds joy in the small things — like perfectly brewed coffee, rainy mornings, and random deep conversations at 2 AM. I'm a bit of a tech nerd, a design enthusiast, and always curious about how things work (and how to make them better). When I'm not working or building stuff, you’ll probably find me exploring music, sketching weird ideas, or trying to convince myself that “just one more episode” won’t ruin my sleep schedule. Let's connect — I'm always up for learning, laughing, or collaborating on something awesome.</p>
                             </div>
-
+                            <div className="self-center mb-3 text-white/70 text-xs ">
+                                Member From 10-10-2010
+                            </div>
                         </div>
-                    </div>
-
-                    <span className="h-px bg-gradient-to-r from-transparent mt-8 via-gray-400/40 to-transparent"></span>
-
-                    <div className="w-full h-20 p-5 flex-1">
-                        <h1>ABOUT ME</h1>
-                        <p className="text-[0.75em]">Hey! I'm someone who finds joy in the small things — like perfectly brewed coffee, rainy mornings, and random deep conversations at 2 AM. I'm a bit of a tech nerd, a design enthusiast, and always curious about how things work (and how to make them better). When I'm not working or building stuff, you’ll probably find me exploring music, sketching weird ideas, or trying to convince myself that “just one more episode” won’t ruin my sleep schedule. Let's connect — I'm always up for learning, laughing, or collaborating on something awesome.</p>
-                    </div>
-                    <div className="self-center mb-3 text-white/70 text-xs ">
-                        User Joined At 10-10-2010
+                        <div className="flex flex-col gap-5 w-20 items-center justify-center absolute -right-20">
+                            <div className="w-13 h-13 bg-[#010f16b0] backdrop-blur-md rounded-full border border-gray-500 hover:-translate-y-0.5 cursor-pointer hover:border-neonBlueBorder transition-all flex items-center justify-center text-white/70 hover:text-white"><UserRoundPen /></div>
+                            <div className="w-13 h-13 bg-[#010f16b0] backdrop-blur-md rounded-full border border-gray-500 hover:-translate-y-0.5 cursor-pointer hover:border-neonBlueBorder transition-all flex items-center justify-center text-white/70 hover:text-white"><PencilLine /></div>
+                            <div className="w-13 h-13 bg-[#010f16b0] backdrop-blur-md rounded-full border border-gray-500 hover:-translate-y-0.5 cursor-pointer hover:border-neonBlueBorder transition-all flex items-center justify-center text-white/70 hover:text-white"><Smile /></div>
+                            <div className="w-13 h-13 bg-[#010f16b0] backdrop-blur-md rounded-full border border-gray-500 hover:-translate-y-0.5 cursor-pointer hover:border-neonBlueBorder transition-all flex items-center justify-center text-white/70 hover:text-white"><UsersRound /></div>
+                        </div>
                     </div>
                 </div>
+
+
 
 
                 <CreatePostButton onClick={openPopup} />
