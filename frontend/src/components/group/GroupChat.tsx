@@ -116,10 +116,8 @@ const GroupChat: FC<GroupChatProps> = ({ groupId }) => {
         onScroll={handleScroll}
         style={{ maxHeight: "400px" }}
       >
-        {chatHistory.messages.length === 0 && !chatHistory.isLoading && (
-          <div className="text-gray-400 text-center mt-8">
-            No messages yet. Start the conversation!
-          </div>
+        {chatHistory.messages.length === 0 && (
+          <div className="text-gray-400 text-center">There's nothing here!</div>
         )}
         {chatHistory.messages.map((msg, idx) => (
           <div key={msg.id ?? idx} className="flex items-start gap-2 mb-2">
