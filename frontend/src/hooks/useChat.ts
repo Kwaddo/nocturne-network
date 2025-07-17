@@ -13,7 +13,7 @@ export const useChat = (
   setUserChatHistories: Dispatch<SetStateAction<Map<number, UserChatHistory>>>
 ) => {
   const { user } = useAuth();
-  const loadingUsers = useRef<Set<number>>(new Set()); // Track users currently being loaded
+  const loadingUsers = useRef<Set<number>>(new Set());
 
   const isUserTyping = useCallback(
     (userId: number, typingUsers: Set<number>): boolean => {
@@ -42,7 +42,6 @@ export const useChat = (
     async (userId: number, page = 1, loadMore = false) => {
       if (!user || !userId) return;
 
-      // Prevent concurrent requests for the same user
       if (loadingUsers.current.has(userId)) {
         console.log(`Already loading messages for user ${userId}`);
         return;
@@ -51,7 +50,6 @@ export const useChat = (
       const currentHistory = getUserChatHistory(userId);
       const now = Date.now();
 
-      // Prevent rapid successive calls (debounce)
       if (
         currentHistory.lastLoadAttempt &&
         now - currentHistory.lastLoadAttempt < 1000
@@ -60,7 +58,6 @@ export const useChat = (
         return;
       }
 
-      // If we've already done initial load and there are no messages and no more to load, don't retry
       if (
         currentHistory.hasInitialLoad &&
         currentHistory.messages.length === 0 &&
@@ -149,7 +146,7 @@ export const useChat = (
               totalPages: response.body?.pagination?.total_pages || 1,
               hasMore: response.body?.pagination?.has_next || false,
               isLoading: false,
-              hasInitialLoad: true, // Mark that we've attempted initial load
+              hasInitialLoad: true,
             };
 
             newHistories.set(userId, updatedHistory);
@@ -165,7 +162,7 @@ export const useChat = (
             newHistories.set(userId, {
               ...currentHistory,
               isLoading: false,
-              hasInitialLoad: true, // Mark as attempted even on error
+              hasInitialLoad: true,
             });
           }
           return newHistories;
@@ -187,7 +184,6 @@ export const useChat = (
     [getUserChatHistory, loadMessagesForUser]
   );
 
-  // Modified to NOT automatically load messages
   const getMessagesForUser = useCallback(
     async (
       userId: number
@@ -215,7 +211,6 @@ export const useChat = (
     [getUserChatHistory]
   );
 
-  // Separate function to explicitly load initial messages
   const loadInitialMessages = useCallback(
     async (userId: number) => {
       const history = getUserChatHistory(userId);
@@ -232,6 +227,6 @@ export const useChat = (
     getUserChatHistory,
     loadMessagesForUser,
     loadMoreMessages,
-    loadInitialMessages, // New explicit function for initial loading
+    loadInitialMessages,
   };
 };
