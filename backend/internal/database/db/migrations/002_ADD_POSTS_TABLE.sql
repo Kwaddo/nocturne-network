@@ -5,6 +5,7 @@ CREATE TABLE posts (
     content TEXT NOT NULL,
     categories VARCHAR(255) DEFAULT 'General',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    type TEXT CHECK(type IN ('PUBLIC', 'PRIVATE', 'ALMOST PRIVATE')) DEFAULT 'PUBLIC',
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
