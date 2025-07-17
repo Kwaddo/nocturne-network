@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, FC } from "react";
 import { useGroups } from "@/contexts/GroupsContext";
 import { motion } from "framer-motion";
+import { FaUserPlus } from "react-icons/fa";
 
 interface BrowseGroupsProps {
   show: boolean;
@@ -20,10 +21,12 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
 }) => {
   const [searchTerm, setSearchTerm] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
-  const { allGroups: channels } = useGroups();
+  const { allGroups: channels, userGroups, sendGroupJoinRequest } = useGroups();
 
   const safeChannels = Array.isArray(channels) ? channels : [];
-  console.log(safeChannels);
+  const userGroupIds = Array.isArray(userGroups)
+    ? userGroups.map((g) => g.id)
+    : [];
 
   const formattedChannels = safeChannels.map((group) => ({
     id: group.id,
@@ -108,40 +111,58 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
                 {searchTerm ? "No channels found" : "No channels available"}
               </div>
             ) : (
-              filteredChannels.map((channel) => (
-                <div
-                  key={channel.id}
-                  className="h-[2.9rem] flex items-center gap-2 p-2 rounded-md transition-all duration-300 scale-90 hover:scale-100 hover:bg-white/10 cursor-pointer text-white"
-                  title={channel.name}
-                  onClick={() => onGroupClick(channel)}
-                >
-                  {channel.icon !== "/default-group-avatar.png" ? (
-                    <img
-                      src={channel.icon}
-                      alt={channel.name}
-                      className="w-8 h-8 rounded-full object-cover"
-                      onError={(e) => {
-                        e.currentTarget.style.display = "none";
-                        const nextSibling = e.currentTarget
-                          .nextElementSibling as HTMLElement;
-                        if (nextSibling) {
-                          nextSibling.style.display = "flex";
-                        }
-                      }}
-                    />
-                  ) : null}
+              filteredChannels.map((channel) => {
+                const isMember = userGroupIds.includes(channel.id);
+                return (
                   <div
-                    className={`w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-white font-semibold text-sm ${
-                      channel.icon !== "/default-group-avatar.png"
-                        ? "hidden"
-                        : "flex"
-                    }`}
+                    key={channel.id}
+                    className="h-[2.9rem] flex items-center gap-2 p-2 rounded-md transition-all duration-300 scale-90 hover:scale-100 hover:bg-white/10 cursor-pointer text-white"
+                    title={channel.name}
+                    onClick={() => onGroupClick(channel)}
                   >
-                    {channel.name.charAt(0).toUpperCase()}
+                    {channel.icon !== "/default-group-avatar.png" ? (
+                      <img
+                        src={channel.icon}
+                        alt={channel.name}
+                        className="w-8 h-8 rounded-full object-cover"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                          const nextSibling = e.currentTarget
+                            .nextElementSibling as HTMLElement;
+                          if (nextSibling) {
+                            nextSibling.style.display = "flex";
+                          }
+                        }}
+                      />
+                    ) : null}
+                    <div
+                      className={`w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-white font-semibold text-sm ${
+                        channel.icon !== "/default-group-avatar.png"
+                          ? "hidden"
+                          : "flex"
+                      }`}
+                    >
+                      {channel.name.charAt(0).toUpperCase()}
+                    </div>
+                    <span className="text-[0.8em] truncate flex-1">
+                      {channel.name}
+                    </span>
+                    {/* Show join icon if not already a member */}
+                    {!isMember && (
+                      <button
+                        className="ml-auto text-neonBlue hover:text-blue-400 transition"
+                        title="Request to join"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          sendGroupJoinRequest(channel.id);
+                        }}
+                      >
+                        <FaUserPlus size={18} />
+                      </button>
+                    )}
                   </div>
-                  <span className="text-[0.8em] truncate">{channel.name}</span>
-                </div>
-              ))
+                );
+              })
             )}
           </motion.div>
         </div>

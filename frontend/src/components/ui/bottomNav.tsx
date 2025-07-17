@@ -90,15 +90,6 @@ const BottomNav = () => {
                   to={`/channel/${group.id}`}
                   state={{ fromNavigation: true }}
                   className="flex flex-col mb-3 items-center justify-center rounded-2xl text-whitesmoke group cursor-pointer transition-all shadow-sm flex-shrink-0"
-                  onClick={() =>
-                    handleGroupClick({
-                      id: group.id,
-                      name: group.title || "Unnamed Group",
-                      icon: group.avatar
-                        ? `http://localhost:8080${group.avatar}`
-                        : "",
-                    })
-                  }
                 >
                   <div className="relative h-4 w-[50px]">
                     <div

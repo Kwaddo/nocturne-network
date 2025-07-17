@@ -20,18 +20,27 @@ function getMainWaveY(x: number, width: number) {
   const i = Math.floor(t / segmentLength);
   const localT = (t - i * segmentLength) / segmentLength;
   // Control point and end point for this segment
-  const controlX = i * segmentLength + segmentLength / 2;
-  const controlY = baseY + Math.sin(((i + 0.5) * Math.PI) / frequency) * amplitude;
+  const controlY =
+    baseY + Math.sin(((i + 0.5) * Math.PI) / frequency) * amplitude;
   const startY = baseY + Math.sin((i * Math.PI) / frequency) * amplitude;
   const endY = baseY + Math.sin(((i + 1) * Math.PI) / frequency) * amplitude;
   // Quadratic Bezier interpolation
-  const bezier = (1 - localT) * (1 - localT) * startY + 2 * (1 - localT) * localT * controlY + localT * localT * endY;
+  const bezier =
+    (1 - localT) * (1 - localT) * startY +
+    2 * (1 - localT) * localT * controlY +
+    localT * localT * endY;
   return bezier;
 }
 
-const ErrorPage = ({ message = "Oops! Something went wrong.", status = 404 }: { message?: string; status?: number }) => {
+const ErrorPage = ({
+  message = "Oops! Something went wrong.",
+  status = 404,
+}: {
+  message?: string;
+  status?: number;
+}) => {
   const { stars600 } = useStars();
-  const [hideWaves, setHideWaves] = useState(false);
+  const [hideWaves] = useState(false);
   const [startTransition] = useState(false);
 
   // Boat animation state
@@ -67,7 +76,9 @@ const ErrorPage = ({ message = "Oops! Something went wrong.", status = 404 }: { 
         setBoatX(x);
         setBoatAngle(Math.sin(t * 1.2) * 5); // Rocking angle in degrees
         setTailAngle(Math.sin(t * 4) * 25); // Tail wag angle in degrees
-        setEarTwitch(Math.sin(t * 2.5) * 8 * (Math.abs(Math.sin(t * 0.5)) > 0.95 ? 1 : 0)); // Occasional twitch
+        setEarTwitch(
+          Math.sin(t * 2.5) * 8 * (Math.abs(Math.sin(t * 0.5)) > 0.95 ? 1 : 0)
+        ); // Occasional twitch
       }
       raf = requestAnimationFrame(animate);
     }
@@ -88,7 +99,8 @@ const ErrorPage = ({ message = "Oops! Something went wrong.", status = 404 }: { 
   }, []);
 
   // Calculate boat Y position on the wave
-  const boatY = containerWidth > 0 ? getMainWaveY(boatX + 60, containerWidth) : 100;
+  const boatY =
+    containerWidth > 0 ? getMainWaveY(boatX + 60, containerWidth) : 100;
   // 60 is half the boat SVG width, so it rides centered
   // Offset the boat to sit just above the wave
   const boatBottom = 28 + (120 - boatY); // 28 = wave SVG height - main wave baseY
@@ -97,7 +109,11 @@ const ErrorPage = ({ message = "Oops! Something went wrong.", status = 404 }: { 
     <div className="min-h-screen flex flex-col relative overflow-hidden bg-gradient-to-b from-[#00060a] via-[#001523] to-[#002535] text-center">
       <Stars stars={stars600} topValue={600} />
       {/* Animated Boat with Cat swimming on the wave */}
-      <div ref={waveRef} className="absolute left-0 w-full h-44 z-20 pointer-events-none" style={{ bottom: 0 }}>
+      <div
+        ref={waveRef}
+        className="absolute left-0 w-full h-44 z-20 pointer-events-none"
+        style={{ bottom: 0 }}
+      >
         <div
           ref={boatRef}
           style={{
@@ -112,50 +128,198 @@ const ErrorPage = ({ message = "Oops! Something went wrong.", status = 404 }: { 
             transformOrigin: "60px 70px", // bottom center of boat
           }}
         >
-          <svg width="120" height="80" viewBox="0 0 120 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg
+            width="120"
+            height="80"
+            viewBox="0 0 120 80"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
             {/* Boat Hull (curved, wood color, more dynamic shape) */}
-            <path d="M20 65 Q60 90 100 65 Q97 55 25 55 Q20 60 20 65 Z" fill="#8B5C2A" stroke="#5B3A1B" strokeWidth="2" />
+            <path
+              d="M20 65 Q60 90 100 65 Q97 55 25 55 Q20 60 20 65 Z"
+              fill="#8B5C2A"
+              stroke="#5B3A1B"
+              strokeWidth="2"
+            />
             {/* Hull shading */}
-            <path d="M25 62 Q60 80 95 62 Q93 58 27 58 Q25 60 25 62 Z" fill="#6d411b" opacity="0.18" />
+            <path
+              d="M25 62 Q60 80 95 62 Q93 58 27 58 Q25 60 25 62 Z"
+              fill="#6d411b"
+              opacity="0.18"
+            />
             {/* Wood texture lines */}
-            <path d="M30 63 Q60 78 90 63" stroke="#B8864B" strokeWidth="1.2" opacity="0.5" />
-            <path d="M35 60 Q60 72 85 60" stroke="#B8864B" strokeWidth="0.9" opacity="0.35" />
-            <path d="M40 67 Q60 75 80 67" stroke="#B8864B" strokeWidth="0.7" opacity="0.25" />
+            <path
+              d="M30 63 Q60 78 90 63"
+              stroke="#B8864B"
+              strokeWidth="1.2"
+              opacity="0.5"
+            />
+            <path
+              d="M35 60 Q60 72 85 60"
+              stroke="#B8864B"
+              strokeWidth="0.9"
+              opacity="0.35"
+            />
+            <path
+              d="M40 67 Q60 75 80 67"
+              stroke="#B8864B"
+              strokeWidth="0.7"
+              opacity="0.25"
+            />
             {/* Anchor (metallic, hanging off the left side) */}
             <g>
-              <path d="M23 68 Q21 74 25 74 Q29 74 27 68" stroke="#888" strokeWidth="1.2" fill="none" />
-              <circle cx="25" cy="74" r="1.2" fill="#bbb" stroke="#888" strokeWidth="0.7" />
-              <rect x="24.6" y="66.5" width="0.8" height="3" rx="0.4" fill="#bbb" stroke="#888" strokeWidth="0.3" />
+              <path
+                d="M23 68 Q21 74 25 74 Q29 74 27 68"
+                stroke="#888"
+                strokeWidth="1.2"
+                fill="none"
+              />
+              <circle
+                cx="25"
+                cy="74"
+                r="1.2"
+                fill="#bbb"
+                stroke="#888"
+                strokeWidth="0.7"
+              />
+              <rect
+                x="24.6"
+                y="66.5"
+                width="0.8"
+                height="3"
+                rx="0.4"
+                fill="#bbb"
+                stroke="#888"
+                strokeWidth="0.3"
+              />
             </g>
             {/* Deck */}
-            <rect x="35" y="48" width="50" height="8" rx="3" fill="#B8864B" stroke="#5B3A1B" strokeWidth="1.2" />
+            <rect
+              x="35"
+              y="48"
+              width="50"
+              height="8"
+              rx="3"
+              fill="#B8864B"
+              stroke="#5B3A1B"
+              strokeWidth="1.2"
+            />
             {/* Rope coil on deck */}
-            <ellipse cx="42" cy="54" rx="3" ry="1.2" fill="#e5c07b" stroke="#bfa76a" strokeWidth="0.7" />
-            <ellipse cx="42" cy="54" rx="1.5" ry="0.6" fill="none" stroke="#bfa76a" strokeWidth="0.5" />
+            <ellipse
+              cx="42"
+              cy="54"
+              rx="3"
+              ry="1.2"
+              fill="#e5c07b"
+              stroke="#bfa76a"
+              strokeWidth="0.7"
+            />
+            <ellipse
+              cx="42"
+              cy="54"
+              rx="1.5"
+              ry="0.6"
+              fill="none"
+              stroke="#bfa76a"
+              strokeWidth="0.5"
+            />
             {/* Lifebuoy (red/white) */}
-            <ellipse cx="28" cy="62" rx="4" ry="4" fill="#fff" stroke="#e53e3e" strokeWidth="1.2" />
-            <path d="M28 58.5 A3.5 3.5 0 0 1 31.5 62" stroke="#e53e3e" strokeWidth="1.2" />
-            <path d="M28 65.5 A3.5 3.5 0 0 1 24.5 62" stroke="#e53e3e" strokeWidth="1.2" />
+            <ellipse
+              cx="28"
+              cy="62"
+              rx="4"
+              ry="4"
+              fill="#fff"
+              stroke="#e53e3e"
+              strokeWidth="1.2"
+            />
+            <path
+              d="M28 58.5 A3.5 3.5 0 0 1 31.5 62"
+              stroke="#e53e3e"
+              strokeWidth="1.2"
+            />
+            <path
+              d="M28 65.5 A3.5 3.5 0 0 1 24.5 62"
+              stroke="#e53e3e"
+              strokeWidth="1.2"
+            />
             {/* Mast */}
             <rect x="59" y="20" width="2" height="28" rx="1" fill="#e5e7eb" />
             {/* Lantern (hanging from mast) */}
             <g>
-              <rect x="58.5" y="47" width="3" height="7" rx="1.2" fill="#ffe066" stroke="#bfa100" strokeWidth="0.7" opacity="0.8" />
-              <ellipse cx="60" cy="54.5" rx="2" ry="1.2" fill="#ffe066" opacity="0.5" />
+              <rect
+                x="58.5"
+                y="47"
+                width="3"
+                height="7"
+                rx="1.2"
+                fill="#ffe066"
+                stroke="#bfa100"
+                strokeWidth="0.7"
+                opacity="0.8"
+              />
+              <ellipse
+                cx="60"
+                cy="54.5"
+                rx="2"
+                ry="1.2"
+                fill="#ffe066"
+                opacity="0.5"
+              />
             </g>
             {/* Flag */}
             <polygon points="61,22 75,26 61,30" fill="#00eaff" opacity="0.85" />
             {/* Cat Body (white) */}
-            <ellipse cx="60" cy="44" rx="9" ry="10" fill="#fff" stroke="#e0e7ef" strokeWidth="1.2" />
+            <ellipse
+              cx="60"
+              cy="44"
+              rx="9"
+              ry="10"
+              fill="#fff"
+              stroke="#e0e7ef"
+              strokeWidth="1.2"
+            />
             {/* Cat Head (white) */}
-            <ellipse cx="60" cy="34" rx="7" ry="7" fill="#fff" stroke="#e0e7ef" strokeWidth="1.2" />
+            <ellipse
+              cx="60"
+              cy="34"
+              rx="7"
+              ry="7"
+              fill="#fff"
+              stroke="#e0e7ef"
+              strokeWidth="1.2"
+            />
             {/* Cat Ears (left ear animated) */}
-            <g style={{ transform: `rotate(${earTwitch}deg)`, transformOrigin: "56px 29px" }}>
-              <polygon points="54,29 57,24 58,33" fill="#fff" stroke="#e0e7ef" strokeWidth="0.7" />
-              <polygon points="55,27 57,24.5 57,29" fill="#ffe066" opacity="0.7" />
+            <g
+              style={{
+                transform: `rotate(${earTwitch}deg)`,
+                transformOrigin: "56px 29px",
+              }}
+            >
+              <polygon
+                points="54,29 57,24 58,33"
+                fill="#fff"
+                stroke="#e0e7ef"
+                strokeWidth="0.7"
+              />
+              <polygon
+                points="55,27 57,24.5 57,29"
+                fill="#ffe066"
+                opacity="0.7"
+              />
             </g>
-            <polygon points="66,29 63,24 62,33" fill="#fff" stroke="#e0e7ef" strokeWidth="0.7" />
-            <polygon points="65,27 63,24.5 63,29" fill="#ffe066" opacity="0.7" />
+            <polygon
+              points="66,29 63,24 62,33"
+              fill="#fff"
+              stroke="#e0e7ef"
+              strokeWidth="0.7"
+            />
+            <polygon
+              points="65,27 63,24.5 63,29"
+              fill="#ffe066"
+              opacity="0.7"
+            />
             {/* Cat Face */}
             <ellipse cx="58.5" cy="34" rx="1.1" ry="1.3" fill="#3b82f6" />
             <ellipse cx="61.5" cy="34" rx="1.1" ry="1.3" fill="#3b82f6" />
@@ -168,12 +332,44 @@ const ErrorPage = ({ message = "Oops! Something went wrong.", status = 404 }: { 
             <path d="M64 36 Q66 36 68 35" stroke="#bbb" strokeWidth="0.7" />
             <path d="M64 37 Q66 37 68 38" stroke="#bbb" strokeWidth="0.7" />
             {/* Cat Paws (white) */}
-            <ellipse cx="56.5" cy="51" rx="2" ry="1.1" fill="#fff" stroke="#e0e7ef" strokeWidth="0.7" />
-            <ellipse cx="63.5" cy="51" rx="2" ry="1.1" fill="#fff" stroke="#e0e7ef" strokeWidth="0.7" />
+            <ellipse
+              cx="56.5"
+              cy="51"
+              rx="2"
+              ry="1.1"
+              fill="#fff"
+              stroke="#e0e7ef"
+              strokeWidth="0.7"
+            />
+            <ellipse
+              cx="63.5"
+              cy="51"
+              rx="2"
+              ry="1.1"
+              fill="#fff"
+              stroke="#e0e7ef"
+              strokeWidth="0.7"
+            />
             {/* Cat Tail (curled, white, animated) */}
-            <g style={{ transform: `rotate(${tailAngle}deg)`, transformOrigin: "68px 54px" }}>
-              <path d="M68 54 Q78 60 66 62 Q70 58 68 54" stroke="#fff" strokeWidth="2" fill="none" />
-              <path d="M68 54 Q78 60 66 62 Q70 58 68 54" stroke="#ffe066" strokeWidth="0.7" fill="none" opacity="0.5" />
+            <g
+              style={{
+                transform: `rotate(${tailAngle}deg)`,
+                transformOrigin: "68px 54px",
+              }}
+            >
+              <path
+                d="M68 54 Q78 60 66 62 Q70 58 68 54"
+                stroke="#fff"
+                strokeWidth="2"
+                fill="none"
+              />
+              <path
+                d="M68 54 Q78 60 66 62 Q70 58 68 54"
+                stroke="#ffe066"
+                strokeWidth="0.7"
+                fill="none"
+                opacity="0.5"
+              />
             </g>
           </svg>
         </div>
@@ -186,16 +382,34 @@ const ErrorPage = ({ message = "Oops! Something went wrong.", status = 404 }: { 
         exit={{ opacity: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <div className="relative w-full max-w-md h-max" style={{ perspective: "1500px" }}>
+        <div
+          className="relative w-full max-w-md h-max"
+          style={{ perspective: "1500px" }}
+        >
           <div className="rounded-2xl bg-white/5 backdrop-blur-md p-10 overflow-hidden shadow-xl flex flex-col items-center">
-            <h1 className="text-7xl font-bold text-neonBlue drop-shadow-[0_0_8px_#00eaff,0_0_20px_#00eaff] mb-4">{status}</h1>
-            <h2 className="text-2xl font-semibold text-white mb-2">{message}</h2>
+            <h1 className="text-7xl font-bold text-neonBlue drop-shadow-[0_0_8px_#00eaff,0_0_20px_#00eaff] mb-4">
+              {status}
+            </h1>
+            <h2 className="text-2xl font-semibold text-white mb-2">
+              {message}
+            </h2>
             {status === 500 ? (
-              <p className="text-gray-300 mb-6">Our server encountered an unexpected problem. Please try again later or contact support if the issue persists.</p>
+              <p className="text-gray-300 mb-6">
+                Our server encountered an unexpected problem. Please try again
+                later or contact support if the issue persists.
+              </p>
             ) : (
-              <p className="text-gray-300 mb-6">The page you are looking for might have been removed or is temporarily unavailable.</p>
+              <p className="text-gray-300 mb-6">
+                The page you are looking for might have been removed or is
+                temporarily unavailable.
+              </p>
             )}
-            <a href="/" className="text-neonBlue font-bold underline hover:text-white transition-colors">Go Home</a>
+            <a
+              href="/"
+              className="text-neonBlue font-bold underline hover:text-white transition-colors"
+            >
+              Go Home
+            </a>
           </div>
         </div>
       </motion.div>
@@ -220,7 +434,10 @@ const ErrorPage = ({ message = "Oops! Something went wrong.", status = 404 }: { 
       <AnimatePresence>
         {!hideWaves &&
           waves.map(
-            ({ opacity, offset, width, colors, smallWave, speed, amplitude }, index) => (
+            (
+              { opacity, offset, width, colors, smallWave, speed, amplitude },
+              index
+            ) => (
               <motion.div
                 key={index}
                 className="absolute left-0 w-full overflow-hidden leading-none pointer-events-none"
@@ -230,20 +447,40 @@ const ErrorPage = ({ message = "Oops! Something went wrong.", status = 404 }: { 
                   opacity: 0,
                   bottom: offset - 300,
                   transition: {
-                    duration: 0.3, ease: "easeOut", delay: startTransition ? 0 : 0.1
+                    duration: 0.3,
+                    ease: "easeOut",
+                    delay: startTransition ? 0 : 0.1,
                   },
                 }}
               >
                 <svg
-                  className={`relative block w-[${width}] h-44 ${index % 2 === 0 ? `animate-wave-${index}` : `animate-wave-slower-${index}`}`}
+                  className={`relative block w-[${width}] h-44 ${
+                    index % 2 === 0
+                      ? `animate-wave-${index}`
+                      : `animate-wave-slower-${index}`
+                  }`}
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 3600 120"
                   preserveAspectRatio="none"
                 >
                   <defs>
-                    <linearGradient id={`waveGradient${index}`} x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={colors[0]} stopOpacity="0.6" />
-                      <stop offset="100%" stopColor={colors[1]} stopOpacity="0.3" />
+                    <linearGradient
+                      id={`waveGradient${index}`}
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
+                      <stop
+                        offset="0%"
+                        stopColor={colors[0]}
+                        stopOpacity="0.6"
+                      />
+                      <stop
+                        offset="100%"
+                        stopColor={colors[1]}
+                        stopOpacity="0.3"
+                      />
                     </linearGradient>
                   </defs>
                   <path
@@ -264,7 +501,9 @@ const ErrorPage = ({ message = "Oops! Something went wrong.", status = 404 }: { 
                     animation: wave-${index} ${speed}s linear infinite alternate;
                   }
                   .animate-wave-slower-${index} {
-                    animation: wave-slower-${index} ${speed * 1.6}s linear infinite alternate;
+                    animation: wave-slower-${index} ${
+                  speed * 1.6
+                }s linear infinite alternate;
                   }
                 `}</style>
               </motion.div>
@@ -275,4 +514,4 @@ const ErrorPage = ({ message = "Oops! Something went wrong.", status = 404 }: { 
   );
 };
 
-export default ErrorPage; 
+export default ErrorPage;
