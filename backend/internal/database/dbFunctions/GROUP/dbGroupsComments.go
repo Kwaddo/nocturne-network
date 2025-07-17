@@ -39,6 +39,7 @@ func GetAllCommentsForGroupPost(postID, groupID int) ([]models.GroupComment, err
         c.group_post_id,
         c.user_id,
         u.username,
+        u.avatar,                -- <-- Add this line
         c.content, 
         c.created_at,
         m.url AS media_url,
@@ -75,6 +76,7 @@ func GetAllCommentsForGroupPost(postID, groupID int) ([]models.GroupComment, err
 			&comment.PostID,
 			&comment.UserID,
 			&comment.Username,
+			&comment.UserAvatar,
 			&comment.Content,
 			&comment.CreatedAt,
 			&mediaURL,

@@ -40,11 +40,24 @@ func AddReactionHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	var doesExist bool
 	switch req.Type {
 	case "post":
-		err = POST.AddReactionToPost(req.ID, userID, req.Reaction)
+		existingReaction, getErr := POST.GetUserReactionToPost(req.ID, userID)
+		if getErr == nil && existingReaction == req.Reaction {
+			doesExist = true
+			err = POST.DeleteReactionFromPost(req.ID, userID)
+		} else {
+			err = POST.AddReactionToPost(req.ID, userID, req.Reaction)
+		}
 	case "comment":
-		err = POST.AddReactionToComment(req.ID, userID, req.Reaction)
+		existingReaction, getErr := POST.GetUserReactionToComment(req.ID, userID)
+		if getErr == nil && existingReaction == req.Reaction {
+			doesExist = true
+			err = POST.DeleteReactionFromComment(req.ID, userID)
+		} else {
+			err = POST.AddReactionToComment(req.ID, userID, req.Reaction)
+		}
 	case "chat":
 		err = MESSAGE.AddReactionToMessage(req.ID, userID, req.Reaction)
 	default:
@@ -63,7 +76,8 @@ func AddReactionHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	utils.RespondWithJSON(w, http.StatusOK, map[string]any{
-		"success": true,
-		"message": fmt.Sprintf("Reaction added successfully to %s", req.Type),
+		"success":   true,
+		"isRemoved": doesExist,
+		"message":   fmt.Sprintf("Reaction added successfully to %s", req.Type),
 	})
 }

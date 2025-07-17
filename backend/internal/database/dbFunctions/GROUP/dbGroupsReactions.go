@@ -39,3 +39,25 @@ func AddReactionToGroupComment(req models.GroupReactionRequest, userID int) erro
 		req.ID, userID, req.Reaction, req.GroupID)
 	return err
 }
+
+func GetUserReactionToGroupPost(postID int, userID int, groupID int) (string, error) {
+	var reaction string
+	err := database.DB.QueryRow(`SELECT reaction FROM group_post_reactions WHERE post_id = ? AND user_id = ? AND group_id = ?`, postID, userID, groupID).Scan(&reaction)
+	return reaction, err
+}
+
+func DeleteReactionFromGroupPost(postID int, userID int, groupID int) error {
+	_, err := database.DB.Exec(`DELETE FROM group_post_reactions WHERE post_id = ? AND user_id = ? AND group_id = ?`, postID, userID, groupID)
+	return err
+}
+
+func GetUserReactionToGroupComment(commentID int, userID int, groupID int) (string, error) {
+	var reaction string
+	err := database.DB.QueryRow(`SELECT reaction FROM group_comment_reactions WHERE comment_id = ? AND user_id = ? AND group_id = ?`, commentID, userID, groupID).Scan(&reaction)
+	return reaction, err
+}
+
+func DeleteReactionFromGroupComment(commentID int, userID int, groupID int) error {
+	_, err := database.DB.Exec(`DELETE FROM group_comment_reactions WHERE comment_id = ? AND user_id = ? AND group_id = ?`, commentID, userID, groupID)
+	return err
+}
