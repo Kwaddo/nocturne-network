@@ -91,6 +91,7 @@ export const useWebSocketConnection = () => {
       to: data.to,
       text: data.text,
       timestamp: new Date(data.timestamp),
+      username: data.username,
       avatar: data.avatar,
     };
 

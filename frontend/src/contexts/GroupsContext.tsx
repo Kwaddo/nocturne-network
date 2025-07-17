@@ -12,6 +12,7 @@ export interface GroupsContextType {
   sendGroupJoinRequest: (groupId: number) => void;
   joinGroup: (groupId: number, userId?: number) => void;
   declineGroup: (groupId: number, userId?: number) => void;
+  inviteToGroup: (groupId: number, userId: number) => void;
   refreshGroups: () => void;
   isCreatingGroup: boolean;
 }

@@ -110,6 +110,7 @@ type WSMessage struct {
 	Text      string `json:"text,omitempty"`
 	Timestamp string `json:"timestamp,omitempty"`
 	Avatar    string `json:"avatar,omitempty"`
+	Username  string `json:"username,omitempty"`
 	IsTyping  bool   `json:"isTyping,omitempty"`
 }
 

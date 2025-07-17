@@ -90,6 +90,29 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
     },
   });
 
+  const inviteToGroupMutation = groupsClient.inviteToGroup.useMutation({
+    onSuccess: (response, variables) => {
+      toast.success(response.body.message);
+
+      const groupId = variables.body.group_id;
+      const userId = variables.body.user_id;
+
+      sendNotification(
+        userId,
+        "GROUP_JOIN_INVITE",
+        undefined,
+        undefined,
+        undefined,
+        groupId
+      );
+
+      queryClient.invalidateQueries({ queryKey: ["userGroups"] });
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error.body));
+    },
+  });
+
   const declineGroupRequestMutation = groupsClient.declineJoinGroup.useMutation(
     {
       onSuccess: (response, variables) => {
@@ -193,6 +216,11 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
     },
     joinGroup: (groupId: number, userId?: number) => {
       joinGroupMutation.mutate({
+        body: { group_id: groupId, user_id: userId },
+      });
+    },
+    inviteToGroup: (groupId: number, userId: number) => {
+      inviteToGroupMutation.mutate({
         body: { group_id: groupId, user_id: userId },
       });
     },

@@ -153,9 +153,6 @@ const GroupChat: FC<GroupChatProps> = ({ groupId }) => {
             </div>
           </div>
         ))}
-        {chatHistory.isLoading && (
-          <div className="text-center text-blue-400 py-2">Loading...</div>
-        )}
       </div>
       <MessageInput
         messageText={messageText}

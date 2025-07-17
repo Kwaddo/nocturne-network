@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Group } from "@/types/entities/group.entity";
+import { useGroups } from "@/contexts/GroupsContext";
+import InviteUserPopup from "./InviteUserPopup";
 
 interface GroupHeaderProps {
   group: Group;
@@ -8,9 +10,15 @@ interface GroupHeaderProps {
 
 const GroupHeader = ({ group }: GroupHeaderProps) => {
   const [imageError, setImageError] = useState(false);
+  const [isInviteOpen, setIsInviteOpen] = useState(false);
+  const { inviteToGroup } = useGroups();
 
   const showImage = group.avatar && !imageError;
   const showLetter = !group.avatar || imageError;
+
+  const handleInvite = (userId: number) => {
+    inviteToGroup(group.id, userId);
+  };
 
   return (
     <motion.div
@@ -48,8 +56,19 @@ const GroupHeader = ({ group }: GroupHeaderProps) => {
           {group.description && (
             <p className="text-gray-300">{group.description}</p>
           )}
+          <button
+            className="mt-4 px-4 py-2 bg-neonBlue text-white rounded-lg hover:bg-blue-600 transition"
+            onClick={() => setIsInviteOpen(true)}
+          >
+            Invite Users
+          </button>
         </div>
       </div>
+      <InviteUserPopup
+        isOpen={isInviteOpen}
+        onClose={() => setIsInviteOpen(false)}
+        onInvite={handleInvite}
+      />
     </motion.div>
   );
 };

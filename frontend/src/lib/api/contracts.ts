@@ -187,6 +187,14 @@ export const groupsContract = c.router({
       200: c.type<{ success: boolean; message: string }>(),
     },
   },
+  inviteToGroup: {
+    method: "POST",
+    path: "/api/group/invite",
+    body: c.type<{ group_id: number; user_id: number }>(),
+    responses: {
+      200: c.type<{ success: boolean; message: string }>(),
+    },
+  },
   joinGroup: {
     method: "POST",
     path: "/api/group/join-group",

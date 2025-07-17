@@ -277,14 +277,60 @@ func HasPendingJoinRequest(userID, groupID int) (bool, error) {
 }
 
 func SendJoinRequest(userID, groupID int) error {
+	var count int
+	err := database.DB.QueryRow(
+		`SELECT COUNT(*) FROM group_members WHERE group_id = ? AND user_id = ? AND role != 'PENDING'`,
+		groupID, userID,
+	).Scan(&count)
+	if err != nil {
+		return err
+	}
+	if count > 0 {
+		return fmt.Errorf("User is already a member of this group")
+	}
+
+	err = database.DB.QueryRow(
+		`SELECT COUNT(*) FROM group_members WHERE group_id = ? AND user_id = ? AND role = 'PENDING'`,
+		groupID, userID,
+	).Scan(&count)
+	if err != nil {
+		return err
+	}
+	if count > 0 {
+		return fmt.Errorf("User already has a pending join request for this group")
+	}
+
 	stmt := `INSERT INTO group_members (group_id, user_id, role) VALUES (?, ?, 'PENDING')`
-	_, err := database.DB.Exec(stmt, groupID, userID)
+	_, err = database.DB.Exec(stmt, groupID, userID)
 	return err
 }
 
 func SendInvite(userID, groupID int) error {
+	var count int
+	err := database.DB.QueryRow(
+		`SELECT COUNT(*) FROM group_members WHERE group_id = ? AND user_id = ? AND role != 'PENDING'`,
+		groupID, userID,
+	).Scan(&count)
+	if err != nil {
+		return err
+	}
+	if count > 0 {
+		return fmt.Errorf("User is already a member of this group")
+	}
+
+	err = database.DB.QueryRow(
+		`SELECT COUNT(*) FROM group_members WHERE group_id = ? AND user_id = ? AND role = 'PENDING'`,
+		groupID, userID,
+	).Scan(&count)
+	if err != nil {
+		return err
+	}
+	if count > 0 {
+		return fmt.Errorf("User already has a pending invite for this group")
+	}
+
 	stmt := `INSERT INTO group_members (group_id, user_id, role) VALUES (?, ?, 'PENDING')`
-	_, err := database.DB.Exec(stmt, groupID, userID)
+	_, err = database.DB.Exec(stmt, groupID, userID)
 	return err
 }
 
