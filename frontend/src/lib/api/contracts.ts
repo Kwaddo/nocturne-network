@@ -239,17 +239,6 @@ export const notificationContract = c.router({
       200: c.type<void>(),
     },
   },
-  markAsSeen: {
-    method: "POST",
-    path: "/api/notifications/mark-as-seen",
-    query: z.object({
-      notification_id: z.string(),
-    }),
-    body: c.type<void>(),
-    responses: {
-      200: c.type<void>(),
-    },
-  },
   markAllAsSeen: {
     method: "POST",
     path: "/api/notifications/mark-all-as-seen",

@@ -61,12 +61,6 @@ func GetUserNotifications(userID int, limit, offset int) ([]models.Notification,
 	return notifications, nil
 }
 
-func MarkNotificationAsSeen(notificationID int) error {
-	query := `UPDATE notifications SET seen = TRUE WHERE id = ?`
-	_, err := database.DB.Exec(query, notificationID)
-	return err
-}
-
 func MarkAllNotificationAsSeen(userID int) error {
 	query := `UPDATE notifications SET seen = TRUE WHERE user_id = ? AND seen = FALSE`
 	_, err := database.DB.Exec(query, userID)

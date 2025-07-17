@@ -59,7 +59,6 @@ func RoutesHandler() {
 	// notification related routes
 	mux.HandleFunc("/api/notifications/get", notifications.GetNotifications)
 	mux.HandleFunc("/api/notifications/delete", notifications.DeleteNotification)
-	mux.HandleFunc("/api/notifications/mark-as-seen", notifications.MarkNotificationAsSeen)
 	mux.HandleFunc("/api/notifications/delete-all", notifications.DeleteAllNotifications)
 	mux.HandleFunc("/api/notifications/mark-all-as-seen", notifications.MarkAllNotificationsAsSeen)
 

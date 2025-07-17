@@ -8,9 +8,7 @@ interface NotificationItemProps {
   notification: NotificationObject;
   loadingStates: {
     deleting: Set<number>;
-    markingAsSeen: Set<number>;
   };
-  onMarkAsSeen: (notification: NotificationObject) => void;
   onDeleteNotification: (notification: NotificationObject) => void;
   onClose: () => void;
 }
@@ -18,7 +16,6 @@ interface NotificationItemProps {
 const NotificationItem = ({
   notification,
   loadingStates,
-  onMarkAsSeen,
   onDeleteNotification,
   onClose,
 }: NotificationItemProps) => {
@@ -46,12 +43,6 @@ const NotificationItem = ({
         return `${from_username} reacted to your group message`;
       default:
         return `New notification from ${from_username}`;
-    }
-  };
-
-  const handleNotificationClick = (notification: NotificationObject) => {
-    if (!notification.seen) {
-      onMarkAsSeen(notification);
     }
   };
 
@@ -91,24 +82,11 @@ const NotificationItem = ({
         notification.seen
           ? "bg-[#001a2e] border-gray-600"
           : "bg-[#002040] border-neonBlueBorder"
-      } ${
-        notification.id &&
-        notification.id > 0 &&
-        loadingStates.markingAsSeen.has(notification.id)
-          ? "opacity-50"
-          : ""
       }`}
       onClick={(e) => e.stopPropagation()}
     >
       {/* Main notification content - clickable to mark as seen */}
-      <div
-        className="cursor-pointer"
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          handleNotificationClick(notification);
-        }}
-      >
+      <div className="cursor-pointer">
         <div className="flex items-start gap-3">
           <div className="flex-shrink-0 mt-1">
             <NotificationIcon type={notification.type} />

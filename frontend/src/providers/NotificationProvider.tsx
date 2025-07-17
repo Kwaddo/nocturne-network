@@ -20,7 +20,6 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
   const {
     notifications: realtimeNotifications,
     clearNotifications,
-    markNotificationAsSeen,
     markAllNotificationsAsSeen,
     removeNotification,
     unreadNotificationCount: realtimeUnreadCount,
@@ -81,13 +80,6 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
       },
     });
 
-  const markAsSeenMutation = notificationsClient.markAsSeen.useMutation({
-    onError: (error) => {
-      console.error("Mark as seen error:", error);
-      toast.error("Failed to mark notification as seen");
-    },
-  });
-
   const markAllAsSeenMutation = notificationsClient.markAllAsSeen.useMutation({
     onError: (error) => {
       console.error("Mark all as seen error:", error);
@@ -143,30 +135,6 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
     });
   };
 
-  const markAsSeen = async (notificationId: number): Promise<void> => {
-    setInitialNotifications((prev) =>
-      prev.map((notif) =>
-        notif.id === notificationId ? { ...notif, seen: true } : notif
-      )
-    );
-
-    markNotificationAsSeen(notificationId);
-
-    try {
-      await markAsSeenMutation.mutateAsync({
-        query: { notification_id: notificationId.toString() },
-        body: undefined,
-      });
-    } catch (error) {
-      setInitialNotifications((prev) =>
-        prev.map((notif) =>
-          notif.id === notificationId ? { ...notif, seen: false } : notif
-        )
-      );
-      throw error;
-    }
-  };
-
   const markAllAsSeen = async (): Promise<void> => {
     setInitialNotifications((prev) =>
       prev.map((notif) => ({ ...notif, seen: true }))
@@ -178,7 +146,6 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
       await markAllAsSeenMutation.mutateAsync({
         body: undefined,
       });
-      toast.success("All notifications marked as seen!");
     } catch (error) {
       console.error("Failed to mark all notifications as seen:", error);
       setInitialNotifications((prev) =>
@@ -208,8 +175,6 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
     await deleteAllNotificationsMutation.mutateAsync({
       body: undefined,
     });
-
-    toast.success("All notifications cleared!");
   };
 
   const refreshNotifications = () => {
@@ -225,11 +190,9 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
     error: isError ? error?.message || "Failed to fetch notifications" : null,
     refreshNotifications,
     deleteNotification,
-    markAsSeen,
     markAllAsSeen,
     clearAllNotifications,
     isDeletingNotification: deleteNotificationMutation.isPending,
-    isMarkingAsSeen: markAsSeenMutation.isPending,
   };
 
   return (
