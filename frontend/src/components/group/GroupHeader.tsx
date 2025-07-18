@@ -73,22 +73,22 @@ const GroupHeader = ({ group }: GroupHeaderProps) => {
           {group.description && (
             <p className="text-gray-300">{group.description}</p>
           )}
-          <div className="flex gap-3 mt-4">
-            <button
-              className="px-4 py-2 bg-neonBlue text-white rounded-lg hover:bg-blue-600 transition"
-              onClick={() => setIsInviteOpen(true)}
-            >
-              Invite Users
-            </button>
-            {isLeader && (
+          {isLeader && (
+            <div className="flex gap-3 mt-4">
+              <button
+                className="px-4 py-2 bg-neonBlue text-white rounded-lg hover:bg-blue-600 transition"
+                onClick={() => setIsInviteOpen(true)}
+              >
+                Invite Users
+              </button>
               <button
                 className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-800 transition"
                 onClick={handleDeleteGroup}
               >
                 Delete Group
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
       <InviteUserPopup
