@@ -3,6 +3,8 @@ import { motion } from "framer-motion";
 import { Group } from "@/types/entities/group.entity";
 import { useGroups } from "@/contexts/GroupsContext";
 import InviteUserPopup from "./InviteUserPopup";
+import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 interface GroupHeaderProps {
   group: Group;
@@ -11,7 +13,9 @@ interface GroupHeaderProps {
 const GroupHeader = ({ group }: GroupHeaderProps) => {
   const [imageError, setImageError] = useState(false);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
-  const { inviteToGroup } = useGroups();
+  const { inviteToGroup, deleteGroup } = useGroups();
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
   const showImage = group.avatar && !imageError;
   const showLetter = !group.avatar || imageError;
@@ -19,6 +23,19 @@ const GroupHeader = ({ group }: GroupHeaderProps) => {
   const handleInvite = (userId: number) => {
     inviteToGroup(group.id, userId);
   };
+
+  const handleDeleteGroup = () => {
+    if (
+      window.confirm(
+        "Are you sure you want to delete this group? This action cannot be undone."
+      )
+    ) {
+      deleteGroup(group.id);
+      navigate("/");
+    }
+  };
+
+  const isLeader = user && user.id === group.leader_id;
 
   return (
     <motion.div
@@ -56,12 +73,22 @@ const GroupHeader = ({ group }: GroupHeaderProps) => {
           {group.description && (
             <p className="text-gray-300">{group.description}</p>
           )}
-          <button
-            className="mt-4 px-4 py-2 bg-neonBlue text-white rounded-lg hover:bg-blue-600 transition"
-            onClick={() => setIsInviteOpen(true)}
-          >
-            Invite Users
-          </button>
+          <div className="flex gap-3 mt-4">
+            <button
+              className="px-4 py-2 bg-neonBlue text-white rounded-lg hover:bg-blue-600 transition"
+              onClick={() => setIsInviteOpen(true)}
+            >
+              Invite Users
+            </button>
+            {isLeader && (
+              <button
+                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-800 transition"
+                onClick={handleDeleteGroup}
+              >
+                Delete Group
+              </button>
+            )}
+          </div>
         </div>
       </div>
       <InviteUserPopup

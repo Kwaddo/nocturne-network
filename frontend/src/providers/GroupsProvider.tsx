@@ -64,6 +64,17 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
     },
   });
 
+  const deleteGroupMutation = groupsClient.deleteGroup.useMutation({
+    onSuccess: (response) => {
+      toast.success(response.body.message);
+      queryClient.invalidateQueries({ queryKey: ["allGroups"] });
+      queryClient.invalidateQueries({ queryKey: ["userGroups"] });
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error.body));
+    },
+  });
+
   const requestJoinGroupMutation = groupsClient.requestJoinGroup.useMutation({
     onSuccess: (response, variables) => {
       toast.success(response.body.message);
@@ -213,6 +224,12 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
       : null,
     createGroup: (formData: FormData) => {
       createGroupMutation.mutate({ body: formData });
+    },
+    deleteGroup: (groupId: number) => {
+      deleteGroupMutation.mutate({
+        query: { group_id: groupId.toString() },
+        body: undefined,
+      });
     },
     joinGroup: (groupId: number, userId?: number) => {
       joinGroupMutation.mutate({

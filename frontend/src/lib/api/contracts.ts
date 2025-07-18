@@ -171,6 +171,17 @@ export const groupsContract = c.router({
       200: c.type<CreateGroupResponse>(),
     },
   },
+  deleteGroup: {
+    method: "DELETE",
+    path: "/api/group/delete",
+    query: z.object({
+      group_id: z.string(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<{ success: boolean; message: string }>(),
+    },
+  },
   requestJoinGroup: {
     method: "POST",
     path: "/api/group/request-join",
