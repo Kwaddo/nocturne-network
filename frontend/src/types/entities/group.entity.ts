@@ -14,3 +14,13 @@ export interface GroupMember {
   is_leader: boolean;
   joined_at: string;
 }
+
+export interface GroupEvent {
+  id: number;
+  user_id: number;
+  group_id: number;
+  title: string;
+  description: string;
+  time: string;
+  created_at: string;
+}

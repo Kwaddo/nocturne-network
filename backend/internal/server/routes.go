@@ -51,6 +51,10 @@ func RoutesHandler() {
 	// group messages routes
 	mux.HandleFunc("/api/group/chat/get-all-messages", group.GetAllGroupMessagesHandler)
 	mux.HandleFunc("/api/group/chat/add-reaction", group.GroupAddReactionHandler)
+	// group events routes
+	mux.HandleFunc("/api/group/events/create", group.CreateGroupEventHandler)
+	mux.HandleFunc("/api/group/events/get", group.GetGroupEventsHandler)
+	mux.HandleFunc("/api/group/events/delete", group.DeleteGroupEventHandler)
 
 	// post related routes
 	mux.HandleFunc("/api/post/create", post.CreatePostHandler)

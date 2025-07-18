@@ -35,3 +35,10 @@ export interface GroupReactionResponse {
   isRemoved: boolean;
   message: string;
 }
+
+export interface CreateGroupEventRequest {
+  group_id: number;
+  title: string;
+  description: string;
+  time: Date;
+}
