@@ -28,8 +28,7 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group, user }) => {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="flex justify-between items-center mb-2">
-        <h2 className="text-lg font-bold text-white">Group Events</h2>
+      <div className="flex justify-center items-center mb-2">
         <button
           className="bg-neonBlue text-white px-3 py-1 rounded text-sm font-semibold hover:bg-neonBlue/80 transition"
           onClick={() => setShowForm(true)}
