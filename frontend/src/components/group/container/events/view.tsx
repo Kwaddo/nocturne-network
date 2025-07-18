@@ -3,14 +3,14 @@ import { Group } from "@/types/entities/group.entity";
 import { User } from "@/types/entities/auth.entity";
 import { useGroupEvents } from "@/hooks/useGroupEvents";
 import { toast } from "sonner";
-import CreateEventPopup from "./events/createEventPopup";
+import CreateEventPopup from "./createEventPopup";
 
-interface GroupEventsProps {
+interface GroupEventsViewProps {
   group: Group;
   user: User | null;
 }
 
-const GroupEvents: FC<GroupEventsProps> = ({ group, user }) => {
+const GroupEventsView: FC<GroupEventsViewProps> = ({ group, user }) => {
   const { groupEvents, createGroupEvent, deleteGroupEvent } = useGroupEvents(
     group.id
   );
@@ -57,7 +57,7 @@ const GroupEvents: FC<GroupEventsProps> = ({ group, user }) => {
             {groupEvents.map((event) => (
               <li
                 key={event.id}
-                className="bg-[#002535] rounded-xl p-4 flex flex-col relative shadow"
+                className="bg-[#002535] rounded-xl p-4 flex flex-col relative shadow m-2"
               >
                 <div className="flex justify-between items-center">
                   <div>
@@ -91,4 +91,4 @@ const GroupEvents: FC<GroupEventsProps> = ({ group, user }) => {
   );
 };
 
-export default GroupEvents;
+export default GroupEventsView;

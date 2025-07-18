@@ -14,7 +14,7 @@ import GroupHeader from "./container/header";
 import GroupMembers from "./container/members";
 import GroupMessages from "./container/chat/messages";
 import GroupChatInput from "./container/chat/input";
-import GroupEvents from "./container/events";
+import GroupEventsView from "./container/events/view";
 
 interface GroupChatProps {
   group: Group;
@@ -40,7 +40,6 @@ const GroupContainer: FC<GroupChatProps> = ({ group, members }) => {
 
   const chatHistory = getGroupChatHistory(group.id);
 
-  // --- Tab state ---
   const [activeTab, setActiveTab] = useState<"chat" | "events">("chat");
 
   const scrollToBottom = useCallback(() => {
@@ -204,7 +203,7 @@ const GroupContainer: FC<GroupChatProps> = ({ group, members }) => {
             />
           </>
         ) : (
-          <GroupEvents group={group} user={user} />
+          <GroupEventsView group={group} user={user} />
         )}
       </div>
     </div>
