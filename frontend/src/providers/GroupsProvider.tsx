@@ -202,6 +202,24 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
     },
   });
 
+  const getGroupMembers = async (groupId: number) => {
+    try {
+      const response = await groupsClient.getMembers.query({
+        query: { group_id: groupId.toString() },
+      });
+      if (response.status !== 200) {
+        throw new Error(
+          (response.body as { message?: string })?.message ||
+            "Failed to fetch group members"
+        );
+      }
+      return response.body.members;
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+      return [];
+    }
+  };
+
   const sendGroupJoinRequest = (groupId: number) => {
     requestJoinGroupMutation.mutate({ body: { group_id: groupId } });
   };
@@ -249,6 +267,7 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
     sendGroupJoinRequest,
     refreshGroups,
     isCreatingGroup: createGroupMutation.isPending,
+    getGroupMembers,
   };
 
   return (

@@ -182,7 +182,7 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
                 onChange={handleInputChange}
                 placeholder="Enter group title..."
                 className="w-full p-3 border border-gray-600 rounded-md bg-[#1F1F1F] text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                maxLength={100}
+                maxLength={10}
               />
             </div>
 
@@ -198,10 +198,10 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
                 placeholder="Describe your group..."
                 rows={4}
                 className="w-full p-3 border border-gray-600 rounded-md bg-[#1F1F1F] text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-                maxLength={500}
+                maxLength={200}
               />
               <div className="text-right text-xs text-gray-400 mt-1">
-                {groupData.description.length}/500
+                {groupData.description.length}/200
               </div>
             </div>
 

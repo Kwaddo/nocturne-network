@@ -26,6 +26,7 @@ const GroupPage = () => {
     userGroups: groups,
     isUserGroupsLoading: isLoading,
     userGroupsError: error,
+    getGroupMembers,
   } = useGroups();
 
   const {
@@ -61,6 +62,7 @@ const GroupPage = () => {
 
   const [group, setGroup] = useState<GroupType | null>(null);
   const { stars600, stars1100 } = useStars();
+  const members = getGroupMembers(groupId || 0);
 
   const handleCreatePost = (formData: FormData) => {
     createPost(formData);
@@ -250,8 +252,8 @@ const GroupPage = () => {
           animate={{ y: 0 }}
           transition={{ duration: 1 }}
         >
-          <GroupChat groupId={group.id} />
-          <BottomNav />
+          <GroupChat group={group} members={members} />
+          <BottomNav groupId={group.id} />
         </motion.div>
 
         <ChatContainer isOpen={isChatOpen} onClose={closeChat} />

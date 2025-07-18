@@ -18,6 +18,7 @@ import {
   JoinGroupRequest,
 } from "@/types/dto/group.dto";
 import { GetNotificationsResponse } from "@/types/dto/notification.dto";
+import { GroupMember } from "@/types/entities/group.entity";
 
 const c = initContract();
 
@@ -180,6 +181,18 @@ export const groupsContract = c.router({
     body: c.type<void>(),
     responses: {
       200: c.type<{ success: boolean; message: string }>(),
+    },
+  },
+  getMembers: {
+    method: "GET",
+    path: "/api/group/get-members",
+    query: z.object({
+      group_id: z.string(),
+    }),
+    responses: {
+      200: c.type<{
+        members: GroupMember[];
+      }>(),
     },
   },
   requestJoinGroup: {

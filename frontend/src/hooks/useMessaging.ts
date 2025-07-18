@@ -27,6 +27,7 @@ export const useMessaging = (
         const message = {
           Type: "group_chat",
           From: user.id,
+          Username: user.username,
           To: to,
           Text: text.trim(),
           Avatar: user.avatar || "",

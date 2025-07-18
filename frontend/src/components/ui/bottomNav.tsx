@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, FC } from "react";
 import { FaUsers } from "react-icons/fa";
 import { MdGroupAdd } from "react-icons/md";
 import { AnimatePresence } from "framer-motion";
@@ -8,12 +8,16 @@ import CreateGroupPopup from "../home/createGroupPopup";
 import { useGroups } from "@/contexts/GroupsContext";
 import GroupInfo from "../home/groupInfoPopup";
 
+interface BottomNavProps {
+  groupId?: number;
+}
+
 const utils = [
   { icon: <MdGroupAdd size={26} />, name: "Create Channel", tooltip: "Create" },
   { icon: <FaUsers size={26} />, name: "Browse Channels", tooltip: "Browse" },
 ];
 
-const BottomNav = () => {
+const BottomNav: FC<BottomNavProps> = ({ groupId }) => {
   const [showBrowser, setShowBrowser] = useState(false);
   const [showCreateGroup, setShowCreateGroup] = useState(false);
   const [selectedGroup, setSelectedGroup] = useState<null | {
@@ -103,7 +107,9 @@ const BottomNav = () => {
                     <img
                       src={`http://localhost:8080${group.avatar}`}
                       alt={group.title || "Group"}
-                      className="w-8 h-8 rounded-full object-cover"
+                      className={`w-8 h-8 rounded-full object-cover ${
+                        groupId === group.id ? "border-2 border-neonBlue" : ""
+                      }`}
                       onError={(e) => {
                         e.currentTarget.style.display = "none";
                         const nextSibling = e.currentTarget
@@ -115,8 +121,12 @@ const BottomNav = () => {
                     />
                   ) : null}
                   <div
-                    className={`w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-white font-semibold text-sm ${
+                    className={`w-8 h-8 rounded-full flex items-center justify-center text-white font-semibold text-sm ${
                       group.avatar ? "hidden" : "flex"
+                    } ${
+                      groupId === group.id
+                        ? "bg-gray-600 border-2 border-neonBlue"
+                        : "bg-gray-600"
                     }`}
                   >
                     {(group.title || "G").charAt(0).toUpperCase()}

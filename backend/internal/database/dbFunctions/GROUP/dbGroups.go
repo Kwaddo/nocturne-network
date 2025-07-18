@@ -98,29 +98,62 @@ func GetAllGroups() ([]models.Group, error) {
 }
 
 func GetAllGroupMembers(groupID int) ([]models.GroupMember, error) {
-	memberStmt := `SELECT gm.user_id, u.username, gm.joined_at FROM group_members gm LEFT JOIN users u ON gm.user_id = u.id WHERE gm.group_id = ?`
-	memebersRows, err := database.DB.Query(memberStmt, groupID)
+	var leaderID int
+	var leaderUsername, leaderAvatar string
+	err := database.DB.QueryRow(`SELECT leader_id FROM groups WHERE id = ?`, groupID).Scan(&leaderID)
+	if err != nil {
+		log.Println(err)
+		return nil, err
+	}
+	leaderUsername, err = AUTH.GetUsernameByID(leaderID)
 	if err != nil {
 		log.Println(err)
 		return nil, err
 	}
 
+	err = database.DB.QueryRow(`SELECT avatar FROM users WHERE id = ?`, leaderID).Scan(&leaderAvatar)
+	if err != nil && err != sql.ErrNoRows {
+		log.Println(err)
+		return nil, err
+	}
+
+	memberStmt := `
+        SELECT gm.user_id, u.username, gm.joined_at, u.avatar
+        FROM group_members gm
+        LEFT JOIN users u ON gm.user_id = u.id
+        WHERE gm.group_id = ? AND gm.role != 'PENDING'
+    `
+	memebersRows, err := database.DB.Query(memberStmt, groupID)
+	if err != nil {
+		log.Println(err)
+		return nil, err
+	}
+	defer memebersRows.Close()
+
 	var members []models.GroupMember
+
+	members = append(members, models.GroupMember{
+		MemberID: leaderID,
+		Username: leaderUsername,
+		Avatar:   leaderAvatar,
+		IsLeader: true,
+	})
+
 	for memebersRows.Next() {
 		var member models.GroupMember
-		if err := memebersRows.Scan(&member.MemberID, &member.MemberUsername, &member.JoinedAt); err != nil {
+		if err := memebersRows.Scan(&member.MemberID, &member.Username, &member.JoinedAt, &member.Avatar); err != nil {
 			log.Println(err)
 			return nil, err
 		}
+		member.IsLeader = member.MemberID == leaderID
 
-		memebersRows.Close()
-
-		members = append(members, member)
+		if !(member.IsLeader && member.Username == leaderUsername) {
+			members = append(members, member)
+		}
 	}
 
 	return members, nil
 }
-
 func GetMyGroups(userID int) ([]models.Group, error) {
 	stmt := `
         SELECT g.id, g.leader_id, g.title, g.description, g.avatar_url

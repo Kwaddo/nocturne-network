@@ -38,6 +38,14 @@ func CreateGroupHandler(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "Title cannot be empty!", 400)
 		return
 	}
+	if len(title) > 10 {
+		utils.WriteJSONError(w, "Title cannot be longer than 10 characters!", 400)
+		return
+	}
+	if len(description) > 200 {
+		utils.WriteJSONError(w, "Description cannot be longer than 200 characters!", 400)
+		return
+	}
 
 	group := models.Group{
 		LeaderID:    userID,
@@ -167,6 +175,37 @@ func GetMyGroupsHandler(w http.ResponseWriter, r *http.Request) {
 	utils.RespondWithJSON(w, 200, map[string]any{
 		"success": true,
 		"groups":  groups,
+	})
+}
+
+func GetGroupMembersHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	_, _, err := AUTH.GetUserFromSession(r)
+	if err != nil {
+		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
+		return
+	}
+
+	groupIDStr := r.URL.Query().Get("group_id")
+	groupID, err := strconv.Atoi(groupIDStr)
+	if err != nil || groupID < 1 {
+		utils.WriteJSONError(w, "Invalid group id", http.StatusBadRequest)
+		return
+	}
+
+	members, err := GROUP.GetAllGroupMembers(groupID)
+	if err != nil {
+		utils.WriteJSONError(w, "Failed to get group members: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	utils.RespondWithJSON(w, http.StatusOK, map[string]any{
+		"success": true,
+		"members": members,
 	})
 }
 

@@ -137,9 +137,11 @@ type GroupInfo struct {
 }
 
 type GroupMember struct {
-	MemberID       int       `json:"member_id"`
-	MemberUsername string    `json:"member_username"`
-	JoinedAt       time.Time `json:"joined_at"`
+	MemberID int       `json:"id"`
+	Username string    `json:"username"`
+	Avatar   string    `json:"avatar,omitempty"`
+	JoinedAt time.Time `json:"joined_at"`
+	IsLeader bool      `json:"is_leader"`
 }
 
 type GroupMessage struct {
