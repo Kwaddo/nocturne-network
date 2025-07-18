@@ -12,6 +12,8 @@ CREATE TABLE notifications (
             'MESSAGE',
             'GROUP_JOIN_REQUEST',
             'GROUP_JOIN_INVITE',
+            'GROUP_JOIN_ACCEPTED',
+            'GROUP_JOIN_REJECTED',
             'GROUP_MESSAGE_REACTION'
         )
     ) NOT NULL,

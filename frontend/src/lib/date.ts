@@ -41,3 +41,9 @@ export const formatFullDateTime = (timestamp: string): string => {
     hour12: true,
   });
 };
+
+export const formatTime = (timestamp: Date) =>
+  new Date(timestamp).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });

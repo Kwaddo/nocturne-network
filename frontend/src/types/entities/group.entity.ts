@@ -6,3 +6,11 @@ export interface Group {
   avatar?: string;
   created_at: string;
 }
+
+export interface GroupMember {
+  id: number;
+  username: string;
+  avatar?: string;
+  is_leader: boolean;
+  joined_at: string;
+}

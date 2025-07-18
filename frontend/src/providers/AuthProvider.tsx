@@ -127,11 +127,9 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
           queryClient.clear();
           toast.error("Session expired. You have been signed out.");
         }
-      } catch (error) {
+      } catch {
         setUser(null);
         queryClient.clear();
-        const errorObj = error as Error;
-        toast.error(getErrorMessage(errorObj));
       }
     }, 30000);
 
