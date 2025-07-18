@@ -55,6 +55,7 @@ func RoutesHandler() {
 	mux.HandleFunc("/api/group/events/create", group.CreateGroupEventHandler)
 	mux.HandleFunc("/api/group/events/get", group.GetGroupEventsHandler)
 	mux.HandleFunc("/api/group/events/delete", group.DeleteGroupEventHandler)
+	mux.HandleFunc("/api/group/events/reaction", group.ReactToGroupEventHandler)
 
 	// post related routes
 	mux.HandleFunc("/api/post/create", post.CreatePostHandler)

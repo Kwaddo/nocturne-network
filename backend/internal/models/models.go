@@ -206,11 +206,12 @@ type FollowingList struct {
 }
 
 type GroupEvent struct {
-	ID          int       `json:"id"`
-	UserID      int       `json:"user_id"`
-	GroupID     int       `json:"group_id"`
-	Title       string    `json:"title"`
-	Description string    `json:"description"`
-	Time        time.Time `json:"time"`
-	CreatedAt   time.Time `json:"created_at"`
+	ID          int            `json:"id"`
+	UserID      int            `json:"user_id"`
+	GroupID     int            `json:"group_id"`
+	Title       string         `json:"title"`
+	Description string         `json:"description"`
+	Time        time.Time      `json:"time"`
+	CreatedAt   time.Time      `json:"created_at"`
+	Reactions   map[string]int `json:"reactions"`
 }

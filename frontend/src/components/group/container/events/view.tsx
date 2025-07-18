@@ -10,10 +10,22 @@ interface GroupEventsViewProps {
   user: User | null;
 }
 
+const reactionIcons: Record<string, string> = {
+  YES: "👍",
+  NO: "👎",
+  FU: "🖕",
+};
+
+const reactionLabels: Record<string, string> = {
+  YES: "Thumbs Up",
+  NO: "Thumbs Down",
+  FU: "Middle Finger",
+};
+
 const GroupEventsView: FC<GroupEventsViewProps> = ({ group, user }) => {
-  const { groupEvents, createGroupEvent, deleteGroupEvent } = useGroupEvents(
-    group.id
-  );
+  const { groupEvents, createGroupEvent, deleteGroupEvent, reactToEvent } =
+    useGroupEvents(group.id);
+
   const [showForm, setShowForm] = useState(false);
 
   const handleDelete = async (eventId: number) => {
@@ -24,6 +36,10 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group, user }) => {
     } catch {
       toast.error("Failed to delete event");
     }
+  };
+
+  const handleReaction = (eventId: number, reaction: "YES" | "NO" | "FU") => {
+    reactToEvent(eventId, reaction);
   };
 
   return (
@@ -81,6 +97,21 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group, user }) => {
                     {event.description}
                   </div>
                 )}
+                <div className="flex gap-4 mt-3">
+                  {(["YES", "NO", "FU"] as const).map((reaction) => (
+                    <button
+                      key={reaction}
+                      className="flex items-center gap-1 px-2 py-1 rounded bg-[#00304a] text-white hover:bg-neonBlue/70 transition"
+                      title={reactionLabels[reaction]}
+                      onClick={() => handleReaction(event.id, reaction)}
+                    >
+                      <span>{reactionIcons[reaction]}</span>
+                      <span className="text-xs">
+                        {event.reactions?.[reaction] || 0}
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </li>
             ))}
           </ul>

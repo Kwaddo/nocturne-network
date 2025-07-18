@@ -12,6 +12,10 @@ interface UseGroupEventsReturn {
   refreshEvents: () => void;
   createGroupEvent: (data: CreateGroupEventRequest) => Promise<void>;
   deleteGroupEvent: (eventId: number) => Promise<void>;
+  reactToEvent: (
+    eventId: number,
+    reaction: "YES" | "NO" | "FU"
+  ) => Promise<void>;
 }
 
 export const useGroupEvents = (groupId?: number): UseGroupEventsReturn => {
@@ -53,6 +57,16 @@ export const useGroupEvents = (groupId?: number): UseGroupEventsReturn => {
     },
   });
 
+  const eventReactionMutation = groupsClient.reactToEvent.useMutation({
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["groupEvents", groupId] });
+      toast.success("Reaction sent successfully!");
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error) || "Failed to send reaction");
+    },
+  });
+
   return {
     groupEvents: data || [],
     isLoading,
@@ -72,6 +86,15 @@ export const useGroupEvents = (groupId?: number): UseGroupEventsReturn => {
       await deleteEventMutation.mutateAsync({
         query: { event_id: eventId.toString() },
         body: undefined,
+      });
+    },
+    reactToEvent: async (eventId, reaction) => {
+      await eventReactionMutation.mutateAsync({
+        body: {
+          group_id: groupId || 0,
+          event_id: eventId,
+          reaction,
+        },
       });
     },
   };

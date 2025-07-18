@@ -80,3 +80,39 @@ func DeleteGroupEventHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	utils.RespondWithJSON(w, http.StatusOK, map[string]any{"success": true})
 }
+
+func ReactToGroupEventHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	userID, _, err := AUTH.GetUserFromSession(r)
+	if err != nil {
+		utils.WriteJSONError(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	var req struct {
+		GroupID  int    `json:"group_id"`
+		EventID  int    `json:"event_id"`
+		Reaction string `json:"reaction"`
+	}
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		utils.WriteJSONError(w, "Invalid JSON", http.StatusBadRequest)
+		return
+	}
+
+	if req.GroupID < 1 || req.EventID < 1 || (req.Reaction != "YES" && req.Reaction != "NO" && req.Reaction != "FU") {
+		utils.WriteJSONError(w, "Invalid input", http.StatusBadRequest)
+		return
+	}
+
+	err = GROUP.AddOrRemoveReaction(req.GroupID, req.EventID, userID, req.Reaction)
+	if err != nil {
+		utils.WriteJSONError(w, "Failed to react to event", http.StatusInternalServerError)
+		return
+	}
+
+	utils.RespondWithJSON(w, http.StatusOK, map[string]any{"success": true})
+}
