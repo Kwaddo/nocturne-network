@@ -11,6 +11,8 @@ import { useWebSocket } from "@/contexts/WebSocketContext";
 import MessageInput from "../home/chat/input";
 import { Group, GroupMember } from "@/types/entities/group.entity";
 import { FaCrown } from "react-icons/fa";
+import { useAuth } from "@/contexts/AuthContext";
+import { formatTime } from "@/lib/date";
 
 interface GroupChatProps {
   group: Group;
@@ -25,6 +27,8 @@ const GroupChat: FC<GroupChatProps> = ({ group, members }) => {
     loadMoreGroupMessages,
     sendMessage,
   } = useWebSocket();
+
+  const { user } = useAuth();
 
   const [messageText, setMessageText] = useState("");
   const messagesContainerRef = useRef<HTMLDivElement>(null);
@@ -183,30 +187,42 @@ const GroupChat: FC<GroupChatProps> = ({ group, members }) => {
         </div>
       </div>
       <div className="flex flex-wrap gap-2 justify-center px-4 pb-4">
-        {memberInfos.map((member, idx) => (
-          <div key={idx} className="relative">
-            {member.avatar ? (
-              <img
-                src={member.avatar}
-                alt={member.username}
-                className="w-8 h-8 rounded-full border-2 shadow border-gray-600"
-                title={member.isLeader ? "Leader" : "Member"}
-              />
-            ) : (
-              <div
-                className="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-white font-semibold text-sm border-2 shadow border-gray-600"
-                title={member.isLeader ? "Leader" : "Member"}
-              >
-                {(member.username || "U").charAt(0).toUpperCase()}
-              </div>
-            )}
-            {member.isLeader && (
-              <span className="absolute -top-1 -right-1 bg-[#000F1A] rounded-full p-[2px]">
-                <FaCrown className="text-yellow-400" size={14} title="Leader" />
-              </span>
-            )}
-          </div>
-        ))}
+        {memberInfos.map((member, idx) => {
+          const isCurrentUser =
+            user && member.username && member.username === user.username;
+          const borderClass = isCurrentUser
+            ? "border-neonBlue"
+            : "border-gray-600";
+
+          return (
+            <div key={idx} className="relative">
+              {member.avatar ? (
+                <img
+                  src={member.avatar}
+                  alt={member.username}
+                  className={`w-8 h-8 rounded-full border-2 shadow ${borderClass}`}
+                  title={member.isLeader ? "Leader" : "Member"}
+                />
+              ) : (
+                <div
+                  className={`w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-white font-semibold text-sm border-2 shadow ${borderClass}`}
+                  title={member.isLeader ? "Leader" : "Member"}
+                >
+                  {(member.username || "U").charAt(0).toUpperCase()}
+                </div>
+              )}
+              {member.isLeader && (
+                <span className="absolute -top-1 -right-1 bg-[#000F1A] rounded-full p-[2px]">
+                  <FaCrown
+                    className="text-yellow-400"
+                    size={14}
+                    title="Leader"
+                  />
+                </span>
+              )}
+            </div>
+          );
+        })}
       </div>
       <div
         className="flex-1 overflow-y-auto p-3"
@@ -217,38 +233,64 @@ const GroupChat: FC<GroupChatProps> = ({ group, members }) => {
         {chatHistory.messages.length === 0 && (
           <div className="text-gray-400 text-center">There's nothing here!</div>
         )}
-        {chatHistory.messages.map((msg, idx) => (
-          <div key={msg.id ?? idx} className="flex items-start gap-2 mb-2">
-            {msg.avatar ? (
-              <img
-                src={
-                  msg.avatar
-                    ? "http://localhost:8080" + msg.avatar
-                    : "/default-avatar.png"
-                }
-                alt={msg.username}
-                className="w-8 h-8 rounded-full border object-cover"
-              />
-            ) : (
-              <span className="text-white font-semibold w-8 h-8 rounded-full border object-cover flex items-center justify-center bg-gradient-to-b from-[#003852] to-[#000F1A]">
-                {msg.username ? msg.username.charAt(0).toUpperCase() : ""}
-              </span>
-            )}
-            <div>
-              <div className="text-xs text-gray-300 font-semibold">
-                {msg.username}
-              </div>
-              <div className="bg-gray-100 px-3 py-2 rounded-lg text-gray-900 break-words max-w-xs">
-                {msg.text}
-              </div>
-              <div className="text-[10px] text-gray-400">
-                {msg.timestamp instanceof Date
-                  ? msg.timestamp.toLocaleTimeString()
-                  : new Date(msg.timestamp).toLocaleTimeString()}
+        {chatHistory.messages.map((msg, idx) => {
+          const isOwnMessage =
+            user && (msg.from === user.id || msg.username === user.username);
+
+          return (
+            <div
+              key={msg.id ?? idx}
+              className={`flex mb-2 ${
+                isOwnMessage ? "justify-end" : "justify-start"
+              }`}
+            >
+              {!isOwnMessage &&
+                (msg.avatar ? (
+                  <img
+                    src={
+                      msg.avatar
+                        ? "http://localhost:8080" + msg.avatar
+                        : "/default-avatar.png"
+                    }
+                    alt={msg.username}
+                    className="w-8 h-8 rounded-full border object-cover mr-2"
+                  />
+                ) : (
+                  <span className="text-white font-semibold w-8 h-8 rounded-full border object-cover flex items-center justify-center bg-gradient-to-b from-[#003852] to-[#000F1A] mr-2">
+                    {msg.username ? msg.username.charAt(0).toUpperCase() : ""}
+                  </span>
+                ))}
+              <div className="relative flex flex-col max-w-9/12">
+                <div
+                  className={`w-2 h-4 absolute top-3 ${
+                    isOwnMessage ? "right-[-6px]" : "left-[-6px]"
+                  }`}
+                  style={{
+                    clipPath: isOwnMessage
+                      ? "polygon(0 0, 100% 50%, 0 100%)"
+                      : "polygon(100% 0, 0 50%, 100% 100%)",
+                    background: isOwnMessage ? "#08bada" : "#002a3d",
+                  }}
+                ></div>
+                <div
+                  className={`px-3 py-2 rounded-lg max-w-xs break-words ${
+                    isOwnMessage
+                      ? "bg-[#08bada] text-white"
+                      : "bg-[#002a3d] text-white"
+                  }`}
+                >
+                  {!isOwnMessage && (
+                    <div className="text-xs font-semibold">{msg.username}</div>
+                  )}
+                  <div>{msg.text}</div>
+                  <div className="text-[10px] text-right">
+                    {formatTime(msg.timestamp)}
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
       <div className="p-2">
         <MessageInput
