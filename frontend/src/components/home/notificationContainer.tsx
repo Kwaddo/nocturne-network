@@ -35,7 +35,6 @@ const NotificationContainer = ({
 
   useEffect(() => {
     if (isOpen && unreadCount > 0) {
-      // Mark all as seen when container opens
       markAllAsSeen().catch((error) => {
         console.error("Error marking all notifications as seen:", error);
       });

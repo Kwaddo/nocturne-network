@@ -95,8 +95,6 @@ export const useWebSocketConnection = () => {
       avatar: data.avatar,
     };
 
-    console.log(data);
-
     setGroupChatHistories((prev) => {
       if (typeof message.to !== "number") {
         return prev;

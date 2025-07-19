@@ -30,8 +30,21 @@ export interface GroupReactionRequest {
   post_id?: number;
 }
 
+export interface GroupEventReactionRequest {
+  group_id: number;
+  event_id: number;
+  reaction: "YES" | "NO" | "FU";
+}
+
 export interface GroupReactionResponse {
   success: boolean;
   isRemoved: boolean;
   message: string;
+}
+
+export interface CreateGroupEventRequest {
+  group_id: number;
+  title: string;
+  description: string;
+  time: Date;
 }
