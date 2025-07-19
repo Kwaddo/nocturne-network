@@ -3,7 +3,7 @@ package connections
 import (
 	"net/http"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
-	Connections "socialnetwork/internal/database/dbFunctions/CONNECTIONS"
+	"socialnetwork/internal/database/dbFunctions/CONNECTIONS"
 	"socialnetwork/internal/utils"
 	"strconv"
 )
@@ -20,7 +20,7 @@ func GetFollowingListHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	followingList, err := Connections.GetFollowingList(userID)
+	followingList, err := CONNECTIONS.GetFollowingList(userID)
 	if err != nil {
 		utils.WriteJSONError(w, "Error fetching following list", http.StatusInternalServerError)
 		return
@@ -44,7 +44,7 @@ func GetFollowersHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	followersList, err := Connections.GetFollowers(userID)
+	followersList, err := CONNECTIONS.GetFollowers(userID)
 	if err != nil {
 		utils.WriteJSONError(w, "Error fetching followers list", http.StatusInternalServerError)
 		return
@@ -84,7 +84,7 @@ func AddFollowRequestHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	followingID, status, err := Connections.InsertFollowRequest(userID, toUserID)
+	followingID, status, err := CONNECTIONS.InsertFollowRequest(userID, toUserID)
 	if err != nil {
 		utils.WriteJSONError(w, "Error adding follow request", http.StatusInternalServerError)
 		return
@@ -120,7 +120,7 @@ func DeleteFollowRequestHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	following, err := Connections.DeleteFollowRequest(userID, toUserID)
+	following, err := CONNECTIONS.DeleteFollowRequest(userID, toUserID)
 	if err != nil {
 		utils.WriteJSONError(w, "Error deleting following request", http.StatusInternalServerError)
 		return
@@ -144,7 +144,7 @@ func GetFollowRequestsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	followRequests, err := Connections.GetFollowRequests(userID)
+	followRequests, err := CONNECTIONS.GetFollowRequests(userID)
 	if err != nil {
 		utils.WriteJSONError(w, "Error fetching follow requests", http.StatusInternalServerError)
 		return
@@ -179,7 +179,7 @@ func AcceptFollowRequestHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = Connections.AcceptFollowRequest(userID, requestID)
+	err = CONNECTIONS.AcceptFollowRequest(userID, requestID)
 	if err != nil {
 		utils.WriteJSONError(w, "Error accepting follow request", http.StatusInternalServerError)
 		return
@@ -213,7 +213,7 @@ func RejectFollowRequestHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = Connections.RejectFollowRequest(userID, requestID)
+	err = CONNECTIONS.RejectFollowRequest(userID, requestID)
 	if err != nil {
 		utils.WriteJSONError(w, "Error accepting follow request", http.StatusInternalServerError)
 		return

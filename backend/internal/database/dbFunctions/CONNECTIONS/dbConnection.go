@@ -1,4 +1,4 @@
-package Connections
+package CONNECTIONS
 
 import (
 	"socialnetwork/internal/database"
@@ -50,6 +50,19 @@ func GetFollowingList(userID int) ([]models.FollowingList, error) {
 	return followingList, nil
 }
 
+func GetFollowingCount(userID int) (int, error) {
+	var followingCount int
+	err := database.DB.QueryRow(`
+		SELECT 
+			COUNT(*) AS following_count
+		FROM connections c
+		WHERE c.from_user_id = ?
+		AND c.status = 'FOLLOWING'
+	`, userID).Scan(&followingCount)
+
+	return followingCount, err
+}
+
 func GetFollowers(userID int) ([]models.FollowingList, error) {
 	query := `
 		SELECT 
@@ -92,6 +105,19 @@ func GetFollowers(userID int) ([]models.FollowingList, error) {
 		followersList = append(followersList, follow)
 	}
 	return followersList, nil
+}
+
+func GetFollowersCount(userID int) (int, error) {
+	var followersCount int
+	err := database.DB.QueryRow(`
+		SELECT 
+			COUNT(*) AS followers_count
+		FROM connections c
+		WHERE c.to_user_id = ?
+		AND c.status = 'FOLLOWING'
+	`, userID).Scan(&followersCount)
+
+	return followersCount, err
 }
 
 func GetFollowRequests(userID int) ([]models.FollowRequests, error) {

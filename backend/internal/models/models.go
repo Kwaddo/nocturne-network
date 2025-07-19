@@ -35,6 +35,20 @@ type Post struct {
 	CreatedAt    time.Time      `json:"created_at"`
 }
 
+type ReactedPost struct {
+	PostID       int            `json:"id"`
+	UserID       int            `json:"user_id"`
+	Username     string         `json:"username"`
+	Avatar       string         `json:"avatar"`
+	Content      string         `json:"content"`
+	CommentCount int            `json:"comment_count"`
+	Categories   []string       `json:"categories"`
+	Media        string         `json:"media"`
+	Reactions    map[string]int `json:"reactions"`
+	ReactionType string         `json:"reaction_type"`
+	CreatedAt    time.Time      `json:"created_at"`
+}
+
 type GroupPost struct {
 	PostID       int            `json:"id"`
 	GroupID      int            `json:"group_id"`

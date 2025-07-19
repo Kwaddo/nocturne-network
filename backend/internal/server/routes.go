@@ -10,6 +10,7 @@ import (
 	"socialnetwork/pkg/messages"
 	"socialnetwork/pkg/notifications"
 	"socialnetwork/pkg/post"
+	"socialnetwork/pkg/profile"
 	"socialnetwork/pkg/websocket"
 )
 
@@ -79,6 +80,9 @@ func RoutesHandler() {
 	mux.HandleFunc("/api/connections/reject-follow-request", connections.RejectFollowRequestHandler)
 	mux.HandleFunc("/api/connections/get-follow-requests", connections.GetFollowRequestsHandler)
 	mux.HandleFunc("/api/connections/get-followers", connections.GetFollowersHandler)
+
+	// profile related routes
+	mux.HandleFunc("/api/profile", profile.GetUserProfile)
 
 	// uploades route
 	mux.Handle("/uploads/", http.StripPrefix("/uploads/", http.FileServer(http.Dir("./internal/database/uploads/"))))
