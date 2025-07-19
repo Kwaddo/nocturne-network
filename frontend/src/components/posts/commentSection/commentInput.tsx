@@ -1,0 +1,75 @@
+import { SendHorizontal, Image as ImageIcon } from "lucide-react";
+import React from "react";
+
+type CommentInputProps = {
+  commentText: string;
+  setCommentText: (text: string) => void;
+  commentMedia: File | undefined;
+  handleMediaChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  inputRef: React.RefObject<HTMLInputElement | null>;
+  handleCommentSubmit: () => void;
+};
+
+const CommentInput = ({
+  commentText,
+  setCommentText,
+  commentMedia,
+  handleMediaChange,
+  inputRef,
+  handleCommentSubmit,
+}: CommentInputProps) => (
+  <form
+    onSubmit={(e) => {
+      e.preventDefault();
+      handleCommentSubmit();
+    }}
+    className="flex items-center gap-2 mb-3.5"
+  >
+    <div className="flex items-center space-x-2">
+      <button
+        type="submit"
+        aria-label="Submit comment"
+        className={`text-white hover:text-neonBlue transition-colors cursor-pointer p-1 ${
+          (!commentText.trim() && !commentMedia) ||
+          (commentText.trim() && commentMedia)
+            ? "opacity-50 pointer-events-none"
+            : ""
+        }`}
+      >
+        <SendHorizontal className="w-4.5 h-4.5 rotate-340" />
+      </button>
+
+      <label
+        className={`cursor-pointer transition-colors ${
+          commentMedia
+            ? "text-neonBlue"
+            : commentText
+            ? "text-gray-400 pointer-events-none"
+            : "text-white hover:text-neonBlue"
+        }`}
+        aria-label="Upload image"
+      >
+        <ImageIcon className="w-4.5 h-4.5 mt-1" />
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleMediaChange}
+          className="hidden"
+          disabled={!!commentText.trim()}
+        />
+      </label>
+    </div>
+
+    <input
+      value={commentText}
+      onChange={(e) => setCommentText(e.target.value)}
+      type="text"
+      placeholder="Add a comment..."
+      disabled={!!commentMedia}
+      className="w-[74.5%] p-2 bg-transparent border-b h-10 border-neonBlue focus:outline-none text-white disabled:opacity-40 disabled:cursor-not-allowed"
+    />
+  </form>
+);
+
+export default CommentInput;

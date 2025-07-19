@@ -3,7 +3,8 @@ import { Trash } from "lucide-react";
 import PostSidebar from "./postSidebar";
 import PostDisplay from "./postDisplay";
 import { Post } from "@/types/entities/posts.entity";
-import CommentSection from "./commentSection";
+import CommentSection from "./commentSection/commentSection";
+import { useIsMobile } from "@/hooks/useMobile";
 
 type PostCardProps = {
   post: Post;
@@ -49,6 +50,7 @@ const PostCard = ({
   zIndex,
   setZIndex,
 }: PostCardProps) => {
+  const isMobile = useIsMobile();
   const showComments = commentsOpenMap[post.id] || false;
 
   const handleToggleComments = () => {
@@ -59,7 +61,7 @@ const PostCard = ({
     <div
       key={post.id}
       data-post-id={post.id}
-      className="relative w-[330px] h-[450px] transition-all flex-shrink-0 rounded-lg overflow-visible snap-center skew-card"
+      className="relative lg:w-[330px] md:w-[330px] w-[280px] h-[450px] transition-all flex-shrink-0 rounded-lg overflow-visible snap-center skew-card"
       style={{ scrollSnapAlign: "center" }}
     >
       {isFocused && canDeletePost && (
@@ -128,31 +130,44 @@ const PostCard = ({
 
       <PostDisplay {...post} />
 
-      <AnimatePresence mode="wait">
-        {isFocused && showComments && (
-          <motion.div
-            key="comment-section"
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{
-              scale: 1,
-              opacity: 1,
-              transition: {
-                type: "spring",
-                stiffness: 300,
-                damping: 20,
-              },
-            }}
-            exit={{
-              scale: 0.8,
-              opacity: 0,
-              transition: { duration: 0.2 },
-            }}
-            className="relative origin-bottom-center"
-          >
-            <CommentSection post_id={post.id} group_id={groupId} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {isMobile ? (
+        <CommentSection 
+          post_id={post.id} 
+          group_id={groupId}
+          showComments={showComments}
+          onOpenChange={handleToggleComments}
+        />
+      ) : (
+        <AnimatePresence mode="wait">
+          {isFocused && showComments && (
+            <motion.div
+              key="comment-section"
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{
+                scale: 1,
+                opacity: 1,
+                transition: {
+                  type: "spring",
+                  stiffness: 300,
+                  damping: 20,
+                },
+              }}
+              exit={{
+                scale: 0.8,
+                opacity: 0,
+                transition: { duration: 0.2 },
+              }}
+              className="relative origin-bottom-center"
+            >
+              <CommentSection 
+                post_id={post.id} 
+                group_id={groupId}
+                showComments={showComments}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      )}
     </div>
   );
 };

@@ -14,6 +14,7 @@ import type { Post } from "@/types/entities/posts.entity";
 import { usePostEffects } from "@/hooks/usePostEffects";
 import type { ReactionRequest } from "@/types/dto/posts.dto";
 import type { GroupReactionRequest } from "@/types/dto/group.dto";
+import { LuArrowLeftToLine } from "react-icons/lu";
 
 interface PostContainerProps {
   posts: Post[];
@@ -257,47 +258,36 @@ const PostContainer = ({
       className="flex-1 relative overflow-x-auto overflow-y-hidden scrollBar-Style snap-x snap-mandatory"
     >
       {focusedIndex >= 10 && (
-        <button
+        <div
           className="
       fixed
       top-1/2
-      left-4
-      md:left-12
-      lg:left-24
+      md:left-4
+      lg:left-8
+      left-2
       z-30
-      flex items-center justify-center
-      w-10 h-10
-      md:w-12 md:h-12
-      rounded-full
-      bg-[#00131c]
-      border border-neonBlue
-      cursor-pointer
-      transition-all duration-200
-      shadow
+      flex flex-col items-center
+      transform -translate-y-1/2
     "
-          style={{ transform: "translateY(-50%)" }}
-          onClick={scrollToFirstPost}
-          aria-label="Go to first post"
         >
-          <svg
-            width="28"
-            height="28"
-            className="transition-all duration-200"
-            fill="none"
-            stroke="#00bfff"
-            strokeWidth="3"
-            viewBox="0 0 24 24"
-            style={{
-              filter: "drop-shadow(0 0 8px #00bfff)",
-            }}
+          <button
+            onClick={scrollToFirstPost}
+            aria-label="Go to first post"
+            title="Return to start"
+            className="
+            flex items-center justify-center
+            w-10 h-10 md:w-12 md:h-12
+            text-whitesmoke hover:text-neonBlue
+            hover:scale-110 cursor-pointer
+            "
           >
-            <path d="M5 12h14M5 12l7-7M5 12l7 7" />
-          </svg>
-        </button>
+            <LuArrowLeftToLine size={28} />
+          </button>
+        </div>
       )}
 
       <div
-        className="pb-[10rem] absolute h-full flex items-center gap-6 px-[calc(50%-165px)] min-w-max"
+        className="pb-[10rem] absolute h-full flex items-center gap-6 px-[calc((100vw-280px)/2)] min-w-max"
         style={{
           scrollSnapType: "x mandatory",
           scrollPadding: "0 calc(50% - 165px)",
