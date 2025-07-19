@@ -6,10 +6,10 @@ interface CreatePostButtonProps {
 
 const CreatePostButton = ({ onClick }: CreatePostButtonProps) => {
   return (
-    <div className="fixed bottom-24 left-1/2 transform -translate-x-1/2 z-50">
+    <div className="fixed bottom-22 left-1/2 transform -translate-x-1/2 z-50">
       <button
         onClick={onClick}
-        className="relative cursor-pointer w-16 h-16 rounded-full bg-gradient-radial from-gray-200 via-slate-300 to-gray-400
+        className="relative cursor-pointer w-14 h-14 lg:h-16 lg:w-16 md:w-16 md:h-16 rounded-full bg-gradient-radial from-gray-200 via-slate-300 to-gray-400
                    border border-white/20 shadow-[0_0_30px_5px_rgba(255,255,255,0.1)] 
                    hover:shadow-[0_0_20px_5px_rgba(255,255,255,0.25)]
                    transition-all duration-500 ease-in-out

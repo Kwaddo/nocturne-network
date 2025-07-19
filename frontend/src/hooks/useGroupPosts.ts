@@ -172,7 +172,6 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
           queryKey: ["comments", parseInt(postId as string)],
         });
       }
-      toast.success("Comment created successfully!");
     },
     onError: (error) => {
       toast.error(

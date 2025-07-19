@@ -63,7 +63,7 @@ const BottomNav: FC<BottomNavProps> = ({ groupId }) => {
   return (
     <>
       <nav className="fixed bottom-0 left-0 w-full z-40">
-        <div className="relative max-w-5xl mx-auto z-40 h-20.5 bg-black/15 backdrop-blur-md border-t border-neonBlueBorder rounded-t-3xl  px-5 flex justify-between items-center gap-2 md:gap-4">
+        <div className="relative max-w-5xl mx-auto z-40 h-20.5 bg-black/5 backdrop-blur-md border-t border-neonBlueBorder rounded-t-3xl  px-5 flex justify-between items-center gap-2 md:gap-4">
           <AnimatePresence>
             {showBrowser && (
               <BrowseGroups
