@@ -16,9 +16,11 @@ import {
   GetGroupsResponse,
   GroupReactionRequest,
   JoinGroupRequest,
+  CreateGroupEventRequest,
+  GroupEventReactionRequest,
 } from "@/types/dto/group.dto";
 import { GetNotificationsResponse } from "@/types/dto/notification.dto";
-import { GroupMember } from "@/types/entities/group.entity";
+import { GroupMember, GroupEvent } from "@/types/entities/group.entity";
 
 const c = initContract();
 
@@ -283,6 +285,45 @@ export const groupsContract = c.router({
     method: "POST",
     path: "/api/group/post/add-reaction",
     body: c.type<GroupReactionRequest>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
+  getEvents: {
+    method: "GET",
+    path: "/api/group/events/get",
+    query: z.object({
+      group_id: z.string(),
+    }),
+    responses: {
+      200: c.type<{
+        events: GroupEvent[];
+      }>(),
+    },
+  },
+  createEvent: {
+    method: "POST",
+    path: "/api/group/events/create",
+    body: c.type<CreateGroupEventRequest>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
+  deleteEvent: {
+    method: "DELETE",
+    path: "/api/group/events/delete",
+    query: z.object({
+      event_id: z.string(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
+  reactToEvent: {
+    method: "POST",
+    path: "/api/group/events/reaction",
+    body: c.type<GroupEventReactionRequest>(),
     responses: {
       200: c.type<void>(),
     },

@@ -20,7 +20,7 @@ const NotificationItem = ({
   onDeleteNotification,
   onClose,
 }: NotificationItemProps) => {
-  const { allGroups, joinGroup, declineGroup, refreshGroups } = useGroups();
+  const { allGroups, joinGroup, declineGroup } = useGroups();
 
   const getNotificationText = (notification: NotificationObject) => {
     const { type, from_username, group_id } = notification;
@@ -53,12 +53,10 @@ const NotificationItem = ({
           ? `${from_username} invited you to join the group "${groupName}"`
           : `${from_username} invited you to join a group`;
       case "GROUP_JOIN_ACCEPTED":
-        refreshGroups();
         return groupName
           ? `${from_username} accepted your request to join "${groupName}"`
           : `${from_username} accepted your request to join the group`;
       case "GROUP_JOIN_REJECTED":
-        refreshGroups();
         return groupName
           ? `${from_username} rejected your request to join "${groupName}"`
           : `${from_username} rejected your request to join the group`;

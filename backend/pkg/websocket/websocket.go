@@ -199,7 +199,6 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 			if err != nil {
 				fmt.Printf("Error creating %s notification: %v\n", notifData.NotificationType, err)
 			} else {
-
 				SendNotificationToUser(
 					notifData.To,
 					notifData.NotificationType,
