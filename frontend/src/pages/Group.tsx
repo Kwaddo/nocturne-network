@@ -14,7 +14,6 @@ import NotificationContainer from "@/components/home/notificationContainer";
 import CreatePostButton from "@/components/home/createPostButton";
 import CreatePostPopup from "@/components/home/createPostPopup";
 import PostContainer from "@/components/home/postContainer";
-import GroupHeader from "@/components/group/GroupHeader";
 import GroupContainer from "@/components/group/GroupContainer";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -219,8 +218,6 @@ const GroupPage = () => {
             </motion.div>
           )}
         </AnimatePresence>
-
-        <GroupHeader group={group} />
 
         <PostContainer
           posts={groupPosts}

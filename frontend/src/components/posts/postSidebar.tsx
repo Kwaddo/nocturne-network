@@ -52,17 +52,16 @@ const PostSidebar = ({
     >
       <div className="relative">
         <button
-          className={`p-2 rounded-full outline-none transition-all cursor-pointer hover:text-neonBlue duration-200 ${showReactions || reacted ? "text-neonBlue" : "text-white"
-            }`}
+          className={`p-2 rounded-full outline-none transition-all cursor-pointer hover:text-neonBlue duration-200 ${
+            showReactions || reacted ? "text-neonBlue" : "text-white"
+          }`}
           onClick={toggleReactions}
           disabled={isAddingReaction || !user}
         >
           {isAddingReaction ? (
             <div className="size-4.5 flex items-center justify-center">...</div>
           ) : (
-            <SmilePlus
-              className="size-4.5"
-            /> 
+            <SmilePlus className="size-4.5" />
           )}
         </button>
 
@@ -95,16 +94,15 @@ const PostSidebar = ({
       </div>
 
       <button
-        className={`${showComments ? "text-neonBlue" : "text-white"
-          } p-2 hover:text-neonBlue cursor-pointer transition-colors duration-200 outline-none`}
+        className={`${
+          showComments ? "text-neonBlue" : "text-white"
+        } p-2 hover:text-neonBlue cursor-pointer transition-colors duration-200 outline-none`}
         onClick={onToggleComments}
       >
         <MessageSquare
           className={`size-4.5 ${showComments ? "fill-neonBlue" : "fill-none"}`}
         />
-        <span className="text-sm">
-          {commentCount > 0 ? commentCount : 0}
-        </span>
+        <span className="text-sm">{commentCount > 0 ? commentCount : 0}</span>
       </button>
 
       <button className="p-2 text-white outline-none hover:text-neonBlue cursor-pointer transition-colors duration-200">
