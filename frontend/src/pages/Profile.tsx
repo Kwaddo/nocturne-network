@@ -10,13 +10,56 @@ import BottomNav from "@/components/ui/bottomNav";
 import ProfileSlider from "@/components/ui/profileSlider";
 import ChatContainer from "@/components/home/ChatContainer";
 import NotificationContainer from "@/components/home/notificationContainer";
-import { useState } from "react";
-import { Check, Grid3x2, Lock, MessageSquareText, PencilLine, Smile, Unlock, UserPlus, UserRoundPen, UsersRound } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Check, Grid3x2, Lock, MessageSquareText, Smile, Unlock, UserPlus, UserRoundPen } from "lucide-react";
 import { FaUsers } from "react-icons/fa";
+import { EditComponent } from "@/components/profile/editProfile";
+import { PostsComponent } from "@/components/profile/posts";
+import { ReactedComponent } from "@/components/profile/reactedPosts";
+import { GroupsComponent } from "@/components/profile/groups";
+import { useIsMobile } from "@/hooks/useIsMobile";
+
+// useIsMobile.ts
 
 const ProfilePage = () => {
-
+    const [visibleOption, setVisibleOption] = useState<null | "edit" | "reacted" | "posts" | "groups">(null);
+    const [pendingOption, setPendingOption] = useState<null | "edit" | "reacted" | "posts" | "groups">(null);
     const [followed, setFollowed] = useState(false);
+    const [isPublic, setIsPublic] = useState(true);
+    const isMobile = useIsMobile();
+    const optionRef = useRef<HTMLDivElement | null>(null);
+
+    const toggleVisibility = () => setIsPublic(!isPublic);
+    const [isCardShifted, setIsCardShifted] = useState(false);
+
+    useEffect(() => {
+        if (visibleOption && isMobile && optionRef.current) {
+            optionRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    }, [visibleOption, isMobile]);
+
+    const handleOptionClick = (option: null | "edit" | "reacted" | "posts" | "groups") => {
+        if (visibleOption === option) {
+            setVisibleOption(null); // Deselect
+        } else if (visibleOption) {
+            setPendingOption(option); // Wait for exit before switching
+            setVisibleOption(null);
+        } else {
+            setIsCardShifted(true);
+            setVisibleOption(option);
+        }
+    };
+
+    const renderOptionComponent = () => {
+        switch (visibleOption) {
+            case "edit": return <EditComponent />;
+            case "posts": return <PostsComponent />;
+            case "reacted": return <ReactedComponent />;
+            case "groups": return <GroupsComponent />;
+            default: return null;
+        }
+    };
+
 
     const {
         createPost,
@@ -45,13 +88,6 @@ const ProfilePage = () => {
     const handleCreatePost = (formData: FormData) => {
         createPost(formData);
     };
-
-    const [isPublic, setIsPublic] = useState(true);
-
-    const toggleVisibility = () => {
-        setIsPublic((prev) => !prev);
-    };
-
 
     return (
         <div className="relative flex flex-col w-full min-h-screen bg-gradient-to-b from-[#00060a] via-[#000406] to-[#00131c] overflow-hidden">
@@ -99,15 +135,22 @@ const ProfilePage = () => {
                     )}
                 </AnimatePresence>
 
-                <div className="flex items-center justify-center">
-                    <div className="flex w-130 justify-center items-center relative">
-                        <div className="w-130 h-130 place-self-center mt-5 rounded-2xl flex flex-col bg-profileBg backdrop-blur-md border-t border-t-neonBlueBorder backdrop-opacity-10">
+                <div className="flex flex-col lg:flex-row items-center justify-center gap-5 w-full mt-5 px-5">
+                    <motion.div
+                        initial={false}
+                        animate={!isMobile && isCardShifted ? { x: -200 } : { x: 0 }}
+                        transition={{ type: "spring", stiffness: 70, damping: 18 }}
+                        className="relative flex flex-col justify-center items-center z-10"
+                        layout={!isMobile}
+                    >
+                        {/* === PROFILE CARD === */}
+                        <div className="w-130 h-130 rounded-2xl flex flex-col bg-profileBg backdrop-blur-md border-t border-t-neonBlueBorder backdrop-opacity-100">
+                            {/* Avatar + Name */}
                             <div className="flex justify-center-safe">
-                                <div className="flex flex-col items-center w-40 ml-10 mt-6 relative gap-1">
+                                <div className="flex flex-col items-center w-40 ml-10 mt-6 gap-1">
                                     <img src="http://localhost:8080/uploads/avatarMedia/1751535530196882941_top-down-sprite-pokemon-diamon-pearl.png" className="w-40 h-40 bg-black object-cover rounded-full" />
                                 </div>
-
-                                <div className="flex flex-col items-center flex-1 justify-center self-start mt-4 gap-2">
+                                <div className="flex flex-col items-center flex-1 mt-4 gap-2">
                                     <div className="flex flex-col items-center">
                                         <div className="flex items-center gap-4">
                                             <h3 className="text-5xl mt-7">MOA</h3>
@@ -125,27 +168,25 @@ const ProfilePage = () => {
                                                         transition={{ duration: 0.25, ease: "easeInOut" }}
                                                         className="absolute cursor-pointer"
                                                     >
-                                                        {isPublic ? (
-                                                            <Unlock className="text-white" size={22} />
-                                                        ) : (
-                                                            <Lock className="text-white" size={22} />
-                                                        )}
+                                                        {isPublic ? <Unlock className="text-white" size={22} /> : <Lock className="text-white" size={22} />}
                                                     </motion.div>
                                                 </AnimatePresence>
                                             </button>
                                         </div>
                                         <p className="text-white/60">Moataz Ibrahim</p>
                                     </div>
+
                                     <div className="text-sm text-white/60 flex justify-center-safe gap-2 mt-4 w-full">
                                         <p className="hover:text-neonBlue transition-all cursor-pointer hover:underline">Followers <span>20</span></p>
                                         <span>|</span>
                                         <p className="hover:text-neonBlue transition-all cursor-pointer hover:underline">Following <span>243</span></p>
                                     </div>
-                                    <div className="mx-2.2 mt-3 w-full flex justify-around relative">
+                                    {/* Follow / Message */}
+                                    <div className="mt-3 w-full flex justify-center-safe gap-5 relative mr-2">
                                         <motion.button
                                             whileTap={{ scale: 0.95 }}
                                             onClick={() => setFollowed(!followed)}
-                                            className={`fixed mr-35 overflow-hidden flex items-center justify-center w-27 px-4 py-2 rounded-full text-xs font-semibold transition-colors duration-300 bg-black text-white`}
+                                            className="overflow-hidden flex items-center justify-center w-27 px-4 py-2 rounded-full text-xs font-semibold transition-colors duration-300 bg-black text-white"
                                         >
                                             <AnimatePresence mode="wait">
                                                 {followed ? (
@@ -175,55 +216,73 @@ const ProfilePage = () => {
                                                 )}
                                             </AnimatePresence>
                                         </motion.button>
-                                        <button className="ml-30 flex items-center justify-center overflow-hidden px-4 py-2 rounded-full w-27 text-xs font-semibold transition-colors duration-300 bg-black text-white">
-                                            <div className="flex items-center gap-2">
-                                                <MessageSquareText className="w-4 h-4" />
-                                                Message
-                                            </div>
+                                        <button className="flex items-center gap-2 px-4 py-2 rounded-full w-27 text-xs font-semibold bg-black text-white">
+                                            <MessageSquareText className="w-4 h-4" />
+                                            Message
                                         </button>
                                     </div>
-
                                 </div>
                             </div>
-
                             <span className="h-px bg-gradient-to-r from-transparent mt-8 via-gray-400/40 to-transparent"></span>
-
+                            {/* About */}
                             <div className="w-full h-20 p-8 flex-1">
                                 <h3 className="text-lg mb-1">ABOUT ME</h3>
-                                <p className="text-[0.75em]">Hey! I'm someone who finds joy in the small things — like perfectly brewed coffee, rainy mornings, and random deep conversations at 2 AM. I'm a bit of a tech nerd, a design enthusiast, and always curious about how things work (and how to make them better). When I'm not working or building stuff, you’ll probably find me exploring music, sketching weird ideas, or trying to convince myself that “just one more episode” won’t ruin my sleep schedule. Let's connect — I'm always up for learning, laughing, or collaborating on something awesome.</p>
+                                <p className="text-[0.75em] text-white/70">
+                                    Hey! I'm someone who finds joy in the small things — like perfectly brewed coffee, rainy mornings, and random deep conversations at 2 AM. I'm a bit of a tech nerd, a design enthusiast, and always curious about how things work (and how to make them better). When I'm not working or building stuff, you’ll probably find me exploring music, sketching weird ideas, or trying to convince myself that “just one more episode” won’t ruin my sleep schedule. Let's connect — I'm always up for learning, laughing, or collaborating on something awesome.
+                                </p>
                             </div>
-                            <div className="self-center mb-3 text-white/70 text-xs ">
-                                Member From 10-10-2010
-                            </div>
+                            <div className="self-center mb-3 text-white/70 text-xs">Member From 10-10-2010</div>
                         </div>
+
+                        {/* Option Buttons */}
                         <div className="flex flex-col gap-5 w-20 items-center justify-center absolute -right-20">
-                            <div className="flex items-center justify-center flex-col gap-1.5 text-[0.7em] group">
-                                <p className="group-hover:text-neonBlue">Edit Profile</p>
-                                <div className="w-13 h-13 bg-profileBg backdrop-blur-md rounded-full border border-gray-500 hover:-translate-y-0.5 cursor-pointer group-hover:border-neonBlueBorder transition-all flex items-center justify-center text-gray-400 group-hover:text-neonBlue">
-                                    <UserRoundPen />
+                            {([
+                                { id: "edit", label: "Edit Profile", icon: <UserRoundPen /> },
+                                { id: "posts", label: "Posts", icon: <Grid3x2 /> },
+                                { id: "reacted", label: "Reacted Posts", icon: <><Grid3x2 className="absolute" /><Smile className="absolute w-4 h-4 top-[10px] right-[8px] bg-profileBg rounded-full" /></> },
+                                { id: "groups", label: "Groups", icon: <FaUsers className="w-6 h-6" /> },
+                            ] as { id: "edit" | "reacted" | "posts" | "groups", label: string, icon: React.ReactNode }[]).map(({ id, label, icon }) => (
+                                <div key={id} className="flex items-center justify-center flex-col gap-1.5 text-[0.7em] group">
+                                    <p className={`transition-all ${visibleOption === id ? "text-neonBlue" : "group-hover:text-neonBlue"}`}>{label}</p>
+                                    <div
+                                        onClick={() => handleOptionClick(id)}
+                                        className={`w-13 h-13 bg-profileBg backdrop-blur-md rounded-full border transition-all flex items-center justify-center cursor-pointer
+                  ${visibleOption === id ? "border-neonBlueBorder text-neonBlue" : "border-gray-500 text-gray-400 group-hover:border-neonBlueBorder group-hover:text-neonBlue"}`}
+                                    >
+                                        {icon}
+                                    </div>
                                 </div>
-                            </div>
-                            <div className="flex items-center justify-center flex-col gap-1.5 text-[0.7em] group">
-                                <p className="group-hover:text-neonBlue">Posts</p>
-                                <div className="w-13 h-13 bg-profileBg backdrop-blur-md rounded-full border border-gray-500 hover:-translate-y-0.5 cursor-pointer group-hover:border-neonBlueBorder transition-all flex items-center justify-center text-gray-400 group-hover:text-neonBlue">
-                                    <Grid3x2 />
-                                </div>
-                            </div>
-                            <div className="flex items-center justify-center flex-col gap-1.5 text-[0.65em] group">
-                                <p className="group-hover:text-neonBlue">Reacted Posts</p>
-                                <div className="w-13 h-13 bg-profileBg backdrop-blur-md rounded-full border border-gray-500 hover:-translate-y-0.5 cursor-pointer group-hover:border-neonBlueBorder transition-all flex items-center justify-center text-gray-400 group-hover:text-neonBlue relative">
-                                    <Grid3x2 className="absolute" />
-                                    <Smile className="absolute w-4 h-4 top-[10px] right-[8px] bg-profileBg rounded-full" />
-                                </div>
-                            </div>
-                            <div className="flex items-center justify-center flex-col gap-1.5 text-[0.7em] group">
-                                <p className="group-hover:text-neonBlue">Groups</p>
-                                <div className="w-13 h-13 bg-profileBg backdrop-blur-md rounded-full border border-gray-500 hover:-translate-y-0.5 cursor-pointer group-hover:border-neonBlueBorder transition-all flex items-center justify-center text-white group-hover:text-neonBlue">
-                                    <FaUsers className="w-6 h-6" />
-                                </div>
-                            </div>
+                            ))}
                         </div>
-                    </div>
+                    </motion.div>
+
+                    {/* === SELECTED OPTION SECTION === */}
+                    <AnimatePresence
+                        onExitComplete={() => {
+                            if (pendingOption) {
+                                setIsCardShifted(true);
+                                setVisibleOption(pendingOption);
+                                setPendingOption(null);
+                            } else {
+                                setIsCardShifted(false);
+                            }
+                        }}
+                    >
+                        {visibleOption && (
+                            <motion.div
+                                ref={optionRef}
+                                key={visibleOption}
+                                initial={isMobile ? { y: -30, opacity: 0 } : { x: -300, opacity: 0, scale: 0.5 }}
+                                animate={isMobile ? { y: 0, opacity: 1 } : { x: 0, opacity: 1, scale: 1 }}
+                                exit={isMobile ? { y: -30, opacity: 0 } : { x: -300, opacity: 0, scale: 0.5 }}
+                                transition={{ duration: 0.3 }}
+                                className="w-full lg:w-[30rem] z-1"
+                            >
+                                {renderOptionComponent()}
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+
                 </div>
 
 
