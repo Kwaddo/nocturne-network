@@ -176,6 +176,14 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 				if notifData.GroupID != nil {
 					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "GROUP_JOIN_INVITE", nil, nil, nil, notifData.GroupID)
 				}
+			case "GROUP_JOIN_ACCEPTED":
+				if notifData.GroupID != nil {
+					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "GROUP_JOIN_ACCEPTED", nil, nil, nil, notifData.GroupID)
+				}
+			case "GROUP_JOIN_REJECTED":
+				if notifData.GroupID != nil {
+					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "GROUP_JOIN_REJECTED", nil, nil, nil, notifData.GroupID)
+				}
 			case "REACTION":
 				if notifData.PostID != nil {
 					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "REACTION", notifData.PostID, nil, nil, nil)

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, FC } from "react";
 import { FaUsers } from "react-icons/fa";
 import { MdGroupAdd } from "react-icons/md";
 import { AnimatePresence } from "framer-motion";
@@ -6,20 +6,33 @@ import { Link } from "react-router-dom";
 import BrowseGroups from "./browseGroups";
 import CreateGroupPopup from "../home/createGroupPopup";
 import { useGroups } from "@/contexts/GroupsContext";
+import GroupInfo from "../home/groupInfoPopup";
+
+interface BottomNavProps {
+  groupId?: number;
+}
 
 const utils = [
   { icon: <MdGroupAdd size={26} />, name: "Create Channel", tooltip: "Create" },
   { icon: <FaUsers size={26} />, name: "Browse Channels", tooltip: "Browse" },
 ];
 
-const BottomNav = () => {
+const BottomNav: FC<BottomNavProps> = ({ groupId }) => {
   const [showBrowser, setShowBrowser] = useState(false);
   const [showCreateGroup, setShowCreateGroup] = useState(false);
+  const [selectedGroup, setSelectedGroup] = useState<null | {
+    id: number;
+    name: string;
+    icon: string;
+    description?: string;
+  }>(null);
+
   const {
     userGroups,
     isUserGroupsLoading: isLoading,
     userGroupsError: error,
     createGroup,
+    sendGroupJoinRequest,
   } = useGroups();
 
   const groups = Array.isArray(userGroups) ? userGroups : [];
@@ -27,6 +40,24 @@ const BottomNav = () => {
 
   const handleCreateGroup = (formData: FormData) => {
     createGroup(formData);
+  };
+
+  const handleGroupClick = (group: {
+    id: number;
+    name: string;
+    icon: string;
+    description?: string;
+  }) => {
+    setSelectedGroup(group);
+  };
+
+  const handleCloseGroupInfo = () => {
+    setSelectedGroup(null);
+  };
+
+  const handleRequestJoin = (groupId: number) => {
+    sendGroupJoinRequest(groupId);
+    setSelectedGroup(null);
   };
 
   return (
@@ -38,6 +69,7 @@ const BottomNav = () => {
               <BrowseGroups
                 show={showBrowser}
                 setShowBrowser={setShowBrowser}
+                onGroupClick={handleGroupClick}
               />
             )}
           </AnimatePresence>
@@ -75,7 +107,9 @@ const BottomNav = () => {
                     <img
                       src={`http://localhost:8080${group.avatar}`}
                       alt={group.title || "Group"}
-                      className="w-8 h-8 rounded-full object-cover"
+                      className={`w-8 h-8 rounded-full object-cover ${
+                        groupId === group.id ? "border-2 border-neonBlue" : ""
+                      }`}
                       onError={(e) => {
                         e.currentTarget.style.display = "none";
                         const nextSibling = e.currentTarget
@@ -87,8 +121,12 @@ const BottomNav = () => {
                     />
                   ) : null}
                   <div
-                    className={`w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-white font-semibold text-sm ${
+                    className={`w-8 h-8 rounded-full flex items-center justify-center text-white font-semibold text-sm ${
                       group.avatar ? "hidden" : "flex"
+                    } ${
+                      groupId === group.id
+                        ? "bg-gray-600 border-2 border-neonBlue"
+                        : "bg-gray-600"
                     }`}
                   >
                     {(group.title || "G").charAt(0).toUpperCase()}
@@ -99,7 +137,7 @@ const BottomNav = () => {
           </div>
 
           <div className="h-full w-px bg-gradient-to-b from-transparent via-neonBlueBorder to-transparent" />
-          
+
           <div className="flex gap-2 sm:gap-3 flex-shrink-0">
             {utils.map((item) => (
               <div key={item.name} className="relative group">
@@ -140,6 +178,12 @@ const BottomNav = () => {
         isOpen={showCreateGroup}
         onSubmit={handleCreateGroup}
         onClose={() => setShowCreateGroup(false)}
+      />
+
+      <GroupInfo
+        group={selectedGroup}
+        onClose={handleCloseGroupInfo}
+        onRequestJoin={handleRequestJoin}
       />
     </>
   );

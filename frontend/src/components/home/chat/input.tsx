@@ -1,5 +1,5 @@
 import { ChangeEvent, KeyboardEvent } from "react";
-import { SendHorizontal } from 'lucide-react';
+import { SendHorizontal } from "lucide-react";
 
 interface MessageInputProps {
   messageText: string;

@@ -15,8 +15,10 @@ import {
   CreateGroupResponse,
   GetGroupsResponse,
   GroupReactionRequest,
+  JoinGroupRequest,
 } from "@/types/dto/group.dto";
 import { GetNotificationsResponse } from "@/types/dto/notification.dto";
+import { GroupMember } from "@/types/entities/group.entity";
 
 const c = initContract();
 
@@ -168,6 +170,61 @@ export const groupsContract = c.router({
     contentType: "multipart/form-data",
     responses: {
       200: c.type<CreateGroupResponse>(),
+    },
+  },
+  deleteGroup: {
+    method: "DELETE",
+    path: "/api/group/delete",
+    query: z.object({
+      group_id: z.string(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<{ success: boolean; message: string }>(),
+    },
+  },
+  getMembers: {
+    method: "GET",
+    path: "/api/group/get-members",
+    query: z.object({
+      group_id: z.string(),
+    }),
+    responses: {
+      200: c.type<{
+        members: GroupMember[];
+      }>(),
+    },
+  },
+  requestJoinGroup: {
+    method: "POST",
+    path: "/api/group/request-join",
+    body: c.type<{ group_id: number }>(),
+    responses: {
+      200: c.type<{ success: boolean; message: string }>(),
+    },
+  },
+  declineJoinGroup: {
+    method: "POST",
+    path: "/api/group/decline-invite",
+    body: c.type<{ group_id: number; user_id?: number }>(),
+    responses: {
+      200: c.type<{ success: boolean; message: string }>(),
+    },
+  },
+  inviteToGroup: {
+    method: "POST",
+    path: "/api/group/invite",
+    body: c.type<{ group_id: number; user_id: number }>(),
+    responses: {
+      200: c.type<{ success: boolean; message: string }>(),
+    },
+  },
+  joinGroup: {
+    method: "POST",
+    path: "/api/group/join-group",
+    body: c.type<JoinGroupRequest>(),
+    responses: {
+      200: c.type<{ success: boolean; message: string }>(),
     },
   },
   getAllPosts: {

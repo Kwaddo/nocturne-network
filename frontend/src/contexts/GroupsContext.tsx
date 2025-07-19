@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import { Group } from "@/types/entities/group.entity";
+import { Group, GroupMember } from "@/types/entities/group.entity";
 
 export interface GroupsContextType {
   allGroups: Group[];
@@ -9,8 +9,14 @@ export interface GroupsContextType {
   isAllGroupsLoading: boolean;
   allGroupsError: string | null;
   createGroup: (formData: FormData) => void;
+  deleteGroup: (groupId: number) => void;
+  sendGroupJoinRequest: (groupId: number) => void;
+  joinGroup: (groupId: number, userId?: number) => void;
+  declineGroup: (groupId: number, userId?: number) => void;
+  inviteToGroup: (groupId: number, userId: number) => void;
   refreshGroups: () => void;
   isCreatingGroup: boolean;
+  getGroupMembers: (groupId: number) => Promise<GroupMember[]>;
 }
 
 export const GroupsContext = createContext<GroupsContextType | undefined>(
