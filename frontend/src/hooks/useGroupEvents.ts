@@ -60,7 +60,6 @@ export const useGroupEvents = (groupId?: number): UseGroupEventsReturn => {
   const eventReactionMutation = groupsClient.reactToEvent.useMutation({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["groupEvents", groupId] });
-      toast.success("Reaction sent successfully!");
     },
     onError: (error) => {
       toast.error(getErrorMessage(error) || "Failed to send reaction");

@@ -38,10 +38,10 @@ const GroupMessages: FC<{
                     : "/default-avatar.png"
                 }
                 alt={msg.username}
-                className="w-8 h-8 rounded-full border object-cover mr-2"
+                className="w-8 h-8 rounded-full object-cover mr-2"
               />
             ) : (
-              <span className="text-white font-semibold w-8 h-8 rounded-full border object-cover flex items-center justify-center bg-gradient-to-b from-[#003852] to-[#000F1A] mr-2">
+              <span className="text-white font-semibold w-8 h-8 rounded-full object-cover flex items-center justify-center bg-gray-600 mr-2">
                 {msg.username ? msg.username.charAt(0).toUpperCase() : ""}
               </span>
             ))}
