@@ -16,14 +16,13 @@ import { FaUsers } from "react-icons/fa";
 import { EditComponent } from "@/components/profile/editProfile";
 import { PostsComponent } from "@/components/profile/posts";
 import { ReactedComponent } from "@/components/profile/reactedPosts";
-import { GroupsComponent } from "@/components/profile/groups";
 import { useIsMobile } from "@/hooks/useIsMobile";
 
 // useIsMobile.ts
 
 const ProfilePage = () => {
-    const [visibleOption, setVisibleOption] = useState<null | "edit" | "reacted" | "posts" | "groups">(null);
-    const [pendingOption, setPendingOption] = useState<null | "edit" | "reacted" | "posts" | "groups">(null);
+    const [visibleOption, setVisibleOption] = useState<null | "edit" | "reacted" | "posts">(null);
+    const [pendingOption, setPendingOption] = useState<null | "edit" | "reacted" | "posts">(null);
     const [followed, setFollowed] = useState(false);
     const [isPublic, setIsPublic] = useState(true);
     const isMobile = useIsMobile();
@@ -38,7 +37,7 @@ const ProfilePage = () => {
         }
     }, [visibleOption, isMobile]);
 
-    const handleOptionClick = (option: null | "edit" | "reacted" | "posts" | "groups") => {
+    const handleOptionClick = (option: null | "edit" | "reacted" | "posts") => {
         if (visibleOption === option) {
             setVisibleOption(null); // Deselect
         } else if (visibleOption) {
@@ -55,7 +54,6 @@ const ProfilePage = () => {
             case "edit": return <EditComponent />;
             case "posts": return <PostsComponent />;
             case "reacted": return <ReactedComponent />;
-            case "groups": return <GroupsComponent />;
             default: return null;
         }
     };
@@ -240,8 +238,7 @@ const ProfilePage = () => {
                                 { id: "edit", label: "Edit Profile", icon: <UserRoundPen /> },
                                 { id: "posts", label: "Posts", icon: <Grid3x2 /> },
                                 { id: "reacted", label: "Reacted Posts", icon: <><Grid3x2 className="absolute" /><Smile className="absolute w-4 h-4 top-[10px] right-[8px] bg-profileBg rounded-full" /></> },
-                                { id: "groups", label: "Groups", icon: <FaUsers className="w-6 h-6" /> },
-                            ] as { id: "edit" | "reacted" | "posts" | "groups", label: string, icon: React.ReactNode }[]).map(({ id, label, icon }) => (
+                            ] as { id: "edit" | "reacted" | "posts", label: string, icon: React.ReactNode }[]).map(({ id, label, icon }) => (
                                 <div key={id} className="flex items-center justify-center flex-col gap-1.5 text-[0.7em] group">
                                     <p className={`transition-all ${visibleOption === id ? "text-neonBlue" : "group-hover:text-neonBlue"}`}>{label}</p>
                                     <div
