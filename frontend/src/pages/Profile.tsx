@@ -14,18 +14,24 @@ import { useState, useEffect, useRef } from "react";
 import { EditComponent } from "@/components/profile/editProfile";
 import { PostsComponent } from "@/components/profile/posts";
 import { ReactedComponent } from "@/components/profile/reactedPosts";
-import { useIsMobile } from "@/hooks/useIsMobile";
+import { useIsMobile } from "@/hooks/useMobile";
 import ProfileLayout from "@/components/profile/profileLayout";
+import { useParams } from "react-router-dom";
+import { useProfile } from "@/hooks/useProfile";
 
 // useIsMobile.ts
 
 const ProfilePage = () => {
+    const { username } = useParams<{ username: string }>();
+
     const [visibleOption, setVisibleOption] = useState<null | "edit" | "reacted" | "posts">(null);
     const [pendingOption, setPendingOption] = useState<null | "edit" | "reacted" | "posts">(null);
     const isMobile = useIsMobile();
     const optionRef = useRef<HTMLDivElement | null>(null);
 
     const [isCardShifted, setIsCardShifted] = useState(false);
+
+    const {createdPosts, reactedPosts} = useProfile(username)
 
     useEffect(() => {
         if (visibleOption && isMobile && optionRef.current) {
@@ -48,8 +54,8 @@ const ProfilePage = () => {
     const renderOptionComponent = () => {
         switch (visibleOption) {
             case "edit": return <EditComponent />;
-            case "posts": return <PostsComponent />;
-            case "reacted": return <ReactedComponent />;
+            case "posts": return <PostsComponent posts={createdPosts} username={username} />;
+            case "reacted": return <ReactedComponent reacted={reactedPosts} />;
             default: return null;
         }
     };
@@ -140,6 +146,7 @@ const ProfilePage = () => {
                     handleOptionClick={handleOptionClick}
                     renderOptionComponent={renderOptionComponent}
                     optionRef={optionRef}
+                    username={username}
                 />
 
 

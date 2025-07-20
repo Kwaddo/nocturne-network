@@ -3,19 +3,22 @@ import { LogOut, Settings, User, HomeIcon } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 
-const actions = [
-  { icon: <HomeIcon size={22} />, label: "Home", path: "/" },
-  { icon: <User size={22} />, label: "Profile", path: "/profile/username" }, //change this after implementing profile backend
-  { icon: <Settings size={22} />, label: "Theme" },
-  {
-    icon: <LogOut size={22} />,
-    label: "Logout",
-    color: "text-red-400 hover:text-red-500",
-  },
-];
+
+
 
 const ProfileSlider = () => {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
+
+  const actions = [
+    { icon: <HomeIcon size={22} />, label: "Home", path: "/" },
+    { icon: <User size={22} />, label: "Profile", path: `/profile/${user?.username}` }, //change this after implementing profile backend
+    { icon: <Settings size={22} />, label: "Theme" },
+    {
+      icon: <LogOut size={22} />,
+      label: "Logout",
+      color: "text-red-400 hover:text-red-500",
+    },
+  ]; 
 
   const handleSettings = () => { };
 

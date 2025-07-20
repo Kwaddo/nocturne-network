@@ -186,3 +186,54 @@ func GetProfileType(userID int) (string, error) {
 
 	return accountType, err
 }
+
+func IsFollowing(currentUserID, userID int) (bool, error) {
+	var isFollowing bool
+
+	err := database.DB.QueryRow(`
+		SELECT EXISTS (
+		SELECT 1
+		FROM connections
+		WHERE from_user_id = ?
+			AND to_user_id = ?
+			AND status = 'FOLLOWING'
+		) AS is_following;
+	`, currentUserID, userID).Scan(&isFollowing)
+
+	return isFollowing, err
+}
+
+func GetProfileUserInfo(userID int) (*models.ProfileUserInfo, error) {
+	var profile models.ProfileUserInfo
+
+	err := database.DB.QueryRow(`
+        SELECT 
+            first_name,
+            last_name,
+            date_of_birth,
+            avatar,
+            username,
+            nickname,
+            about_me,
+			type,
+            created_at
+        FROM users
+        WHERE id = ?`,
+		userID).Scan(
+		&profile.FirstName,
+		&profile.LastName,
+		&profile.DateOfBirth,
+		&profile.Avatar,
+		&profile.Username,
+		&profile.Nickname,
+		&profile.AboutMe,
+		&profile.Type,
+		&profile.CreatedAt,
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &profile, nil
+}

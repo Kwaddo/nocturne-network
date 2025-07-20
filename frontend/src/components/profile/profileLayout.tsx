@@ -1,6 +1,7 @@
 // components/profile/ProfileLayout.tsx
 import { motion, AnimatePresence } from "framer-motion";
 import ProfileCard from "./profileCard";
+import { useProfile } from "@/hooks/useProfile";
 
 interface ProfileLayoutProps {
     isMobile: boolean;
@@ -13,6 +14,7 @@ interface ProfileLayoutProps {
     handleOptionClick: (option: null | "edit" | "reacted" | "posts") => void;
     renderOptionComponent: () => React.ReactNode;
     optionRef: React.RefObject<HTMLDivElement | null>;
+    username: string | undefined;
 }
 
 const ProfileLayout = ({
@@ -26,7 +28,11 @@ const ProfileLayout = ({
     handleOptionClick,
     renderOptionComponent,
     optionRef,
+    username,
 }: ProfileLayoutProps) => {
+
+    const {followers, following} = useProfile(username)
+
     return (
         <div className="flex flex-col lg:flex-row items-center justify-center gap-5 w-full mt-5 px-5">
             <ProfileCard
@@ -34,6 +40,9 @@ const ProfileLayout = ({
                 isCardShifted={isCardShifted}
                 visibleOption={visibleOption}
                 handleOptionClick={handleOptionClick}
+                followingCount={following}
+                followersCount={followers}
+                username={username}
             />
 
             <AnimatePresence

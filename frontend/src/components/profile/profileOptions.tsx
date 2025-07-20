@@ -1,26 +1,47 @@
 // components/profile/ProfileOptions.tsx
+import { useAuth } from "@/contexts/AuthContext";
 import { Grid3x2, Smile, UserRoundPen } from "lucide-react";
+import { JSX } from "react";
 
 interface ProfileOptionsProps {
   visibleOption: null | "edit" | "reacted" | "posts";
   handleOptionClick: (option: null | "edit" | "reacted" | "posts") => void;
+  username: string | undefined;
 }
 
-const ProfileOptions = ({ visibleOption, handleOptionClick }: ProfileOptionsProps) => {
-  const options = [
-    { id: "edit", label: "Edit Profile", icon: <UserRoundPen /> },
-    { id: "posts", label: "Posts", icon: <Grid3x2 /> },
-    { 
-      id: "reacted", 
-      label: "Reacted Posts", 
-      icon: (
-        <>
-          <Grid3x2 className="absolute" />
-          <Smile className="absolute w-4 h-4 top-[10px] right-[8px] bg-profileBg rounded-full" />
-        </>
-      ) 
-    },
-  ] as const;
+const ProfileOptions = ({ visibleOption, handleOptionClick, username }: ProfileOptionsProps) => {
+
+  const { user } = useAuth()
+
+  const CurrentUserOptions: {
+    id: "edit" | "reacted" | "posts";
+    label: string;
+    icon: JSX.Element;
+  }[] = [
+      { id: "edit", label: "Edit Profile", icon: <UserRoundPen /> },
+      { id: "posts", label: "Posts", icon: <Grid3x2 /> },
+      {
+        id: "reacted",
+        label: "Reacted Posts",
+        icon: (
+          <>
+            <Grid3x2 className="absolute" />
+            <Smile className="absolute w-4 h-4 top-[10px] right-[8px] bg-profileBg rounded-full" />
+          </>
+        )
+      },
+    ];
+
+  const OtherUsersOptions: {
+    id: "posts";
+    label: string;
+    icon: JSX.Element;
+  }[] = [
+      { id: "posts", label: "Posts", icon: <Grid3x2 /> },
+    ];
+
+
+  const options = user?.username === username ? CurrentUserOptions : OtherUsersOptions
 
   return (
     <div className="flex flex-col gap-5 w-20 items-center justify-center absolute -right-20">

@@ -5,6 +5,7 @@ import {
   chatContract,
   notificationContract,
   groupsContract,
+  profileContract,
 } from "./contracts";
 
 const API_BASE_URL = "http://localhost:8080";
@@ -36,3 +37,8 @@ export const notificationsClient = initQueryClient(notificationContract, {
   baseUrl: API_BASE_URL,
   credentials: "include",
 });
+
+export const profileClient = initQueryClient(profileContract, {
+  baseUrl: API_BASE_URL,
+  credentials: "include",
+})

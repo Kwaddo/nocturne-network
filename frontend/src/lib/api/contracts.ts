@@ -21,6 +21,8 @@ import {
 } from "@/types/dto/group.dto";
 import { GetNotificationsResponse } from "@/types/dto/notification.dto";
 import { GroupMember, GroupEvent } from "@/types/entities/group.entity";
+import { useAnimationFrame } from "framer-motion";
+import { GetProfileResponse } from "@/types/dto/profile.dto";
 
 const c = initContract();
 
@@ -365,4 +367,17 @@ export const notificationContract = c.router({
       200: c.type<void>(),
     },
   },
+});
+
+export const profileContract = c.router({
+  getProfile: {
+    method: "GET",
+    path: "/api/profile",
+    query: z.object({
+      username: z.string(),
+    }),
+    responses: {
+      200: c.type<GetProfileResponse>(),
+    }
+  }
 });

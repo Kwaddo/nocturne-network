@@ -1,6 +1,7 @@
 package profile
 
 import (
+	"fmt"
 	"net/http"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/database/dbFunctions/CONNECTIONS"
@@ -54,7 +55,7 @@ func GetUserProfile(w http.ResponseWriter, r *http.Request) {
 
 		accountType, err := PROFILE.GetProfileType(currentUserID)
 		if err != nil {
-			utils.WriteJSONError(w, "Error getting user account type: " + err.Error(), 500)
+			utils.WriteJSONError(w, "Error getting user account type: "+err.Error(), 500)
 			return
 		}
 
@@ -64,7 +65,7 @@ func GetUserProfile(w http.ResponseWriter, r *http.Request) {
 			"reacted_posts":   reactedPosts,
 			"following_count": followingCount,
 			"followers_count": followersCount,
-			"account_type": accountType,
+			"account_type":    accountType,
 		})
 	} else {
 		userID, err := AUTH.GetIDByUsername(username)
@@ -73,9 +74,23 @@ func GetUserProfile(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		userPosts, err := PROFILE.GetUserPosts(userID)
+		userInfo, err := PROFILE.GetProfileUserInfo(userID)
 		if err != nil {
-			utils.WriteJSONError(w, "Error getting user's posts: "+err.Error(), 500)
+			utils.WriteJSONError(w, "Invalid username", 400)
+			return
+		}
+
+		fmt.Println(userInfo)
+
+		accountType, err := PROFILE.GetProfileType(userID)
+		if err != nil {
+			utils.WriteJSONError(w, "Error getting user account type: "+err.Error(), 500)
+			return
+		}
+
+		isFollowing, err := PROFILE.IsFollowing(currentUserID, userID)
+		if err != nil {
+			utils.WriteJSONError(w, "Error getting if user is following: "+err.Error(), 500)
 			return
 		}
 
@@ -91,18 +106,32 @@ func GetUserProfile(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		accountType, err := PROFILE.GetProfileType(userID)
+		if accountType == "PRIVATE" && !isFollowing {
+			utils.RespondWithJSON(w, 200, map[string]any{
+				"success":         true,
+				"is_following":    false,
+				"user_info":       userInfo,
+				"following_count": followingCount,
+				"followers_count": followersCount,
+				"message":         username + " account is private",
+			})
+			return
+		}
+
+		userPosts, err := PROFILE.GetUserPosts(userID)
 		if err != nil {
-			utils.WriteJSONError(w, "Error getting user account type: " + err.Error(), 500)
+			utils.WriteJSONError(w, "Error getting user's posts: "+err.Error(), 500)
 			return
 		}
 
 		utils.RespondWithJSON(w, 200, map[string]any{
 			"success":         true,
 			"posts":           userPosts,
+			"is_following":    isFollowing,
+			"user_info":       userInfo,
 			"following_count": followingCount,
 			"followers_count": followersCount,
-			"account_type": accountType,
+			"account_type":    accountType,
 		})
 	}
 
