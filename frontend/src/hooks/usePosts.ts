@@ -150,7 +150,6 @@ export const usePosts = (): UsePostsReturn => {
           queryKey: ["comments", parseInt(postId as string)],
         });
       }
-      toast.success("Comment created successfully!");
     },
     onError: (error) => {
       toast.error(

@@ -15,6 +15,10 @@ import GroupMembers from "./container/members";
 import GroupMessages from "./container/chat/messages";
 import GroupChatInput from "./container/chat/input";
 import GroupEventsView from "./container/events/view";
+import GroupInfo from "../home/groupInfoPopup";
+import { HiOutlineInformationCircle, HiOutlineUserPlus } from "react-icons/hi2";
+import { useGroups } from "@/contexts/GroupsContext";
+import InviteUserPopup from "./InviteUserPopup";
 
 interface GroupChatProps {
   group: Group;
@@ -29,6 +33,7 @@ const GroupContainer: FC<GroupChatProps> = ({ group, members }) => {
     loadMoreGroupMessages,
     sendMessage,
   } = useWebSocket();
+  const { inviteToGroup } = useGroups();
 
   const { user } = useAuth();
 
@@ -41,6 +46,16 @@ const GroupContainer: FC<GroupChatProps> = ({ group, members }) => {
   const chatHistory = getGroupChatHistory(group.id);
 
   const [activeTab, setActiveTab] = useState<"chat" | "events">("chat");
+  const [selectedGroup, setSelectedGroup] = useState<null | {
+    id: number;
+    name: string;
+    icon: string;
+    description?: string;
+  }>(null);
+  const [isInviteOpen, setIsInviteOpen] = useState(false);
+  const [scrollPositions, setScrollPositions] = useState<{
+    [tab: string]: number;
+  }>({});
 
   const scrollToBottom = useCallback(() => {
     const container = messagesContainerRef.current;
@@ -115,53 +130,127 @@ const GroupContainer: FC<GroupChatProps> = ({ group, members }) => {
     }
   };
 
-  const [memberInfos, setMemberInfos] = useState<
-    { avatar: string; username: string; isLeader: boolean }[]
-  >([]);
+  const handleOpenInvitePopup = () => {
+    setIsInviteOpen(true);
+  };
+
+  const handleCloseInvitePopup = () => {
+    setIsInviteOpen(false);
+  };
+
+  const handleOpenGroupInfo = () => {
+    setSelectedGroup({
+      id: group.id,
+      name: group.title,
+      icon: group.avatar
+        ? group.avatar.startsWith("http")
+          ? group.avatar
+          : `http://localhost:8080${group.avatar}`
+        : "",
+      description: group.description,
+    });
+  };
+
+  const handleCloseGroupInfo = () => {
+    setSelectedGroup(null);
+  };
+
+  const handleTabSwitch = (tab: "chat" | "events") => {
+    if (activeTab === "chat" && messagesContainerRef.current) {
+      setScrollPositions((prev) => ({
+        ...prev,
+        chat: messagesContainerRef.current!.scrollTop,
+      }));
+    }
+    setActiveTab(tab);
+  };
 
   useEffect(() => {
-    let isMounted = true;
-    members.then((memberList) => {
-      if (!isMounted) return;
-
-      const leader = memberList.find((m) => m.is_leader);
-      const others = memberList.filter((m) => !m.is_leader);
-
-      const leaderInfo = leader
-        ? {
-            avatar: leader.avatar
-              ? leader.avatar.startsWith("http")
-                ? leader.avatar
-                : `http://localhost:8080${leader.avatar}`
-              : "",
-            username: leader.username,
-            isLeader: true,
-          }
-        : null;
-
-      const otherInfos = others.map((m) => ({
-        avatar: m.avatar
-          ? m.avatar.startsWith("http")
-            ? m.avatar
-            : `http://localhost:8080${m.avatar}`
-          : "",
-        username: m.username,
-        isLeader: false,
-      }));
-
-      setMemberInfos(leaderInfo ? [leaderInfo, ...otherInfos] : otherInfos);
-    });
-    return () => {
-      isMounted = false;
-    };
-  }, [members]);
+    if (activeTab === "chat" && messagesContainerRef.current) {
+      const pos = scrollPositions.chat ?? 0;
+      messagesContainerRef.current.scrollTop = pos;
+    }
+  }, [activeTab, scrollPositions]);
 
   return (
-    <div className="fixed left-4 bottom-20 w-96 h-[85%] bg-[#000F1A] rounded-2xl shadow-xl border border-gray-600 z-40 flex flex-col">
-      <GroupHeader group={group} />
-      <GroupMembers memberInfos={memberInfos} user={user} />
+    <div
+      className="
+      fixed
+      left-1/2
+      top-[55%]
+      w-[95vw]
+      max-w-xs
+      h-[70vh]
+      bg-[#000F1A]
+      rounded-2xl
+      shadow-xl
+      border
+      border-gray-600
+      z-40
+      flex
+      flex-col
+      -translate-x-1/2
+      -translate-y-[50vh]
 
-      {/* Tabs */}
+      md:w-[32rem]
+      md:max-w-[90vw]
+
+      lg:left-4
+      lg:top-20
+      lg:w-96
+      lg:max-w-none
+      lg:translate-x-0
+      lg:translate-y-0
+      lg:h-[80vh]
+      lg:fixed
+    "
+      style={{ transition: "all 0.2s" }}
+    >
+      <div
+        className="flex items-center justify-between p-2 mb-2 flex-row"
+        tabIndex={0}
+      >
+        <div className="flex-1 flex items-center">
+          <GroupHeader group={group} onClick={handleOpenGroupInfo} />
+          <div className="px-2 py-2 mb-0.5 flex flex-col items-left justify-center gap-1">
+            <span className="text-xl font-bold text-white text-left">
+              {group.title}
+            </span>
+            <GroupMembers members={members} user={user} inHeader={true} />
+          </div>
+        </div>
+        <div className="absolute items-center gap-0.5 top-3 right-2 flex">
+          <button
+            className="p-2 rounded-full hover:bg-[#002535] transition flex"
+            title="Invite Users"
+            onClick={handleOpenInvitePopup}
+          >
+            <HiOutlineUserPlus className="text-neonBlue" size={22} />
+          </button>
+          <button
+            className="p-2 rounded-full hover:bg-[#002535] transition flex"
+            title="Group Info"
+            onClick={handleOpenGroupInfo}
+          >
+            <HiOutlineInformationCircle className="text-neonBlue" size={22} />
+          </button>
+        </div>
+      </div>
+
+      <InviteUserPopup
+        isOpen={isInviteOpen}
+        onClose={handleCloseInvitePopup}
+        onInvite={(userId) => {
+          inviteToGroup(group.id, userId);
+        }}
+      />
+
+      <GroupInfo
+        group={selectedGroup}
+        onClose={handleCloseGroupInfo}
+        onRequestJoin={() => {}}
+      />
+
       <div className="flex border-b border-gray-700 mb-2">
         <button
           className={`flex-1 py-2 text-sm font-semibold transition ${
@@ -169,7 +258,7 @@ const GroupContainer: FC<GroupChatProps> = ({ group, members }) => {
               ? "text-neonBlue border-b-2 border-neonBlue"
               : "text-gray-400"
           }`}
-          onClick={() => setActiveTab("chat")}
+          onClick={() => handleTabSwitch("chat")}
         >
           Chat
         </button>
@@ -179,13 +268,12 @@ const GroupContainer: FC<GroupChatProps> = ({ group, members }) => {
               ? "text-neonBlue border-b-2 border-neonBlue"
               : "text-gray-400"
           }`}
-          onClick={() => setActiveTab("events")}
+          onClick={() => handleTabSwitch("events")}
         >
           Events
         </button>
       </div>
 
-      {/* Tab content */}
       <div className="flex-1 flex flex-col min-h-0">
         {activeTab === "chat" ? (
           <>
