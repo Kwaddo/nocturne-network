@@ -83,8 +83,8 @@ func RoutesHandler() {
 	// uploades route
 	mux.Handle("/uploads/", http.StripPrefix("/uploads/", http.FileServer(http.Dir("./internal/database/uploads/"))))
 
-	// middlewares
-	handler := mid.CorsMiddleware(mux)
+	// Apply middlewares in order: Rate Limiting -> CORS
+	handler := mid.RateLimitMiddleware()(mid.CorsMiddleware(mux))
 
 	log.Println("Backend Server is running on port :8080")
 	http.ListenAndServe(":8080", handler)
