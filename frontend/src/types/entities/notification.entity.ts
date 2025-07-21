@@ -10,4 +10,5 @@ export interface NotificationObject {
   group_id?: number;
   created_at: string;
   seen: boolean;
+  accepted: boolean | null;
 }

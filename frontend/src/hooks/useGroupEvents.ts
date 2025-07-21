@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { GroupEvent } from "@/types/entities/group.entity";
 import { CreateGroupEventRequest } from "@/types/dto/group.dto";
 import { getErrorMessage } from "@/lib/utils";
+import { useWebSocket } from "@/contexts/WebSocketContext";
 
 interface UseGroupEventsReturn {
   groupEvents: GroupEvent[];
@@ -20,6 +21,7 @@ interface UseGroupEventsReturn {
 
 export const useGroupEvents = (groupId?: number): UseGroupEventsReturn => {
   const queryClient = useQueryClient();
+  const { sendNotification } = useWebSocket();
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["groupEvents", groupId],
@@ -39,6 +41,14 @@ export const useGroupEvents = (groupId?: number): UseGroupEventsReturn => {
   const createEventMutation = groupsClient.createEvent.useMutation({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["groupEvents", groupId] });
+      sendNotification(
+        "GROUP_EVENT",
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        groupId
+      );
       toast.success("Event created successfully!");
     },
     onError: (error) => {

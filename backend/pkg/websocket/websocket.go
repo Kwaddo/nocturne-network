@@ -158,6 +158,7 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 			}
 
 			var notificationID int
+			var groupNotification bool
 
 			switch notifData.NotificationType {
 			case "COMMENT":
@@ -176,17 +177,62 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 				if notifData.GroupID != nil {
 					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "GROUP_JOIN_INVITE", nil, nil, nil, notifData.GroupID)
 				}
-			case "GROUP_JOIN_ACCEPTED":
+			case "GROUP_INVITE_ACCEPTED":
 				if notifData.GroupID != nil {
-					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "GROUP_JOIN_ACCEPTED", nil, nil, nil, notifData.GroupID)
+					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "GROUP_INVITE_ACCEPTED", nil, nil, nil, notifData.GroupID)
 				}
-			case "GROUP_JOIN_REJECTED":
+			case "GROUP_REQUEST_ACCEPTED":
 				if notifData.GroupID != nil {
-					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "GROUP_JOIN_REJECTED", nil, nil, nil, notifData.GroupID)
+					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "GROUP_REQUEST_ACCEPTED", nil, nil, nil, notifData.GroupID)
+				}
+			case "GROUP_INVITE_REJECTED":
+				if notifData.GroupID != nil {
+					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "GROUP_INVITE_REJECTED", nil, nil, nil, notifData.GroupID)
+				}
+			case "GROUP_REQUEST_REJECTED":
+				if notifData.GroupID != nil {
+					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "GROUP_REQUEST_REJECTED", nil, nil, nil, notifData.GroupID)
 				}
 			case "REACTION":
 				if notifData.PostID != nil {
 					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "REACTION", notifData.PostID, nil, nil, nil)
+				}
+			case "GROUP_EVENT":
+				if notifData.GroupID != nil {
+					members, err := GROUP.GetGroupMembers(*notifData.GroupID)
+					if err != nil {
+						fmt.Printf("Error fetching group members for group %d: %v\n", *notifData.GroupID, err)
+						break
+					}
+					recipientIDs := make([]int, 0, len(members))
+					for _, uid := range members {
+						if uid != msg.From {
+							recipientIDs = append(recipientIDs, uid)
+						}
+					}
+					notificationIDs, err := NOTIFS.CreateNotificationsForUsers(
+						recipientIDs,
+						msg.From,
+						"GROUP_EVENT",
+						nil, nil, nil,
+						notifData.GroupID,
+					)
+					if err != nil {
+						fmt.Printf("Error creating notifications for group event: %v\n", err)
+					}
+					for uid, nid := range notificationIDs {
+						SendNotificationToUser(
+							uid,
+							"GROUP_EVENT",
+							msg.From,
+							nid,
+							notifData.MessageID,
+							notifData.PostID,
+							notifData.CommentID,
+							notifData.GroupID,
+						)
+					}
+					groupNotification = false
 				}
 			default:
 				if notifData.NotificationType == "MESSAGE" {
@@ -199,16 +245,18 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 			if err != nil {
 				fmt.Printf("Error creating %s notification: %v\n", notifData.NotificationType, err)
 			} else {
-				SendNotificationToUser(
-					notifData.To,
-					notifData.NotificationType,
-					msg.From,
-					notificationID,
-					notifData.MessageID,
-					notifData.PostID,
-					notifData.CommentID,
-					notifData.GroupID,
-				)
+				if !groupNotification {
+					SendNotificationToUser(
+						notifData.To,
+						notifData.NotificationType,
+						msg.From,
+						notificationID,
+						notifData.MessageID,
+						notifData.PostID,
+						notifData.CommentID,
+						notifData.GroupID,
+					)
+				}
 			}
 
 		case "typing":
@@ -307,6 +355,7 @@ func SendNotificationToUser(userID int, notificationType string, fromUserID int,
 			"group_id":          groupID,
 			"created_at":        time.Now(),
 			"seen":              false,
+			"accepted":          nil,
 		}
 
 		messageBytes, err := json.Marshal(notification)

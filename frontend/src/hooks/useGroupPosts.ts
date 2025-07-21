@@ -151,7 +151,7 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
       ) {
         const post = groupPosts.find((p) => p.id === variables.body.id);
         if (post) {
-          sendNotification(post.user_id, "REACTION", undefined, post.id);
+          sendNotification("REACTION", post.user_id, undefined, post.id);
         }
       }
     },

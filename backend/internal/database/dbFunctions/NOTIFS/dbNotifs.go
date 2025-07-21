@@ -1,30 +1,15 @@
 package NOTIFS
 
 import (
+	"database/sql"
 	"socialnetwork/internal/database"
 	"socialnetwork/internal/models"
 )
 
-func DeleteNotification(notificationID int) error {
-	query := `DELETE FROM notifications WHERE id = ?`
-	_, err := database.DB.Exec(query, notificationID)
-	return err
-}
-
-func DeleteAllNotifications(userID int) error {
-	query := `
-        DELETE FROM notifications 
-        WHERE user_id = ? 
-        AND type NOT IN ('GROUP_JOIN_REQUEST', 'GROUP_JOIN_INVITE')
-    `
-	_, err := database.DB.Exec(query, userID)
-	return err
-}
-
 func GetUserNotifications(userID int, limit, offset int) ([]models.Notification, error) {
 	query := `
         SELECT n.id, n.user_id, n.from_user_id, n.type, n.post_id, n.comment_id, 
-               n.message_id, n.group_id, n.seen, n.created_at, u.username, u.avatar
+               n.message_id, n.group_id, n.seen, n.created_at, u.username, u.avatar, n.accepted
         FROM notifications n
         LEFT JOIN users u ON n.from_user_id = u.id
         WHERE n.user_id = ?
@@ -42,11 +27,12 @@ func GetUserNotifications(userID int, limit, offset int) ([]models.Notification,
 	for rows.Next() {
 		var notif models.Notification
 		var fromUsername, avatar *string
+		var accepted sql.NullBool
 
 		err := rows.Scan(
 			&notif.ID, &notif.UserID, &notif.FromUserID, &notif.Type,
 			&notif.PostID, &notif.CommentID, &notif.MessageID, &notif.GroupID,
-			&notif.Seen, &notif.CreatedAt, &fromUsername, &avatar,
+			&notif.Seen, &notif.CreatedAt, &fromUsername, &avatar, &accepted,
 		)
 		if err != nil {
 			return nil, err
@@ -57,6 +43,13 @@ func GetUserNotifications(userID int, limit, offset int) ([]models.Notification,
 		}
 		if avatar != nil {
 			notif.FromUserAvatar = *avatar
+		}
+
+		if accepted.Valid {
+			v := accepted.Bool
+			notif.Accepted = &v
+		} else {
+			notif.Accepted = nil
 		}
 
 		notifications = append(notifications, notif)
@@ -117,5 +110,47 @@ func CreateNotification(
 		return 0, err
 	}
 
+	switch notifType {
+	case "GROUP_REQUEST_ACCEPTED", "GROUP_INVITE_ACCEPTED":
+		updateQuery := `
+            UPDATE notifications
+            SET accepted = 1
+            WHERE 
+                type IN ('GROUP_JOIN_REQUEST', 'GROUP_JOIN_INVITE')
+                AND user_id = ?
+                AND group_id = ?
+                AND accepted IS NULL
+        `
+		_, _ = database.DB.Exec(updateQuery, fromUserID, groupID)
+	case "GROUP_INVITE_REJECTED", "GROUP_REQUEST_REJECTED":
+		updateQuery := `
+            UPDATE notifications
+            SET accepted = 0
+            WHERE 
+                type IN ('GROUP_JOIN_REQUEST', 'GROUP_JOIN_INVITE')
+                AND user_id = ?
+                AND group_id = ?
+                AND accepted IS NULL
+        `
+		_, _ = database.DB.Exec(updateQuery, fromUserID, groupID)
+	}
+
 	return int(insertID), nil
+}
+
+func CreateNotificationsForUsers(
+	userIDs []int,
+	fromUserID int,
+	notifType string,
+	postID, commentID, messageID, groupID *int,
+) (map[int]int, error) {
+	notificationIDs := make(map[int]int)
+	for _, userID := range userIDs {
+		id, err := CreateNotification(userID, fromUserID, notifType, postID, commentID, messageID, groupID)
+		if err != nil {
+			return nil, err
+		}
+		notificationIDs[userID] = id
+	}
+	return notificationIDs, nil
 }

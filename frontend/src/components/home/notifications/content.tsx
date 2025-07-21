@@ -7,10 +7,6 @@ interface NotificationContentProps {
   notifications: NotificationObject[];
   isLoading: boolean;
   error: string | null;
-  loadingStates: {
-    deleting: Set<number>;
-  };
-  onDeleteNotification: (notification: NotificationObject) => void;
   onClose: () => void;
   onRefresh: () => void;
 }
@@ -28,8 +24,6 @@ const NotificationContent = ({
   notifications,
   isLoading,
   error,
-  loadingStates,
-  onDeleteNotification,
   onClose,
   onRefresh,
 }: NotificationContentProps) => {
@@ -125,8 +119,6 @@ const NotificationContent = ({
           <div key={stackedNotification.id} className="relative">
             <NotificationItem
               notification={stackedNotification.latestNotification}
-              loadingStates={loadingStates}
-              onDeleteNotification={onDeleteNotification}
               onClose={onClose}
             />
             {stackedNotification.count > 1 && (
