@@ -34,7 +34,7 @@ const ProfileCard = ({
     const { user } = useAuth()
 
     
-    const toggleVisibility = () => setIsPublic(!isPublic);
+    // const toggleVisibility = () => setIsPublic(!isPublic);
     
     const userProfileInfo = user_info ? user_info : user
     
@@ -77,10 +77,8 @@ const ProfileCard = ({
                         <div className="flex flex-col items-center">
                             <div className="flex items-center gap-4">
                                 <h3 className="text-5xl mt-7">{userProfileInfo?.username}</h3>
-                                <button
-                                    onClick={toggleVisibility}
+                                <div
                                     className="relative w-6 h-6"
-                                    title={isPublic ? "Click to make private" : "Click to make public"}
                                 >
                                     <AnimatePresence mode="wait">
                                         <motion.div
@@ -89,12 +87,12 @@ const ProfileCard = ({
                                             animate={{ opacity: 1, y: 0 }}
                                             exit={{ opacity: 0, y: 5 }}
                                             transition={{ duration: 0.25, ease: "easeInOut" }}
-                                            className="absolute cursor-pointer"
+                                            className="absolute top-[50%] left-[50%]"
                                         >
                                             {isPublic ? <Unlock className="text-white" size={22} /> : <Lock className="text-white" size={22} />}
                                         </motion.div>
                                     </AnimatePresence>
-                                </button>
+                                </div>
                             </div>
                             <p className="text-white/60">{userProfileInfo?.nickname ? userProfileInfo?.nickname : userProfileInfo?.first_name + ' ' + userProfileInfo?.last_name}</p>
                         </div>

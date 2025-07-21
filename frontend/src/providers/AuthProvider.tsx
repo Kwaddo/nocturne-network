@@ -159,7 +159,6 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
       formData.append("nickname", credentials.nickname || "");
       formData.append("about_me", credentials.about_me || "");
       formData.append("gender", credentials.gender);
-      formData.append("type", credentials.type || "public");
 
       if (credentials.date_of_birth) {
         const date = new Date(credentials.date_of_birth);

@@ -25,11 +25,11 @@ export interface UserProfileInfo {
 }
 
 export interface EditProfileRequest {
-    CurrentPassword?: string;
-    NewPassword?: string;
-    Nickname?: string;
-    Email?: string;
-    AboutMe?: string;
-    Avatar?: string;
-    Type?: "PUBLIC" | "PRIVATE"; 
+    current_password?: string;
+    new_password?: string;
+    nickname?: string;
+    email?: string;
+    about_me?: string;
+    avatar?: File | string;
+    type?: "PUBLIC" | "PRIVATE"; 
 }
