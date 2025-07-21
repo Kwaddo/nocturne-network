@@ -56,19 +56,12 @@ func GetUserProfile(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		accountType, err := PROFILE.GetProfileType(currentUserID)
-		if err != nil {
-			utils.WriteJSONError(w, "Error getting user account type: "+err.Error(), 500)
-			return
-		}
-
 		utils.RespondWithJSON(w, 200, map[string]any{
 			"success":         true,
 			"posts":           userPosts,
 			"reacted_posts":   reactedPosts,
 			"following_count": followingCount,
 			"followers_count": followersCount,
-			"account_type":    accountType,
 		})
 	} else {
 		userID, err := AUTH.GetIDByUsername(username)
@@ -84,12 +77,6 @@ func GetUserProfile(w http.ResponseWriter, r *http.Request) {
 		}
 
 		fmt.Println(userInfo)
-
-		accountType, err := PROFILE.GetProfileType(userID)
-		if err != nil {
-			utils.WriteJSONError(w, "Error getting user account type: "+err.Error(), 500)
-			return
-		}
 
 		isFollowing, err := PROFILE.IsFollowing(currentUserID, userID)
 		if err != nil {
@@ -109,7 +96,7 @@ func GetUserProfile(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		if accountType == "PRIVATE" && !isFollowing {
+		if userInfo.Type == "PRIVATE" && !isFollowing {
 			utils.RespondWithJSON(w, 200, map[string]any{
 				"success":         true,
 				"is_following":    false,
@@ -134,7 +121,6 @@ func GetUserProfile(w http.ResponseWriter, r *http.Request) {
 			"user_info":       userInfo,
 			"following_count": followingCount,
 			"followers_count": followersCount,
-			"account_type":    accountType,
 		})
 	}
 
@@ -147,7 +133,7 @@ func EditUserProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userID, GetUserPasswordHash, err := AUTH.GetUserFromSession(r)
+	userID, username, err := AUTH.GetUserFromSession(r)
 	if err != nil {
 		utils.WriteJSONError(w, "Unauthorized User", 403)
 		return
@@ -175,12 +161,10 @@ func EditUserProfile(w http.ResponseWriter, r *http.Request) {
 		Type:            r.FormValue("type"),
 	}
 
+	fmt.Println(req)
+
 	// Input validation
-	if strings.TrimSpace(req.CurrentPassword) == "" {
-		utils.WriteJSONError(w, "Current password is required", 400)
-		return
-	}
-	if req.NewPassword != "" && len(req.NewPassword) < 6 {
+	if strings.TrimSpace(req.CurrentPassword) != "" && strings.TrimSpace(req.NewPassword) != "" && len(req.NewPassword) < 6 && len(req.CurrentPassword) < 6 {
 		utils.WriteJSONError(w, "New password must be at least 6 characters", 400)
 		return
 	}
@@ -201,9 +185,17 @@ func EditUserProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := bcrypt.CompareHashAndPassword([]byte(GetUserPasswordHash), []byte(req.CurrentPassword)); err != nil {
-		utils.WriteJSONError(w, "Current password is incorrect", 403)
+	GetUserPasswordHash, _, err := AUTH.GetUserInfo(username)
+	if err != nil {
+		utils.WriteJSONError(w, "Couldn't get the password hash from the db", 500)
 		return
+	}
+
+	if req.CurrentPassword != "" && req.NewPassword != "" {
+		if err := bcrypt.CompareHashAndPassword([]byte(GetUserPasswordHash), []byte(req.CurrentPassword)); err != nil {
+			utils.WriteJSONError(w, "Current password is incorrect", 403)
+			return
+		}
 	}
 
 	// If new password is provided, hash it
@@ -222,6 +214,8 @@ func EditUserProfile(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
+
+	fmt.Println(media)
 
 	defer func() {
 		if media.TempFile != nil {
@@ -243,7 +237,7 @@ func EditUserProfile(w http.ResponseWriter, r *http.Request) {
 	err = PROFILE.UpdateUserProfile(userID, newPasswordHash, req.Nickname, req.Email, req.AboutMe, avatarPath, req.Type)
 	if err != nil {
 		if avatarPath != "" {
-			_ = os.Remove("." + avatarPath) 
+			_ = os.Remove("." + avatarPath)
 		}
 		utils.WriteJSONError(w, "Failed to update profile: "+err.Error(), 500)
 		return

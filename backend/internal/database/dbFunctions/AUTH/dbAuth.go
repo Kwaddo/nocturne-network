@@ -45,6 +45,27 @@ func GetUserInfo(loginInput string) (string, *models.User, error) {
 	return password, &user, nil
 }
 
+func GetUserPassHash(userID int) (string, error) {
+	var password string
+
+	err := database.DB.QueryRow(`
+        SELECT 
+            password
+        FROM users 
+        WHERE id = ?`,
+		userID).Scan(
+		&password,
+	)
+
+	if err != nil {
+		return "", err
+	}
+
+	return password, nil
+}
+
+
+
 func SaveUserInRegister(user models.User) error {
 	_, err := database.DB.Exec(
 		`INSERT INTO users (email, password, first_name, last_name, date_of_birth, avatar, username, nickname, about_me, gender, created_at) 

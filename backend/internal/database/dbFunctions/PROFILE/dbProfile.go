@@ -280,6 +280,9 @@ func UpdateUserProfile(userID int, newPasswordHash, nickname, email, aboutMe, av
 		newPasswordHash = currentPassword
 	}
 
+	fmt.Println(currentNickname, currentEmail, currentAboutMe, currentAvatar, currentType, currentPassword)
+	fmt.Println(newPasswordHash, nickname, email, aboutMe, avatar, accType)
+
 	_, err = database.DB.Exec(`UPDATE users SET password = ?, nickname = ?, email = ?, about_me = ?, avatar = ?, type = ? WHERE id = ?`,
 		newPasswordHash, nickname, email, aboutMe, avatar, accType, userID)
 	if err != nil {
