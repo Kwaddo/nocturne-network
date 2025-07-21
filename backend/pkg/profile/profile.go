@@ -1,7 +1,6 @@
 package profile
 
 import (
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
@@ -153,18 +152,27 @@ func EditUserProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var req struct {
-		CurrentPassword string `json:"current_password"`
-		NewPassword     string `json:"new_password"`
-		Nickname        string `json:"nickname"`
-		Email           string `json:"email"`
-		AboutMe         string `json:"about_me"`
-		Avatar          string `json:"avatar"`
-		Type            string `json:"type"` // "PUBLIC" or "PRIVATE"
-	}
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		utils.WriteJSONError(w, "Invalid request body", 400)
+	err = r.ParseMultipartForm(10 << 20) // 10 MB max memory
+	if err != nil {
+		utils.WriteJSONError(w, "Invalid multipart form data", 400)
 		return
+	}
+
+	req := struct {
+		CurrentPassword string
+		NewPassword     string
+		Nickname        string
+		Email           string
+		AboutMe         string
+		Avatar          string // base64 or filename or whatever you're storing
+		Type            string // "PUBLIC" or "PRIVATE"
+	}{
+		CurrentPassword: r.FormValue("current_password"),
+		NewPassword:     r.FormValue("new_password"),
+		Nickname:        r.FormValue("nickname"),
+		Email:           r.FormValue("email"),
+		AboutMe:         r.FormValue("about_me"),
+		Type:            r.FormValue("type"),
 	}
 
 	// Input validation
@@ -176,8 +184,8 @@ func EditUserProfile(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "New password must be at least 6 characters", 400)
 		return
 	}
-	if req.Nickname != "" && (len(req.Nickname) < 2 || len(req.Nickname) > 32) {
-		utils.WriteJSONError(w, "Nickname must be between 2 and 32 characters", 400)
+	if req.Nickname != "" && (len(req.Nickname) < 2 || len(req.Nickname) > 20) {
+		utils.WriteJSONError(w, "Nickname must be between 2 and 20 characters", 400)
 		return
 	}
 	if req.Email != "" && !utils.IsValidEmail(req.Email) {

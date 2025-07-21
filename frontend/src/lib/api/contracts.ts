@@ -22,7 +22,7 @@ import {
 import { GetNotificationsResponse } from "@/types/dto/notification.dto";
 import { GroupMember, GroupEvent } from "@/types/entities/group.entity";
 import { useAnimationFrame } from "framer-motion";
-import { GetProfileResponse } from "@/types/dto/profile.dto";
+import { EditProfileRequest, GetProfileResponse } from "@/types/dto/profile.dto";
 
 const c = initContract();
 
@@ -379,5 +379,14 @@ export const profileContract = c.router({
     responses: {
       200: c.type<GetProfileResponse>(),
     }
+  },
+  editProfile: {
+    method: "POST",
+    path: "/api/profile/edit",
+    body: c.type<EditProfileRequest>(),
+    contentType: "multipart/form-data",
+    responses: {
+      200: c.type<{ success: boolean; message: string }>(),
+    },
   }
 });

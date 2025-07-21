@@ -24,3 +24,12 @@ export interface UserProfileInfo {
     created_at: string;
 }
 
+export interface EditProfileRequest {
+    CurrentPassword?: string;
+    NewPassword?: string;
+    Nickname?: string;
+    Email?: string;
+    AboutMe?: string;
+    Avatar?: string;
+    Type?: "PUBLIC" | "PRIVATE"; 
+}
