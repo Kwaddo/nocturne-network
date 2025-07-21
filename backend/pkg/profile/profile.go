@@ -3,6 +3,7 @@ package profile
 import (
 	"fmt"
 	"net/http"
+	"os"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/database/dbFunctions/CONNECTIONS"
 	"socialnetwork/internal/database/dbFunctions/PROFILE"
@@ -164,7 +165,6 @@ func EditUserProfile(w http.ResponseWriter, r *http.Request) {
 		Nickname        string
 		Email           string
 		AboutMe         string
-		Avatar          string // base64 or filename or whatever you're storing
 		Type            string // "PUBLIC" or "PRIVATE"
 	}{
 		CurrentPassword: r.FormValue("current_password"),
@@ -217,8 +217,34 @@ func EditUserProfile(w http.ResponseWriter, r *http.Request) {
 		newPasswordHash = string(hash)
 	}
 
-	err = PROFILE.UpdateUserProfile(userID, newPasswordHash, req.Nickname, req.Email, req.AboutMe, req.Avatar, req.Type)
+	media, err := utils.HandleMedia(r, "avatarMedia", "avatar")
 	if err != nil {
+		utils.WriteJSONError(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	defer func() {
+		if media.TempFile != nil {
+			media.TempFile.Close()
+			os.Remove(media.TempFile.Name())
+		}
+	}()
+
+	var avatarPath string
+	if media.TempFile != nil {
+		media.TempFile.Close()
+		if err := utils.SafeMove(media.TempFile.Name(), media.SavePath); err != nil {
+			utils.WriteJSONError(w, "Failed to save avatar", http.StatusInternalServerError)
+			return
+		}
+		avatarPath = media.MediaPath
+	}
+
+	err = PROFILE.UpdateUserProfile(userID, newPasswordHash, req.Nickname, req.Email, req.AboutMe, avatarPath, req.Type)
+	if err != nil {
+		if avatarPath != "" {
+			_ = os.Remove("." + avatarPath) 
+		}
 		utils.WriteJSONError(w, "Failed to update profile: "+err.Error(), 500)
 		return
 	}
