@@ -135,7 +135,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if !strings.Contains(email, "@") || !strings.Contains(email, ".") {
+	if email != "" || !utils.IsValidEmail(email) {
 		utils.WriteJSONError(w, "Please provide a valid email", http.StatusBadRequest)
 		return
 	}

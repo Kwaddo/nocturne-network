@@ -1,6 +1,7 @@
 package profile
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
@@ -8,6 +9,8 @@ import (
 	"socialnetwork/internal/database/dbFunctions/PROFILE"
 	"socialnetwork/internal/utils"
 	"strings"
+
+	"golang.org/x/crypto/bcrypt"
 )
 
 func GetUserProfile(w http.ResponseWriter, r *http.Request) {
@@ -135,4 +138,82 @@ func GetUserProfile(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 
+}
+
+// EditUserProfile allows a user to update their profile information
+func EditUserProfile(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "POST" {
+		utils.WriteJSONError(w, "Invalid Method", 400)
+		return
+	}
+
+	userID, GetUserPasswordHash, err := AUTH.GetUserFromSession(r)
+	if err != nil {
+		utils.WriteJSONError(w, "Unauthorized User", 403)
+		return
+	}
+
+	var req struct {
+		CurrentPassword string `json:"current_password"`
+		NewPassword     string `json:"new_password"`
+		Nickname        string `json:"nickname"`
+		Email           string `json:"email"`
+		AboutMe         string `json:"about_me"`
+		Avatar          string `json:"avatar"`
+		Type            string `json:"type"` // "PUBLIC" or "PRIVATE"
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		utils.WriteJSONError(w, "Invalid request body", 400)
+		return
+	}
+
+	// Input validation
+	if strings.TrimSpace(req.CurrentPassword) == "" {
+		utils.WriteJSONError(w, "Current password is required", 400)
+		return
+	}
+	if req.NewPassword != "" && len(req.NewPassword) < 6 {
+		utils.WriteJSONError(w, "New password must be at least 6 characters", 400)
+		return
+	}
+	if req.Nickname != "" && (len(req.Nickname) < 2 || len(req.Nickname) > 32) {
+		utils.WriteJSONError(w, "Nickname must be between 2 and 32 characters", 400)
+		return
+	}
+	if req.Email != "" && !utils.IsValidEmail(req.Email) {
+		utils.WriteJSONError(w, "Invalid email format", 400)
+		return
+	}
+	if len(req.AboutMe) > 500 {
+		utils.WriteJSONError(w, "About me must be at most 500 characters", 400)
+		return
+	}
+	if req.Type != "" && req.Type != "PUBLIC" && req.Type != "PRIVATE" {
+		utils.WriteJSONError(w, "Type must be either PUBLIC or PRIVATE", 400)
+		return
+	}
+
+	if err := bcrypt.CompareHashAndPassword([]byte(GetUserPasswordHash), []byte(req.CurrentPassword)); err != nil {
+		utils.WriteJSONError(w, "Current password is incorrect", 403)
+		return
+	}
+
+	// If new password is provided, hash it
+	var newPasswordHash string
+	if req.NewPassword != "" {
+		hash, err := bcrypt.GenerateFromPassword([]byte(req.NewPassword), bcrypt.DefaultCost)
+		if err != nil {
+			utils.WriteJSONError(w, "Failed to hash new password", 500)
+			return
+		}
+		newPasswordHash = string(hash)
+	}
+
+	err = PROFILE.UpdateUserProfile(userID, newPasswordHash, req.Nickname, req.Email, req.AboutMe, req.Avatar, req.Type)
+	if err != nil {
+		utils.WriteJSONError(w, "Failed to update profile: "+err.Error(), 500)
+		return
+	}
+
+	utils.RespondWithJSON(w, 200, map[string]any{"success": true, "message": "Profile updated successfully"})
 }

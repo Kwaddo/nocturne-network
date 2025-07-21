@@ -237,3 +237,53 @@ func GetProfileUserInfo(userID int) (*models.ProfileUserInfo, error) {
 
 	return &profile, nil
 }
+
+// GetUserPasswordHash returns the hashed password for a user
+func GetUserPasswordHash(userID int) (string, error) {
+	var hash string
+	err := database.DB.QueryRow("SELECT password FROM users WHERE id = ?", userID).Scan(&hash)
+	if err != nil {
+		return "", err
+	}
+	return hash, nil
+}
+
+// UpdateUserProfile updates the user's profile fields
+func UpdateUserProfile(userID int, newPasswordHash, nickname, email, aboutMe, avatar, accType string) error {
+	// Fetch current values
+	var currentNickname, currentEmail, currentAboutMe, currentAvatar, currentType, currentPassword string
+	err := database.DB.QueryRow(`SELECT nickname, email, about_me, avatar, type, password FROM users WHERE id = ?`, userID).Scan(
+		&currentNickname, &currentEmail, &currentAboutMe, &currentAvatar, &currentType, &currentPassword,
+	)
+	if err != nil {
+		fmt.Println("Error fetching current user profile:", err)
+		return err
+	}
+
+	// Use new values if provided, otherwise keep current
+	if nickname == "" {
+		nickname = currentNickname
+	}
+	if email == "" {
+		email = currentEmail
+	}
+	if aboutMe == "" {
+		aboutMe = currentAboutMe
+	}
+	if avatar == "" {
+		avatar = currentAvatar
+	}
+	if accType == "" {
+		accType = currentType
+	}
+	if newPasswordHash == "" {
+		newPasswordHash = currentPassword
+	}
+
+	_, err = database.DB.Exec(`UPDATE users SET password = ?, nickname = ?, email = ?, about_me = ?, avatar = ?, type = ? WHERE id = ?`,
+		newPasswordHash, nickname, email, aboutMe, avatar, accType, userID)
+	if err != nil {
+		fmt.Println("Error updating user profile:", err)
+	}
+	return err
+}
