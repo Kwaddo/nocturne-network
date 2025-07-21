@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { NotificationObject } from "@/types/entities/notification.entity";
 import { useNotifications } from "@/contexts/NotificationContext";
 import NotificationHeader from "./notifications/header";
 import NotificationContent from "./notifications/content";
@@ -14,23 +13,13 @@ const NotificationContainer = ({
   isOpen,
   onClose,
 }: NotificationContainerProps) => {
-  const [loadingStates, setLoadingStates] = useState<{
-    deleting: Set<number>;
-    markingAsSeen: Set<number>;
-  }>({
-    deleting: new Set(),
-    markingAsSeen: new Set(),
-  });
-
   const {
     notifications,
     unreadCount,
     isLoading,
     error,
     refreshNotifications,
-    deleteNotification,
     markAllAsSeen,
-    clearAllNotifications,
   } = useNotifications();
 
   useEffect(() => {
@@ -40,28 +29,6 @@ const NotificationContainer = ({
       });
     }
   }, [isOpen, unreadCount, markAllAsSeen]);
-
-  const handleDeleteNotification = async (notification: NotificationObject) => {
-    if (!notification.id) return;
-
-    setLoadingStates((prev) => ({
-      ...prev,
-      deleting: new Set([...prev.deleting, notification.id!]),
-    }));
-
-    try {
-      await deleteNotification(notification.id);
-    } catch (error) {
-      console.error("Error deleting notification:", error);
-    } finally {
-      setLoadingStates((prev) => ({
-        ...prev,
-        deleting: new Set(
-          [...prev.deleting].filter((id) => id !== notification.id)
-        ),
-      }));
-    }
-  };
 
   return (
     <AnimatePresence>
@@ -95,19 +62,12 @@ const NotificationContainer = ({
               e.stopPropagation();
             }}
           >
-            <NotificationHeader
-              unreadCount={unreadCount}
-              notifications={notifications}
-              onClose={onClose}
-              onClearAll={clearAllNotifications}
-            />
+            <NotificationHeader unreadCount={unreadCount} onClose={onClose} />
 
             <NotificationContent
               notifications={notifications}
               isLoading={isLoading}
               error={error}
-              loadingStates={loadingStates}
-              onDeleteNotification={handleDeleteNotification}
               onClose={onClose}
               onRefresh={refreshNotifications}
             />

@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, Dispatch, useContext, SetStateAction } from "react";
 import { NotificationObject } from "@/types/entities/notification.entity";
 import {
   WSMessage,
@@ -12,11 +12,12 @@ export interface WebSocketContextType {
   users: UserListEntry[];
   typingUsers: Set<number>;
   notifications: NotificationObject[];
+  setNotifications: Dispatch<SetStateAction<NotificationObject[]>>;
   unreadNotificationCount: number;
   sendMessage: (to: number, text: string, isGroup: boolean) => void;
   sendNotification: (
-    to: number,
     notificationType: string,
+    to?: number,
     messageId?: number,
     postId?: number,
     commentId?: number,
@@ -52,8 +53,6 @@ export interface WebSocketContextType {
   loadMoreGroupMessages: (groupId: number) => Promise<void>;
   markNotificationAsSeen: (notificationId: number) => void;
   markAllNotificationsAsSeen: () => void;
-  removeNotification: (notificationId: number) => void;
-  clearNotifications: () => void;
   reconnect: () => void;
 }
 

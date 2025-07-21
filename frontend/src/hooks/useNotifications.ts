@@ -10,8 +10,8 @@ export const useNofifications = (
   const { user } = useAuth();
   const sendNotification = useCallback(
     (
-      to: number,
       notificationType: string,
+      to?: number,
       messageId?: number,
       postId?: number,
       commentId?: number,
@@ -38,22 +38,6 @@ export const useNofifications = (
     },
     [user, ws]
   );
-  const removeNotification = useCallback(
-    (notificationId: number) => {
-      setNotifications((prev) => {
-        const removedNotif = prev.find((notif) => notif.id === notificationId);
-        if (removedNotif && !removedNotif.seen) {
-          setUnreadNotificationCount((count) => Math.max(0, count - 1));
-        }
-        return prev.filter((notif) => notif.id !== notificationId);
-      });
-    },
-    [setNotifications, setUnreadNotificationCount]
-  );
-  const clearNotifications = useCallback(() => {
-    setNotifications([]);
-    setUnreadNotificationCount(0);
-  }, [setNotifications, setUnreadNotificationCount]);
   const markNotificationAsSeen = useCallback(
     (notificationId: number) => {
       setNotifications((prev) =>
@@ -71,8 +55,6 @@ export const useNofifications = (
   }, [setNotifications, setUnreadNotificationCount]);
   return {
     sendNotification,
-    removeNotification,
-    clearNotifications,
     markNotificationAsSeen,
     markAllNotificationsAsSeen,
   };

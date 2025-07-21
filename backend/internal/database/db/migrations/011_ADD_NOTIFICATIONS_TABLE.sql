@@ -12,9 +12,12 @@ CREATE TABLE notifications (
             'MESSAGE',
             'GROUP_JOIN_REQUEST',
             'GROUP_JOIN_INVITE',
-            'GROUP_JOIN_ACCEPTED',
-            'GROUP_JOIN_REJECTED',
-            'GROUP_MESSAGE_REACTION'
+            'GROUP_REQUEST_ACCEPTED',
+            'GROUP_REQUEST_REJECTED',
+            'GROUP_INVITE_ACCEPTED',
+            'GROUP_INVITE_REJECTED',
+            'GROUP_MESSAGE_REACTION',
+            'GROUP_EVENT'
         )
     ) NOT NULL,
     post_id INTEGER DEFAULT NULL,
@@ -22,6 +25,7 @@ CREATE TABLE notifications (
     message_id INTEGER DEFAULT NULL,
     group_id INTEGER DEFAULT NULL,
     seen BOOLEAN DEFAULT FALSE,
+    accepted BOOLEAN DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );

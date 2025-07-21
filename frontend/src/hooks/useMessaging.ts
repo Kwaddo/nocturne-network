@@ -7,8 +7,8 @@ export const useMessaging = (
   setMessages: Dispatch<SetStateAction<WSMessage[]>>,
   setUserChatHistories: Dispatch<SetStateAction<Map<number, UserChatHistory>>>,
   sendNotification: (
-    to: number,
     notificationType: string,
+    to?: number,
     messageId?: number,
     postId?: number,
     commentId?: number,
@@ -79,7 +79,7 @@ export const useMessaging = (
 
         try {
           ws.current.send(JSON.stringify(message));
-          sendNotification(to, "MESSAGE");
+          sendNotification("MESSAGE", to);
         } catch (error) {
           console.error("Failed to send message:", error);
         }
