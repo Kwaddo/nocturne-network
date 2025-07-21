@@ -6,6 +6,8 @@ type PostContentProps = {
   className?: string;
   reactions?: [string, number][];
   reactionEmojis?: Record<string, string>;
+  isInProfile?: boolean;
+  reactionType?: string;
 };
 
 const PostContent = ({
@@ -14,6 +16,8 @@ const PostContent = ({
   className,
   reactions = [],
   reactionEmojis = {},
+  isInProfile,
+  reactionType,
 }: PostContentProps) => {
   const backendUrl = "http://localhost:8080";
   const [blurredImage, setBlurredImage] = useState<string | null>(null);
@@ -75,23 +79,23 @@ const PostContent = ({
       );
     } else {
       return (
-        <div className="relative rounded-lg overflow-hidden bg-gray-900" style={{ aspectRatio }}>
-          {blurredImage && (
+        <div className={`relative rounded-lg overflow-hidden ${!isInProfile ? 'bg-gray-900' : 'h-[100px] flex items-center justify-center'}`} style={{ aspectRatio }}>
+          {blurredImage && !isInProfile && (
             <div className="absolute inset-0 overflow-hidden">
               <img
                 src={blurredImage}
                 alt="Blurred background"
-                className="w-full h-full object-cover scale-105"
+                className={`${isInProfile ? 'max-w-[100px] h-[100px]' : 'max-w-full max-h-[80vh]'} object-cover scale-105`}
                 style={{ filter: "blur(20px) brightness(0.7)" }}
               />
               <div className="absolute inset-0 bg-black/30"></div>
             </div>
           )}
-          <div className="relative flex items-center justify-center size-full">
+          <div className={`relative flex items-center justify-center ${!isInProfile && 'size-full'}`}>
             <img
               src={mediaUrl}
               alt="Post media"
-              className="max-w-full max-h-[80vh] object-contain rounded-lg shadow-xl"
+              className={`${isInProfile ? 'max-w-[100px]' : 'max-w-full max-h-[80vh]'} object-contain rounded-lg shadow-xl`}
               style={{
                 aspectRatio,
                 maxHeight: "80vh",
@@ -116,15 +120,36 @@ const PostContent = ({
     <div className={`relative flex flex-col justify-between h-full p-1 ${className}`}>
       {content && (
         <p
-          className={`text-white text-base whitespace-pre-line break-words px-1 ${media ? "max-h-[100px] overflow-y-auto" : ""
-            }`}
+          className={`text-white ${!isInProfile ? "text-base whitespace-pre-line break-words" : "text-[0.7em]"} px-1 ${media && isInProfile ? 'h-[20px] truncate' : "max-h-[100px] overflow-y-auto"}`}
         >
           {content}
         </p>
+
       )}
       {renderMedia()}
 
-    {reactions.length > 0 && (
+      {reactions && reactionType && isInProfile ? (
+        <div className="absolute flex gap-3 justify-center w-full bottom-[-4px] text-shadow-gray-500 text-shadow-md/40 cursor-default text-white text-sm font-semibold">
+          {(() => {
+            const upperType = reactionType?.toUpperCase();
+            const emoji = upperType ? reactionEmojis[upperType] || "❓" : "❓";
+            const rotateDeg = upperType ? emojiRotations[upperType] ?? 0 : 0;
+
+            return (
+              <div className="absolute bottom-[-6px] right-0 flex items-center gap-1 z-10">
+                <span
+                  style={{
+                    display: "inline-block",
+                    transform: `rotate(${rotateDeg}deg)`,
+                  }}
+                >
+                  {emoji}
+                </span>
+              </div>
+            );
+          })()}
+        </div>
+      ) : reactions && !isInProfile ? (
         <div className="absolute flex gap-3 justify-center w-full bottom-[-4%] text-shadow-gray-500 text-shadow-md/40 cursor-default text-white text-sm font-semibold">
           {reactions.map(([reaction, count]) => {
             const emoji = reactionEmojis[reaction.toUpperCase()] || "❓";
@@ -144,7 +169,9 @@ const PostContent = ({
             );
           })}
         </div>
-      )}
+      ) : null}
+
+
     </div>
   );
 }

@@ -2,7 +2,15 @@ import { Post } from "@/types/entities/posts.entity";
 import PostHeader from "./postHeader";
 import PostContent from "./postContent";
 
-const PostDisplay = (post: Post) => {
+type PostDisplayProps = Post & {
+  isInProfile?: boolean;
+  reaction_type?: string;
+}
+
+const PostDisplay = ({ isInProfile,  reaction_type, ...post }: PostDisplayProps) => {
+
+  console.log("PostDisplay props:", { isInProfile, ...post });
+
   const reactionEmojis: Record<string, string> = {
     LIKE: "👍",
     LOVE: "❤️",
@@ -11,6 +19,7 @@ const PostDisplay = (post: Post) => {
     SAD: "😢",
     ANGRY: "😡",
   };
+
   const validCategories = post.categories.filter(
     (category) => category.trim() !== ""
   );
@@ -27,12 +36,13 @@ const PostDisplay = (post: Post) => {
   }
 
   return (
-    <div className="relative flex flex-col h-full max-w-[360px] w-full border border-white/3 rounded-xl shadow-lg p-1 bg-gradient-to-b from-[#001F2D] to-[#000F1A]">
+    <div className={`relative flex flex-col ${ !isInProfile ? 'max-w-[360px] w-full h-full' : 'w-[158px] h-45'} border border-white/3 rounded-xl shadow-lg p-1 bg-gradient-to-b from-[#001F2D] to-[#000F1A]`}>
       <PostHeader
         username={post.username}
         avatar={post.avatar}
         createdAt={post.created_at}
         categories={validCategories}
+        isInProfile={isInProfile}
       />
 
       <PostContent
@@ -40,6 +50,8 @@ const PostDisplay = (post: Post) => {
         media={post.media}
         reactions={activeReactions}
         reactionEmojis={reactionEmojis}
+        isInProfile={isInProfile}
+        reactionType={reaction_type}
       />
     </div>
   );
