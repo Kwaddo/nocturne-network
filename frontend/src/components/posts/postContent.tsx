@@ -19,7 +19,7 @@ const PostContent = ({
   isInProfile,
   reactionType,
 }: PostContentProps) => {
-  const backendUrl = "http://localhost:8080";
+  const backendUrl = "https://localhost:8080";
   const [blurredImage, setBlurredImage] = useState<string | null>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
 

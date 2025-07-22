@@ -64,7 +64,7 @@ const ProfileCard = ({
                         {
                             userProfileInfo?.avatar ?
                                 <img
-                                    src={"http://localhost:8080" + userProfileInfo?.avatar}
+                                    src={"https://localhost:8080" + userProfileInfo?.avatar}
                                     className="w-40 h-40 bg-black object-cover rounded-full"
                                 /> :
                                 <span className="text-white text-3xl font-semibold">

@@ -129,7 +129,7 @@ export function EditComponent() {
 
                                 {previewUrl || user?.avatar ? (
                                     <img
-                                        src={previewUrl || `http://localhost:8080${user?.avatar}`}
+                                        src={previewUrl || `https://localhost:8080${user?.avatar}`}
                                         className="w-40 h-40 bg-black object-cover rounded-full"
                                         alt="Avatar Preview"
                                     />

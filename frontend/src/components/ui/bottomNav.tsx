@@ -105,7 +105,7 @@ const BottomNav: FC<BottomNavProps> = ({ groupId }) => {
                   </div>
                   {group.avatar ? (
                     <img
-                      src={`http://localhost:8080${group.avatar}`}
+                      src={`https://localhost:8080${group.avatar}`}
                       alt={group.title || "Group"}
                       className={`w-8 h-8 rounded-full object-cover ${
                         groupId === group.id ? "border-2 border-neonBlue" : ""

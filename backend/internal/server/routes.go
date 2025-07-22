@@ -1,10 +1,13 @@
 package server
 
 import (
+	"fmt"
 	"log"
 	"net/http"
+	"os"
 	mid "socialnetwork/internal/middleware"
 	"socialnetwork/pkg/auth"
+	"socialnetwork/pkg/cert"
 	"socialnetwork/pkg/connections"
 	"socialnetwork/pkg/group"
 	"socialnetwork/pkg/messages"
@@ -88,7 +91,16 @@ func RoutesHandler() {
 
 	// middlewares
 	handler := mid.CorsMiddleware(mux)
+	certPath := "./internal/cert/cert.pem"
+	keyPath := "./internal/cert/key.pem"
 
+	// Check if cert and key files exist, if not generate them
+	if _, err := os.Stat(certPath); os.IsNotExist(err) {
+		if err := cert.GenerateSelfSignedCert(certPath, keyPath); err != nil {
+			fmt.Println("Failed to generate self-signed certificate:", err)
+			return
+		}
+	}
 	log.Println("Backend Server is running on port :8080")
-	http.ListenAndServe(":8080", handler)
+	http.ListenAndServeTLS(":8080", "./internal/cert/cert.pem", "./internal/cert/key.pem", handler)
 }

@@ -32,7 +32,7 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
     id: group.id,
     name: group.title || "Unnamed Group",
     icon: group.avatar
-      ? `http://localhost:8080${group.avatar}`
+      ? `https://localhost:8080${group.avatar}`
       : "/default-group-avatar.png",
     description: group.description || "",
   }));

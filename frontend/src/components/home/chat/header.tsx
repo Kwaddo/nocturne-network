@@ -26,7 +26,7 @@ const ChatHeader = ({
       <div className="flex flex-row gap-2 mr-2">
       {selectedUser && <div className={`w-8 h-8 ${selectedUser.avatar ? 'bg-none' : 'bg-gradient-to-b from-[#003852] to-[#000F1A]'} rounded-full flex items-center justify-center`}>
         {selectedUser.avatar ?
-          <img src={"http://localhost:8080" + selectedUser.avatar} className="w-8 h-8 rounded-full object-cover" /> :
+          <img src={"https://localhost:8080" + selectedUser.avatar} className="w-8 h-8 rounded-full object-cover" /> :
           <span className="text-white font-semibold">
             {selectedUser.username.charAt(0).toUpperCase()}
           </span>}

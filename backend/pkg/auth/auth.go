@@ -67,7 +67,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		Path:     "/",
 		SameSite: http.SameSiteStrictMode,
 		HttpOnly: true,
-		Secure:   false,
+		Secure:   true,
 	})
 
 	w.Header().Set("Content-Type", "application/json")

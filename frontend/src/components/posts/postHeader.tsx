@@ -10,7 +10,7 @@ type PostHeaderProps = {
   isInProfile?: boolean;
 };
 
-const backendurl = "http://localhost:8080";
+const backendurl = "https://localhost:8080";
 
 export default function PostHeader({
   username,

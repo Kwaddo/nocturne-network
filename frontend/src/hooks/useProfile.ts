@@ -28,7 +28,7 @@ interface UseProfileReturn {
 
 export const useProfile = (username?: string): UseProfileReturn => {
     const finalData = {} as GetProfileResponse;
-    const {refreshUser} = useAuth()
+    const { refreshUser } = useAuth()
 
     const {
         data,
@@ -37,7 +37,7 @@ export const useProfile = (username?: string): UseProfileReturn => {
         error,
         refetch: refreshProfileData,
     } = useQuery({
-        queryKey: ["profile"],
+        queryKey: ["profile", username],
         queryFn: async () => {
             if (!username) return finalData;
             const response = await profileClient.getProfile.query({
@@ -51,9 +51,10 @@ export const useProfile = (username?: string): UseProfileReturn => {
             return response.body || finalData;
         },
         enabled: !!username,
+        staleTime: 5 * 60 * 1000, // Optional: prevent rapid re-fetching
     });
 
-    console.log(data)
+
 
     const updateProfileMutation = profileClient.editProfile.useMutation({
         onSuccess: () => {

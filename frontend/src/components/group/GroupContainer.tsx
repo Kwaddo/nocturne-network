@@ -143,9 +143,9 @@ const GroupContainer: FC<GroupChatProps> = ({ group, members }) => {
       id: group.id,
       name: group.title,
       icon: group.avatar
-        ? group.avatar.startsWith("http")
+        ? group.avatar.startsWith("https")
           ? group.avatar
-          : `http://localhost:8080${group.avatar}`
+          : `https://localhost:8080${group.avatar}`
         : "",
       description: group.description,
     });

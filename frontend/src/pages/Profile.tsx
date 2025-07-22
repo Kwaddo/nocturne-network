@@ -51,6 +51,9 @@ const ProfilePage = () => {
         }
     };
 
+    console.log("testing profile page", username, createdPosts, reactedPosts);
+    
+
     const renderOptionComponent = () => {
         switch (visibleOption) {
             case "edit": return <EditComponent />;
