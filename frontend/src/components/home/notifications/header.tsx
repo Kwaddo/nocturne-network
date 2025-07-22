@@ -1,18 +1,13 @@
 import { X } from "lucide-react";
-import { NotificationObject } from "@/types/entities/notification.entity";
 
 interface NotificationHeaderProps {
   unreadCount: number;
-  notifications: NotificationObject[];
   onClose: () => void;
-  onClearAll: () => void;
 }
 
 const NotificationHeader = ({
   unreadCount,
-  notifications,
   onClose,
-  onClearAll,
 }: NotificationHeaderProps) => {
   return (
     <div className="flex items-center justify-between p-4 border-b border-neonBlueBorder">
@@ -25,14 +20,6 @@ const NotificationHeader = ({
         )}
       </div>
       <div className="flex items-center gap-2">
-        {notifications.length > 0 && (
-          <button
-            onClick={onClearAll}
-            className="text-xs text-gray-400 hover:text-red-400 transition-colors"
-          >
-            Clear All
-          </button>
-        )}
         <button
           onClick={onClose}
           className="text-gray-400 hover:text-whitesmoke transition-colors"

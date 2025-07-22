@@ -1,32 +1,29 @@
 import { motion } from "framer-motion";
-import { Trash2 } from "lucide-react";
 import { NotificationObject } from "@/types/entities/notification.entity";
 import { formatTimestamp } from "@/lib/date";
 import NotificationIcon from "./icon";
 import { useGroups } from "@/contexts/GroupsContext";
+import { useNotifications } from "@/contexts/NotificationContext";
+import { useWebSocket } from "@/contexts/WebSocketContext";
+import { useCallback } from "react";
 
 interface NotificationItemProps {
   notification: NotificationObject;
-  loadingStates: {
-    deleting: Set<number>;
-  };
-  onDeleteNotification: (notification: NotificationObject) => void;
   onClose: () => void;
 }
 
-const NotificationItem = ({
-  notification,
-  loadingStates,
-  onDeleteNotification,
-  onClose,
-}: NotificationItemProps) => {
+const NotificationItem = ({ notification, onClose }: NotificationItemProps) => {
   const { allGroups, joinGroup, declineGroup } = useGroups();
+  const { notifications } = useNotifications();
+  const { setNotifications } = useWebSocket();
 
   const getNotificationText = (notification: NotificationObject) => {
     const { type, from_username, group_id } = notification;
     let groupName = "";
     if (group_id !== undefined && group_id !== null) {
-      const group = allGroups.find((g) => g.id === group_id);
+      const group = Array.isArray(allGroups)
+        ? allGroups.find((g) => g.id === group_id)
+        : undefined;
       if (group) {
         groupName = group.title;
       }
@@ -52,50 +49,78 @@ const NotificationItem = ({
         return groupName
           ? `${from_username} invited you to join the group "${groupName}"`
           : `${from_username} invited you to join a group`;
-      case "GROUP_JOIN_ACCEPTED":
+      case "GROUP_INVITE_ACCEPTED":
         return groupName
-          ? `${from_username} accepted your request to join "${groupName}"`
-          : `${from_username} accepted your request to join the group`;
-      case "GROUP_JOIN_REJECTED":
+          ? `${from_username} has joined "${groupName}!"`
+          : `${from_username} has joined the group!`;
+      case "GROUP_INVITE_REJECTED":
+        return groupName
+          ? `${from_username} rejected your invite to join "${groupName}"`
+          : `${from_username} rejected your invite to join the group`;
+      case "GROUP_REQUEST_REJECTED":
         return groupName
           ? `${from_username} rejected your request to join "${groupName}"`
           : `${from_username} rejected your request to join the group`;
+      case "GROUP_REQUEST_ACCEPTED":
+        return groupName
+          ? `You have joined "${groupName}!"`
+          : `You have joined the group!`;
       case "GROUP_MESSAGE_REACTION":
         return groupName
           ? `${from_username} reacted to a message in "${groupName}"`
           : `${from_username} reacted to your group message`;
+      case "GROUP_EVENT":
+        return groupName
+          ? `${from_username} posted a new event in "${groupName}"`
+          : `${from_username} posted a new group event`;
       default:
         return `New notification from ${from_username}`;
     }
   };
 
-  const handleAccept = () => {
+  const handleAccept = useCallback(() => {
     if (notification.type === "GROUP_JOIN_REQUEST") {
       if (notification.group_id) {
         joinGroup(notification.group_id, notification.from_user_id);
-        onDeleteNotification(notification);
+        setNotifications((prev) =>
+          prev.map((n) =>
+            n.id === notification.id ? { ...n, accepted: true } : n
+          )
+        );
       }
     } else if (notification.type === "GROUP_JOIN_INVITE") {
       if (notification.group_id) {
         joinGroup(notification.group_id);
-        onDeleteNotification(notification);
+        setNotifications((prev) =>
+          prev.map((n) =>
+            n.id === notification.id ? { ...n, accepted: true } : n
+          )
+        );
       }
     }
-  };
+  }, [notification, joinGroup, setNotifications]);
 
-  const handleDecline = () => {
+  const handleDecline = useCallback(() => {
     if (notification.type === "GROUP_JOIN_REQUEST") {
       if (notification.group_id) {
         declineGroup(notification.group_id, notification.from_user_id);
-        onDeleteNotification(notification);
+        setNotifications((prev) =>
+          prev.map((n) =>
+            n.id === notification.id ? { ...n, accepted: false } : n
+          )
+        );
       }
     } else if (notification.type === "GROUP_JOIN_INVITE") {
       if (notification.group_id) {
         declineGroup(notification.group_id);
-        onDeleteNotification(notification);
+        setNotifications((prev) =>
+          prev.map((n) =>
+            n.id === notification.id ? { ...n, accepted: false } : n
+          )
+        );
       }
     }
-  };
+  }, [notification, declineGroup, setNotifications]);
 
   const handleNotificationNavigation = (notification: NotificationObject) => {
     switch (notification.type) {
@@ -124,6 +149,18 @@ const NotificationItem = ({
         break;
     }
   };
+
+  const isGroupJoinHandled =
+    (notification.type === "GROUP_JOIN_REQUEST" ||
+      notification.type === "GROUP_JOIN_INVITE") &&
+    notifications.some(
+      (n) =>
+        (n.type === "GROUP_INVITE_ACCEPTED" ||
+          n.type === "GROUP_REQUEST_REJECTED" ||
+          n.type === "GROUP_JOIN_REJECTED" ||
+          n.type === "GROUP_INVITE_REJECTED") &&
+        n.group_id === notification.group_id
+    );
 
   return (
     <motion.div
@@ -155,22 +192,24 @@ const NotificationItem = ({
       <div className="flex items-center justify-between mt-2 gap-2">
         {notification.type === "GROUP_JOIN_REQUEST" ||
         notification.type === "GROUP_JOIN_INVITE" ? (
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={handleAccept}
-              className="text-xs bg-gray-700 text-white px-3 py-1 rounded hover:bg-blue-600 transition"
-            >
-              Accept
-            </button>
-            <button
-              type="button"
-              onClick={handleDecline}
-              className="text-xs bg-gray-700 text-white px-3 py-1 rounded hover:bg-red-600 transition"
-            >
-              Decline
-            </button>
-          </div>
+          !isGroupJoinHandled && typeof notification.accepted !== "boolean" ? (
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={handleAccept}
+                className="text-xs bg-gray-700 text-white px-3 py-1 rounded hover:bg-blue-600 transition"
+              >
+                Accept
+              </button>
+              <button
+                type="button"
+                onClick={handleDecline}
+                className="text-xs bg-gray-700 text-white px-3 py-1 rounded hover:bg-red-600 transition"
+              >
+                Decline
+              </button>
+            </div>
+          ) : null
         ) : (
           <button
             type="button"
@@ -184,33 +223,6 @@ const NotificationItem = ({
             View
           </button>
         )}
-
-        {notification.id &&
-          notification.id > 0 &&
-          notification.type !== "GROUP_JOIN_REQUEST" &&
-          notification.type !== "GROUP_JOIN_INVITE" && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                onDeleteNotification(notification);
-              }}
-              disabled={
-                !!(
-                  notification.id && loadingStates.deleting.has(notification.id)
-                )
-              }
-              className="text-gray-400 hover:text-red-400 transition-colors disabled:opacity-50 p-1 rounded"
-            >
-              {notification.id &&
-              loadingStates.deleting.has(notification.id) ? (
-                <div className="w-4 h-4 border border-gray-400 border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <Trash2 size={14} />
-              )}
-            </button>
-          )}
       </div>
 
       {!notification.seen && (
@@ -218,6 +230,35 @@ const NotificationItem = ({
       )}
       {notification.id === 0 && (
         <div className="absolute left-1 top-1 w-1 h-1 bg-green-400 rounded-full animate-pulse" />
+      )}
+
+      {typeof notification.accepted === "boolean" && (
+        <div className="mt-2 flex items-center gap-1">
+          {notification.accepted === true && (
+            <span className="text-green-400 text-xs font-semibold flex items-center gap-1">
+              <svg width="14" height="14" fill="none" viewBox="0 0 24 24">
+                <path
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  d="M5 13l4 4L19 7"
+                />
+              </svg>
+              Accepted
+            </span>
+          )}
+          {notification.accepted === false && (
+            <span className="text-red-400 text-xs font-semibold flex items-center gap-1">
+              <svg width="14" height="14" fill="none" viewBox="0 0 24 24">
+                <path
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+              Rejected
+            </span>
+          )}
+        </div>
       )}
     </motion.div>
   );

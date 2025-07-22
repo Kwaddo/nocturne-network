@@ -7,10 +7,7 @@ export interface NotificationContextType {
   isLoading: boolean;
   error: string | null;
   refreshNotifications: () => void;
-  deleteNotification: (notificationId: number) => Promise<void>;
   markAllAsSeen: () => Promise<void>;
-  clearAllNotifications: () => void;
-  isDeletingNotification: boolean;
 }
 
 export const NotificationContext = createContext<

@@ -208,6 +208,7 @@ type Notification struct {
 	GroupID        *int      `json:"group_id"`
 	Seen           bool      `json:"seen"`
 	CreatedAt      time.Time `json:"created_at"`
+	Accepted       *bool     `json:"accepted,omitempty"`
 }
 
 type FollowRequests struct {

@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { NotificationObject } from "@/types/entities/notification.entity";
 import { useWebSocket } from "@/contexts/WebSocketContext";
+import { useGroups } from "@/contexts/GroupsContext";
 import { useMemo, useEffect, useState } from "react";
 import {
   NotificationContext,
@@ -19,11 +20,10 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
 }) => {
   const {
     notifications: realtimeNotifications,
-    clearNotifications,
     markAllNotificationsAsSeen,
-    removeNotification,
     unreadNotificationCount: realtimeUnreadCount,
   } = useWebSocket();
+  const { refreshGroups } = useGroups();
 
   const [hasInitialLoad, setHasInitialLoad] = useState(false);
   const [initialNotifications, setInitialNotifications] = useState<
@@ -61,22 +61,6 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
     }
   }, [apiData, hasInitialLoad]);
 
-  const deleteNotificationMutation =
-    notificationsClient.deleteNotification.useMutation({
-      onError: (error) => {
-        console.error("Delete notification error:", error);
-        toast.error("Failed to delete notification");
-      },
-    });
-
-  const deleteAllNotificationsMutation =
-    notificationsClient.deleteAllNotifications.useMutation({
-      onError: (error) => {
-        console.error("Delete all notifications error:", error);
-        toast.error("Failed to clear all notifications");
-      },
-    });
-
   const markAllAsSeenMutation = notificationsClient.markAllAsSeen.useMutation({
     onError: (error) => {
       console.error("Mark all as seen error:", error);
@@ -102,6 +86,7 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
         group_id: notif.group_id,
         seen: notif.seen,
         created_at: notif.created_at,
+        accepted: notif.accepted,
       }));
 
     const combined = [
@@ -114,23 +99,6 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
         new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     );
   }, [initialNotifications, realtimeNotifications, hasInitialLoad]);
-
-  const deleteNotification = async (notificationId: number): Promise<void> => {
-    if (notificationId === 0) {
-      toast.info("This notification will be removed when you refresh");
-      return;
-    }
-
-    removeNotification(notificationId);
-    setInitialNotifications((prev) =>
-      prev.filter((notif) => notif.id !== notificationId)
-    );
-
-    await deleteNotificationMutation.mutateAsync({
-      query: { notification_id: notificationId.toString() },
-      body: undefined,
-    });
-  };
 
   const markAllAsSeen = async (): Promise<void> => {
     setInitialNotifications((prev) =>
@@ -165,15 +133,6 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
     return unreadInitialCount + realtimeUnreadCount;
   }, [initialNotifications, realtimeUnreadCount]);
 
-  const clearAllNotifications = async () => {
-    clearNotifications();
-    setInitialNotifications([]);
-
-    await deleteAllNotificationsMutation.mutateAsync({
-      body: undefined,
-    });
-  };
-
   const refreshNotifications = () => {
     setHasInitialLoad(false);
     setInitialNotifications([]);
@@ -186,11 +145,22 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
     isLoading: isLoading && !hasInitialLoad,
     error: isError ? error?.message || "Failed to fetch notifications" : null,
     refreshNotifications,
-    deleteNotification,
     markAllAsSeen,
-    clearAllNotifications,
-    isDeletingNotification: deleteNotificationMutation.isPending,
   };
+
+  useEffect(() => {
+    if (
+      realtimeNotifications.some(
+        (notif) =>
+          notif.type === "GROUP_JOIN_INVITE" ||
+          notif.type === "GROUP_JOIN_REQUEST" ||
+          notif.type === "GROUP_INVITE_ACCEPTED" ||
+          notif.type === "GROUP_REQUEST_ACCEPTED"
+      )
+    ) {
+      refreshGroups();
+    }
+  }, [realtimeNotifications, refreshGroups]);
 
   return (
     <NotificationContext.Provider value={value}>

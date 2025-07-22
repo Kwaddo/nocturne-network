@@ -85,8 +85,8 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
 
       if (leaderId) {
         sendNotification(
-          leaderId,
           "GROUP_JOIN_REQUEST",
+          leaderId,
           undefined,
           undefined,
           undefined,
@@ -109,8 +109,8 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
       const userId = variables.body.user_id;
 
       sendNotification(
-        userId,
         "GROUP_JOIN_INVITE",
+        userId,
         undefined,
         undefined,
         undefined,
@@ -136,8 +136,8 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
 
         if (userId) {
           sendNotification(
+            "GROUP_REQUEST_REJECTED",
             userId,
-            "GROUP_JOIN_REJECTED",
             undefined,
             undefined,
             undefined,
@@ -146,8 +146,8 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
         } else {
           if (leaderId) {
             sendNotification(
+              "GROUP_INVITE_REJECTED",
               leaderId,
-              "GROUP_JOIN_REJECTED",
               undefined,
               undefined,
               undefined,
@@ -173,8 +173,8 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
 
       if (userId) {
         sendNotification(
+          "GROUP_REQUEST_ACCEPTED",
           userId,
-          "GROUP_JOIN_ACCEPTED",
           undefined,
           undefined,
           undefined,
@@ -183,8 +183,8 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
       } else {
         if (leaderId) {
           sendNotification(
+            "GROUP_INVITE_ACCEPTED",
             leaderId,
-            "GROUP_JOIN_ACCEPTED",
             undefined,
             undefined,
             undefined,

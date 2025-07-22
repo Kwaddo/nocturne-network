@@ -34,8 +34,6 @@ const WebSocketProvider: FC<WebSocketProviderProps> = ({ children }) => {
 
   const {
     sendNotification,
-    removeNotification,
-    clearNotifications,
     markNotificationAsSeen,
     markAllNotificationsAsSeen,
   } = useNofifications(ws, setNotifications, setUnreadNotificationCount);
@@ -75,15 +73,14 @@ const WebSocketProvider: FC<WebSocketProviderProps> = ({ children }) => {
     getMessagesForUser,
     getUserChatHistory,
     loadMessagesForUser,
+    setNotifications,
     loadMoreMessages,
     getGroupChatHistory,
     loadGroupMessagesForChat,
     loadMoreGroupMessages,
-    clearNotifications,
     reconnect,
     markNotificationAsSeen,
     markAllNotificationsAsSeen,
-    removeNotification,
   };
 
   return (

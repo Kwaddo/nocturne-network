@@ -158,6 +158,7 @@ export const useWebSocketConnection = () => {
       group_id: data.group_id,
       created_at: data.created_at,
       seen: data.seen,
+      accepted: data.accepted,
     };
 
     setNotifications((prev) => [notification, ...prev].slice(0, MAX_MESSAGES));
