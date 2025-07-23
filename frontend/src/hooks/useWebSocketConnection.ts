@@ -14,7 +14,7 @@ import {
 import { NotificationObject } from "@/types/entities/notification.entity";
 import { isDuplicateMessage } from "@/lib/utils";
 
-const WS_URL = "ws://localhost:8080/ws";
+const WS_URL = "wss://localhost:8080/ws";
 const MAX_RECONNECT_ATTEMPTS = 5;
 const MAX_MESSAGES = 100;
 

@@ -8,6 +8,7 @@ type PostHeaderProps = {
   createdAt: string;
   categories: string[];
   isInProfile?: boolean;
+  inReacted?: boolean;
 };
 
 const backendurl = "https://localhost:8080";
@@ -18,6 +19,7 @@ export default function PostHeader({
   createdAt,
   categories,
   isInProfile,
+  inReacted,
 }: PostHeaderProps) {
 
   const categoryIcons: { [key: string]: JSX.Element } = {
@@ -36,34 +38,35 @@ export default function PostHeader({
   return (
     <div className="flex py-3 px-2 justify-between">
       {
-
-        !isInProfile && <div> <div className="rounded-full w-15.5 h-15.5 flex items-center justify-center bg-gradient-to-b from-[#003852] to-[#000F1A]">
-          {avatar ? (
-            <img
-              src={`${backendurl}${avatar} `}
-              alt="Post avatar"
-              className="rounded-full w-15.5 h-15.5 object-cover"
-            />
-          ) : (
-            <span className="text-white font-semibold text-2xl">
-              {username.charAt(0).toUpperCase()}
-            </span>
-          )}
-        </div>
+        (!isInProfile || inReacted) &&
+        <div>
+          <div className={`rounded-full ${inReacted ? "w-8 h-8" :"w-15.5 h-15.5"} flex items-center justify-center bg-gradient-to-b from-[#003852] to-[#000F1A]`}>
+            {avatar ? (
+              <img
+                src={`${backendurl}${avatar} `}
+                alt="Post avatar"
+                className={`rounded-full ${inReacted ? "w-8 h-8" :"w-15.5 h-15.5"} object-cover`}
+              />
+            ) : (
+              <span className="text-white font-semibold text-2xl">
+                {username.charAt(0).toUpperCase()}
+              </span>
+            )}
+          </div>
         </div>
 
       }
 
       <div className="flex flex-col justify-around w-full pl-2">
-        <div className={`flex ${isInProfile ? 'justify-end' : 'justify-between'} `}>
+        <div className={`flex ${isInProfile && !inReacted ? 'justify-end' : 'justify-between'} `}>
           {
-            !isInProfile && <p className="text-white/80 font-semibold text-md">{username}</p>
+            (!isInProfile || inReacted) && <p className={`text-white/80 font-semibold ${inReacted ? "text-xs" : "text-md"}`}>{username}</p>
           }
-          <span className={`${isInProfile ? 'text-[0.6em]' : 'text-sm'} text - white / 50 whitespace - nowrap`}>
+          <span className={`${isInProfile ? 'text-[0.6em]' : 'text-sm'} text-white/50 whitespace-nowrap`}>
             {formatTimestamp(createdAt)}
           </span>
         </div>
-        <div className={`flex ${isInProfile ? "gap-1 absolute left-3" : "gap-3"} text-white/60`}>
+        <div className={`flex ${isInProfile && !inReacted ? "gap-1 absolute left-3" : "gap-3"} text-white/60`}>
           {uniqueCategories.map((cat) => (
             <span key={cat} title={cat}>
               {categoryIcons[cat] || categoryIcons["general"]}

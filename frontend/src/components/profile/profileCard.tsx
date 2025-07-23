@@ -32,9 +32,6 @@ const ProfileCard = ({
     const { is_following, user_info, message } = useProfile(username)
 
     const { user } = useAuth()
-
-    
-    // const toggleVisibility = () => setIsPublic(!isPublic);
     
     const userProfileInfo = user_info ? user_info : user
     
@@ -53,7 +50,7 @@ const ProfileCard = ({
     return (
         <motion.div
             initial={false}
-            animate={!isMobile && isCardShifted ? { x: -200 } : { x: 0 }}
+            animate={!isMobile && isCardShifted ? { x: -50 } : { x: 0 }}
             transition={{ type: "spring", stiffness: 70, damping: 18 }}
             className="relative flex flex-col justify-center items-center z-10"
             layout={!isMobile}

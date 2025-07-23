@@ -2,6 +2,10 @@
 import { motion, AnimatePresence } from "framer-motion";
 import ProfileCard from "./profileCard";
 import { useProfile } from "@/hooks/useProfile";
+import { useCallback } from "react";
+import { EditComponent } from "./editProfile";
+import { PostsComponent } from "./posts";
+import { ReactedComponent } from "./reactedPosts";
 
 interface ProfileLayoutProps {
     isMobile: boolean;
@@ -12,7 +16,6 @@ interface ProfileLayoutProps {
     setVisibleOption: (option: null | "edit" | "reacted" | "posts") => void;
     setPendingOption: (option: null | "edit" | "reacted" | "posts") => void;
     handleOptionClick: (option: null | "edit" | "reacted" | "posts") => void;
-    renderOptionComponent: () => React.ReactNode;
     optionRef: React.RefObject<HTMLDivElement | null>;
     username: string | undefined;
 }
@@ -26,12 +29,22 @@ const ProfileLayout = ({
     setVisibleOption,
     setPendingOption,
     handleOptionClick,
-    renderOptionComponent,
     optionRef,
     username,
 }: ProfileLayoutProps) => {
 
-    const {followers, following} = useProfile(username)
+    const { followers, following } = useProfile(username)
+
+    const renderOptionComponent = useCallback(() => {
+        console.log(visibleOption);
+
+        switch (visibleOption) {
+            case "edit": return <EditComponent />;
+            case "posts": return <PostsComponent username={username} />;
+            case "reacted": return <ReactedComponent username={username} />;
+            default: return null;
+        }
+    }, [visibleOption, username]);
 
     return (
         <div className="flex flex-col lg:flex-row items-center justify-center gap-5 w-full mt-5 px-5">
@@ -61,7 +74,7 @@ const ProfileLayout = ({
                         ref={optionRef}
                         key={visibleOption}
                         initial={isMobile ? { y: -30, opacity: 0 } : { x: -300, opacity: 0, scale: 0.5 }}
-                        animate={isMobile ? { y: 0, opacity: 1 } : { x: 0, opacity: 1, scale: 1 }}
+                        animate={isMobile ? { y: 0, opacity: 1 } : { x: 10, opacity: 1, scale: 1 }}
                         exit={isMobile ? { y: -30, opacity: 0 } : { x: -300, opacity: 0, scale: 0.5 }}
                         transition={{ duration: 0.3 }}
                         className="w-full lg:w-[30rem] z-1"

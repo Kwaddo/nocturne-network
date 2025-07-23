@@ -25,6 +25,11 @@ const HomePage = () => {
     addReaction,
   } = usePosts();
 
+  console.log(
+    "Posts fetched in HomePage:"
+  );
+  
+
   const {
     isPopupOpen,
     isChatOpen,
