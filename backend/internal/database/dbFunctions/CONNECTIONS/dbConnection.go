@@ -11,14 +11,10 @@ func GetFollowingList(userID int) ([]models.FollowingList, error) {
 		SELECT 
 			c.id,
 			c.from_user_id,
-			u_from.username AS from_username,
-			u_from.avatar AS from_avatar,
-			c.to_user_id,
 			u_to.username AS to_username,
 			u_to.avatar AS to_avatar,
 			c.created_at
 		FROM connections c
-		JOIN users u_from ON c.from_user_id = u_from.id
 		JOIN users u_to ON c.to_user_id = u_to.id
 		WHERE c.from_user_id = ?
 		AND c.status = 'FOLLOWING'
@@ -35,9 +31,6 @@ func GetFollowingList(userID int) ([]models.FollowingList, error) {
 		var follow models.FollowingList
 		if err := rows.Scan(
 			&follow.ID,
-			&follow.FromUserID,
-			&follow.FromUsername,
-			&follow.FromUserAvatar,
 			&follow.ToUserID,
 			&follow.ToUsername,
 			&follow.ToUserAvatar,
@@ -63,20 +56,16 @@ func GetFollowingCount(userID int) (int, error) {
 	return followingCount, err
 }
 
-func GetFollowers(userID int) ([]models.FollowingList, error) {
+func GetFollowers(userID int) ([]models.FollowersList, error) {
 	query := `
 		SELECT 
 			c.id,
-			c.to_user_id,
-			u_to.username AS to_username,
-			u_to.avatar AS to_avatar,
-			c.from_user_id,
-			u_from.username AS from_username,
+			c.From_user_id,
+			u_From.username AS from_username,
 			u_from.avatar AS from_avatar,
 			c.created_at
 		FROM connections c
 		JOIN users u_from ON c.from_user_id = u_from.id
-		JOIN users u_to ON c.to_user_id = u_to.id
 		WHERE c.to_user_id = ?
 		AND c.status = 'FOLLOWING'
 		ORDER BY c.created_at DESC
@@ -87,14 +76,11 @@ func GetFollowers(userID int) ([]models.FollowingList, error) {
 	}
 	defer rows.Close()
 
-	var followersList []models.FollowingList
+	var followersList []models.FollowersList
 	for rows.Next() {
-		var follow models.FollowingList
+		var follow models.FollowersList
 		if err := rows.Scan(
 			&follow.ID,
-			&follow.ToUserID,
-			&follow.ToUsername,
-			&follow.ToUserAvatar,
 			&follow.FromUserID,
 			&follow.FromUsername,
 			&follow.FromUserAvatar,

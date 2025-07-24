@@ -223,12 +223,17 @@ type FollowRequests struct {
 
 type FollowingList struct {
 	ID             int    `json:"id"`
-	FromUserID     int    `json:"from_user_id"`
-	FromUsername   string `json:"from_username"`
-	FromUserAvatar string `json:"from_user_avatar"`
 	ToUserID       int    `json:"to_user_id"`
 	ToUsername     string `json:"to_username"`
 	ToUserAvatar   string `json:"to_user_avatar"`
+	CreatedAt      string `json:"created_at"`
+}
+
+type FollowersList struct {
+	ID             int    `json:"id"`
+	FromUserID     int    `json:"from_user_id"`
+	FromUsername   string `json:"from_username"`
+	FromUserAvatar string `json:"from_user_avatar"`
 	CreatedAt      string `json:"created_at"`
 }
 
