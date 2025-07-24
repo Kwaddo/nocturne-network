@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import GroupsProvider from "@/providers/GroupsProvider";
@@ -6,22 +6,16 @@ import WebSocketProvider from "@/providers/WebSocketProvider";
 import NotificationProvider from "@/providers/NotificationProvider";
 import AuthPage from "@/pages/Auth";
 import AppRoutes from "@/components/AppRoutes";
-import FlyingTransition from "@/components/auth/flyingTransition";
-
-const FLYING_ANIMATION_DURATION = 1500;
 
 const AuthGate = () => {
-  const { isAuthenticated, isLoading } = useAuth();
-  const [showFlying, setShowFlying] = useState(false);
-  const prevAuth = useRef(isAuthenticated);
+  const { isAuthenticated, isLoading, initializeAuth } = useAuth();
 
   useEffect(() => {
-    if (!prevAuth.current && isAuthenticated) {
-      setShowFlying(true);
-      setTimeout(() => setShowFlying(false), FLYING_ANIMATION_DURATION);
-    }
-    prevAuth.current = isAuthenticated;
-  }, [isAuthenticated]);
+    const initAuth = async () => {
+      await initializeAuth();
+    };
+    initAuth();
+  }, [initializeAuth]);
 
   if (isLoading) {
     return <div className="bg-black"></div>;
@@ -29,27 +23,20 @@ const AuthGate = () => {
 
   if (!isAuthenticated) {
     return (
-      <>
-        <Routes>
-          <Route path="*" element={<AuthPage />} />
-        </Routes>
-      </>
+      <Routes>
+        <Route path="*" element={<AuthPage />} />
+      </Routes>
     );
   }
 
   return (
-    <>
-      {showFlying && <FlyingTransition />}
-      {!showFlying && (
-        <WebSocketProvider>
-          <GroupsProvider>
-            <NotificationProvider>
-              <AppRoutes />
-            </NotificationProvider>
-          </GroupsProvider>
-        </WebSocketProvider>
-      )}
-    </>
+    <WebSocketProvider>
+      <GroupsProvider>
+        <NotificationProvider>
+          <AppRoutes />
+        </NotificationProvider>
+      </GroupsProvider>
+    </WebSocketProvider>
   );
 };
 

@@ -1,4 +1,4 @@
-import { FC, ReactNode } from "react";
+import { FC, ReactNode, useMemo, useCallback } from "react";
 import { groupsClient } from "@/lib/api/clients";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -202,7 +202,7 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
     },
   });
 
-  const getGroupMembers = async (groupId: number) => {
+  const getGroupMembers = useCallback(async (groupId: number) => {
     try {
       const response = await groupsClient.getMembers.query({
         query: { group_id: groupId.toString() },
@@ -218,57 +218,80 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
       toast.error(getErrorMessage(error));
       return [];
     }
-  };
+  }, []);
 
-  const sendGroupJoinRequest = (groupId: number) => {
-    requestJoinGroupMutation.mutate({ body: { group_id: groupId } });
-  };
+  const sendGroupJoinRequest = useCallback(
+    (groupId: number) => {
+      requestJoinGroupMutation.mutateAsync({ body: { group_id: groupId } });
+    },
+    [requestJoinGroupMutation]
+  );
 
-  const refreshGroups = () => {
+  const refreshGroups = useCallback(() => {
     refetchAllGroups();
     refetchUserGroups();
-  };
+  }, [refetchAllGroups, refetchUserGroups]);
 
-  const value: GroupsContextType = {
-    allGroups: allGroupsData?.groups || [],
-    userGroups: userGroupsData?.groups || [],
-    isUserGroupsLoading: isUserGroupsLoading,
-    userGroupsError: isUserGroupsError
-      ? userGroupsError?.message || "Failed to fetch user groups"
-      : null,
-    isAllGroupsLoading: isAllGroupsLoading,
-    allGroupsError: isAllGroupsError
-      ? allGroupsError?.message || "Failed to fetch all groups"
-      : null,
-    createGroup: (formData: FormData) => {
-      createGroupMutation.mutate({ body: formData });
-    },
-    deleteGroup: (groupId: number) => {
-      deleteGroupMutation.mutate({
-        query: { group_id: groupId.toString() },
-        body: undefined,
-      });
-    },
-    joinGroup: (groupId: number, userId?: number) => {
-      joinGroupMutation.mutate({
-        body: { group_id: groupId, user_id: userId },
-      });
-    },
-    inviteToGroup: (groupId: number, userId: number) => {
-      inviteToGroupMutation.mutate({
-        body: { group_id: groupId, user_id: userId },
-      });
-    },
-    declineGroup: (groupId: number, userId?: number) => {
-      declineGroupRequestMutation.mutate({
-        body: { group_id: groupId, user_id: userId },
-      });
-    },
-    sendGroupJoinRequest,
-    refreshGroups,
-    isCreatingGroup: createGroupMutation.isPending,
-    getGroupMembers,
-  };
+  const value = useMemo<GroupsContextType>(
+    () => ({
+      allGroups: allGroupsData?.groups || [],
+      userGroups: userGroupsData?.groups || [],
+      isUserGroupsLoading: isUserGroupsLoading,
+      userGroupsError: isUserGroupsError
+        ? userGroupsError?.message || "Failed to fetch user groups"
+        : null,
+      isAllGroupsLoading: isAllGroupsLoading,
+      allGroupsError: isAllGroupsError
+        ? allGroupsError?.message || "Failed to fetch all groups"
+        : null,
+      createGroup: (formData: FormData) => {
+        createGroupMutation.mutate({ body: formData });
+      },
+      deleteGroup: (groupId: number) => {
+        deleteGroupMutation.mutate({
+          query: { group_id: groupId.toString() },
+          body: undefined,
+        });
+      },
+      joinGroup: (groupId: number, userId?: number) => {
+        joinGroupMutation.mutate({
+          body: { group_id: groupId, user_id: userId },
+        });
+      },
+      inviteToGroup: (groupId: number, userId: number) => {
+        inviteToGroupMutation.mutate({
+          body: { group_id: groupId, user_id: userId },
+        });
+      },
+      declineGroup: (groupId: number, userId?: number) => {
+        declineGroupRequestMutation.mutate({
+          body: { group_id: groupId, user_id: userId },
+        });
+      },
+      sendGroupJoinRequest,
+      refreshGroups,
+      isCreatingGroup: createGroupMutation.isPending,
+      getGroupMembers,
+    }),
+    [
+      allGroupsData,
+      userGroupsData,
+      isUserGroupsLoading,
+      isUserGroupsError,
+      isAllGroupsLoading,
+      isAllGroupsError,
+      createGroupMutation,
+      deleteGroupMutation,
+      joinGroupMutation,
+      inviteToGroupMutation,
+      declineGroupRequestMutation,
+      sendGroupJoinRequest,
+      refreshGroups,
+      getGroupMembers,
+      userGroupsError?.message,
+      allGroupsError?.message,
+    ]
+  );
 
   return (
     <GroupsContext.Provider value={value}>{children}</GroupsContext.Provider>

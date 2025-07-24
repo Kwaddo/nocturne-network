@@ -17,6 +17,7 @@ import {
 import { User } from "@/types/entities/auth.entity";
 import { getErrorMessage } from "@/lib/utils";
 import { toast } from "sonner";
+import Cookies from "js-cookie";
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -91,33 +92,32 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
     },
   });
 
-  useEffect(() => {
-    const initializeAuth = async () => {
-      try {
-        const validateResponse = (await authClient.validate.query()) as {
-          body: { valid: boolean };
+  const initializeAuth = useCallback(async () => {
+    try {
+      const validateResponse = (await authClient.validate.query()) as {
+        body: { valid: boolean };
+      };
+
+      if (validateResponse.body.valid) {
+        const userResponse = (await authClient.me.query()) as {
+          body: AuthResponse;
         };
-
-        if (validateResponse.body.valid) {
-          const userResponse = (await authClient.me.query()) as {
-            body: AuthResponse;
-          };
-          if (userResponse.body.success && userResponse.body.user) {
-            setUser(userResponse.body.user);
-          }
+        if (userResponse.body.success && userResponse.body.user) {
+          setUser(userResponse.body.user);
         }
-      } catch (error) {
-        console.error("Auth initialization error:", error);
-        setUser(null);
-      } finally {
-        setIsLoading(false);
       }
-    };
-
-    initializeAuth();
+    } catch (error) {
+      console.error("Auth initialization error:", error);
+      setUser(null);
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
   useEffect(() => {
+    const hasSession = !!Cookies.get("session_token");
+    if (!hasSession) return;
+
     const interval = setInterval(async () => {
       try {
         const validateResponse = await authClient.validate.query();
@@ -131,7 +131,7 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
         setUser(null);
         queryClient.clear();
       }
-    }, 30000);
+    }, 45000);
 
     return () => clearInterval(interval);
   }, [queryClient]);
@@ -214,18 +214,20 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
       register,
       logout,
       refreshUser,
+      initializeAuth,
     }),
     [
       user,
-      isLoading,
       login,
       register,
       logout,
       refreshUser,
       isLoggingIn,
+      isLoading,
       isLoggingOut,
       isRefreshing,
       isRegistering,
+      initializeAuth,
     ]
   );
 
