@@ -1,4 +1,4 @@
-import { FC, ReactNode } from "react";
+import { FC, ReactNode, useMemo } from "react";
 import {
   WebSocketContext,
   WebSocketContextType,
@@ -59,29 +59,54 @@ const WebSocketProvider: FC<WebSocketProviderProps> = ({ children }) => {
     loadMoreGroupMessages,
   } = useGroupChat(groupChatHistories, setGroupChatHistories);
 
-  const value: WebSocketContextType = {
-    isConnected,
-    messages,
-    users,
-    typingUsers,
-    notifications,
-    unreadNotificationCount,
-    sendMessage,
-    sendNotification,
-    sendTyping,
-    isTyping: (userId: number) => isUserTyping(userId, typingUsers),
-    getMessagesForUser,
-    getUserChatHistory,
-    loadMessagesForUser,
-    setNotifications,
-    loadMoreMessages,
-    getGroupChatHistory,
-    loadGroupMessagesForChat,
-    loadMoreGroupMessages,
-    reconnect,
-    markNotificationAsSeen,
-    markAllNotificationsAsSeen,
-  };
+  const value = useMemo<WebSocketContextType>(
+    () => ({
+      isConnected,
+      messages,
+      users,
+      typingUsers,
+      notifications,
+      unreadNotificationCount,
+      sendMessage,
+      sendNotification,
+      sendTyping,
+      isTyping: (userId: number) => isUserTyping(userId, typingUsers),
+      getMessagesForUser,
+      getUserChatHistory,
+      loadMessagesForUser,
+      setNotifications,
+      loadMoreMessages,
+      getGroupChatHistory,
+      loadGroupMessagesForChat,
+      loadMoreGroupMessages,
+      reconnect,
+      markNotificationAsSeen,
+      markAllNotificationsAsSeen,
+    }),
+    [
+      isConnected,
+      messages,
+      users,
+      typingUsers,
+      notifications,
+      unreadNotificationCount,
+      sendMessage,
+      sendNotification,
+      sendTyping,
+      isUserTyping,
+      getMessagesForUser,
+      getUserChatHistory,
+      loadMessagesForUser,
+      setNotifications,
+      loadMoreMessages,
+      getGroupChatHistory,
+      loadGroupMessagesForChat,
+      loadMoreGroupMessages,
+      reconnect,
+      markNotificationAsSeen,
+      markAllNotificationsAsSeen,
+    ]
+  );
 
   return (
     <WebSocketContext.Provider value={value}>
