@@ -15,7 +15,7 @@ const getOrCreateStars = (key: string, topValue: number): Star[] => {
   const stars = generateStars(topValue);
   localStorage.setItem(key, JSON.stringify(stars));
   return stars;
-}
+};
 
 export const StarsProvider = ({ children }: { children: React.ReactNode }) => {
   const stars100 = useMemo(() => getOrCreateStars("stars100", 100), []);

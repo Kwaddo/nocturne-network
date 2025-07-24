@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { NotificationObject } from "@/types/entities/notification.entity";
 import { useWebSocket } from "@/contexts/WebSocketContext";
 import { useGroups } from "@/contexts/GroupsContext";
-import { useMemo, useEffect, useState } from "react";
+import { useMemo, useEffect, useState, useCallback } from "react";
 import {
   NotificationContext,
   NotificationContextType,
@@ -100,7 +100,7 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
     );
   }, [initialNotifications, realtimeNotifications, hasInitialLoad]);
 
-  const markAllAsSeen = async (): Promise<void> => {
+  const markAllAsSeen = useCallback(async (): Promise<void> => {
     setInitialNotifications((prev) =>
       prev.map((notif) => ({ ...notif, seen: true }))
     );
@@ -123,7 +123,11 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
       );
       throw error;
     }
-  };
+  }, [
+    markAllNotificationsAsSeen,
+    markAllAsSeenMutation,
+    apiData?.notifications,
+  ]);
 
   const unreadCount = useMemo(() => {
     const unreadInitialCount = initialNotifications.filter(
@@ -133,20 +137,32 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
     return unreadInitialCount + realtimeUnreadCount;
   }, [initialNotifications, realtimeUnreadCount]);
 
-  const refreshNotifications = () => {
+  const refreshNotifications = useCallback(() => {
     setHasInitialLoad(false);
     setInitialNotifications([]);
     refetch();
-  };
+  }, [refetch]);
 
-  const value: NotificationContextType = {
-    notifications: allNotifications,
-    unreadCount,
-    isLoading: isLoading && !hasInitialLoad,
-    error: isError ? error?.message || "Failed to fetch notifications" : null,
-    refreshNotifications,
-    markAllAsSeen,
-  };
+  const value = useMemo<NotificationContextType>(
+    () => ({
+      notifications: allNotifications,
+      unreadCount,
+      isLoading: isLoading && !hasInitialLoad,
+      error: isError ? error?.message || "Failed to fetch notifications" : null,
+      refreshNotifications,
+      markAllAsSeen,
+    }),
+    [
+      allNotifications,
+      unreadCount,
+      isLoading,
+      hasInitialLoad,
+      isError,
+      error,
+      refreshNotifications,
+      markAllAsSeen,
+    ]
+  );
 
   useEffect(() => {
     if (
