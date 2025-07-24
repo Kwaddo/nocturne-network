@@ -1,6 +1,7 @@
 package connections
 
 import (
+	"fmt"
 	"net/http"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/database/dbFunctions/CONNECTIONS"
@@ -16,16 +17,19 @@ func GetFollowingListHandler(w http.ResponseWriter, r *http.Request) {
 
 	userID, _, err := AUTH.GetUserFromSession(r)
 	if err != nil {
+		// fmt.Println(err)
 		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
 		return
 	}
-
+	
 	followingList, err := CONNECTIONS.GetFollowingList(userID)
 	if err != nil {
+		fmt.Println("test2")
 		utils.WriteJSONError(w, "Error fetching following list", http.StatusInternalServerError)
 		return
 	}
-
+	
+	fmt.Println("test3")
 	utils.RespondWithJSON(w, 200, map[string]any{
 		"success":        true,
 		"following_list": followingList,

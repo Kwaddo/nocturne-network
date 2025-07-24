@@ -10,15 +10,10 @@ import BottomNav from "@/components/ui/bottomNav";
 import ProfileSlider from "@/components/ui/profileSlider";
 import ChatContainer from "@/components/home/ChatContainer";
 import NotificationContainer from "@/components/home/notificationContainer";
-import { useState, useEffect, useRef, useCallback } from "react";
-import { EditComponent } from "@/components/profile/editProfile";
-import { PostsComponent } from "@/components/profile/posts";
-import { ReactedComponent } from "@/components/profile/reactedPosts";
+import { useState, useRef } from "react";
 import { useIsMobile } from "@/hooks/useMobile";
 import ProfileLayout from "@/components/profile/profileLayout";
 import { useParams } from "react-router-dom";
-
-// useIsMobile.ts
 
 const ProfilePage = () => {
     const { username } = useParams<{ username: string }>();
@@ -29,12 +24,6 @@ const ProfilePage = () => {
     const optionRef = useRef<HTMLDivElement | null>(null);
 
     const [isCardShifted, setIsCardShifted] = useState(false);
-
-    useEffect(() => {
-        if (visibleOption && isMobile && optionRef.current) {
-            optionRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-    }, [visibleOption, isMobile]);
 
     const handleOptionClick = (option: null | "edit" | "reacted" | "posts") => {
         if (visibleOption === option) {

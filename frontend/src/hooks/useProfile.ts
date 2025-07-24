@@ -54,8 +54,6 @@ export const useProfile = (username?: string): UseProfileReturn => {
         staleTime: 5 * 60 * 1000, // Optional: prevent rapid re-fetching
     });
 
-
-
     const updateProfileMutation = profileClient.editProfile.useMutation({
         onSuccess: () => {
             refreshUser();

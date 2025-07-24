@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { formatDate } from "@/lib/date";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProfile } from "@/hooks/useProfile";
+import { useConnection } from "@/hooks/useConnection";
 
 interface ProfileCardProps {
     isMobile: boolean;
@@ -34,6 +35,11 @@ const ProfileCard = ({
     const { user } = useAuth()
     
     const userProfileInfo = user_info ? user_info : user
+
+    const { FollowingList } = useConnection();
+
+    console.log(FollowingList);
+    
     
     useEffect(() => {
         if (userProfileInfo?.type) {
@@ -114,7 +120,7 @@ const ProfileCard = ({
                                                 animate={{ y: 0, opacity: 1 }}
                                                 exit={{ y: -20, opacity: 0 }}
                                                 transition={{ duration: 0.2 }}
-                                                className="flex items-center gap-2"
+                                                className="flex items-center cursor-pointer gap-2"
                                             >
                                                 <Check className="w-4 h-4" />
                                                 Followed
@@ -126,7 +132,7 @@ const ProfileCard = ({
                                                 animate={{ y: 0, opacity: 1 }}
                                                 exit={{ y: 20, opacity: 0 }}
                                                 transition={{ duration: 0.2 }}
-                                                className="flex items-center gap-2"
+                                                className="flex items-center cursor-pointer gap-2"
                                             >
                                                 <UserPlus className="w-4 h-4" />
                                                 Follow
@@ -134,7 +140,7 @@ const ProfileCard = ({
                                         )}
                                     </AnimatePresence>
                                 </motion.button>
-                                <button className="flex items-center gap-2 px-4 py-2 rounded-full w-27 text-xs font-semibold bg-black text-white">
+                                <button className="flex items-center gap-2 px-4 py-2 cursor-pointer rounded-full w-27 text-xs font-semibold bg-black text-white">
                                     <MessageSquareText className="w-4 h-4" />
                                     Message
                                 </button>

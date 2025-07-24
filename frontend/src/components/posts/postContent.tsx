@@ -85,7 +85,7 @@ const PostContent = ({
               <img
                 src={blurredImage}
                 alt="Blurred background"
-                className={`${isInProfile ? 'max-w-[100px] h-[100px]' : 'max-w-full max-h-[80vh]'} object-cover scale-105`}
+                className={`${isInProfile ? 'max-w-[100px] h-[80px]' : 'max-w-full max-h-[80vh]'} object-cover scale-105`}
                 style={{ filter: "blur(20px) brightness(0.7)" }}
               />
               <div className="absolute inset-0 bg-black/30"></div>
@@ -136,7 +136,7 @@ const PostContent = ({
             const rotateDeg = upperType ? emojiRotations[upperType] ?? 0 : 0;
 
             return (
-              <div className="absolute bottom-[-6px] right-0 flex items-center gap-1 z-10">
+              <div className="absolute bottom-[-4px] right-0 flex items-center gap-1 z-10">
                 <span
                   style={{
                     display: "inline-block",

@@ -90,6 +90,7 @@ func SaveUserInRegister(user models.User) error {
 func GetUserFromSession(r *http.Request) (int, string, error) {
 	cookie, err := r.Cookie("session_token")
 	if err != nil {
+		// fmt.Println("Error retrieving session cookie:", err)
 		return 0, "", err
 	}
 

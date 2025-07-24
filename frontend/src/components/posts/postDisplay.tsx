@@ -40,7 +40,7 @@ const PostDisplay = ({ isInProfile, reaction_type, ...post }: PostDisplayProps) 
   
 
   return (
-    <div className={`relative flex flex-col ${!isInProfile ? 'max-w-[360px] w-full h-full' : 'w-[158px] h-45'} border border-white/3 rounded-xl shadow-lg p-1 bg-gradient-to-b from-[#001F2D] to-[#000F1A]`}>
+    <div className={`relative flex flex-col ${!isInProfile ? 'max-w-[360px] w-full h-full' : 'w-[158px] h-48'} border border-white/3 rounded-xl shadow-lg p-1 bg-gradient-to-b from-[#001F2D] to-[#000F1A]`}>
       <PostHeader
         username={post.username}
         avatar={post.avatar}

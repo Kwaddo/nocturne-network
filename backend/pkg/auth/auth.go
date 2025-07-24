@@ -99,7 +99,9 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	gender := r.FormValue("gender")
 	userType := r.FormValue("type")
 
-	log.Println("Registration attempt for:", username)
+	log.Println("Registration attempt for:", email)
+
+
 
 	var birthdate time.Time
 	var err error
@@ -135,7 +137,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if email != "" || !utils.IsValidEmail(email) {
+	if email != "" && !utils.IsValidEmail(email) {
 		utils.WriteJSONError(w, "Please provide a valid email", http.StatusBadRequest)
 		return
 	}
