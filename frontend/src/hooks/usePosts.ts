@@ -159,6 +159,7 @@ export const usePosts = (): UsePostsReturn => {
       );
     },
   });
+
   const useGetComments = (postId: number) => {
     const { data, isLoading, isError } = useQuery<{ comments: Comment[] }>({
       queryKey: ["comments", postId],
@@ -183,6 +184,37 @@ export const usePosts = (): UsePostsReturn => {
     refetch();
   }, [refetch]);
 
+  const createPost = useCallback(
+    (formData: FormData) => {
+      createPostMutation.mutateAsync({ body: formData });
+    },
+    [createPostMutation]
+  );
+
+  const deletePost = useCallback(
+    (postId: number) => {
+      deletePostMutation.mutateAsync({
+        query: { post_id: postId },
+        body: undefined,
+      });
+    },
+    [deletePostMutation]
+  );
+
+  const addReaction = useCallback(
+    (reactionData: ReactionRequest) => {
+      addReactionMutation.mutateAsync({ body: reactionData });
+    },
+    [addReactionMutation]
+  );
+
+  const createComment = useCallback(
+    (formData: FormData) => {
+      createCommentMutation.mutateAsync({ body: formData });
+    },
+    [createCommentMutation]
+  );
+
   const values = useMemo(
     () => ({
       posts,
@@ -192,19 +224,11 @@ export const usePosts = (): UsePostsReturn => {
       hasNextPage: hasNextPage || false,
       fetchNextPage,
       refreshPosts,
-      createPost: (formData: FormData) => {
-        createPostMutation.mutateAsync({ body: formData });
-      },
-      deletePost: (postId: number) =>
-        deletePostMutation.mutateAsync({
-          query: { post_id: postId },
-          body: undefined,
-        }),
-      addReaction: (reactionData: ReactionRequest) =>
-        addReactionMutation.mutateAsync({ body: reactionData }),
+      createPost,
+      deletePost,
+      addReaction,
       useGetComments,
-      createComment: (formData: FormData) =>
-        createCommentMutation.mutateAsync({ body: formData }),
+      createComment,
       isCreatingPost: createPostMutation.isPending,
       isDeletingPost: deletePostMutation.isPending,
       isAddingReaction: addReactionMutation.isPending,
@@ -217,11 +241,14 @@ export const usePosts = (): UsePostsReturn => {
       error,
       hasNextPage,
       fetchNextPage,
-      createPostMutation,
-      deletePostMutation,
-      addReactionMutation,
-      createCommentMutation,
       refreshPosts,
+      createPost,
+      deletePost,
+      addReaction,
+      createComment,
+      createPostMutation.isPending,
+      deletePostMutation.isPending,
+      addReactionMutation.isPending,
     ]
   );
   return values;
