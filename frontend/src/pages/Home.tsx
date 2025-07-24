@@ -46,8 +46,8 @@ const HomePage = () => {
 
   const { stars600, stars1100 } = useStars();
 
-  const handleCreatePost = (formData: FormData) => {
-    createPost(formData);
+  const handleCreatePost = async (formData: FormData) => {
+    await createPost(formData);
   };
 
   return (
