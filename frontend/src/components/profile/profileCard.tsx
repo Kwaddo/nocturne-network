@@ -33,14 +33,16 @@ const ProfileCard = ({
     const { is_following, user_info, message } = useProfile(username)
 
     const { user } = useAuth()
-    
+
     const userProfileInfo = user_info ? user_info : user
+    const { followingList } = useConnection(username as string);
 
-    const { FollowingList } = useConnection();
+    const handleFollowingListClick = () => {
+        if (username) {
+            console.log(followingList);
+        }
+    }
 
-    console.log(FollowingList);
-    
-    
     useEffect(() => {
         if (userProfileInfo?.type) {
             setIsPublic(userProfileInfo.type === "PUBLIC");
@@ -100,11 +102,17 @@ const ProfileCard = ({
                             <p className="text-white/60">{userProfileInfo?.nickname ? userProfileInfo?.nickname : userProfileInfo?.first_name + ' ' + userProfileInfo?.last_name}</p>
                         </div>
 
-                        <div className="text-sm text-white/60 flex justify-center-safe gap-2 mt-4 w-full">
-                            <p className="hover:text-neonBlue transition-all cursor-pointer hover:underline">Followers <span>{followersCount}</span></p>
-                            <span>|</span>
-                            <p className="hover:text-neonBlue transition-all cursor-pointer hover:underline">Following <span>{followingCount}</span></p>
+                        <div className="flex w-full">
+                            <div className="text-sm text-white/60 flex justify-center-safe gap-2 mt-4 w-full">
+                                <p className="hover:text-neonBlue transition-all cursor-pointer hover:underline">Followers <span>{followersCount}</span></p>
+                                <span>|</span>
+                                <p className="hover:text-neonBlue transition-all cursor-pointer hover:underline" onClick={handleFollowingListClick}>Following <span>{followingCount}</span></p>
+                            </div>
+                            <div>
+                                
+                            </div>
                         </div>
+
                         {
                             showFollowOption && <div className="mt-3 w-full flex justify-center-safe gap-5 relative mr-2">
                                 <motion.button
@@ -177,7 +185,7 @@ const ProfileCard = ({
             </div>
 
             {
-                !message && 
+                !message &&
                 <ProfileOptions
                     visibleOption={visibleOption}
                     handleOptionClick={handleOptionClick}

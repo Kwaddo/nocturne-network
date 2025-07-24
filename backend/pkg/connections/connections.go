@@ -5,8 +5,10 @@ import (
 	"net/http"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/database/dbFunctions/CONNECTIONS"
+	"socialnetwork/internal/models"
 	"socialnetwork/internal/utils"
 	"strconv"
+	"strings"
 )
 
 func GetFollowingListHandler(w http.ResponseWriter, r *http.Request) {
@@ -17,18 +19,35 @@ func GetFollowingListHandler(w http.ResponseWriter, r *http.Request) {
 
 	userID, _, err := AUTH.GetUserFromSession(r)
 	if err != nil {
-		// fmt.Println(err)
 		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
 		return
 	}
-	
-	followingList, err := CONNECTIONS.GetFollowingList(userID)
+
+	profileUsername := r.URL.Query().Get("username")
+	if strings.TrimSpace(profileUsername) == "" {
+		utils.WriteJSONError(w, "Username is required", http.StatusBadRequest)
+		return
+	}
+
+	var followingList []models.FollowingList
+
+	profileUserID, err := AUTH.GetIDByUsername(profileUsername)
 	if err != nil {
-		fmt.Println("test2")
+		utils.WriteJSONError(w, "User not found", http.StatusNotFound)
+		return
+	}
+
+	if userID == profileUserID {
+		followingList, err = CONNECTIONS.GetFollowingList(userID)
+	} else {
+		followingList, err = CONNECTIONS.GetFollowingList(profileUserID)
+	}
+
+	if err != nil {
 		utils.WriteJSONError(w, "Error fetching following list", http.StatusInternalServerError)
 		return
 	}
-	
+
 	fmt.Println("test3")
 	utils.RespondWithJSON(w, 200, map[string]any{
 		"success":        true,
