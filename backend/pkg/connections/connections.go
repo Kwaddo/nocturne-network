@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/database/dbFunctions/CONNECTIONS"
+	"socialnetwork/internal/database/dbFunctions/PROFILE"
 	"socialnetwork/internal/models"
 	"socialnetwork/internal/utils"
 	"strconv"
@@ -36,7 +37,11 @@ func GetFollowingListHandler(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "User not found", http.StatusNotFound)
 		return
 	}
-
+	isFollowing, err := PROFILE.IsFollowing(userID, profileUserID)
+	if err != nil {
+		utils.WriteJSONError(w, "You are not following this user", http.StatusForbidden)
+		return
+	}
 	if userID == profileUserID {
 		followingList, err = CONNECTIONS.GetFollowingList(userID)
 	} else {
@@ -49,10 +54,15 @@ func GetFollowingListHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	fmt.Println("test3")
-	utils.RespondWithJSON(w, 200, map[string]any{
-		"success":        true,
-		"following_list": followingList,
-	})
+	if isFollowing {
+		utils.RespondWithJSON(w, 200, map[string]any{
+			"success":        true,
+			"following_list": followingList,
+		})
+	} else {
+		utils.WriteJSONError(w, "You are not following this user", http.StatusForbidden)
+		return
+	}
 }
 
 func GetFollowersHandler(w http.ResponseWriter, r *http.Request) {
