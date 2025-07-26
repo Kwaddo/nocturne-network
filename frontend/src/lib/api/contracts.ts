@@ -405,4 +405,15 @@ export const connectionContract = c.router({
       200: c.type<FollowingListResponse>(),
     },
   },
+  sendFollowRequest: {
+    method: "POST",
+    path: "/api/connections/add-follow-request",
+    query: z.object({
+      username: z.string(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
 });

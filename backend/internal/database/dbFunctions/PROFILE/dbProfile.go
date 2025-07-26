@@ -187,20 +187,28 @@ func GetProfileType(userID int) (string, error) {
 	return accountType, err
 }
 
-func IsFollowing(currentUserID, userID int) (bool, error) {
-	var isFollowing bool
+func IsFollowing(currentUserID, userID int) (string, error) {
+	var status string
 
 	err := database.DB.QueryRow(`
-		SELECT EXISTS (
-		SELECT 1
-		FROM connections
-		WHERE from_user_id = ?
-			AND to_user_id = ?
-			AND status = 'FOLLOWING'
-		) AS is_following;
-	`, currentUserID, userID).Scan(&isFollowing)
+        SELECT status
+        FROM connections
+        WHERE from_user_id = ?
+            AND to_user_id = ?
+        ORDER BY 
+            CASE status
+                WHEN 'BLOCKED' THEN 1
+                WHEN 'PENDING' THEN 2
+                WHEN 'FOLLOWING' THEN 3
+                ELSE 4
+            END
+        LIMIT 1;
+    `, currentUserID, userID).Scan(&status)
 
-	return isFollowing, err
+	if err == sql.ErrNoRows {
+		return "NONE", nil
+	}
+	return status, err
 }
 
 func GetProfileUserInfo(userID int) (*models.ProfileUserInfo, error) {

@@ -85,25 +85,26 @@ func AddFollowRequestHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userID, _, err := AUTH.GetUserFromSession(r)
+	userID, username, err := AUTH.GetUserFromSession(r)
 	if err != nil {
 		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
 		return
 	}
-	if r.FormValue("to_user_id") == "" {
+
+	toUsername := r.URL.Query().Get("username")
+	if toUsername == "" {
 		utils.WriteJSONError(w, "Receiver is required", http.StatusBadRequest)
 		return
 	}
 
-	toUserIDStr := r.FormValue("to_user_id")
-	toUserID, err := strconv.Atoi(toUserIDStr)
-	if err != nil {
-		utils.WriteJSONError(w, "Invalid to_user_id", http.StatusBadRequest)
+	if username == toUsername {
+		utils.WriteJSONError(w, "Cannot follow yourself", http.StatusBadRequest)
 		return
 	}
 
-	if userID == toUserID {
-		utils.WriteJSONError(w, "Cannot follow yourself", http.StatusBadRequest)
+	toUserID, err := AUTH.GetIDByUsername(toUsername)
+	if err != nil {
+		utils.WriteJSONError(w, "Invalid username", http.StatusBadRequest)
 		return
 	}
 

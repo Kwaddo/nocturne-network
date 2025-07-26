@@ -28,32 +28,43 @@ const ProfileCard = ({
   username,
 }: ProfileCardProps) => {
   const [followed, setFollowed] = useState(false);
+  const [pending, setPending] = useState(false);
   const [isPublic, setIsPublic] = useState(false);
 
   const { is_following, user_info, message } = useProfile(username);
-
   const { user } = useAuth();
-
   const userProfileInfo = user_info ? user_info : user;
-  const { followingList } = useConnection(username || "");
+  const { followingList, sendFollowRequest } = useConnection(
+    username || "",
+    user_info?.type || ""
+  );
 
   const handleFollowingListClick = () => {
-    if (username) {
-      console.log(followingList);
-    }
+    console.log("Following List:", followingList);
   };
 
   useEffect(() => {
     if (userProfileInfo?.type) {
       setIsPublic(userProfileInfo.type === "PUBLIC");
     }
-
-    if (is_following) {
-      setFollowed(is_following);
+    if (is_following === "FOLLOWING") {
+      setFollowed(true);
+      setPending(false);
+    } else if (is_following === "PENDING") {
+      setFollowed(false);
+      setPending(true);
+    } else {
+      setFollowed(false);
+      setPending(false);
     }
   }, [is_following, user?.type, userProfileInfo?.type]);
 
   const showFollowOption = username !== user?.username;
+
+  const handleFollowClick = async () => {
+    if (!username) return;
+    await sendFollowRequest(username);
+  };
 
   return (
     <motion.div
@@ -135,7 +146,8 @@ const ProfileCard = ({
               <div className="mt-3 w-full flex justify-center-safe gap-5 relative mr-2">
                 <motion.button
                   whileTap={{ scale: 0.95 }}
-                  onClick={() => setFollowed(!followed)}
+                  onClick={handleFollowClick}
+                  disabled={followed || pending}
                   className="overflow-hidden flex items-center justify-center w-27 px-4 py-2 rounded-full text-xs font-semibold transition-colors duration-300 bg-black text-white"
                 >
                   <AnimatePresence mode="wait">
@@ -150,6 +162,18 @@ const ProfileCard = ({
                       >
                         <Check className="w-4 h-4" />
                         Followed
+                      </motion.div>
+                    ) : pending ? (
+                      <motion.div
+                        key="pending"
+                        initial={{ y: -20, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        exit={{ y: 20, opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="flex items-center cursor-pointer gap-2"
+                      >
+                        <UserPlus className="w-4 h-4" />
+                        Pending
                       </motion.div>
                     ) : (
                       <motion.div

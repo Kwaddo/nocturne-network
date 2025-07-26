@@ -15,7 +15,7 @@ interface UseProfileReturn {
   isLoading: boolean;
   refreshProfileData: () => void;
   error: string | null;
-  is_following: boolean | undefined;
+  is_following: "FOLLOWING" | "PENDING" | "BLOCKED" | "REJECTED" | undefined;
   user_info: UserProfileInfo | undefined;
   message: string | undefined;
   editProfile: (data: FormData) => void;
