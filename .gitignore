@@ -23,15 +23,13 @@ bun.lock
 *.sqlite3
 backend/internal/database/db/*.db
 
-# Media uploads
-avatarMedia/*
-commentsMedia/*
-postsMedia/*
-
-# Keep empty folders (optional)
-!avatarMedia/.gitkeep
-!commentsMedia/.gitkeep
-!postsMedia/.gitkeep
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.webp
+*.tiff
 
 # Editor files
 .vscode/
