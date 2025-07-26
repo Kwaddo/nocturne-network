@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { NotificationObject } from "@/types/entities/notification.entity";
 import { useWebSocket } from "@/contexts/WebSocketContext";
 import { useGroups } from "@/contexts/GroupsContext";
+import { useProfile } from "@/hooks/useProfile";
 import { useMemo, useEffect, useState, useCallback } from "react";
 import {
   NotificationContext,
@@ -24,6 +25,7 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
     unreadNotificationCount: realtimeUnreadCount,
   } = useWebSocket();
   const { refreshGroups } = useGroups();
+  const { refreshProfileData } = useProfile();
 
   const [hasInitialLoad, setHasInitialLoad] = useState(false);
   const [initialNotifications, setInitialNotifications] = useState<
@@ -175,8 +177,18 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
       )
     ) {
       refreshGroups();
+    } else if (
+      realtimeNotifications.some(
+        (notif) =>
+          notif.type === "FOLLOW_REQUEST" ||
+          notif.type === "FOLLOW_ACCEPTED" ||
+          notif.type === "FOLLOW_REJECTED" ||
+          notif.type === "FOLLOW"
+      )
+    ) {
+      refreshProfileData();
     }
-  }, [realtimeNotifications, refreshGroups]);
+  }, [realtimeNotifications, refreshGroups, refreshProfileData]);
 
   return (
     <NotificationContext.Provider value={value}>

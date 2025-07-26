@@ -110,7 +110,7 @@ func AddFollowRequestHandler(w http.ResponseWriter, r *http.Request) {
 
 	followingID, status, err := CONNECTIONS.InsertFollowRequest(userID, toUserID)
 	if err != nil {
-		utils.WriteJSONError(w, "Error adding follow request", http.StatusInternalServerError)
+		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
@@ -191,19 +191,20 @@ func AcceptFollowRequestHandler(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
 		return
 	}
-	if r.FormValue("request_id") == "" {
-		utils.WriteJSONError(w, "Request ID is required", http.StatusBadRequest)
+
+	otherUserIDStr := r.URL.Query().Get("userId")
+	if otherUserIDStr == "" {
+		utils.WriteJSONError(w, "userId is required", http.StatusBadRequest)
 		return
 	}
 
-	requestIDStr := r.FormValue("request_id")
-	requestID, err := strconv.Atoi(requestIDStr)
+	otherUserID, err := strconv.Atoi(otherUserIDStr)
 	if err != nil {
-		utils.WriteJSONError(w, "Invalid request_id", http.StatusBadRequest)
+		utils.WriteJSONError(w, "Invalid userId", http.StatusBadRequest)
 		return
 	}
 
-	err = CONNECTIONS.AcceptFollowRequest(userID, requestID)
+	err = CONNECTIONS.AcceptFollowRequest(userID, otherUserID)
 	if err != nil {
 		utils.WriteJSONError(w, "Error accepting follow request", http.StatusInternalServerError)
 		return
@@ -225,21 +226,22 @@ func RejectFollowRequestHandler(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
 		return
 	}
-	if r.FormValue("request_id") == "" {
-		utils.WriteJSONError(w, "Request ID is required", http.StatusBadRequest)
+
+	otherUserIDStr := r.URL.Query().Get("userId")
+	if otherUserIDStr == "" {
+		utils.WriteJSONError(w, "userId is required", http.StatusBadRequest)
 		return
 	}
 
-	requestIDStr := r.FormValue("request_id")
-	requestID, err := strconv.Atoi(requestIDStr)
+	otherUserID, err := strconv.Atoi(otherUserIDStr)
 	if err != nil {
-		utils.WriteJSONError(w, "Invalid request_id", http.StatusBadRequest)
+		utils.WriteJSONError(w, "Invalid userId", http.StatusBadRequest)
 		return
 	}
 
-	err = CONNECTIONS.RejectFollowRequest(userID, requestID)
+	err = CONNECTIONS.RejectFollowRequest(userID, otherUserID)
 	if err != nil {
-		utils.WriteJSONError(w, "Error accepting follow request", http.StatusInternalServerError)
+		utils.WriteJSONError(w, "Error rejecting follow request", http.StatusInternalServerError)
 		return
 	}
 

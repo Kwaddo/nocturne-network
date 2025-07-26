@@ -13,6 +13,7 @@ export interface GetProfileResponse {
 }
 
 export interface UserProfileInfo {
+  id: number;
   first_name: string;
   last_name: string;
   username: string;

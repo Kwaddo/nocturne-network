@@ -243,6 +243,8 @@ func GetProfileUserInfo(userID int) (*models.ProfileUserInfo, error) {
 		return nil, err
 	}
 
+	profile.ID = userID
+
 	return &profile, nil
 }
 

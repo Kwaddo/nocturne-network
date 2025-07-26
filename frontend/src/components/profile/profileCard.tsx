@@ -34,8 +34,9 @@ const ProfileCard = ({
   const { is_following, user_info, message } = useProfile(username);
   const { user } = useAuth();
   const userProfileInfo = user_info ? user_info : user;
-  const { followingList, sendFollowRequest } = useConnection(
+  const { followingList, sendFollowRequest, unfollow } = useConnection(
     username || "",
+    user_info?.id,
     user_info?.type || ""
   );
 
@@ -63,7 +64,13 @@ const ProfileCard = ({
 
   const handleFollowClick = async () => {
     if (!username) return;
-    await sendFollowRequest(username);
+    if (followed) {
+      if (user_info?.id !== undefined) {
+        await unfollow(user_info.id);
+      }
+    } else {
+      await sendFollowRequest(username);
+    }
   };
 
   return (
@@ -147,8 +154,11 @@ const ProfileCard = ({
                 <motion.button
                   whileTap={{ scale: 0.95 }}
                   onClick={handleFollowClick}
-                  disabled={followed || pending}
-                  className="overflow-hidden flex items-center justify-center w-27 px-4 py-2 rounded-full text-xs font-semibold transition-colors duration-300 bg-black text-white"
+                  disabled={pending}
+                  className={`overflow-hidden flex items-center justify-center w-27 px-4 py-2 rounded-full text-xs font-semibold transition-colors duration-300 bg-black text-white ${
+                    followed ? "hover:bg-red-700 cursor-pointer" : ""
+                  }`}
+                  title={followed ? "Click to unfollow" : ""}
                 >
                   <AnimatePresence mode="wait">
                     {followed ? (

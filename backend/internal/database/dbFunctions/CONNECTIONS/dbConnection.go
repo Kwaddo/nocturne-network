@@ -1,6 +1,8 @@
 package CONNECTIONS
 
 import (
+	"database/sql"
+	"fmt"
 	"socialnetwork/internal/database"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/models"
@@ -153,6 +155,37 @@ func InsertFollowRequest(from_user_id, to_user_id int) (int, string, error) {
 		return 0, "", err
 	}
 
+	var existingStatus string
+	var existingID int
+	err = database.DB.QueryRow(
+		"SELECT id, status FROM connections WHERE from_user_id = ? AND to_user_id = ?",
+		from_user_id, to_user_id,
+	).Scan(&existingID, &existingStatus)
+
+	if err == nil {
+		if existingStatus == "REJECTED" {
+			if userType == "PUBLIC" {
+				_, err := database.DB.Exec(
+					"UPDATE connections SET status = 'FOLLOWING' WHERE id = ?",
+					existingID)
+				if err != nil {
+					return 0, "", err
+				}
+			} else {
+				_, err := database.DB.Exec(
+					"UPDATE connections SET status = 'PENDING' WHERE id = ?",
+					existingID)
+				if err != nil {
+					return 0, "", err
+				}
+			}
+			return existingID, "PENDING", nil
+		}
+		return existingID, existingStatus, fmt.Errorf("Follow request already exists with status: %s", existingStatus)
+	} else if err != sql.ErrNoRows {
+		return 0, "", err
+	}
+
 	var query string
 	var status string
 
@@ -160,7 +193,7 @@ func InsertFollowRequest(from_user_id, to_user_id int) (int, string, error) {
 		query = `INSERT INTO connections (from_user_id, to_user_id, status) VALUES (?, ?, 'FOLLOWING')`
 		status = "FOLLOWING"
 	} else {
-		query = `INSERT INTO connections (from_user_id, to_user_id) VALUES (?, ?)`
+		query = `INSERT INTO connections (from_user_id, to_user_id, status) VALUES (?, ?, 'PENDING')`
 		status = "PENDING"
 	}
 
@@ -190,9 +223,28 @@ func DeleteFollowRequest(from_user_id, to_user_id int) (int, error) {
 	return int(rowsAffected), nil
 }
 
-func RejectFollowRequest(userID, requestID int) error {
-	query := `UPDATE connections SET status = 'REJECTED' WHERE id = ? AND to_user_id = ?`
-	result, err := database.DB.Exec(query, requestID, userID)
+func RejectFollowRequest(userID, fromUserID int) error {
+	var reciprocalStatus string
+	var reciprocalID int
+	err := database.DB.QueryRow(
+		"SELECT id, status FROM connections WHERE from_user_id = ? AND to_user_id = ? AND status = 'FOLLOWING'",
+		userID, fromUserID,
+	).Scan(&reciprocalID, &reciprocalStatus)
+
+	if err == nil {
+
+		_, err := database.DB.Exec(
+			"UPDATE connections SET status = 'REJECTED' WHERE id = ?",
+			reciprocalID,
+		)
+		return err
+	} else if err != sql.ErrNoRows {
+
+		return err
+	}
+
+	query := `UPDATE connections SET status = 'REJECTED' WHERE to_user_id = ? AND from_user_id = ?`
+	result, err := database.DB.Exec(query, userID, fromUserID)
 	if err != nil {
 		return err
 	}

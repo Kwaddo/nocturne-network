@@ -23,6 +23,7 @@ type User struct {
 }
 
 type ProfileUserInfo struct {
+	ID          int       `json:"id"`
 	FirstName   string    `json:"first_name"`
 	LastName    string    `json:"last_name"`
 	DateOfBirth time.Time `json:"date_of_birth"`
@@ -222,11 +223,11 @@ type FollowRequests struct {
 }
 
 type FollowingList struct {
-	ID             int    `json:"id"`
-	ToUserID       int    `json:"to_user_id"`
-	ToUsername     string `json:"to_username"`
-	ToUserAvatar   string `json:"to_user_avatar"`
-	CreatedAt      string `json:"created_at"`
+	ID           int    `json:"id"`
+	ToUserID     int    `json:"to_user_id"`
+	ToUsername   string `json:"to_username"`
+	ToUserAvatar string `json:"to_user_avatar"`
+	CreatedAt    string `json:"created_at"`
 }
 
 type FollowersList struct {

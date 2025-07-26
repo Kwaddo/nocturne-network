@@ -416,4 +416,26 @@ export const connectionContract = c.router({
       200: c.type<void>(),
     },
   },
+  acceptFollowRequest: {
+    method: "POST",
+    path: "/api/connections/accept-follow-request",
+    query: z.object({
+      userId: z.number(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
+  rejectFollowRequest: {
+    method: "POST",
+    path: "/api/connections/reject-follow-request",
+    query: z.object({
+      userId: z.number(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
 });

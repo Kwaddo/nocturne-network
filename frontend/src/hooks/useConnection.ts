@@ -3,33 +3,48 @@ import { getErrorMessage } from "@/lib/utils";
 import { FollowingList } from "@/types/dto/connection.dto";
 import { useCallback } from "react";
 import { toast } from "sonner";
+import { useWebSocket } from "@/contexts/WebSocketContext";
+import { useQueryClient } from "@tanstack/react-query";
 
 type UseConnectionReturn = {
   followingList: FollowingList[];
   sendFollowRequest: (username: string) => void;
+  acceptFollowRequest: (userId: number) => void;
+  rejectFollowRequest: (userId: number) => void;
+  unfollow: (userId: number) => void;
   isLoading: boolean;
   isError: boolean;
   error: unknown;
 };
 
 export const useConnection = (
-  username: string,
-  type: string
+  username?: string,
+  userId?: number,
+  type?: string
 ): UseConnectionReturn => {
+  const queryClient = useQueryClient();
+  const { sendNotification } = useWebSocket();
   const { data, isLoading, isError, error } =
     connectionClient.getFollowings.useQuery(["followingList", username], {
-      query: { username },
+      query: { username: username || "" },
     });
 
   const sendFollowRequestMutation =
     connectionClient.sendFollowRequest.useMutation({
       onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["profile", username] });
+        queryClient.invalidateQueries({
+          queryKey: ["followingList", username],
+        });
+
         switch (type) {
           case "PUBLIC":
             toast.success("You are now following this user");
+            sendNotification("FOLLOW", userId);
             break;
           case "PRIVATE":
             toast.info("Follow request sent, waiting for approval");
+            sendNotification("FOLLOW_REQUEST", userId);
             break;
           default:
             toast.error("Unknown status");
@@ -42,6 +57,56 @@ export const useConnection = (
       },
     });
 
+  const acceptFollowRequestMutation =
+    connectionClient.acceptFollowRequest.useMutation({
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["profile", username] });
+        queryClient.invalidateQueries({
+          queryKey: ["followingList", username],
+        });
+        sendNotification("FOLLOW_ACCEPTED", userId);
+        toast.success("Follow request accepted");
+      },
+      onError: (error) => {
+        console.error("Accept follow request error:", error);
+        toast.error(
+          getErrorMessage(error) || "Failed to accept follow request"
+        );
+      },
+    });
+
+  const rejectFollowRequestMutation =
+    connectionClient.rejectFollowRequest.useMutation({
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["profile", username] });
+        queryClient.invalidateQueries({
+          queryKey: ["followingList", username],
+        });
+        sendNotification("FOLLOW_REJECTED", userId);
+        toast.success("Follow request rejected");
+      },
+      onError: (error) => {
+        console.error("Reject follow request error:", error);
+        toast.error(
+          getErrorMessage(error) || "Failed to reject follow request"
+        );
+      },
+    });
+
+  const unfollowMutation = connectionClient.rejectFollowRequest.useMutation({
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["profile", username] });
+      queryClient.invalidateQueries({
+        queryKey: ["followingList", username],
+      });
+      toast.success("You have unfollowed this user");
+    },
+    onError: (error) => {
+      console.error("Unfollow error:", error);
+      toast.error(getErrorMessage(error) || "Failed to unfollow user");
+    },
+  });
+
   const sendFollowRequest = useCallback(
     async (username: string) => {
       await sendFollowRequestMutation.mutateAsync({
@@ -52,9 +117,42 @@ export const useConnection = (
     [sendFollowRequestMutation]
   );
 
+  const acceptFollowRequest = useCallback(
+    async (userId: number) => {
+      await acceptFollowRequestMutation.mutateAsync({
+        query: { userId: userId },
+        body: undefined,
+      });
+    },
+    [acceptFollowRequestMutation]
+  );
+
+  const rejectFollowRequest = useCallback(
+    async (userId: number) => {
+      await rejectFollowRequestMutation.mutateAsync({
+        query: { userId: userId },
+        body: undefined,
+      });
+    },
+    [rejectFollowRequestMutation]
+  );
+
+  const unfollow = useCallback(
+    async (userId: number) => {
+      await unfollowMutation.mutateAsync({
+        query: { userId: userId },
+        body: undefined,
+      });
+    },
+    [unfollowMutation]
+  );
+
   return {
     followingList: data?.body.following_list ?? [],
     sendFollowRequest,
+    acceptFollowRequest,
+    rejectFollowRequest,
+    unfollow,
     isLoading,
     isError,
     error,
