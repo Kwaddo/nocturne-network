@@ -51,7 +51,7 @@ const ProfileLayout = ({
     }, [visibleOption, username]);
 
     return (
-        <div className="flex flex-col lg:flex-row items-center justify-center gap-5 w-full mt-5 px-5">
+        <div className="flex flex-col lg:flex-row items-center justify-center gap-5 w-fullpx-5 absolute top-[40%] left-[50%] -translate-x-1/2 -translate-y-1/2">
             <ProfileCard
                 isMobile={isMobile}
                 isCardShifted={isCardShifted}

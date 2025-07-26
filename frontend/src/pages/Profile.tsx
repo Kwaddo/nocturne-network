@@ -8,7 +8,7 @@ import CreatePostPopup from "@/components/home/createPostPopup";
 import Header from "@/components/ui/header";
 import BottomNav from "@/components/ui/bottomNav";
 import ProfileSlider from "@/components/ui/profileSlider";
-import ChatContainer from "@/components/home/ChatContainer";
+import ChatContainer from "@/components/home/chatContainer";
 import NotificationContainer from "@/components/home/notificationContainer";
 import { useState, useRef } from "react";
 import { useIsMobile } from "@/hooks/useMobile";
@@ -67,7 +67,7 @@ const ProfilePage = () => {
     };
 
     console.log("called profile page");
-    
+
 
     return (
         <div className="relative flex flex-col w-full min-h-screen bg-gradient-to-b from-[#00060a] via-[#000406] to-[#00131c] overflow-hidden">
