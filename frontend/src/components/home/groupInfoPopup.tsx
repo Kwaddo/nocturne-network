@@ -4,6 +4,7 @@ import { useGroups } from "@/contexts/GroupsContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { GroupMember } from "@/types/entities/group.entity";
+import { createPortal } from "react-dom";
 import GroupMembers from "../group/container/members";
 
 interface GroupInfoProps {
@@ -102,7 +103,7 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
     }
   };
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {group && (
         <motion.div
@@ -180,7 +181,8 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };
 

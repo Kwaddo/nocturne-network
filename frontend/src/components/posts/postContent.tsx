@@ -61,7 +61,8 @@ const PostContent = ({
     if (!media) return null;
 
     const mediaUrl = backendUrl + media;
-    const aspectRatio = dimensions.width > 0 ? dimensions.width / dimensions.height : 1;
+    const aspectRatio =
+      dimensions.width > 0 ? dimensions.width / dimensions.height : 1;
 
     if (isVideo(media)) {
       return (
@@ -79,23 +80,42 @@ const PostContent = ({
       );
     } else {
       return (
-        <div className={`relative rounded-lg overflow-hidden ${!isInProfile ? 'bg-gray-900' : 'h-[100px] flex items-center justify-center'}`} style={{ aspectRatio }}>
+        <div
+          className={`relative rounded-lg overflow-hidden ${
+            !isInProfile
+              ? "bg-gray-900"
+              : "h-[100px] flex items-center justify-center"
+          }`}
+          style={{ aspectRatio }}
+        >
           {blurredImage && !isInProfile && (
             <div className="absolute inset-0 overflow-hidden">
               <img
                 src={blurredImage}
                 alt="Blurred background"
-                className={`${isInProfile ? 'max-w-[100px] h-[80px]' : 'max-w-full max-h-[80vh]'} object-cover scale-105`}
+                loading="lazy"
+                className={`${
+                  isInProfile
+                    ? "max-w-[100px] h-[80px]"
+                    : "max-w-full max-h-[80vh]"
+                } object-cover scale-105`}
                 style={{ filter: "blur(20px) brightness(0.7)" }}
               />
               <div className="absolute inset-0 bg-black/30"></div>
             </div>
           )}
-          <div className={`relative flex items-center justify-center ${!isInProfile && 'size-full'}`}>
+          <div
+            className={`relative flex items-center justify-center ${
+              !isInProfile && "size-full"
+            }`}
+          >
             <img
               src={mediaUrl}
               alt="Post media"
-              className={`${isInProfile ? 'max-w-[100px]' : 'max-w-full max-h-[80vh]'} object-contain rounded-lg shadow-xl`}
+              loading="lazy"
+              className={`${
+                isInProfile ? "max-w-[100px]" : "max-w-full max-h-[80vh]"
+              } object-contain rounded-lg shadow-xl`}
               style={{
                 aspectRatio,
                 maxHeight: "80vh",
@@ -117,14 +137,23 @@ const PostContent = ({
   };
 
   return (
-    <div className={`relative flex flex-col justify-between h-full p-1 ${className}`}>
+    <div
+      className={`relative flex flex-col justify-between h-full p-1 ${className}`}
+    >
       {content && (
         <p
-          className={`text-white ${!isInProfile ? "text-base whitespace-pre-line break-words" : "text-[0.7em]"} px-1 ${media && isInProfile ? 'h-[20px] truncate' : "max-h-[100px] overflow-y-auto"}`}
+          className={`text-white ${
+            !isInProfile
+              ? "text-base whitespace-pre-line break-words"
+              : "text-[0.7em]"
+          } px-1 ${
+            media && isInProfile
+              ? "h-[20px] truncate"
+              : "max-h-[100px] overflow-y-auto"
+          }`}
         >
           {content}
         </p>
-
       )}
       {renderMedia()}
 
@@ -170,10 +199,8 @@ const PostContent = ({
           })}
         </div>
       ) : null}
-
-
     </div>
   );
-}
+};
 
 export default PostContent;

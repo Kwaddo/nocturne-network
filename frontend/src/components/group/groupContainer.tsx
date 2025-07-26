@@ -18,14 +18,20 @@ import GroupEventsView from "./container/events/view";
 import GroupInfo from "../home/groupInfoPopup";
 import { HiOutlineInformationCircle, HiOutlineUserPlus } from "react-icons/hi2";
 import { useGroups } from "@/contexts/GroupsContext";
-import InviteUserPopup from "./InviteUserPopup";
+import InviteUserPopup from "./inviteUserPopup";
+import LoadingIndicator from "@/components/ui/loading";
 
-interface GroupChatProps {
+interface GroupContainerProps {
   group: Group;
   members: Promise<GroupMember[]>;
+  isLoading?: boolean;
 }
 
-const GroupContainer: FC<GroupChatProps> = ({ group, members }) => {
+const GroupContainer: FC<GroupContainerProps> = ({
+  group,
+  members,
+  isLoading,
+}) => {
   const {
     isConnected,
     getGroupChatHistory,
@@ -172,6 +178,14 @@ const GroupContainer: FC<GroupChatProps> = ({ group, members }) => {
     }
   }, [activeTab, scrollPositions]);
 
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-full">
+        <LoadingIndicator />
+      </div>
+    );
+  }
+
   return (
     <div
       className="
@@ -276,20 +290,24 @@ const GroupContainer: FC<GroupChatProps> = ({ group, members }) => {
 
       <div className="flex-1 flex flex-col min-h-0">
         {activeTab === "chat" ? (
-          <>
-            <GroupMessages
-              chatHistory={chatHistory}
-              user={user}
-              messagesContainerRef={messagesContainerRef}
-              handleScroll={handleScroll}
-            />
-            <GroupChatInput
-              messageText={messageText}
-              isConnected={isConnected}
-              handleInputChange={handleInputChange}
-              handleSendMessage={handleSendMessage}
-            />
-          </>
+          isLoading ? (
+            <LoadingIndicator />
+          ) : (
+            <>
+              <GroupMessages
+                chatHistory={chatHistory}
+                user={user}
+                messagesContainerRef={messagesContainerRef}
+                handleScroll={handleScroll}
+              />
+              <GroupChatInput
+                messageText={messageText}
+                isConnected={isConnected}
+                handleInputChange={handleInputChange}
+                handleSendMessage={handleSendMessage}
+              />
+            </>
+          )
         ) : (
           <GroupEventsView group={group} user={user} />
         )}
