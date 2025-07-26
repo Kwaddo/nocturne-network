@@ -3,8 +3,11 @@ package PROFILE
 import (
 	"database/sql"
 	"fmt"
+	"net/http"
 	"socialnetwork/internal/database"
+	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/models"
+	"socialnetwork/internal/utils"
 	"strings"
 )
 
@@ -187,7 +190,7 @@ func GetProfileType(userID int) (string, error) {
 	return accountType, err
 }
 
-func IsFollowing(currentUserID, userID int) (bool, error) {
+func IsFollowing(w http.ResponseWriter, currentUserID, userID int) (bool, error) {
 	var isFollowing bool
 
 	err := database.DB.QueryRow(`
@@ -199,8 +202,21 @@ func IsFollowing(currentUserID, userID int) (bool, error) {
 			AND status = 'FOLLOWING'
 		) AS is_following;
 	`, currentUserID, userID).Scan(&isFollowing)
+	if err != nil {
+		utils.WriteJSONError(w, "Error checking follow status", http.StatusInternalServerError)
+		return false, fmt.Errorf("error checking follow status: %w", err)
+	}
 
-	return isFollowing, err
+	userType, err := AUTH.GetUserType(userID)
+	if err != nil {
+		return false, fmt.Errorf("error fetching user type: %w", err)
+	}
+
+	if !isFollowing && userType == "PRIVATE" && userID != currentUserID {
+		return false, fmt.Errorf("you are not following this user")
+	}
+
+	return isFollowing, nil
 }
 
 func GetProfileUserInfo(userID int) (*models.ProfileUserInfo, error) {

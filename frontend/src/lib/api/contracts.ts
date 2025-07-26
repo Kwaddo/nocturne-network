@@ -23,7 +23,7 @@ import { GetNotificationsResponse } from "@/types/dto/notification.dto";
 import { GroupMember, GroupEvent } from "@/types/entities/group.entity";
 import { useAnimationFrame } from "framer-motion";
 import { EditProfileRequest, GetProfileResponse } from "@/types/dto/profile.dto";
-import { FollowingList, FollowingListResponse } from "@/types/dto/connection.dto";
+import { FollowerListResponse, FollowingList, FollowingListResponse } from "@/types/dto/connection.dto";
 
 const c = initContract();
 
@@ -401,6 +401,16 @@ export const connectionContract = c.router({
     }),
     responses: {
       200: c.type<FollowingListResponse>(),
+    }
+  },
+  getFollowers: {
+    method: "GET",
+    path: "/api/connections/get-followers",
+    query: z.object({
+      username: z.string(),
+    }),
+    responses: {
+      200: c.type<FollowerListResponse>(),
     }
   }
 })

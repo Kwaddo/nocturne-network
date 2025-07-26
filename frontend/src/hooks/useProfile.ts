@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { profileClient } from "@/lib/api/clients";
 import { Post } from "@/types/entities/posts.entity";
 import {
@@ -51,7 +51,6 @@ export const useProfile = (username?: string): UseProfileReturn => {
             return response.body || finalData;
         },
         enabled: !!username,
-        staleTime: 5 * 60 * 1000, // Optional: prevent rapid re-fetching
     });
 
     const updateProfileMutation = profileClient.editProfile.useMutation({

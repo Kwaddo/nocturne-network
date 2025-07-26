@@ -2,7 +2,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import ProfileCard from "./profileCard";
 import { useProfile } from "@/hooks/useProfile";
-import { useCallback } from "react";
+import { RefObject, useCallback } from "react";
 import { EditComponent } from "./editProfile";
 import { PostsComponent } from "./posts";
 import { ReactedComponent } from "./reactedPosts";
@@ -18,6 +18,8 @@ interface ProfileLayoutProps {
     handleOptionClick: (option: null | "edit" | "reacted" | "posts") => void;
     optionRef: React.RefObject<HTMLDivElement | null>;
     username: string | undefined;
+    onChatToggle?: () => void;
+    chatBtnRef?: React.RefObject<HTMLButtonElement> | null;
 }
 
 const ProfileLayout = ({
@@ -31,6 +33,8 @@ const ProfileLayout = ({
     handleOptionClick,
     optionRef,
     username,
+    onChatToggle,
+    chatBtnRef,
 }: ProfileLayoutProps) => {
 
     const { followers, following } = useProfile(username)
@@ -56,6 +60,8 @@ const ProfileLayout = ({
                 followingCount={following}
                 followersCount={followers}
                 username={username}
+                chatBtnRef={chatBtnRef}
+                onChatToggle={onChatToggle}
             />
 
             <AnimatePresence

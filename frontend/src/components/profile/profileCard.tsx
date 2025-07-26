@@ -2,11 +2,12 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { Lock, Unlock, Check, UserPlus, MessageSquareText } from "lucide-react";
 import ProfileOptions from "./profileOptions";
-import { useEffect, useState } from "react";
+import { RefObject, useEffect, useState } from "react";
 import { formatDate } from "@/lib/date";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProfile } from "@/hooks/useProfile";
 import { useConnection } from "@/hooks/useConnection";
+import { RiUserStarLine } from 'react-icons/ri';
 
 interface ProfileCardProps {
     isMobile: boolean;
@@ -16,6 +17,8 @@ interface ProfileCardProps {
     followersCount: number | undefined;
     followingCount: number | undefined;
     username: string | undefined;
+    onChatToggle?: () => void;
+    chatBtnRef?: RefObject<HTMLButtonElement> | null;
 }
 
 const ProfileCard = ({
@@ -26,22 +29,45 @@ const ProfileCard = ({
     followersCount,
     followingCount,
     username,
+    onChatToggle,
+    chatBtnRef,
 }: ProfileCardProps) => {
     const [followed, setFollowed] = useState(false);
     const [isPublic, setIsPublic] = useState(false);
+    const [searchTerm, setSearchTerm] = useState<string>("");
 
     const { is_following, user_info, message } = useProfile(username)
+
+    const [listType, setListType] = useState<null | "followers" | "following" | "star">(null);
 
     const { user } = useAuth()
 
     const userProfileInfo = user_info ? user_info : user
-    const { followingList } = useConnection(username as string);
+    const { followingList, followersList } = useConnection(username as string);
 
     const handleFollowingListClick = () => {
-        if (username) {
-            console.log(followingList);
+        if (listType === "following") {
+            setListType(null);
+            return;
         }
-    }
+        setListType("following");
+    };
+
+    const handleFollowerListClick = () => {
+        if (listType === "followers") {
+            setListType(null);
+            return;
+        }
+        setListType("followers");
+    };
+
+    const handleStarClick = () => {
+        if (listType === "star") {
+            setListType(null);
+            return;
+        }
+        setListType("star");
+    };
 
     useEffect(() => {
         if (userProfileInfo?.type) {
@@ -102,15 +128,115 @@ const ProfileCard = ({
                             <p className="text-white/60">{userProfileInfo?.nickname ? userProfileInfo?.nickname : userProfileInfo?.first_name + ' ' + userProfileInfo?.last_name}</p>
                         </div>
 
-                        <div className="flex w-full">
-                            <div className="text-sm text-white/60 flex justify-center-safe gap-2 mt-4 w-full">
-                                <p className="hover:text-neonBlue transition-all cursor-pointer hover:underline">Followers <span>{followersCount}</span></p>
+                        <div className="flex relative w-full items-center justify-center">
+                            <div className="text-sm text-white/60 relative flex justify-center-safe items-center gap-2 mt-4 w-full">
+                                <p className="hover:text-neonBlue transition-all cursor-pointer hover:underline" onClick={handleFollowerListClick}>Followers <span>{followersCount}</span></p>
                                 <span>|</span>
                                 <p className="hover:text-neonBlue transition-all cursor-pointer hover:underline" onClick={handleFollowingListClick}>Following <span>{followingCount}</span></p>
+                                {
+                                    !showFollowOption &&
+                                    <div className="cursor-pointer" onClick={handleStarClick}>
+                                        <RiUserStarLine size={20} />
+                                    </div>
+                                }
                             </div>
-                            <div>
-                                
-                            </div>
+                            <AnimatePresence>
+                                {listType && (
+                                    <motion.div
+                                        key={listType}
+                                        initial={{ opacity: 0, y: 0, scale: 0.95 }}
+                                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                                        exit={{ opacity: 0, y: 0, scale: 0.95 }}
+                                        transition={{ duration: 0.25, stiffness: 100 }}
+                                        className={`absolute left-1/2 max-w-60 max-h-70 h-65 ${showFollowOption ? "top-22" : "top-12"}  -translate-x-1/2 mt-2 w-72 bg-profileBg border border-neonBlueBorder rounded-xl shadow-lg z-5 p-3`}
+                                    >
+                                        <div className="flex justify-between items-center mb-2 ml-2">
+                                            <span className="font-semibold text-white/80 text-sm">
+                                                {listType === "followers" && "Followers"}
+                                                {listType === "following" && "Following"}
+                                                {listType === "star" && "Special"}
+                                            </span>
+                                            <button onClick={() => setListType(null)} className="text-red-500 text-xl">×</button>
+                                        </div>
+                                        {/* Search Bar */}
+                                        <div className="mb-2">
+                                            <input
+                                                placeholder="Search..."
+                                                value={searchTerm}
+                                                onChange={(e) => setSearchTerm(e.target.value)}
+                                                className={`peer w-full bg-transparent outline-none placeholder-whitesmoke text-slate-300 text-xs
+                            border-b border-neonBlueBorder focus:border-neonBlue rounded-md px-3 py-2 mb-3 transition duration-300 ease
+                            shadow-sm focus:shadow`}
+                                                autoFocus
+                                            />
+                                        </div>
+                                        <div className="max-h-60 overflow-y-auto overflow-x-hidden scrollBar-Style2">
+                                            {/* Render your list here */}
+                                            {listType === "followers" && followersList
+                                                .filter(user =>
+                                                    user.from_username.toLowerCase().includes(searchTerm.toLowerCase())
+                                                )
+                                                .map(user => (
+                                                    <div className="w-full ml-2 flex items-center gap-2" key={user.id}>
+                                                        {user.from_user_avatar ? (
+                                                            <>
+                                                                <div className={`w-8 h-8 rounded-full ${!user.from_user_avatar && 'bg-gradient-to-b from-[#003852] to-[#000F1A]'}  flex items-center justify-center`}>
+                                                                    {user.from_user_avatar ?
+                                                                        <img src={"https://localhost:8080" + user.from_user_avatar} className="w-8 h-8 rounded-full object-cover" /> :
+                                                                        <span className="text-white font-semibold">
+                                                                            {user.from_username.charAt(0).toUpperCase()}
+                                                                        </span>}
+                                                                </div>
+                                                                <div className="text-white py-1">{user.from_username}</div>
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <div className={`w-8 h-8 rounded-full bg-gradient-to-b from-[#003852] to-[#000F1A] flex items-center justify-center`}>
+                                                                    <span className="text-white font-semibold">
+                                                                        {user.from_username.charAt(0).toUpperCase()}
+                                                                    </span>
+                                                                </div>
+                                                                <div className="text-white py-1 text-sm font-semibold">{user.from_username}</div>
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                ))}
+                                            {listType === "following" && followingList
+                                                .filter(user =>
+                                                    user.to_username.toLowerCase().includes(searchTerm.toLowerCase())
+                                                )
+                                                .map(user => (
+                                                    <div className="w-full flex items-center gap-2" key={user.id}>
+                                                        {user.to_user_avatar ? (
+                                                            <>
+                                                                <div className={`w-8 h-8 rounded-full ${!user.to_user_avatar && 'bg-gradient-to-b from-[#003852] to-[#000F1A]'}  flex items-center justify-center`}>
+                                                                    {user.to_user_avatar ?
+                                                                        <img src={"https://localhost:8080" + user.to_user_avatar} className="w-8 h-8 rounded-full object-cover" /> :
+                                                                        <span className="text-white font-semibold">
+                                                                            {user.to_username.charAt(0).toUpperCase()}
+                                                                        </span>}
+                                                                </div>
+                                                                <div className="text-white py-1">{user.to_username}</div>
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <div className={`w-8 h-8 rounded-full bg-gradient-to-b from-[#003852] to-[#000F1A] flex items-center justify-center`}>
+                                                                    <span className="text-white font-semibold">
+                                                                        {user.to_username.charAt(0).toUpperCase()}
+                                                                    </span>
+                                                                </div>
+                                                                <div className="text-white py-1 text-sm font-semibold">{user.to_username}</div>
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                ))}
+                                            {listType === "star" && (
+                                                <div className="text-white py-1">Special users here</div>
+                                            )}
+                                        </div>
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
                         </div>
 
                         {
@@ -148,7 +274,7 @@ const ProfileCard = ({
                                         )}
                                     </AnimatePresence>
                                 </motion.button>
-                                <button className="flex items-center gap-2 px-4 py-2 cursor-pointer rounded-full w-27 text-xs font-semibold bg-black text-white">
+                                <button ref={chatBtnRef} className="flex items-center gap-2 px-4 py-2 cursor-pointer rounded-full w-27 text-xs font-semibold bg-black text-white" onClick={onChatToggle}>
                                     <MessageSquareText className="w-4 h-4" />
                                     Message
                                 </button>

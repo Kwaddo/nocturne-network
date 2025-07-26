@@ -76,27 +76,21 @@ func GetUserProfile(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		fmt.Println(userInfo)
-
-		isFollowing, err := PROFILE.IsFollowing(currentUserID, userID)
-		if err != nil {
-			utils.WriteJSONError(w, "Error getting if user is following: "+err.Error(), 500)
-			return
-		}
-
+		
 		followingCount, err := CONNECTIONS.GetFollowingCount(userID)
 		if err != nil {
 			utils.WriteJSONError(w, "Error getting following count: "+err.Error(), 500)
 			return
 		}
-
+		
 		followersCount, err := CONNECTIONS.GetFollowersCount(userID)
 		if err != nil {
 			utils.WriteJSONError(w, "Error getting followers count: "+err.Error(), 500)
 			return
 		}
-
-		if userInfo.Type == "PRIVATE" && !isFollowing {
+		
+		isFollowing, err := PROFILE.IsFollowing(w, currentUserID, userID)
+		if err != nil {
 			utils.RespondWithJSON(w, 200, map[string]any{
 				"success":         true,
 				"is_following":    false,

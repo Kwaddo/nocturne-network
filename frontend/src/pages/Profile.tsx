@@ -88,12 +88,12 @@ const ProfilePage = () => {
             >
                 <Header
                     onProfileToggle={toggleProfile}
-                    onChatToggle={toggleChat}
                     onNotificationToggle={toggleNotification}
                     profileBtnRef={profileBtnRef}
-                    chatBtnRef={chatBtnRef}
                     notificationBtnRef={notificationBtnRef}
                     isProfileOpen={isProfileOpen}
+                    onChatToggle={toggleChat}
+                    chatBtnRef={chatBtnRef}
                     isChatOpen={isChatOpen}
                     isNotificationOpen={isNotificationOpen}
                 />
@@ -126,6 +126,8 @@ const ProfilePage = () => {
                     handleOptionClick={handleOptionClick}
                     optionRef={optionRef}
                     username={username}
+                    onChatToggle={toggleChat}
+                    chatBtnRef={chatBtnRef as React.RefObject<HTMLButtonElement> | null}
                 />
 
 

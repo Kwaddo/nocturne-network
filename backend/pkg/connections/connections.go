@@ -37,7 +37,7 @@ func GetFollowingListHandler(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "User not found", http.StatusNotFound)
 		return
 	}
-	isFollowing, err := PROFILE.IsFollowing(userID, profileUserID)
+	_, err = PROFILE.IsFollowing(w, userID, profileUserID)
 	if err != nil {
 		utils.WriteJSONError(w, "You are not following this user", http.StatusForbidden)
 		return
@@ -53,16 +53,11 @@ func GetFollowingListHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	fmt.Println("test3")
-	if isFollowing {
-		utils.RespondWithJSON(w, 200, map[string]any{
-			"success":        true,
-			"following_list": followingList,
-		})
-	} else {
-		utils.WriteJSONError(w, "You are not following this user", http.StatusForbidden)
-		return
-	}
+	utils.RespondWithJSON(w, 200, map[string]any{
+		"success":        true,
+		"following_list": followingList,
+	})
+
 }
 
 func GetFollowersHandler(w http.ResponseWriter, r *http.Request) {
@@ -77,16 +72,49 @@ func GetFollowersHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	followersList, err := CONNECTIONS.GetFollowers(userID)
+	profileUsername := r.URL.Query().Get("username")
+	if strings.TrimSpace(profileUsername) == "" {
+		utils.WriteJSONError(w, "Username is required", http.StatusBadRequest)
+		return
+	}
+
+	var followersList []models.FollowersList
+
+	profileUserID, err := AUTH.GetIDByUsername(profileUsername)
+	if err != nil {
+		utils.WriteJSONError(w, "User not found", http.StatusNotFound)
+		return
+	}
+	_, err = PROFILE.IsFollowing(w, userID, profileUserID)
+	if err != nil {
+		if err.Error() == "you are not following this user" {
+			utils.WriteJSONError(w, "You are not following this user", http.StatusForbidden)
+			return
+		} else if strings.Contains(err.Error(), "error fetching user type") {
+			utils.WriteJSONError(w, "Error fetching user type", http.StatusInternalServerError)
+			return
+		}
+		utils.WriteJSONError(w, err.Error(), 500)
+		return
+	}
+	if userID == profileUserID {
+		followersList, err = CONNECTIONS.GetFollowers(userID)
+	} else {
+		followersList, err = CONNECTIONS.GetFollowers(profileUserID)
+	}
+
 	if err != nil {
 		utils.WriteJSONError(w, "Error fetching followers list", http.StatusInternalServerError)
 		return
 	}
 
+	fmt.Println("Followers List:", followersList)
+
 	utils.RespondWithJSON(w, 200, map[string]any{
 		"success":        true,
-		"followers_list": followersList,
+		"follower_list": followersList,
 	})
+
 }
 
 func AddFollowRequestHandler(w http.ResponseWriter, r *http.Request) {
