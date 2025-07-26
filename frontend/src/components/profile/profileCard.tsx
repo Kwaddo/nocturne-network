@@ -1,4 +1,3 @@
-// components/profile/ProfileCard.tsx
 import { motion, AnimatePresence } from "framer-motion";
 import { Lock, Unlock, Check, UserPlus, MessageSquareText } from "lucide-react";
 import ProfileOptions from "./profileOptions";
@@ -34,11 +33,8 @@ const ProfileCard = ({
   const { is_following, user_info, message } = useProfile(username);
   const { user } = useAuth();
   const userProfileInfo = user_info ? user_info : user;
-  const { followingList, sendFollowRequest, unfollow } = useConnection(
-    username || "",
-    user_info?.id,
-    user_info?.type || ""
-  );
+  const { followingList, sendFollowRequest, unfollow, cancelPending } =
+    useConnection(username || "", user_info?.id, user_info?.type || "");
 
   const handleFollowingListClick = () => {
     console.log("Following List:", followingList);
@@ -67,6 +63,10 @@ const ProfileCard = ({
     if (followed) {
       if (user_info?.id !== undefined) {
         await unfollow(user_info.id);
+      }
+    } else if (pending) {
+      if (user_info?.id !== undefined) {
+        await cancelPending(user_info.id);
       }
     } else {
       await sendFollowRequest(username);
@@ -154,11 +154,16 @@ const ProfileCard = ({
                 <motion.button
                   whileTap={{ scale: 0.95 }}
                   onClick={handleFollowClick}
-                  disabled={pending}
                   className={`overflow-hidden flex items-center justify-center w-27 px-4 py-2 rounded-full text-xs font-semibold transition-colors duration-300 bg-black text-white ${
                     followed ? "hover:bg-red-700 cursor-pointer" : ""
                   }`}
-                  title={followed ? "Click to unfollow" : ""}
+                  title={
+                    followed
+                      ? "Click to unfollow"
+                      : pending
+                      ? "Click to cancel request"
+                      : ""
+                  }
                 >
                   <AnimatePresence mode="wait">
                     {followed ? (

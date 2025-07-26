@@ -23,6 +23,8 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
     notifications: realtimeNotifications,
     markAllNotificationsAsSeen,
     unreadNotificationCount: realtimeUnreadCount,
+    setNotifications,
+    setUnreadNotificationCount,
   } = useWebSocket();
   const { refreshGroups } = useGroups();
   const { refreshProfileData } = useProfile();
@@ -168,27 +170,44 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
 
   useEffect(() => {
     if (
-      realtimeNotifications.some(
-        (notif) =>
-          notif.type === "GROUP_JOIN_INVITE" ||
-          notif.type === "GROUP_JOIN_REQUEST" ||
-          notif.type === "GROUP_INVITE_ACCEPTED" ||
-          notif.type === "GROUP_REQUEST_ACCEPTED"
+      realtimeNotifications.some((notif) =>
+        [
+          "GROUP_JOIN_INVITE",
+          "GROUP_JOIN_REQUEST",
+          "GROUP_INVITE_ACCEPTED",
+          "GROUP_REQUEST_ACCEPTED",
+        ].includes(notif.type)
       )
     ) {
       refreshGroups();
-    } else if (
-      realtimeNotifications.some(
-        (notif) =>
-          notif.type === "FOLLOW_REQUEST" ||
-          notif.type === "FOLLOW_ACCEPTED" ||
-          notif.type === "FOLLOW_REJECTED" ||
-          notif.type === "FOLLOW"
+    }
+    if (
+      realtimeNotifications.some((notif) =>
+        [
+          "FOLLOW_REQUEST",
+          "FOLLOW_ACCEPTED",
+          "FOLLOW_REJECTED",
+          "FOLLOW",
+        ].includes(notif.type)
       )
     ) {
       refreshProfileData();
     }
-  }, [realtimeNotifications, refreshGroups, refreshProfileData]);
+    if (realtimeNotifications.some((notif) => notif.type === "UPDATE")) {
+      setNotifications([]);
+      refetch();
+      if (typeof setUnreadNotificationCount === "function") {
+        setUnreadNotificationCount(0);
+      }
+    }
+  }, [
+    realtimeNotifications,
+    refreshGroups,
+    refreshProfileData,
+    refetch,
+    setNotifications,
+    setUnreadNotificationCount,
+  ]);
 
   return (
     <NotificationContext.Provider value={value}>

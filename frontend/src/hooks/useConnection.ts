@@ -12,6 +12,7 @@ type UseConnectionReturn = {
   acceptFollowRequest: (userId: number) => void;
   rejectFollowRequest: (userId: number) => void;
   unfollow: (userId: number) => void;
+  cancelPending: (userId: number) => void;
   isLoading: boolean;
   isError: boolean;
   error: unknown;
@@ -107,6 +108,21 @@ export const useConnection = (
     },
   });
 
+  const cancelPendingMutation = connectionClient.cancelPending.useMutation({
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["profile", username] });
+      queryClient.invalidateQueries({
+        queryKey: ["followingList", username],
+      });
+      sendNotification("UPDATE", userId);
+      toast.success("Follow request cancelled");
+    },
+    onError: (error) => {
+      console.error("Cancel pending follow request error:", error);
+      toast.error(getErrorMessage(error) || "Failed to cancel follow request");
+    },
+  });
+
   const sendFollowRequest = useCallback(
     async (username: string) => {
       await sendFollowRequestMutation.mutateAsync({
@@ -147,12 +163,23 @@ export const useConnection = (
     [unfollowMutation]
   );
 
+  const cancelPending = useCallback(
+    async (userId: number) => {
+      await cancelPendingMutation.mutateAsync({
+        query: { userId: userId },
+        body: undefined,
+      });
+    },
+    [cancelPendingMutation]
+  );
+
   return {
     followingList: data?.body.following_list ?? [],
     sendFollowRequest,
     acceptFollowRequest,
     rejectFollowRequest,
     unfollow,
+    cancelPending,
     isLoading,
     isError,
     error,

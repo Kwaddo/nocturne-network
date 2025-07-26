@@ -132,19 +132,20 @@ func DeleteFollowRequestHandler(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
 		return
 	}
-	if r.FormValue("to_user_id") == "" {
-		utils.WriteJSONError(w, "Receiver is required", http.StatusBadRequest)
+
+	otherUserIDStr := r.URL.Query().Get("userId")
+	if otherUserIDStr == "" {
+		utils.WriteJSONError(w, "userId is required", http.StatusBadRequest)
 		return
 	}
 
-	toUserIDStr := r.FormValue("to_user_id")
-	toUserID, err := strconv.Atoi(toUserIDStr)
+	otherUserID, err := strconv.Atoi(otherUserIDStr)
 	if err != nil {
-		utils.WriteJSONError(w, "Invalid to_user_id", http.StatusBadRequest)
+		utils.WriteJSONError(w, "Invalid userId", http.StatusBadRequest)
 		return
 	}
 
-	following, err := CONNECTIONS.DeleteFollowRequest(userID, toUserID)
+	following, err := CONNECTIONS.DeleteFollowRequest(userID, otherUserID)
 	if err != nil {
 		utils.WriteJSONError(w, "Error deleting following request", http.StatusInternalServerError)
 		return

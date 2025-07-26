@@ -438,4 +438,15 @@ export const connectionContract = c.router({
       200: c.type<void>(),
     },
   },
+  cancelPending: {
+    method: "DELETE",
+    path: "/api/connections/delete-follow-request",
+    query: z.object({
+      userId: z.number(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
 });

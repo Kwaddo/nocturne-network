@@ -201,6 +201,8 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 				if notifData.PostID != nil {
 					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "REACTION", notifData.PostID, nil, nil, nil)
 				}
+			case "UPDATE":
+				// Do nothing for update notifications
 			case "GROUP_EVENT":
 				if notifData.GroupID != nil {
 					members, err := GROUP.GetGroupMembers(*notifData.GroupID)

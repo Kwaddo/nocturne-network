@@ -220,6 +220,10 @@ func DeleteFollowRequest(from_user_id, to_user_id int) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+
+	notifQuery := `DELETE FROM notifications WHERE from_user_id = ? AND user_id = ? AND type = 'FOLLOW_REQUEST'`
+	_, _ = database.DB.Exec(notifQuery, from_user_id, to_user_id)
+
 	return int(rowsAffected), nil
 }
 
