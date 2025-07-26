@@ -5,10 +5,13 @@ import PostContent from "./postContent";
 type PostDisplayProps = Post & {
   isInProfile?: boolean;
   reaction_type?: string;
-}
+};
 
-const PostDisplay = ({ isInProfile, reaction_type, ...post }: PostDisplayProps) => {
-
+const PostDisplay = ({
+  isInProfile,
+  reaction_type,
+  ...post
+}: PostDisplayProps) => {
   console.log("PostDisplay props:", { isInProfile, ...post });
 
   const reactionEmojis: Record<string, string> = {
@@ -35,12 +38,14 @@ const PostDisplay = ({ isInProfile, reaction_type, ...post }: PostDisplayProps) 
     );
   }
 
-  let inReacted = reaction_type ? true : false;
-
-  
+  const inReacted = reaction_type ? true : false;
 
   return (
-    <div className={`relative flex flex-col ${!isInProfile ? 'max-w-[360px] w-full h-full' : 'w-[158px] h-48'} border border-white/3 rounded-xl shadow-lg p-1 bg-gradient-to-b from-[#001F2D] to-[#000F1A]`}>
+    <div
+      className={`relative flex flex-col ${
+        !isInProfile ? "max-w-[360px] w-full h-full" : "w-[158px] h-48"
+      } border border-white/3 rounded-xl shadow-lg p-1 bg-gradient-to-b from-[#001F2D] to-[#000F1A]`}
+    >
       <PostHeader
         username={post.username}
         avatar={post.avatar}

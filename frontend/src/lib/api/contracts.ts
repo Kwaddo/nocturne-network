@@ -21,9 +21,11 @@ import {
 } from "@/types/dto/group.dto";
 import { GetNotificationsResponse } from "@/types/dto/notification.dto";
 import { GroupMember, GroupEvent } from "@/types/entities/group.entity";
-import { useAnimationFrame } from "framer-motion";
-import { EditProfileRequest, GetProfileResponse } from "@/types/dto/profile.dto";
-import { FollowingList, FollowingListResponse } from "@/types/dto/connection.dto";
+import {
+  EditProfileRequest,
+  GetProfileResponse,
+} from "@/types/dto/profile.dto";
+import { FollowingListResponse } from "@/types/dto/connection.dto";
 
 const c = initContract();
 
@@ -379,7 +381,7 @@ export const profileContract = c.router({
     }),
     responses: {
       200: c.type<GetProfileResponse>(),
-    }
+    },
   },
   editProfile: {
     method: "POST",
@@ -389,7 +391,7 @@ export const profileContract = c.router({
     responses: {
       200: c.type<{ success: boolean; message: string }>(),
     },
-  }
+  },
 });
 
 export const connectionContract = c.router({
@@ -401,6 +403,6 @@ export const connectionContract = c.router({
     }),
     responses: {
       200: c.type<FollowingListResponse>(),
-    }
-  }
-})
+    },
+  },
+});
