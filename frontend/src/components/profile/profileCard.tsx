@@ -1,4 +1,3 @@
-// components/profile/ProfileCard.tsx
 import { motion, AnimatePresence } from "framer-motion";
 import { Lock, Unlock, Check, UserPlus, MessageSquareText } from "lucide-react";
 import ProfileOptions from "./profileOptions";
@@ -6,233 +5,317 @@ import { RefObject, useEffect, useState } from "react";
 import { formatDate } from "@/lib/date";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProfile } from "@/hooks/useProfile";
-import { RiUserStarLine } from 'react-icons/ri';
+import { RiUserStarLine } from "react-icons/ri";
 import FollowingLists from "./followingLists";
 import { useLocation } from "react-router-dom";
+import { useConnection } from "@/hooks/useConnection";
 
 interface ProfileCardProps {
-    isMobile: boolean;
-    isCardShifted: boolean;
-    visibleOption: null | "edit" | "reacted" | "posts";
-    handleOptionClick: (option: null | "edit" | "reacted" | "posts") => void;
-    followersCount: number | undefined;
-    followingCount: number | undefined;
-    username: string | undefined;
-    onChatToggle?: () => void;
-    chatBtnRef?: RefObject<HTMLButtonElement> | null;
+  isMobile: boolean;
+  isCardShifted: boolean;
+  visibleOption: null | "edit" | "reacted" | "posts";
+  handleOptionClick: (option: null | "edit" | "reacted" | "posts") => void;
+  followersCount: number | undefined;
+  followingCount: number | undefined;
+  username: string | undefined;
+  onChatToggle?: () => void;
+  chatBtnRef?: RefObject<HTMLButtonElement> | null;
 }
 
 const ProfileCard = ({
-    isMobile,
-    isCardShifted,
-    visibleOption,
-    handleOptionClick,
-    followersCount,
-    followingCount,
-    username,
-    onChatToggle,
-    chatBtnRef,
+  isMobile,
+  isCardShifted,
+  visibleOption,
+  handleOptionClick,
+  followersCount,
+  followingCount,
+  username,
+  onChatToggle,
+  chatBtnRef,
 }: ProfileCardProps) => {
-    const [followed, setFollowed] = useState(false);
-    const [isPublic, setIsPublic] = useState(false);
+  const [followed, setFollowed] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [isPublic, setIsPublic] = useState(false);
 
-    const { is_following, user_info, message } = useProfile(username)
+  const { is_following, user_info, message } = useProfile(username);
+  const [listType, setListType] = useState<
+    null | "followers" | "following" | "star"
+  >(null);
 
-    const [listType, setListType] = useState<null | "followers" | "following" | "star">(null);
+  const location = useLocation();
 
-    const location = useLocation();
+  useEffect(() => {
+    // Whenever the route changes, close the list
+    setListType(null);
+  }, [location.pathname]);
 
-    useEffect(() => {
-        // Whenever the route changes, close the list
-        setListType(null);
-    }, [location.pathname]);
+  const { user } = useAuth();
+  const userProfileInfo = user_info ? user_info : user;
+  const { sendFollowRequest, unfollow, cancelPending } = useConnection(
+    username || "",
+    user_info?.id,
+    user_info?.type || ""
+  );
 
-    const { user } = useAuth()
+  const handleFollowingListClick = () => {
+    if (listType === "following") {
+      setListType(null);
+      return;
+    }
+    setListType("following");
+  };
 
-    const userProfileInfo = user_info ? user_info : user
+  const handleFollowerListClick = () => {
+    if (listType === "followers") {
+      setListType(null);
+      return;
+    }
+    setListType("followers");
+  };
 
-    const handleFollowingListClick = () => {
-        if (listType === "following") {
-            setListType(null);
-            return;
-        }
-        setListType("following");
-    };
+  const handleStarClick = () => {
+    if (listType === "star") {
+      setListType(null);
+      return;
+    }
+    setListType("star");
+  };
 
-    const handleFollowerListClick = () => {
-        if (listType === "followers") {
-            setListType(null);
-            return;
-        }
-        setListType("followers");
-    };
+  useEffect(() => {
+    if (userProfileInfo?.type) {
+      setIsPublic(userProfileInfo.type === "PUBLIC");
+    }
+    if (is_following === "FOLLOWING") {
+      setFollowed(true);
+      setPending(false);
+    } else if (is_following === "PENDING") {
+      setFollowed(false);
+      setPending(true);
+    } else {
+      setFollowed(false);
+      setPending(false);
+    }
+  }, [is_following, user?.type, userProfileInfo?.type]);
 
-    const handleStarClick = () => {
-        if (listType === "star") {
-            setListType(null);
-            return;
-        }
-        setListType("star");
-    };
+  const showFollowOption = username !== user?.username;
 
-    useEffect(() => {
-        if (userProfileInfo?.type) {
-            setIsPublic(userProfileInfo.type === "PUBLIC");
-        }
+  const handleFollowClick = async () => {
+    if (!username) return;
+    if (followed) {
+      if (user_info?.id !== undefined) {
+        await unfollow(user_info.id);
+      }
+    } else if (pending) {
+      if (user_info?.id !== undefined) {
+        await cancelPending(user_info.id);
+      }
+    } else {
+      await sendFollowRequest(username);
+    }
+  };
 
-        if (is_following) {
-            setFollowed(is_following)
-        }
-    }, [user?.type]);
-
-    let showFollowOption = username !== user?.username
-
-    return (
-        <motion.div
-            initial={false}
-            animate={!isMobile && isCardShifted ? { x: -50 } : { x: 0 }}
-            transition={{ type: "spring", stiffness: 70, damping: 18 }}
-            className="relative flex flex-col justify-center items-center z-10"
-            layout={!isMobile}
-        >
-            <div className="max-sm:w-100 max-sm:h-110 w-130 h-130 rounded-2xl flex flex-col bg-profileBg backdrop-blur-md border-t border-t-neonBlueBorder backdrop-opacity-100">
-                <div className="flex justify-center-safe">
-                    <div className={`flex justify-center items-center ${userProfileInfo?.avatar ? 'bg-none' : 'bg-gradient-to-b from-[#003852] to-[#000F1A]'} max-sm:w-35 max-sm:h-35 w-40 h-40 rounded-full ml-10 mt-10 gap-1`}>
-                        {
-                            userProfileInfo?.avatar ?
-                                <img
-                                    src={"https://localhost:8080" + userProfileInfo?.avatar}
-                                    className="max-sm:w-35 max-sm:h-35 w-40 h-40 bg-black object-cover rounded-full"
-                                /> :
-                                <span className="text-white text-3xl font-semibold">
-                                    {userProfileInfo?.username.charAt(0).toUpperCase()}
-                                </span>
-                        }
-
-                    </div>
-                    <div className="flex flex-col items-center flex-1 mt-4 gap-2">
-                        <div className="flex flex-col items-center">
-                            <div className="flex items-center gap-4 mt-7">
-                                <h3 className="max-sm:text-[2.7em] text-5xl">{userProfileInfo?.username}</h3>
-                                <div
-                                    className="relative w-6 h-6"
-                                >
-                                    <AnimatePresence mode="wait">
-                                        <motion.div
-                                            key={isPublic ? "unlock" : "lock"}
-                                            initial={{ opacity: 0, y: -5 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            exit={{ opacity: 0, y: 5 }}
-                                            transition={{ duration: 0.25, ease: "easeInOut" }}
-                                            className="flex h-full items-center"
-                                        >
-                                            {isPublic ? <Unlock className="text-white" size={22} /> : <Lock className="text-white" size={22} />}
-                                        </motion.div>
-                                    </AnimatePresence>
-                                </div>
-                            </div>
-                            <p className="text-white/60">{userProfileInfo?.nickname ? userProfileInfo?.nickname : userProfileInfo?.first_name + ' ' + userProfileInfo?.last_name}</p>
-                        </div>
-
-                        <div className="flex relative w-full items-center justify-center">
-                            <div className="text-sm text-white/60 relative flex justify-center-safe items-center gap-2 mt-4 w-full">
-                                <p className="hover:text-neonBlue transition-all cursor-pointer hover:underline" onClick={handleFollowerListClick}>Followers <span>{followersCount}</span></p>
-                                <span>|</span>
-                                <p className="hover:text-neonBlue transition-all cursor-pointer hover:underline" onClick={handleFollowingListClick}>Following <span>{followingCount}</span></p>
-                                {
-                                    !showFollowOption &&
-                                    <div className="cursor-pointer" onClick={handleStarClick}>
-                                        <RiUserStarLine size={20} />
-                                    </div>
-                                }
-                            </div>
-                            <AnimatePresence>
-                                {listType && <FollowingLists listType={listType} setListType={setListType} showFollowOption={showFollowOption} username={username} />}
-                            </AnimatePresence>
-                        </div>
-
-                        {
-                            showFollowOption && <div className="mt-3 w-full flex justify-center-safe gap-5 relative mr-2">
-                                <motion.button
-                                    whileTap={{ scale: 0.95 }}
-                                    onClick={() => setFollowed(!followed)}
-                                    className="overflow-hidden flex items-center justify-center w-27 px-4 py-2 rounded-full text-xs font-semibold transition-colors duration-300 bg-black text-white"
-                                >
-                                    <AnimatePresence mode="wait">
-                                        {followed ? (
-                                            <motion.div
-                                                key="followed"
-                                                initial={{ y: 20, opacity: 0 }}
-                                                animate={{ y: 0, opacity: 1 }}
-                                                exit={{ y: -20, opacity: 0 }}
-                                                transition={{ duration: 0.2 }}
-                                                className="flex items-center cursor-pointer gap-2"
-                                            >
-                                                <Check className="w-4 h-4" />
-                                                Followed
-                                            </motion.div>
-                                        ) : (
-                                            <motion.div
-                                                key="follow"
-                                                initial={{ y: -20, opacity: 0 }}
-                                                animate={{ y: 0, opacity: 1 }}
-                                                exit={{ y: 20, opacity: 0 }}
-                                                transition={{ duration: 0.2 }}
-                                                className="flex items-center cursor-pointer gap-2"
-                                            >
-                                                <UserPlus className="w-4 h-4" />
-                                                Follow
-                                            </motion.div>
-                                        )}
-                                    </AnimatePresence>
-                                </motion.button>
-                                <button ref={chatBtnRef} className="flex items-center gap-2 px-4 py-2 cursor-pointer rounded-full w-27 text-xs font-semibold bg-black text-white" onClick={onChatToggle}>
-                                    <MessageSquareText className="w-4 h-4" />
-                                    Message
-                                </button>
-                            </div>
-                        }
-                    </div>
+  return (
+    <motion.div
+      initial={false}
+      animate={!isMobile && isCardShifted ? { x: -50 } : { x: 0 }}
+      transition={{ type: "spring", stiffness: 70, damping: 18 }}
+      className="relative flex flex-col justify-center items-center z-10"
+      layout={!isMobile}
+    >
+      <div className="max-sm:w-100 max-sm:h-110 w-130 h-130 rounded-2xl flex flex-col bg-profileBg backdrop-blur-md border-t border-t-neonBlueBorder backdrop-opacity-100">
+        <div className="flex justify-center-safe">
+          <div
+            className={`flex justify-center items-center ${
+              userProfileInfo?.avatar
+                ? "bg-none"
+                : "bg-gradient-to-b from-[#003852] to-[#000F1A]"
+            } max-sm:w-35 max-sm:h-35 w-40 h-40 rounded-full ml-10 mt-10 gap-1`}
+          >
+            {userProfileInfo?.avatar ? (
+              <img
+                src={"https://localhost:8080" + userProfileInfo?.avatar}
+                className="max-sm:w-35 max-sm:h-35 w-40 h-40 bg-black object-cover rounded-full"
+              />
+            ) : (
+              <span className="text-white text-3xl font-semibold">
+                {userProfileInfo?.username.charAt(0).toUpperCase()}
+              </span>
+            )}
+          </div>
+          <div className="flex flex-col items-center flex-1 mt-4 gap-2">
+            <div className="flex flex-col items-center">
+              <div className="flex items-center gap-4 mt-7">
+                <h3 className="max-sm:text-[2.7em] text-5xl">
+                  {userProfileInfo?.username}
+                </h3>
+                <div className="relative w-6 h-6">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={isPublic ? "unlock" : "lock"}
+                      initial={{ opacity: 0, y: -5 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 5 }}
+                      transition={{ duration: 0.25, ease: "easeInOut" }}
+                      className="flex h-full items-center"
+                    >
+                      {isPublic ? (
+                        <Unlock className="text-white" size={22} />
+                      ) : (
+                        <Lock className="text-white" size={22} />
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
-                <span className="h-px bg-gradient-to-r from-transparent mt-8 via-gray-400/40 to-transparent"></span>
-                <div className="flex flex-col items-center justify-center h-full">
-                    {
-                        !message ? (
-                            <>
-                                <div className="w-full h-20 p-8 flex-1">
-                                    <h3 className="text-lg mb-1">ABOUT ME</h3>
-                                    <p className="text-[0.75em] text-white/70">
-                                        {userProfileInfo?.about_me ? userProfileInfo.about_me : 'User does not have an about me yet!'}
-                                    </p>
-                                </div>
-                                <div className="self-center mb-3 text-white/70 text-xs">
-                                    Member From {formatDate(userProfileInfo?.created_at)}
-                                </div>
-                            </>
-                        ) : (
-                            <div className="flex gap-2 text-xl text-white/60">
-                                <Lock width={26} height={26} />
-                                <span>
-                                    {message}
-                                </span>
-                            </div>
-                        )
-                    }
-
-                </div>
+              </div>
+              <p className="text-white/60">
+                {userProfileInfo?.nickname
+                  ? userProfileInfo?.nickname
+                  : userProfileInfo?.first_name +
+                    " " +
+                    userProfileInfo?.last_name}
+              </p>
             </div>
 
-            {
-                !message &&
-                <ProfileOptions
-                    visibleOption={visibleOption}
-                    handleOptionClick={handleOptionClick}
+            <div className="flex relative w-full items-center justify-center">
+              <div className="text-sm text-white/60 relative flex justify-center-safe items-center gap-2 mt-4 w-full">
+                <p
+                  className="hover:text-neonBlue transition-all cursor-pointer hover:underline"
+                  onClick={handleFollowerListClick}
+                >
+                  Followers <span>{followersCount}</span>
+                </p>
+                <span>|</span>
+                <p
+                  className="hover:text-neonBlue transition-all cursor-pointer hover:underline"
+                  onClick={handleFollowingListClick}
+                >
+                  Following <span>{followingCount}</span>
+                </p>
+                {!showFollowOption && (
+                  <div className="cursor-pointer" onClick={handleStarClick}>
+                    <RiUserStarLine size={20} />
+                  </div>
+                )}
+              </div>
+              <AnimatePresence>
+                {listType && (
+                  <FollowingLists
+                    listType={listType}
+                    setListType={setListType}
+                    showFollowOption={showFollowOption}
                     username={username}
-                />
-            }
+                  />
+                )}
+              </AnimatePresence>
+            </div>
 
-        </motion.div>
-    );
+            {showFollowOption && (
+              <div className="mt-3 w-full flex justify-center-safe gap-5 relative mr-2">
+                <motion.button
+                  whileTap={{ scale: 0.95 }}
+                  onClick={handleFollowClick}
+                  className={`overflow-hidden flex items-center justify-center w-27 px-4 py-2 rounded-full text-xs font-semibold transition-colors duration-300 bg-black text-white ${
+                    followed ? "hover:bg-red-700 cursor-pointer" : ""
+                  }`}
+                  title={
+                    followed
+                      ? "Click to unfollow"
+                      : pending
+                      ? "Click to cancel request"
+                      : ""
+                  }
+                >
+                  <AnimatePresence mode="wait">
+                    {followed ? (
+                      <motion.div
+                        key="followed"
+                        initial={{ y: 20, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        exit={{ y: -20, opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="flex items-center cursor-pointer gap-2 group"
+                      >
+                        <Check className="w-4 h-4" />
+                        <span className="relative">
+                          Followed
+                          <span className="absolute left-1/2 -translate-x-1/2 top-full mt-1 text-xs bg-black text-white px-2 py-1 rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-20">
+                            ? Unfollow?
+                          </span>
+                        </span>
+                      </motion.div>
+                    ) : pending ? (
+                      <motion.div
+                        key="pending"
+                        initial={{ y: -20, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        exit={{ y: 20, opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="flex items-center cursor-pointer gap-2"
+                      >
+                        <UserPlus className="w-4 h-4" />
+                        Pending
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key="follow"
+                        initial={{ y: -20, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        exit={{ y: 20, opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="flex items-center cursor-pointer gap-2"
+                      >
+                        <UserPlus className="w-4 h-4" />
+                        Follow
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.button>
+                <button
+                  ref={chatBtnRef}
+                  className="flex items-center gap-2 px-4 py-2 cursor-pointer rounded-full w-27 text-xs font-semibold bg-black text-white"
+                  onClick={onChatToggle}
+                >
+                  <MessageSquareText className="w-4 h-4" />
+                  Message
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+        <span className="h-px bg-gradient-to-r from-transparent mt-8 via-gray-400/40 to-transparent"></span>
+        <div className="flex flex-col items-center justify-center h-full">
+          {!message ? (
+            <>
+              <div className="w-full h-20 p-8 flex-1">
+                <h3 className="text-lg mb-1">ABOUT ME</h3>
+                <p className="text-[0.75em] text-white/70">
+                  {userProfileInfo?.about_me
+                    ? userProfileInfo.about_me
+                    : "User does not have an about me yet!"}
+                </p>
+              </div>
+              <div className="self-center mb-3 text-white/70 text-xs">
+                Member From {formatDate(userProfileInfo?.created_at)}
+              </div>
+            </>
+          ) : (
+            <div className="flex gap-2 text-xl text-white/60">
+              <Lock width={26} height={26} />
+              <span>{message}</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {!message && (
+        <ProfileOptions
+          visibleOption={visibleOption}
+          handleOptionClick={handleOptionClick}
+          username={username}
+        />
+      )}
+    </motion.div>
+  );
 };
 
 export default ProfileCard;

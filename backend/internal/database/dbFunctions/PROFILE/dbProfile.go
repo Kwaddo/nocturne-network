@@ -3,11 +3,8 @@ package PROFILE
 import (
 	"database/sql"
 	"fmt"
-	"net/http"
 	"socialnetwork/internal/database"
-	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/models"
-	"socialnetwork/internal/utils"
 	"strings"
 )
 
@@ -190,33 +187,28 @@ func GetProfileType(userID int) (string, error) {
 	return accountType, err
 }
 
-func IsFollowing(w http.ResponseWriter, currentUserID, userID int) (bool, error) {
-	var isFollowing bool
+func IsFollowing(currentUserID, userID int) (string, error) {
+	var status string
 
 	err := database.DB.QueryRow(`
-		SELECT EXISTS (
-		SELECT 1
-		FROM connections
-		WHERE from_user_id = ?
-			AND to_user_id = ?
-			AND status = 'FOLLOWING'
-		) AS is_following;
-	`, currentUserID, userID).Scan(&isFollowing)
-	if err != nil {
-		utils.WriteJSONError(w, "Error checking follow status", http.StatusInternalServerError)
-		return false, fmt.Errorf("error checking follow status: %w", err)
-	}
+        SELECT status
+        FROM connections
+        WHERE from_user_id = ?
+            AND to_user_id = ?
+        ORDER BY 
+            CASE status
+                WHEN 'BLOCKED' THEN 1
+                WHEN 'PENDING' THEN 2
+                WHEN 'FOLLOWING' THEN 3
+                ELSE 4
+            END
+        LIMIT 1;
+    `, currentUserID, userID).Scan(&status)
 
-	userType, err := AUTH.GetUserType(userID)
-	if err != nil {
-		return false, fmt.Errorf("error fetching user type: %w", err)
+	if err == sql.ErrNoRows {
+		return "NONE", nil
 	}
-
-	if !isFollowing && userType == "PRIVATE" && userID != currentUserID {
-		return false, fmt.Errorf("you are not following this user")
-	}
-
-	return isFollowing, nil
+	return status, err
 }
 
 func GetProfileUserInfo(userID int) (*models.ProfileUserInfo, error) {
@@ -250,6 +242,8 @@ func GetProfileUserInfo(userID int) (*models.ProfileUserInfo, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	profile.ID = userID
 
 	return &profile, nil
 }

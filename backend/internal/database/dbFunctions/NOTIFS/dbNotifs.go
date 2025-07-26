@@ -111,6 +111,26 @@ func CreateNotification(
 	}
 
 	switch notifType {
+	case "FOLLOW_ACCEPTED":
+		updateQuery := `
+			UPDATE notifications
+			SET accepted = 1
+			WHERE 
+				type = 'FOLLOW_REQUEST'
+				AND user_id = ?
+				AND accepted IS NULL
+		`
+		_, _ = database.DB.Exec(updateQuery, fromUserID)
+	case "FOLLOW_REJECTED":
+		updateQuery := `
+			UPDATE notifications
+			SET accepted = 0
+			WHERE 
+				type = 'FOLLOW_REQUEST'
+				AND user_id = ?
+				AND accepted IS NULL
+		`
+		_, _ = database.DB.Exec(updateQuery, fromUserID)
 	case "GROUP_REQUEST_ACCEPTED", "GROUP_INVITE_ACCEPTED":
 		updateQuery := `
             UPDATE notifications

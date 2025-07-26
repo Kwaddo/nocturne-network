@@ -76,24 +76,28 @@ func GetUserProfile(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		
+		status, err := PROFILE.IsFollowing(currentUserID, userID)
+		if err != nil {
+			utils.WriteJSONError(w, "Error getting if user is following: "+err.Error(), 500)
+			return
+		}
+
 		followingCount, err := CONNECTIONS.GetFollowingCount(userID)
 		if err != nil {
 			utils.WriteJSONError(w, "Error getting following count: "+err.Error(), 500)
 			return
 		}
-		
+
 		followersCount, err := CONNECTIONS.GetFollowersCount(userID)
 		if err != nil {
 			utils.WriteJSONError(w, "Error getting followers count: "+err.Error(), 500)
 			return
 		}
-		
-		isFollowing, err := PROFILE.IsFollowing(w, currentUserID, userID)
-		if err != nil {
+
+		if userInfo.Type == "PRIVATE" && status != "FOLLOWING" {
 			utils.RespondWithJSON(w, 200, map[string]any{
 				"success":         true,
-				"is_following":    false,
+				"is_following":    status,
 				"user_info":       userInfo,
 				"following_count": followingCount,
 				"followers_count": followersCount,
@@ -111,7 +115,7 @@ func GetUserProfile(w http.ResponseWriter, r *http.Request) {
 		utils.RespondWithJSON(w, 200, map[string]any{
 			"success":         true,
 			"posts":           userPosts,
-			"is_following":    isFollowing,
+			"is_following":    status,
 			"user_info":       userInfo,
 			"following_count": followingCount,
 			"followers_count": followersCount,
@@ -120,7 +124,6 @@ func GetUserProfile(w http.ResponseWriter, r *http.Request) {
 
 }
 
-// EditUserProfile allows a user to update their profile information
 func EditUserProfile(w http.ResponseWriter, r *http.Request) {
 	if r.Method != "POST" {
 		utils.WriteJSONError(w, "Invalid Method", 400)
@@ -133,7 +136,7 @@ func EditUserProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = r.ParseMultipartForm(10 << 20) // 10 MB max memory
+	err = r.ParseMultipartForm(10 << 20)
 	if err != nil {
 		utils.WriteJSONError(w, "Invalid multipart form data", 400)
 		return
@@ -145,7 +148,7 @@ func EditUserProfile(w http.ResponseWriter, r *http.Request) {
 		Nickname        string
 		Email           string
 		AboutMe         string
-		Type            string // "PUBLIC" or "PRIVATE"
+		Type            string
 	}{
 		CurrentPassword: r.FormValue("current_password"),
 		NewPassword:     r.FormValue("new_password"),
@@ -157,7 +160,6 @@ func EditUserProfile(w http.ResponseWriter, r *http.Request) {
 
 	fmt.Println(req)
 
-	// Input validation
 	if strings.TrimSpace(req.CurrentPassword) != "" && strings.TrimSpace(req.NewPassword) != "" && len(req.NewPassword) < 6 && len(req.CurrentPassword) < 6 {
 		utils.WriteJSONError(w, "New password must be at least 6 characters", 400)
 		return
@@ -192,7 +194,6 @@ func EditUserProfile(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// If new password is provided, hash it
 	var newPasswordHash string
 	if req.NewPassword != "" {
 		hash, err := bcrypt.GenerateFromPassword([]byte(req.NewPassword), bcrypt.DefaultCost)

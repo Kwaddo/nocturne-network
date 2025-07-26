@@ -22,8 +22,15 @@ import {
 import { GetNotificationsResponse } from "@/types/dto/notification.dto";
 import { GroupMember, GroupEvent } from "@/types/entities/group.entity";
 import { useAnimationFrame } from "framer-motion";
-import { EditProfileRequest, GetProfileResponse } from "@/types/dto/profile.dto";
-import { FollowerListResponse, FollowingList, FollowingListResponse } from "@/types/dto/connection.dto";
+import {
+  EditProfileRequest,
+  GetProfileResponse,
+} from "@/types/dto/profile.dto";
+import {
+  FollowerListResponse,
+  FollowingList,
+  FollowingListResponse,
+} from "@/types/dto/connection.dto";
 
 const c = initContract();
 
@@ -379,7 +386,7 @@ export const profileContract = c.router({
     }),
     responses: {
       200: c.type<GetProfileResponse>(),
-    }
+    },
   },
   editProfile: {
     method: "POST",
@@ -389,7 +396,7 @@ export const profileContract = c.router({
     responses: {
       200: c.type<{ success: boolean; message: string }>(),
     },
-  }
+  },
 });
 
 export const connectionContract = c.router({
@@ -401,7 +408,51 @@ export const connectionContract = c.router({
     }),
     responses: {
       200: c.type<FollowingListResponse>(),
-    }
+    },
+  },
+  sendFollowRequest: {
+    method: "POST",
+    path: "/api/connections/add-follow-request",
+    query: z.object({
+      username: z.string(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
+  acceptFollowRequest: {
+    method: "POST",
+    path: "/api/connections/accept-follow-request",
+    query: z.object({
+      userId: z.number(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
+  rejectFollowRequest: {
+    method: "POST",
+    path: "/api/connections/reject-follow-request",
+    query: z.object({
+      userId: z.number(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
+  cancelPending: {
+    method: "DELETE",
+    path: "/api/connections/delete-follow-request",
+    query: z.object({
+      userId: z.number(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
   },
   getFollowers: {
     method: "GET",
@@ -411,6 +462,6 @@ export const connectionContract = c.router({
     }),
     responses: {
       200: c.type<FollowerListResponse>(),
-    }
-  }
-})
+    },
+  },
+});
