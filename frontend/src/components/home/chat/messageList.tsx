@@ -1,7 +1,7 @@
 import { useRef, forwardRef, UIEvent, useEffect } from "react";
 import { WSMessage } from "@/types/entities/websocket.entity";
 import MessageItem from "./item";
-import LoadingIndicator from "./loading";
+import LoadingIndicator from "../../ui/loading";
 import TypingIndicator from "./typing";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -15,7 +15,17 @@ interface MessageListProps {
 }
 
 const MessageList = forwardRef<HTMLDivElement, MessageListProps>(
-  ({ selectedUserIsTyping, messages, currentUserId, isLoading, hasMore, onScroll }, ref) => {
+  (
+    {
+      selectedUserIsTyping,
+      messages,
+      currentUserId,
+      isLoading,
+      hasMore,
+      onScroll,
+    },
+    ref
+  ) => {
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -24,10 +34,13 @@ const MessageList = forwardRef<HTMLDivElement, MessageListProps>(
       }
     }, [messages.length, selectedUserIsTyping]);
 
-
     return (
-      <div ref={ref} className="flex-1 p-4 overflow-y-auto scrollBar-Style2" onScroll={onScroll}>
-        {isLoading && messages.length != 0 && <LoadingIndicator />}
+      <div
+        ref={ref}
+        className="flex-1 p-4 overflow-y-auto scrollBar-Style2"
+        onScroll={onScroll}
+      >
+        {isLoading && messages.length === 0 && <LoadingIndicator />}
 
         {hasMore && !isLoading && (
           <div className="text-center py-2">
@@ -63,7 +76,6 @@ const MessageList = forwardRef<HTMLDivElement, MessageListProps>(
             </motion.div>
           )}
         </AnimatePresence>
-
 
         <div ref={messagesEndRef} />
       </div>
