@@ -33,6 +33,7 @@ type Post struct {
 	Media        string         `json:"media"`
 	Reactions    map[string]int `json:"reactions"`
 	CreatedAt    time.Time      `json:"created_at"`
+	PostType     string         `json:"post_type"`
 }
 
 type GroupPost struct {

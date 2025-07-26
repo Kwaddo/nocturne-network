@@ -28,6 +28,7 @@ export interface CreatePostRequest {
   content: string;
   categories: string[];
   media?: File;
+  type: 'PUBLIC' | 'PRIVATE';
 }
 
 export interface CreateCommentRequest {
