@@ -22,7 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-app.db
 
 package-lock.json
 bun.lock
@@ -37,3 +36,4 @@ postsMedia/*
 !avatarMedia/.gitkeep
 !commentsMedia/.gitkeep
 !postsMedia/.gitkeep
+backend/internal/database/db/app.db
