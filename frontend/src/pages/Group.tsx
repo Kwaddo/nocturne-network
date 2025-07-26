@@ -9,12 +9,12 @@ import { useStars } from "@/contexts/StarsContext";
 import Header from "@/components/ui/header";
 import BottomNav from "@/components/ui/bottomNav";
 import ProfileSlider from "@/components/ui/profileSlider";
-import ChatContainer from "@/components/home/ChatContainer";
+import ChatContainer from "@/components/home/chatContainer";
 import NotificationContainer from "@/components/home/notificationContainer";
 import CreatePostButton from "@/components/home/createPostButton";
 import CreatePostPopup from "@/components/home/createPostPopup";
 import PostContainer from "@/components/home/postContainer";
-import GroupContainer from "@/components/group/GroupContainer";
+import GroupContainer from "@/components/group/groupContainer";
 import { AnimatePresence, motion } from "framer-motion";
 
 const GroupPage = () => {
@@ -245,11 +245,20 @@ const GroupPage = () => {
 
         <motion.div
           className="flex justify-center"
-          initial={{ y: 200 }}
-          animate={{ y: 0 }}
-          transition={{ duration: 1 }}
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            type: "spring",
+            stiffness: 200,
+            damping: 30,
+            duration: 0.7,
+          }}
         >
-          <GroupContainer group={group} members={members} />
+          <GroupContainer
+            group={group}
+            members={members}
+            isLoading={isLoading}
+          />
           <BottomNav groupId={group.id} />
         </motion.div>
 

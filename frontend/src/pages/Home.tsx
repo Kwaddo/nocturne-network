@@ -8,7 +8,7 @@ import CreatePostPopup from "@/components/home/createPostPopup";
 import Header from "@/components/ui/header";
 import BottomNav from "@/components/ui/bottomNav";
 import ProfileSlider from "@/components/ui/profileSlider";
-import ChatContainer from "@/components/home/ChatContainer";
+import ChatContainer from "@/components/home/chatContainer";
 import NotificationContainer from "@/components/home/notificationContainer";
 import PostContainer from "@/components/home/postContainer";
 

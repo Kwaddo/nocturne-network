@@ -2,6 +2,7 @@ import { FC, useState, MouseEvent } from "react";
 import { AnimatePresence, motion, Variants } from "framer-motion";
 import { UserListEntry } from "@/types/entities/websocket.entity";
 import { useWebSocket } from "@/contexts/WebSocketContext";
+import { createPortal } from "react-dom";
 
 interface InviteUserPopupProps {
   isOpen: boolean;
@@ -41,7 +42,7 @@ const InviteUserPopup: FC<InviteUserPopupProps> = ({
     }
   };
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <motion.div
@@ -95,7 +96,8 @@ const InviteUserPopup: FC<InviteUserPopupProps> = ({
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };
 
