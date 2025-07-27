@@ -34,7 +34,7 @@ const GroupMessages: FC<{
               <img
                 src={
                   msg.avatar
-                    ? "http://localhost:8080" + msg.avatar
+                    ? "https://localhost:8080" + msg.avatar
                     : "/default-avatar.png"
                 }
                 alt={msg.username}

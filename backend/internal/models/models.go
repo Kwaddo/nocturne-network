@@ -22,6 +22,19 @@ type User struct {
 	CreatedAt   time.Time `json:"created_at"`
 }
 
+type ProfileUserInfo struct {
+	ID          int       `json:"id"`
+	FirstName   string    `json:"first_name"`
+	LastName    string    `json:"last_name"`
+	DateOfBirth time.Time `json:"date_of_birth"`
+	Avatar      string    `json:"avatar,omitempty"`
+	Username    string    `json:"username"`
+	Nickname    string    `json:"nickname,omitempty"`
+	AboutMe     string    `json:"about_me,omitempty"`
+	Type        string    `json:"type"`
+	CreatedAt   time.Time `json:"created_at"`
+}
+
 type Post struct {
 	PostID       int            `json:"id"`
 	UserID       int            `json:"user_id"`
@@ -32,6 +45,20 @@ type Post struct {
 	Categories   []string       `json:"categories"`
 	Media        string         `json:"media"`
 	Reactions    map[string]int `json:"reactions"`
+	CreatedAt    time.Time      `json:"created_at"`
+}
+
+type ReactedPost struct {
+	PostID       int            `json:"id"`
+	UserID       int            `json:"user_id"`
+	Username     string         `json:"username"`
+	Avatar       string         `json:"avatar"`
+	Content      string         `json:"content"`
+	CommentCount int            `json:"comment_count"`
+	Categories   []string       `json:"categories"`
+	Media        string         `json:"media"`
+	Reactions    map[string]int `json:"reactions"`
+	ReactionType string         `json:"reaction_type"`
 	CreatedAt    time.Time      `json:"created_at"`
 }
 
@@ -196,13 +223,18 @@ type FollowRequests struct {
 }
 
 type FollowingList struct {
+	ID           int    `json:"id"`
+	ToUserID     int    `json:"to_user_id"`
+	ToUsername   string `json:"to_username"`
+	ToUserAvatar string `json:"to_user_avatar"`
+	CreatedAt    string `json:"created_at"`
+}
+
+type FollowersList struct {
 	ID             int    `json:"id"`
 	FromUserID     int    `json:"from_user_id"`
 	FromUsername   string `json:"from_username"`
 	FromUserAvatar string `json:"from_user_avatar"`
-	ToUserID       int    `json:"to_user_id"`
-	ToUsername     string `json:"to_username"`
-	ToUserAvatar   string `json:"to_user_avatar"`
 	CreatedAt      string `json:"created_at"`
 }
 

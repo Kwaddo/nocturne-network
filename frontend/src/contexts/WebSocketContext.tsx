@@ -13,6 +13,7 @@ export interface WebSocketContextType {
   typingUsers: Set<number>;
   notifications: NotificationObject[];
   setNotifications: Dispatch<SetStateAction<NotificationObject[]>>;
+  setUnreadNotificationCount: Dispatch<SetStateAction<number>>;
   unreadNotificationCount: number;
   sendMessage: (to: number, text: string, isGroup: boolean) => void;
   sendNotification: (

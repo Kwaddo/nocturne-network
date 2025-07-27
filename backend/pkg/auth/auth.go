@@ -67,7 +67,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		Path:     "/",
 		SameSite: http.SameSiteStrictMode,
 		HttpOnly: true,
-		Secure:   false,
+		Secure:   true,
 	})
 
 	w.Header().Set("Content-Type", "application/json")
@@ -99,7 +99,9 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	gender := r.FormValue("gender")
 	userType := r.FormValue("type")
 
-	log.Println("Registration attempt for:", username)
+	log.Println("Registration attempt for:", email)
+
+
 
 	var birthdate time.Time
 	var err error
@@ -135,7 +137,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if !strings.Contains(email, "@") || !strings.Contains(email, ".") {
+	if email != "" && !utils.IsValidEmail(email) {
 		utils.WriteJSONError(w, "Please provide a valid email", http.StatusBadRequest)
 		return
 	}

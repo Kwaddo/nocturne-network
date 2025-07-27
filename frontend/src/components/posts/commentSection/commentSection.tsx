@@ -22,7 +22,7 @@ const CommentSection = ({
   onOpenChange
 }: CommentSectionProps) => {
   const { user } = useAuth();
-  const backend_url = "http://localhost:8080";
+  const backend_url = "https://localhost:8080";
   const isMobile = useIsMobile();
 
   const groupPostsHooks = useGroupPosts(group_id);

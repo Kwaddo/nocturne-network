@@ -169,6 +169,10 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 				notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "FOLLOW_REQUEST", nil, nil, nil, nil)
 			case "FOLLOW_ACCEPTED":
 				notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "FOLLOW_ACCEPTED", nil, nil, nil, nil)
+			case "FOLLOW_REJECTED":
+				notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "FOLLOW_REJECTED", nil, nil, nil, nil)
+			case "FOLLOW":
+				notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "FOLLOW", nil, nil, nil, nil)
 			case "GROUP_JOIN_REQUEST":
 				if notifData.GroupID != nil {
 					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "GROUP_JOIN_REQUEST", nil, nil, nil, notifData.GroupID)
@@ -197,6 +201,8 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 				if notifData.PostID != nil {
 					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "REACTION", notifData.PostID, nil, nil, nil)
 				}
+			case "UPDATE":
+				// Do nothing for update notifications
 			case "GROUP_EVENT":
 				if notifData.GroupID != nil {
 					members, err := GROUP.GetGroupMembers(*notifData.GroupID)

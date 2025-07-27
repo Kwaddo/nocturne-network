@@ -27,7 +27,7 @@ const Header = ({
 }) => {
   const { user } = useAuth();
   const useravatar = user?.avatar
-    ? `http://localhost:8080${user.avatar}`
+    ? `https://localhost:8080${user.avatar}`
     : null;
   const { unreadCount } = useNotifications();
 

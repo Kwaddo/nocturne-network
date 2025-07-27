@@ -133,7 +133,7 @@ const ErrorPage = ({
             height="80"
             viewBox="0 0 120 80"
             fill="none"
-            xmlns="http://www.w3.org/2000/svg"
+            xmlns="https://www.w3.org/2000/svg"
           >
             {/* Boat Hull (curved, wood color, more dynamic shape) */}
             <path
@@ -459,7 +459,7 @@ const ErrorPage = ({
                       ? `animate-wave-${index}`
                       : `animate-wave-slower-${index}`
                   }`}
-                  xmlns="http://www.w3.org/2000/svg"
+                  xmlns="https://www.w3.org/2000/svg"
                   viewBox="0 0 3600 120"
                   preserveAspectRatio="none"
                 >

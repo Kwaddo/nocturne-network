@@ -14,7 +14,7 @@ const GroupHeader: FC<{ group: Group; onClick: () => void }> = ({
   >
     {group.avatar ? (
       <img
-        src={`http://localhost:8080${group.avatar}`}
+        src={`https://localhost:8080${group.avatar}`}
         alt={group.title || "Group"}
         className="w-14 h-14 rounded-full object-cover"
         onError={(e) => {

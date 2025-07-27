@@ -1,15 +1,19 @@
 package server
 
 import (
+	"fmt"
 	"log"
 	"net/http"
+	"os"
 	mid "socialnetwork/internal/middleware"
 	"socialnetwork/pkg/auth"
+	"socialnetwork/pkg/cert"
 	"socialnetwork/pkg/connections"
 	"socialnetwork/pkg/group"
 	"socialnetwork/pkg/messages"
 	"socialnetwork/pkg/notifications"
 	"socialnetwork/pkg/post"
+	"socialnetwork/pkg/profile"
 	"socialnetwork/pkg/websocket"
 )
 
@@ -78,12 +82,25 @@ func RoutesHandler() {
 	mux.HandleFunc("/api/connections/get-follow-requests", connections.GetFollowRequestsHandler)
 	mux.HandleFunc("/api/connections/get-followers", connections.GetFollowersHandler)
 
+	// profile related routes
+	mux.HandleFunc("/api/profile", profile.GetUserProfile)
+	mux.HandleFunc("/api/profile/edit", profile.EditUserProfile)
+
 	// uploades route
 	mux.Handle("/uploads/", http.StripPrefix("/uploads/", http.FileServer(http.Dir("./internal/database/uploads/"))))
 
 	// middlewares
 	handler := mid.CorsMiddleware(mux)
+	certPath := "./internal/cert/cert.pem"
+	keyPath := "./internal/cert/key.pem"
 
+	// Check if cert and key files exist, if not generate them
+	if _, err := os.Stat(certPath); os.IsNotExist(err) {
+		if err := cert.GenerateSelfSignedCert(certPath, keyPath); err != nil {
+			fmt.Println("Failed to generate self-signed certificate:", err)
+			return
+		}
+	}
 	log.Println("Backend Server is running on port :8080")
-	http.ListenAndServe(":8080", handler)
+	http.ListenAndServeTLS(":8080", "./internal/cert/cert.pem", "./internal/cert/key.pem", handler)
 }

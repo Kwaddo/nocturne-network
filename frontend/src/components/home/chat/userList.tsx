@@ -8,7 +8,7 @@ interface UserListProps {
 
 const UserList = ({ users, currentUserId, onUserSelect }: UserListProps) => {
   return (
-    <div className="h-full overflow-y-auto p-2">
+    <div className="h-full overflow-y-auto p-2 scrollBar-Style2">
       {users
         .filter((u) => u.user_id !== currentUserId)
         .map((chatUser) => (
@@ -20,7 +20,7 @@ const UserList = ({ users, currentUserId, onUserSelect }: UserListProps) => {
             <div className="flex items-center space-x-3 w-full">
               <div className={`w-10 h-8 rounded-full ${!chatUser.avatar && 'bg-gradient-to-b from-[#003852] to-[#000F1A]'}  flex items-center justify-center`}>
                 {chatUser.avatar ?
-                  <img src={"http://localhost:8080" + chatUser.avatar} className="w-10 h-8 rounded-full object-cover" /> :
+                  <img src={"https://localhost:8080" + chatUser.avatar} className="w-10 h-8 rounded-full object-cover" /> :
                   <span className="text-white font-semibold">
                     {chatUser.username.charAt(0).toUpperCase()}
                   </span>}
@@ -32,7 +32,7 @@ const UserList = ({ users, currentUserId, onUserSelect }: UserListProps) => {
                     {chatUser.online ? (
                       <div className="w-1.5 h-1.5 border rounded-full bg-green-500 shadow-[0_0_8px_2px_#22c55e]" />
                     ) : (
-                      <div className="w-1.5 h-1.5 bg-gray-500" />
+                      <div className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
                     )}
                   </div>
                   <span className="text-gray-400 ml-auto">10:30</span>
