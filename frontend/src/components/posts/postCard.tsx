@@ -131,8 +131,8 @@ const PostCard = ({
       <PostDisplay {...post} />
 
       {isMobile ? (
-        <CommentSection 
-          post_id={post.id} 
+        <CommentSection
+          post_id={post.id}
           group_id={groupId}
           showComments={showComments}
           onOpenChange={handleToggleComments}
@@ -159,8 +159,8 @@ const PostCard = ({
               }}
               className="relative origin-bottom-center"
             >
-              <CommentSection 
-                post_id={post.id} 
+              <CommentSection
+                post_id={post.id}
                 group_id={groupId}
                 showComments={showComments}
               />

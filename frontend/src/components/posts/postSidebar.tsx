@@ -1,5 +1,6 @@
 import { useAuth } from "@/contexts/AuthContext";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
 import { MessageSquare, Share2, SmilePlus } from "lucide-react";
 import { useState } from "react";
 
@@ -26,9 +27,11 @@ const PostSidebar = ({
   zIndex = -1,
   onToggleComments,
   showComments,
+  postId,
 }: PostSidebarProps) => {
   const { user } = useAuth();
   const [reacted, setReacted] = useState(false);
+  const [copied, setCopied] = useState(false);
   const wrapperVariants = {
     hidden: { x: 5, opacity: 0 },
     visible: {
@@ -43,6 +46,18 @@ const PostSidebar = ({
   const emojiVariants = {
     hidden: { opacity: 0, y: 10 },
     visible: { opacity: 1, y: 0 },
+  };
+
+  const handleShare = async () => {
+    if (!postId) return;
+    const url = `${window.location.origin}/?post=${postId}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1200);
+    } catch {
+      toast.error("Failed to copy link");
+    }
   };
 
   return (
@@ -105,8 +120,17 @@ const PostSidebar = ({
         <span className="text-sm">{commentCount > 0 ? commentCount : 0}</span>
       </button>
 
-      <button className="p-2 text-white outline-none hover:text-neonBlue cursor-pointer transition-colors duration-200">
+      <button
+        className="p-2 text-white outline-none hover:text-neonBlue cursor-pointer transition-colors duration-200 relative"
+        onClick={handleShare}
+        type="button"
+      >
         <Share2 className="size-4.5" />
+        {copied && (
+          <span className="absolute left-1/2 -translate-x-1/2 top-full mt-1 text-xs bg-black text-white px-2 py-1 rounded shadow-lg z-20">
+            Copied!
+          </span>
+        )}
       </button>
     </div>
   );
