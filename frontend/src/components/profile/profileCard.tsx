@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { Lock, Unlock, Check, UserPlus, MessageSquareText } from "lucide-react";
+import { Lock, Unlock, Check, UserPlus, MessageSquareText, UserRoundPlus } from "lucide-react";
 import ProfileOptions from "./profileOptions";
 import { RefObject, useEffect, useState } from "react";
 import { formatDate } from "@/lib/date";
@@ -117,24 +117,23 @@ const ProfileCard = ({
   return (
     <motion.div
       initial={false}
-      animate={!isMobile && isCardShifted ? { x: -50 } : { x: 0 }}
+      animate={(!isMobile) && isCardShifted ? { x: -20 } : { x: 0 }}
       transition={{ type: "spring", stiffness: 70, damping: 18 }}
       className="relative flex flex-col justify-center items-center z-10"
       layout={!isMobile}
     >
-      <div className="max-sm:w-100 max-sm:h-110 w-130 h-130 rounded-2xl flex flex-col bg-profileBg backdrop-blur-md border-t border-t-neonBlueBorder backdrop-opacity-100">
+      <div className="max-xl:w-80 max-xl:h-110 w-130 h-130 rounded-2xl flex flex-col bg-profileBg backdrop-blur-md border-t border-t-neonBlueBorder backdrop-opacity-100">
         <div className="flex justify-center-safe">
           <div
-            className={`flex justify-center items-center ${
-              userProfileInfo?.avatar
-                ? "bg-none"
-                : "bg-gradient-to-b from-[#003852] to-[#000F1A]"
-            } max-sm:w-35 max-sm:h-35 w-40 h-40 rounded-full ml-10 mt-10 gap-1`}
+            className={`flex justify-center items-center ${userProfileInfo?.avatar
+              ? "bg-none"
+              : "bg-gradient-to-b from-[#003852] to-[#000F1A]"
+              } max-xl:w-25 max-xl:h-25 w-40 h-40 rounded-full ml-10 mt-10 gap-1`}
           >
             {userProfileInfo?.avatar ? (
               <img
                 src={"https://localhost:8080" + userProfileInfo?.avatar}
-                className="max-sm:w-35 max-sm:h-35 w-40 h-40 bg-black object-cover rounded-full"
+                className="max-xl:w-25 max-xl:h-25 w-40 h-40 bg-black object-cover rounded-full"
               />
             ) : (
               <span className="text-white text-3xl font-semibold">
@@ -145,7 +144,7 @@ const ProfileCard = ({
           <div className="flex flex-col items-center flex-1 mt-4 gap-2">
             <div className="flex flex-col items-center">
               <div className="flex items-center gap-4 mt-7">
-                <h3 className="max-sm:text-[2.7em] text-5xl">
+                <h3 className="max-xl:text-[2.5em] text-5xl">
                   {userProfileInfo?.username}
                 </h3>
                 <div className="relative w-6 h-6">
@@ -171,13 +170,13 @@ const ProfileCard = ({
                 {userProfileInfo?.nickname
                   ? userProfileInfo?.nickname
                   : userProfileInfo?.first_name +
-                    " " +
-                    userProfileInfo?.last_name}
+                  " " +
+                  userProfileInfo?.last_name}
               </p>
             </div>
 
             <div className="flex relative w-full items-center justify-center">
-              <div className="text-sm text-white/60 relative flex justify-center-safe items-center gap-2 mt-4 w-full">
+              <div className="text-sm max-xl:text-xs text-white/60 relative flex justify-center-safe items-center gap-2 mt-4 w-full">
                 <p
                   className="hover:text-neonBlue transition-all cursor-pointer hover:underline"
                   onClick={handleFollowerListClick}
@@ -210,19 +209,18 @@ const ProfileCard = ({
             </div>
 
             {showFollowOption && (
-              <div className="mt-3 w-full flex justify-center-safe gap-5 relative mr-2">
+              <div className="mt-3 w-full flex justify-center-safe gap-5 relative mr-2 max-xl:gap-2 max-xl:mr-1">
                 <motion.button
                   whileTap={{ scale: 0.95 }}
                   onClick={handleFollowClick}
-                  className={`overflow-hidden flex items-center justify-center w-27 px-4 py-2 rounded-full text-xs font-semibold transition-colors duration-300 bg-black text-white ${
-                    followed ? "hover:bg-red-700 cursor-pointer" : ""
-                  }`}
+                  className={`overflow-hidden flex items-center justify-center w-20 px-4 py-2 rounded-full text-xs font-semibold transition-colors duration-300 bg-black text-white ${followed ? "hover:bg-red-700 cursor-pointer" : ""
+                    }`}
                   title={
                     followed
                       ? "Click to unfollow"
                       : pending
-                      ? "Click to cancel request"
-                      : ""
+                        ? "Click to cancel request"
+                        : ""
                   }
                 >
                   <AnimatePresence mode="wait">
@@ -233,12 +231,12 @@ const ProfileCard = ({
                         animate={{ y: 0, opacity: 1 }}
                         exit={{ y: -20, opacity: 0 }}
                         transition={{ duration: 0.2 }}
-                        className="flex items-center cursor-pointer gap-2 group"
+                        className="flex items-center cursor-pointer gap-[4px] group"
                       >
                         <Check className="w-4 h-4" />
                         <span className="relative">
                           Followed
-                          <span className="absolute left-1/2 -translate-x-1/2 top-full mt-1 text-xs bg-black text-white px-2 py-1 rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-20">
+                          <span className="absolute left-1/2 -translate-x-1/2 top-full mt-1 text-xs bg-black text-white px-2 py-1 rounded shadow-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-20">
                             ? Unfollow?
                           </span>
                         </span>
@@ -264,7 +262,7 @@ const ProfileCard = ({
                         transition={{ duration: 0.2 }}
                         className="flex items-center cursor-pointer gap-2"
                       >
-                        <UserPlus className="w-4 h-4" />
+                        <UserRoundPlus className="w-4 h-4" />
                         Follow
                       </motion.div>
                     )}
@@ -272,11 +270,14 @@ const ProfileCard = ({
                 </motion.button>
                 <button
                   ref={chatBtnRef}
-                  className="flex items-center gap-2 px-4 py-2 cursor-pointer rounded-full w-27 text-xs font-semibold bg-black text-white"
+                  className={`overflow-hidden flex items-center justify-center w-20 px-4 py-2 rounded-full text-xs bg-black text-white`}
                   onClick={onChatToggle}
                 >
-                  <MessageSquareText className="w-4 h-4" />
-                  Message
+                  <div className="flex items-center cursor-pointer gap-[5px] group">
+
+                    <MessageSquareText className="w-3 h-3" />
+                    Message
+                  </div>
                 </button>
               </div>
             )}
@@ -287,8 +288,8 @@ const ProfileCard = ({
           {!message ? (
             <>
               <div className="w-full h-20 p-8 flex-1">
-                <h3 className="text-lg mb-1">ABOUT ME</h3>
-                <p className="text-[0.75em] text-white/70">
+                <h3 className="text-xl mb-1">ABOUT ME</h3>
+                <p className="text-[0.75em] text-white/70 break-all overflow-wrap-anywhere word-break-break-all">
                   {userProfileInfo?.about_me
                     ? userProfileInfo.about_me
                     : "User does not have an about me yet!"}

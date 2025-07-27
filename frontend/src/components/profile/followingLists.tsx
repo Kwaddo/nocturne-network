@@ -26,7 +26,7 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
             animate={{ opacity: 1, height: 250, scale: 1 }}
             exit={{ opacity: 0, height: 0, scale: 0.95 }}
             transition={{ duration: 0.25, stiffness: 100 }}
-            className={`absolute left-1/2 max-sm:max-w-45 max-w-60 max-h-70 h-65 ${showFollowOption ? "top-22" : "top-12"}  -translate-x-1/2 mt-2 w-72 bg-profileBg backdrop-blur-md border-t border-t-neonBlueBorder rounded-xl shadow-lg z-5 p-3`}
+            className={`absolute left-1/2 max-xl:max-w-45 max-w-60 max-h-70 h-65 ${showFollowOption ? "top-22" : "top-12"}  -translate-x-1/2 mt-2 w-72 bg-profileBg backdrop-blur-md border-t border-t-neonBlueBorder rounded-xl shadow-lg z-5 p-3`}
         >
             <div className="flex justify-between items-center mb-2 ml-2">
                 <span className="font-semibold text-white/80 text-sm">
