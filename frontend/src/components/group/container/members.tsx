@@ -30,9 +30,9 @@ const GroupMembers: FC<GroupMembersProps> = ({ members, user, inHeader }) => {
 
       const memberInfoList = sortedMembers.map((m) => ({
         avatar: m.avatar
-          ? m.avatar.startsWith("http")
+          ? m.avatar.startsWith("https")
             ? m.avatar
-            : `http://localhost:8080${m.avatar}`
+            : `https://localhost:8080${m.avatar}`
           : "",
         username: m.username,
         isLeader: m.is_leader,

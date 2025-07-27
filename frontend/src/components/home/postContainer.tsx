@@ -15,6 +15,7 @@ import { usePostEffects } from "@/hooks/usePostEffects";
 import type { ReactionRequest } from "@/types/dto/posts.dto";
 import type { GroupReactionRequest } from "@/types/dto/group.dto";
 import { LuArrowLeftToLine } from "react-icons/lu";
+import { useLocation } from "react-router-dom";
 
 interface PostContainerProps {
   posts: Post[];
@@ -62,6 +63,8 @@ const PostContainer = ({
     Record<number, boolean>
   >({});
 
+  const location = useLocation();
+
   usePostEffects({
     scrollRef,
     sliderRef,
@@ -73,6 +76,28 @@ const PostContainer = ({
     posts,
     setIsProfileOpen,
   });
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const postIdParam = params.get("post");
+    if (postIdParam) {
+      const postIdNum = Number(postIdParam);
+      if (!isNaN(postIdNum)) {
+        setFocusedPostId(postIdNum);
+        setTimeout(() => {
+          const el = scrollRef.current;
+          if (!el) return;
+          const card = el.querySelector(`[data-post-id="${postIdNum}"]`);
+          if (card && "scrollIntoView" in card) {
+            (card as HTMLElement).scrollIntoView({
+              behavior: "smooth",
+              inline: "center",
+            });
+          }
+        }, 300);
+      }
+    }
+  }, [location.search, posts.length]);
 
   const handleDelete = (postId: number) => {
     deletePost(postId);

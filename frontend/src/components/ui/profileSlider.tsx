@@ -3,21 +3,23 @@ import { LogOut, Settings, User, HomeIcon } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 
-const actions = [
-  { icon: <HomeIcon size={22} />, label: "Home", },
-  { icon: <User size={22} />, label: "Profile" },
-  { icon: <Settings size={22} />, label: "Settings" },
-  {
-    icon: <LogOut size={22} />,
-    label: "Logout",
-    color: "text-red-400 hover:text-red-500",
-  },
-];
+
+
 
 const ProfileSlider = () => {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
 
-  const handleProfile = () => { };
+  const actions = [
+    { icon: <HomeIcon size={22} />, label: "Home", path: "/" },
+    { icon: <User size={22} />, label: "Profile", path: `/profile/${user?.username}` }, //change this after implementing profile backend
+    { icon: <Settings size={22} />, label: "Theme" },
+    {
+      icon: <LogOut size={22} />,
+      label: "Logout",
+      color: "text-red-400 hover:text-red-500",
+    },
+  ]; 
+
   const handleSettings = () => { };
 
   return (
@@ -37,7 +39,7 @@ const ProfileSlider = () => {
         >
           {item.label === "Home" ? (
             <Link
-              to="/"
+              to={item.path!}
               className={`
                 flex items-center justify-start pl-3 pr-4 py-3 w-full
                 bg-white/10 hover:bg-white/20
@@ -52,9 +54,25 @@ const ProfileSlider = () => {
                 {item.label}
               </span>
             </Link>
-          ) : (
-            <button
+          ) : item.label === "Profile" ?
+            <Link
+              to={item.path!}
               className={`
+                flex items-center justify-start pl-3 pr-4 py-3 w-full
+                bg-white/10 hover:bg-white/20
+                rounded-l-full font-medium text-whitesmoke
+                transition-all duration-300 ease-in-out cursor-pointer
+                transform translate-x-[3rem] group-hover:translate-x-0
+                ${item.color || "hover:text-neonBlue"}
+              `}
+            >
+              {item.icon}
+              <span className="ml-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-sm whitespace-nowrap">
+                {item.label}
+              </span>
+            </Link> : (
+              <button
+                className={`
               flex items-center justify-start pl-3 pr-4 py-3 w-full
               bg-white/10 hover:bg-white/20
               rounded-l-full font-medium text-whitesmoke
@@ -62,20 +80,18 @@ const ProfileSlider = () => {
               transform translate-x-[3rem] group-hover:translate-x-0
               ${item.color || "hover:text-neonBlue"}
             `}
-              onClick={
-                item.label === "Logout"
-                  ? logout
-                  : item.label === "Profile"
-                    ? handleProfile
+                onClick={
+                  item.label === "Logout"
+                    ? logout
                     : handleSettings
-              }
-            >
-              {item.icon}
-              <span className="ml-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-sm whitespace-nowrap">
-                {item.label}
-              </span>
-            </button>
-          )}
+                }
+              >
+                {item.icon}
+                <span className="ml-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-sm whitespace-nowrap">
+                  {item.label}
+                </span>
+              </button>
+            )}
         </motion.div>
       ))}
     </aside>

@@ -179,3 +179,13 @@ func GetCategories(r *http.Request) []string {
 	log.Println("Selected categories:", filtered)
 	return filtered
 }
+
+// isValidEmail checks if the email is in a valid format (simple regex)
+func IsValidEmail(email string) bool {
+	if len(email) < 3 || len(email) > 254 {
+		return false
+	}
+	at := strings.Index(email, "@")
+	dot := strings.LastIndex(email, ".")
+	return at > 0 && dot > at+1 && dot < len(email)-1
+}

@@ -1,6 +1,8 @@
-package Connections
+package CONNECTIONS
 
 import (
+	"database/sql"
+	"fmt"
 	"socialnetwork/internal/database"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/models"
@@ -11,14 +13,10 @@ func GetFollowingList(userID int) ([]models.FollowingList, error) {
 		SELECT 
 			c.id,
 			c.from_user_id,
-			u_from.username AS from_username,
-			u_from.avatar AS from_avatar,
-			c.to_user_id,
 			u_to.username AS to_username,
 			u_to.avatar AS to_avatar,
 			c.created_at
 		FROM connections c
-		JOIN users u_from ON c.from_user_id = u_from.id
 		JOIN users u_to ON c.to_user_id = u_to.id
 		WHERE c.from_user_id = ?
 		AND c.status = 'FOLLOWING'
@@ -35,9 +33,6 @@ func GetFollowingList(userID int) ([]models.FollowingList, error) {
 		var follow models.FollowingList
 		if err := rows.Scan(
 			&follow.ID,
-			&follow.FromUserID,
-			&follow.FromUsername,
-			&follow.FromUserAvatar,
 			&follow.ToUserID,
 			&follow.ToUsername,
 			&follow.ToUserAvatar,
@@ -50,20 +45,29 @@ func GetFollowingList(userID int) ([]models.FollowingList, error) {
 	return followingList, nil
 }
 
-func GetFollowers(userID int) ([]models.FollowingList, error) {
+func GetFollowingCount(userID int) (int, error) {
+	var followingCount int
+	err := database.DB.QueryRow(`
+		SELECT 
+			COUNT(*) AS following_count
+		FROM connections c
+		WHERE c.from_user_id = ?
+		AND c.status = 'FOLLOWING'
+	`, userID).Scan(&followingCount)
+
+	return followingCount, err
+}
+
+func GetFollowers(userID int) ([]models.FollowersList, error) {
 	query := `
 		SELECT 
 			c.id,
-			c.to_user_id,
-			u_to.username AS to_username,
-			u_to.avatar AS to_avatar,
-			c.from_user_id,
-			u_from.username AS from_username,
+			c.From_user_id,
+			u_From.username AS from_username,
 			u_from.avatar AS from_avatar,
 			c.created_at
 		FROM connections c
 		JOIN users u_from ON c.from_user_id = u_from.id
-		JOIN users u_to ON c.to_user_id = u_to.id
 		WHERE c.to_user_id = ?
 		AND c.status = 'FOLLOWING'
 		ORDER BY c.created_at DESC
@@ -74,14 +78,11 @@ func GetFollowers(userID int) ([]models.FollowingList, error) {
 	}
 	defer rows.Close()
 
-	var followersList []models.FollowingList
+	var followersList []models.FollowersList
 	for rows.Next() {
-		var follow models.FollowingList
+		var follow models.FollowersList
 		if err := rows.Scan(
 			&follow.ID,
-			&follow.ToUserID,
-			&follow.ToUsername,
-			&follow.ToUserAvatar,
 			&follow.FromUserID,
 			&follow.FromUsername,
 			&follow.FromUserAvatar,
@@ -92,6 +93,19 @@ func GetFollowers(userID int) ([]models.FollowingList, error) {
 		followersList = append(followersList, follow)
 	}
 	return followersList, nil
+}
+
+func GetFollowersCount(userID int) (int, error) {
+	var followersCount int
+	err := database.DB.QueryRow(`
+		SELECT 
+			COUNT(*) AS followers_count
+		FROM connections c
+		WHERE c.to_user_id = ?
+		AND c.status = 'FOLLOWING'
+	`, userID).Scan(&followersCount)
+
+	return followersCount, err
 }
 
 func GetFollowRequests(userID int) ([]models.FollowRequests, error) {
@@ -141,6 +155,37 @@ func InsertFollowRequest(from_user_id, to_user_id int) (int, string, error) {
 		return 0, "", err
 	}
 
+	var existingStatus string
+	var existingID int
+	err = database.DB.QueryRow(
+		"SELECT id, status FROM connections WHERE from_user_id = ? AND to_user_id = ?",
+		from_user_id, to_user_id,
+	).Scan(&existingID, &existingStatus)
+
+	if err == nil {
+		if existingStatus == "REJECTED" {
+			if userType == "PUBLIC" {
+				_, err := database.DB.Exec(
+					"UPDATE connections SET status = 'FOLLOWING' WHERE id = ?",
+					existingID)
+				if err != nil {
+					return 0, "", err
+				}
+			} else {
+				_, err := database.DB.Exec(
+					"UPDATE connections SET status = 'PENDING' WHERE id = ?",
+					existingID)
+				if err != nil {
+					return 0, "", err
+				}
+			}
+			return existingID, "PENDING", nil
+		}
+		return existingID, existingStatus, fmt.Errorf("Follow request already exists with status: %s", existingStatus)
+	} else if err != sql.ErrNoRows {
+		return 0, "", err
+	}
+
 	var query string
 	var status string
 
@@ -148,7 +193,7 @@ func InsertFollowRequest(from_user_id, to_user_id int) (int, string, error) {
 		query = `INSERT INTO connections (from_user_id, to_user_id, status) VALUES (?, ?, 'FOLLOWING')`
 		status = "FOLLOWING"
 	} else {
-		query = `INSERT INTO connections (from_user_id, to_user_id) VALUES (?, ?)`
+		query = `INSERT INTO connections (from_user_id, to_user_id, status) VALUES (?, ?, 'PENDING')`
 		status = "PENDING"
 	}
 
@@ -175,12 +220,35 @@ func DeleteFollowRequest(from_user_id, to_user_id int) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+
+	notifQuery := `DELETE FROM notifications WHERE from_user_id = ? AND user_id = ? AND type = 'FOLLOW_REQUEST'`
+	_, _ = database.DB.Exec(notifQuery, from_user_id, to_user_id)
+
 	return int(rowsAffected), nil
 }
 
-func RejectFollowRequest(userID, requestID int) error {
-	query := `UPDATE connections SET status = 'REJECTED' WHERE id = ? AND to_user_id = ?`
-	result, err := database.DB.Exec(query, requestID, userID)
+func RejectFollowRequest(userID, fromUserID int) error {
+	var reciprocalStatus string
+	var reciprocalID int
+	err := database.DB.QueryRow(
+		"SELECT id, status FROM connections WHERE from_user_id = ? AND to_user_id = ? AND status = 'FOLLOWING'",
+		userID, fromUserID,
+	).Scan(&reciprocalID, &reciprocalStatus)
+
+	if err == nil {
+
+		_, err := database.DB.Exec(
+			"UPDATE connections SET status = 'REJECTED' WHERE id = ?",
+			reciprocalID,
+		)
+		return err
+	} else if err != sql.ErrNoRows {
+
+		return err
+	}
+
+	query := `UPDATE connections SET status = 'REJECTED' WHERE to_user_id = ? AND from_user_id = ?`
+	result, err := database.DB.Exec(query, userID, fromUserID)
 	if err != nil {
 		return err
 	}

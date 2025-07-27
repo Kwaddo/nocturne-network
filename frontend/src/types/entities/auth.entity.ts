@@ -9,6 +9,6 @@ export interface User {
   about_me?: string;
   date_of_birth: Date;
   gender: string;
-  type: "USER" | "ADMIN";
+  type: "PUBLIC" | "PRIVATE";
   created_at: string;
 }

@@ -42,6 +42,20 @@ export const formatFullDateTime = (timestamp: string): string => {
   });
 };
 
+export const formatDate = (timestamp: string | undefined): string => {
+  if (!timestamp) return "Invalid date";
+
+  const date = new Date(timestamp);
+  return date.toLocaleString("en-US", {
+    weekday: "short",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour12: true,
+  });
+};
+
+
 export const formatTime = (timestamp: Date) =>
   new Date(timestamp).toLocaleTimeString([], {
     hour: "2-digit",

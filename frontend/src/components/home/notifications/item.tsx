@@ -5,6 +5,7 @@ import NotificationIcon from "./icon";
 import { useGroups } from "@/contexts/GroupsContext";
 import { useNotifications } from "@/contexts/NotificationContext";
 import { useWebSocket } from "@/contexts/WebSocketContext";
+import { useConnection } from "@/hooks/useConnection";
 import { useCallback } from "react";
 
 interface NotificationItemProps {
@@ -14,6 +15,10 @@ interface NotificationItemProps {
 
 const NotificationItem = ({ notification, onClose }: NotificationItemProps) => {
   const { allGroups, joinGroup, declineGroup } = useGroups();
+  const { acceptFollowRequest, rejectFollowRequest } = useConnection(
+    notification.from_username,
+    notification.from_user_id
+  );
   const { notifications } = useNotifications();
   const { setNotifications } = useWebSocket();
 
@@ -39,8 +44,12 @@ const NotificationItem = ({ notification, onClose }: NotificationItemProps) => {
         return `${from_username} reacted to your post`;
       case "FOLLOW_REQUEST":
         return `${from_username} wants to follow you`;
+      case "FOLLOW":
+        return `${from_username} started following you`;
       case "FOLLOW_ACCEPTED":
         return `${from_username} accepted your follow request`;
+      case "FOLLOW_REJECTED":
+        return `${from_username} rejected your follow request`;
       case "GROUP_JOIN_REQUEST":
         return groupName
           ? `${from_username} wants to join your group "${groupName}"`
@@ -97,8 +106,15 @@ const NotificationItem = ({ notification, onClose }: NotificationItemProps) => {
           )
         );
       }
+    } else if (notification.type === "FOLLOW_REQUEST") {
+      acceptFollowRequest(notification.from_user_id);
+      setNotifications((prev) =>
+        prev.map((n) =>
+          n.id === notification.id ? { ...n, accepted: true } : n
+        )
+      );
     }
-  }, [notification, joinGroup, setNotifications]);
+  }, [notification, joinGroup, setNotifications, acceptFollowRequest]);
 
   const handleDecline = useCallback(() => {
     if (notification.type === "GROUP_JOIN_REQUEST") {
@@ -119,8 +135,15 @@ const NotificationItem = ({ notification, onClose }: NotificationItemProps) => {
           )
         );
       }
+    } else if (notification.type === "FOLLOW_REQUEST") {
+      rejectFollowRequest(notification.from_user_id);
+      setNotifications((prev) =>
+        prev.map((n) =>
+          n.id === notification.id ? { ...n, accepted: false } : n
+        )
+      );
     }
-  }, [notification, declineGroup, setNotifications]);
+  }, [notification, declineGroup, setNotifications, rejectFollowRequest]);
 
   const handleNotificationNavigation = (notification: NotificationObject) => {
     switch (notification.type) {
@@ -137,6 +160,9 @@ const NotificationItem = ({ notification, onClose }: NotificationItemProps) => {
         onClose();
         break;
       case "FOLLOW_ACCEPTED":
+        onClose();
+        break;
+      case "FOLLOW_REJECTED":
         onClose();
         break;
       case "GROUP_JOIN_REQUEST":
@@ -161,6 +187,10 @@ const NotificationItem = ({ notification, onClose }: NotificationItemProps) => {
           n.type === "GROUP_INVITE_REJECTED") &&
         n.group_id === notification.group_id
     );
+
+  const isFollowRequestHandled =
+    notification.type === "FOLLOW_REQUEST" &&
+    typeof notification.accepted === "boolean";
 
   return (
     <motion.div
@@ -191,8 +221,9 @@ const NotificationItem = ({ notification, onClose }: NotificationItemProps) => {
 
       <div className="flex items-center justify-between mt-2 gap-2">
         {notification.type === "GROUP_JOIN_REQUEST" ||
-        notification.type === "GROUP_JOIN_INVITE" ? (
-          !isGroupJoinHandled && typeof notification.accepted !== "boolean" ? (
+        notification.type === "GROUP_JOIN_INVITE" ||
+        notification.type === "FOLLOW_REQUEST" ? (
+          !isGroupJoinHandled && !isFollowRequestHandled ? (
             <div className="flex gap-2">
               <button
                 type="button"
@@ -232,34 +263,35 @@ const NotificationItem = ({ notification, onClose }: NotificationItemProps) => {
         <div className="absolute left-1 top-1 w-1 h-1 bg-green-400 rounded-full animate-pulse" />
       )}
 
-      {typeof notification.accepted === "boolean" && (
-        <div className="mt-2 flex items-center gap-1">
-          {notification.accepted === true && (
-            <span className="text-green-400 text-xs font-semibold flex items-center gap-1">
-              <svg width="14" height="14" fill="none" viewBox="0 0 24 24">
-                <path
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  d="M5 13l4 4L19 7"
-                />
-              </svg>
-              Accepted
-            </span>
-          )}
-          {notification.accepted === false && (
-            <span className="text-red-400 text-xs font-semibold flex items-center gap-1">
-              <svg width="14" height="14" fill="none" viewBox="0 0 24 24">
-                <path
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-              Rejected
-            </span>
-          )}
-        </div>
-      )}
+      {typeof notification.accepted === "boolean" &&
+        notification.type === "FOLLOW_REQUEST" && (
+          <div className="mt-2 flex items-center gap-1">
+            {notification.accepted === true && (
+              <span className="text-green-400 text-xs font-semibold flex items-center gap-1">
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24">
+                  <path
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                Accepted
+              </span>
+            )}
+            {notification.accepted === false && (
+              <span className="text-red-400 text-xs font-semibold flex items-center gap-1">
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24">
+                  <path
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+                Rejected
+              </span>
+            )}
+          </div>
+        )}
     </motion.div>
   );
 };

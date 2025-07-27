@@ -93,6 +93,7 @@ export const usePosts = (): UsePostsReturn => {
   const createPostMutation = postsClient.createPost.useMutation({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["profile"] });
       toast.success("Post created successfully!");
     },
     onError: (error) => {
@@ -154,7 +155,7 @@ export const usePosts = (): UsePostsReturn => {
     onError: (error) => {
       toast.error(
         (error as { body: { message: string } }).body.message ||
-          "Failed to create comment"
+        "Failed to create comment"
       );
     },
   });
