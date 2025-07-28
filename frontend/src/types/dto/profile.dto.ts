@@ -1,4 +1,5 @@
 import { Post } from "../entities/posts.entity";
+import { SearchedUser } from "../entities/profile.entity";
 
 export interface GetProfileResponse {
   success: boolean;
@@ -33,4 +34,9 @@ export interface EditProfileRequest {
   about_me?: string;
   avatar?: File | string;
   type?: "PUBLIC" | "PRIVATE";
+}
+
+export interface SearchUsersResponse {
+  success: boolean;
+  users: SearchedUser[];
 }

@@ -24,6 +24,7 @@ import { GroupMember, GroupEvent } from "@/types/entities/group.entity";
 import {
   EditProfileRequest,
   GetProfileResponse,
+  SearchUsersResponse,
 } from "@/types/dto/profile.dto";
 import {
   FollowerListResponse,
@@ -393,6 +394,16 @@ export const profileContract = c.router({
     contentType: "multipart/form-data",
     responses: {
       200: c.type<{ success: boolean; message: string }>(),
+    },
+  },
+  searchUsers: {
+    method: "GET",
+    path: "/api/profile/search",
+    query: z.object({
+      q: z.string(),
+    }),
+    responses: {
+      200: c.type<SearchUsersResponse>(),
     },
   },
 });

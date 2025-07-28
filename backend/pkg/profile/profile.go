@@ -240,3 +240,27 @@ func EditUserProfile(w http.ResponseWriter, r *http.Request) {
 
 	utils.RespondWithJSON(w, 200, map[string]any{"success": true, "message": "Profile updated successfully"})
 }
+
+func SearchUsers(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "GET" {
+		utils.WriteJSONError(w, "Invalid Method", 400)
+		return
+	}
+
+	query := r.URL.Query().Get("q")
+	if strings.TrimSpace(query) == "" {
+		utils.WriteJSONError(w, "Missing search query", 400)
+		return
+	}
+
+	users, err := PROFILE.SearchUsersByQuery(query)
+	if err != nil {
+		utils.WriteJSONError(w, "Error searching users: "+err.Error(), 500)
+		return
+	}
+
+	utils.RespondWithJSON(w, 200, map[string]any{
+		"success": true,
+		"users":   users,
+	})
+}

@@ -300,3 +300,27 @@ func UpdateUserProfile(userID int, newPasswordHash, nickname, email, aboutMe, av
 	}
 	return err
 }
+
+func SearchUsersByQuery(query string) ([]models.ProfileUserInfo, error) {
+	rows, err := database.DB.Query(`
+        SELECT id, username, avatar
+        FROM users
+        WHERE username LIKE ?
+        LIMIT 5
+    `, "%"+query+"%", "%"+query+"%")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var users []models.ProfileUserInfo
+	for rows.Next() {
+		var user models.ProfileUserInfo
+		err := rows.Scan(&user.ID, &user.Username, &user.Avatar)
+		if err != nil {
+			return nil, err
+		}
+		users = append(users, user)
+	}
+	return users, nil
+}
