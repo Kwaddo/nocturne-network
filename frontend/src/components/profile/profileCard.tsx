@@ -1,5 +1,12 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { Lock, Unlock, Check, UserPlus, MessageSquareText, UserRoundPlus } from "lucide-react";
+import {
+  Lock,
+  Unlock,
+  Check,
+  UserPlus,
+  MessageSquareText,
+  UserRoundPlus,
+} from "lucide-react";
 import ProfileOptions from "./profileOptions";
 import { RefObject, useEffect, useState } from "react";
 import { formatDate } from "@/lib/date";
@@ -18,8 +25,8 @@ interface ProfileCardProps {
   followersCount: number | undefined;
   followingCount: number | undefined;
   username: string | undefined;
-  onChatToggle?: () => void;
-  chatBtnRef?: RefObject<HTMLButtonElement> | null;
+  onChatToggle?: (userId?: number, username?: string, avatar?: string) => void;
+  chatBtnRef?: RefObject<HTMLButtonElement | null>;
 }
 
 const ProfileCard = ({
@@ -117,7 +124,7 @@ const ProfileCard = ({
   return (
     <motion.div
       initial={false}
-      animate={(!isMobile) && isCardShifted ? { x: -20 } : { x: 0 }}
+      animate={!isMobile && isCardShifted ? { x: -20 } : { x: 0 }}
       transition={{ type: "spring", stiffness: 70, damping: 18 }}
       className="relative flex flex-col justify-center items-center z-10"
       layout={!isMobile}
@@ -125,10 +132,11 @@ const ProfileCard = ({
       <div className="max-xl:w-80 max-xl:h-110 w-130 h-130 rounded-2xl flex flex-col bg-profileBg backdrop-blur-md border-t border-t-neonBlueBorder backdrop-opacity-100">
         <div className="flex justify-center-safe">
           <div
-            className={`flex justify-center items-center ${userProfileInfo?.avatar
-              ? "bg-none"
-              : "bg-gradient-to-b from-[#003852] to-[#000F1A]"
-              } max-xl:w-25 max-xl:h-25 w-40 h-40 rounded-full ml-10 mt-10 gap-1`}
+            className={`flex justify-center items-center ${
+              userProfileInfo?.avatar
+                ? "bg-none"
+                : "bg-gradient-to-b from-[#003852] to-[#000F1A]"
+            } max-xl:w-25 max-xl:h-25 w-40 h-40 rounded-full ml-10 mt-10 gap-1`}
           >
             {userProfileInfo?.avatar ? (
               <img
@@ -170,8 +178,8 @@ const ProfileCard = ({
                 {userProfileInfo?.nickname
                   ? userProfileInfo?.nickname
                   : userProfileInfo?.first_name +
-                  " " +
-                  userProfileInfo?.last_name}
+                    " " +
+                    userProfileInfo?.last_name}
               </p>
             </div>
 
@@ -213,14 +221,15 @@ const ProfileCard = ({
                 <motion.button
                   whileTap={{ scale: 0.95 }}
                   onClick={handleFollowClick}
-                  className={`overflow-hidden flex items-center justify-center w-20 px-4 py-2 rounded-full text-xs font-semibold transition-colors duration-300 bg-black text-white ${followed ? "hover:bg-red-700 cursor-pointer" : ""
-                    }`}
+                  className={`overflow-hidden flex items-center justify-center w-20 px-4 py-2 rounded-full text-xs font-semibold transition-colors duration-300 bg-black text-white ${
+                    followed ? "hover:bg-red-700 cursor-pointer" : ""
+                  }`}
                   title={
                     followed
                       ? "Click to unfollow"
                       : pending
-                        ? "Click to cancel request"
-                        : ""
+                      ? "Click to cancel request"
+                      : ""
                   }
                 >
                   <AnimatePresence mode="wait">
@@ -270,11 +279,16 @@ const ProfileCard = ({
                 </motion.button>
                 <button
                   ref={chatBtnRef}
-                  className={`overflow-hidden flex items-center justify-center w-20 px-4 py-2 rounded-full text-xs bg-black text-white`}
-                  onClick={onChatToggle}
+                  className="overflow-hidden flex items-center justify-center w-20 px-4 py-2 rounded-full text-xs bg-black text-white"
+                  onClick={() =>
+                    onChatToggle?.(
+                      userProfileInfo?.id,
+                      userProfileInfo?.username,
+                      userProfileInfo?.avatar
+                    )
+                  }
                 >
                   <div className="flex items-center cursor-pointer gap-[5px] group">
-
                     <MessageSquareText className="w-3 h-3" />
                     Message
                   </div>

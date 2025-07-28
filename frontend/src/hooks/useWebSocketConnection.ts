@@ -169,7 +169,6 @@ export const useWebSocketConnection = () => {
     (event: MessageEvent) => {
       try {
         const data = JSON.parse(event.data);
-        console.log(data);
 
         switch (data.type) {
           case "user_list_update":

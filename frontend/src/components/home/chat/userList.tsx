@@ -1,3 +1,4 @@
+import { formatTime } from "@/lib/date";
 import { UserListEntry } from "@/types/entities/websocket.entity";
 
 interface UserListProps {
@@ -18,12 +19,22 @@ const UserList = ({ users, currentUserId, onUserSelect }: UserListProps) => {
             className="w-full p-3 text-left hover:bg-gray-700 rounded-lg transition-colors mb-1"
           >
             <div className="flex items-center space-x-3 w-full">
-              <div className={`w-10 h-8 rounded-full ${!chatUser.avatar && 'bg-gradient-to-b from-[#003852] to-[#000F1A]'}  flex items-center justify-center`}>
-                {chatUser.avatar ?
-                  <img src={"https://localhost:8080" + chatUser.avatar} className="w-10 h-8 rounded-full object-cover" /> :
+              <div
+                className={`w-10 h-8 rounded-full ${
+                  !chatUser.avatar &&
+                  "bg-gradient-to-b from-[#003852] to-[#000F1A]"
+                }  flex items-center justify-center`}
+              >
+                {chatUser.avatar ? (
+                  <img
+                    src={"https://localhost:8080" + chatUser.avatar}
+                    className="w-10 h-8 rounded-full object-cover"
+                  />
+                ) : (
                   <span className="text-white font-semibold">
                     {chatUser.username.charAt(0).toUpperCase()}
-                  </span>}
+                  </span>
+                )}
               </div>
               <div className="w-full">
                 <div className="text-white font-medium flex gap-2 items-center justify-between w-full">
@@ -35,10 +46,12 @@ const UserList = ({ users, currentUserId, onUserSelect }: UserListProps) => {
                       <div className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
                     )}
                   </div>
-                  <span className="text-gray-400 ml-auto">10:30</span>
+                  <span className="text-gray-400 ml-auto text-sm">
+                    {formatTime(chatUser.lastMessageTime || new Date())}
+                  </span>
                 </div>
-                <div className="text-gray-400">
-                  last message
+                <div className="text-gray-400 truncate text-sm">
+                  {chatUser.lastMessage ? chatUser.lastMessage : ""}
                 </div>
               </div>
             </div>

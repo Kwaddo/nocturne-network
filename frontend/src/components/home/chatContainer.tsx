@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, ChangeEvent, useMemo } from "react";
+import { useState, useRef, useEffect, ChangeEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWebSocket } from "@/contexts/WebSocketContext";
@@ -10,9 +10,18 @@ import ChatView from "./chat/view";
 interface ChatContainerProps {
   isOpen: boolean;
   onClose: () => void;
+  startChatUserId?: number | null;
+  newUsername?: string | null;
+  newAvatar?: string | null;
 }
 
-const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
+const ChatContainer = ({
+  isOpen,
+  onClose,
+  startChatUserId,
+  newUsername,
+  newAvatar,
+}: ChatContainerProps) => {
   const { user } = useAuth();
   const {
     isConnected,
@@ -26,16 +35,29 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
   } = useWebSocket();
 
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+  const [selectedUser, setSelectedUser] = useState<UserListEntry | null>(null);
   const [messageText, setMessageText] = useState("");
   const [isUserTyping, setIsUserTyping] = useState(false);
 
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isInitialLoadRef = useRef(false);
 
-  const selectedUser: UserListEntry | null = useMemo(() => {
-    if (!selectedUserId) return null;
-    return users.find((u) => u.user_id === selectedUserId) ?? null;
-  }, [selectedUserId, users]);
+  useEffect(() => {
+    if (selectedUserId) {
+      const foundUser = users.find((u) => u.user_id === selectedUserId) ?? null;
+      setSelectedUser(foundUser);
+      if (!foundUser && selectedUserId !== user?.id) {
+        setSelectedUser({
+          user_id: selectedUserId,
+          username: newUsername || "",
+          avatar: newAvatar || "",
+          online: false,
+        });
+      }
+    } else {
+      setSelectedUser(null);
+    }
+  }, [selectedUserId, users, user?.id, newUsername, newAvatar]);
 
   const chatHistory = selectedUserId
     ? getUserChatHistory(selectedUserId)
@@ -121,6 +143,17 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
       }
     };
   }, [selectedUserId]);
+
+  useEffect(() => {
+    if (isOpen && startChatUserId !== undefined && startChatUserId !== null) {
+      setSelectedUserId(startChatUserId);
+    }
+    if (!isOpen) {
+      setSelectedUserId(null);
+      setSelectedUser(null);
+      setMessageText("");
+    }
+  }, [isOpen, startChatUserId]);
 
   return (
     <AnimatePresence>
