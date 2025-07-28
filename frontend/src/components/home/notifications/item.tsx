@@ -10,10 +10,9 @@ import { useCallback } from "react";
 
 interface NotificationItemProps {
   notification: NotificationObject;
-  onClose: () => void;
 }
 
-const NotificationItem = ({ notification, onClose }: NotificationItemProps) => {
+const NotificationItem = ({ notification }: NotificationItemProps) => {
   console.log(notification);
   const { allGroups, joinGroup, declineGroup } = useGroups();
   const { acceptFollowRequest, rejectFollowRequest } = useConnection(
@@ -146,37 +145,6 @@ const NotificationItem = ({ notification, onClose }: NotificationItemProps) => {
     }
   }, [notification, declineGroup, setNotifications, rejectFollowRequest]);
 
-  const handleNotificationNavigation = (notification: NotificationObject) => {
-    switch (notification.type) {
-      case "MESSAGE":
-        onClose();
-        break;
-      case "LIKE":
-        onClose();
-        break;
-      case "COMMENT":
-        onClose();
-        break;
-      case "FOLLOW_REQUEST":
-        onClose();
-        break;
-      case "FOLLOW_ACCEPTED":
-        onClose();
-        break;
-      case "FOLLOW_REJECTED":
-        onClose();
-        break;
-      case "GROUP_JOIN_REQUEST":
-        onClose();
-        break;
-      case "GROUP_JOIN_INVITE":
-        onClose();
-        break;
-      default:
-        break;
-    }
-  };
-
   const isGroupJoinHandled =
     (notification.type === "GROUP_JOIN_REQUEST" ||
       notification.type === "GROUP_JOIN_INVITE") &&
@@ -206,7 +174,7 @@ const NotificationItem = ({ notification, onClose }: NotificationItemProps) => {
       }`}
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="cursor-pointer">
+      <div>
         <div className="flex items-start gap-3">
           <div className="flex-shrink-0 mt-1">
             <NotificationIcon type={notification.type} />
@@ -244,19 +212,7 @@ const NotificationItem = ({ notification, onClose }: NotificationItemProps) => {
               </button>
             </div>
           ) : null
-        ) : (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              handleNotificationNavigation(notification);
-            }}
-            className="text-xs text-neonBlue hover:text-neonBlue/80 transition-colors px-2 py-1 rounded"
-          >
-            View
-          </button>
-        )}
+        ) : null}
       </div>
 
       {!notification.seen && (
@@ -295,7 +251,8 @@ const NotificationItem = ({ notification, onClose }: NotificationItemProps) => {
         </div>
       )}
 
-      {(notification.type === "GROUP_JOIN_REQUEST" || notification.type === "GROUP_JOIN_INVITE") && (
+      {(notification.type === "GROUP_JOIN_REQUEST" ||
+        notification.type === "GROUP_JOIN_INVITE") && (
         <div className="mt-2 flex items-center gap-1">
           {notification.accepted === true && (
             <span className="text-green-400 text-xs font-semibold flex items-center gap-1">

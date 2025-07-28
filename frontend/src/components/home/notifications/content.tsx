@@ -7,7 +7,6 @@ interface NotificationContentProps {
   notifications: NotificationObject[];
   isLoading: boolean;
   error: string | null;
-  onClose: () => void;
   onRefresh: () => void;
 }
 
@@ -24,7 +23,6 @@ const NotificationContent = ({
   notifications,
   isLoading,
   error,
-  onClose,
   onRefresh,
 }: NotificationContentProps) => {
   const stackedNotifications = useMemo(() => {
@@ -119,7 +117,6 @@ const NotificationContent = ({
           <div key={stackedNotification.id} className="relative">
             <NotificationItem
               notification={stackedNotification.latestNotification}
-              onClose={onClose}
             />
             {stackedNotification.count > 1 && (
               <div className="absolute -top-2 -right-2 bg-neonBlue text-white text-xs font-semibold px-2 py-1 rounded-full min-w-[20px] text-center">

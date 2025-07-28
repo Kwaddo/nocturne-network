@@ -12,8 +12,6 @@ const PostDisplay = ({
   reaction_type,
   ...post
 }: PostDisplayProps) => {
-  console.log("PostDisplay props:", { isInProfile, ...post });
-
   const reactionEmojis: Record<string, string> = {
     LIKE: "👍",
     LOVE: "❤️",

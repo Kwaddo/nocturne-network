@@ -68,7 +68,6 @@ const NotificationContainer = ({
               notifications={notifications}
               isLoading={isLoading}
               error={error}
-              onClose={onClose}
               onRefresh={refreshNotifications}
             />
           </motion.div>
