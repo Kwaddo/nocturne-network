@@ -4,6 +4,7 @@ import { AnimatePresence, motion, Variants } from "framer-motion";
 import ContentInput from "./create-post/content";
 import Categories from "./create-post/categories";
 import MediaUpload from "./create-post/upload";
+import { SendHorizonal } from "lucide-react";
 
 interface CreatePostPopupProps {
   isOpen: boolean;
@@ -167,14 +168,15 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
             <div className="flex justify-between space-x-4">
               <button
                 onClick={onClose}
-                className="bg-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-400 transition-colors"
+                className="flex justify-center items-center gap-2 px-4 py-2 rounded-full w-27 text-xs font-semibold bg-black text-white"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSubmit}
-                className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors"
-              >
+                className="flex justify-center items-center gap-2 px-4 py-2 rounded-full w-27 text-xs font-semibold bg-black text-white"
+              > 
+              <SendHorizonal width={15} />
                 Submit
               </button>
             </div>
