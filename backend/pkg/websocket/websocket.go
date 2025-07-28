@@ -317,6 +317,7 @@ func BuildSortedUserList(userID int) ([]models.UserListEntry, error) {
 			Username:        u.Username,
 			Online:          isOnline,
 			LastMessageTime: u.LastMessageTime,
+			LastMessage:     u.LastMessage,
 		}
 		userList = append(userList, entry)
 	}

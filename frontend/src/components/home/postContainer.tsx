@@ -15,10 +15,10 @@ import { usePostEffects } from "@/hooks/usePostEffects";
 import type { ReactionRequest } from "@/types/dto/posts.dto";
 import type { GroupReactionRequest } from "@/types/dto/group.dto";
 import { LuArrowLeftToLine } from "react-icons/lu";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 interface PostContainerProps {
-  posts: Post[];
+  posts: Post[];/*  */
   deletePost: (postId: number) => void;
   isDeletingPost: boolean;
   addReaction?: (params: ReactionRequest) => void;
@@ -64,6 +64,7 @@ const PostContainer = ({
   >({});
 
   const location = useLocation();
+  const navigate = useNavigate();
 
   usePostEffects({
     scrollRef,
@@ -92,12 +93,21 @@ const PostContainer = ({
             (card as HTMLElement).scrollIntoView({
               behavior: "smooth",
               inline: "center",
+              block: "nearest",
             });
           }
+          params.delete("post");
+          navigate(
+            {
+              pathname: location.pathname,
+              search: params.toString(),
+            },
+            { replace: true }
+          );
         }, 300);
       }
     }
-  }, [location.search, posts.length]);
+  }, [location.search, posts.length, navigate, location.pathname]);
 
   const handleDelete = (postId: number) => {
     deletePost(postId);
@@ -285,15 +295,15 @@ const PostContainer = ({
       {focusedIndex >= 10 && (
         <div
           className="
-      fixed
-      top-1/2
-      md:left-4
-      lg:left-8
-      left-2
-      z-30
-      flex flex-col items-center
-      transform -translate-y-1/2
-    "
+        fixed
+        top-1/2
+        md:left-4
+        lg:left-8
+        left-2
+        z-30
+        flex flex-col items-center
+        transform -translate-y-1/2
+      "
         >
           <button
             onClick={scrollToFirstPost}
@@ -304,7 +314,7 @@ const PostContainer = ({
             w-10 h-10 md:w-12 md:h-12
             text-whitesmoke hover:text-neonBlue
             hover:scale-110 cursor-pointer
-            "
+          "
           >
             <LuArrowLeftToLine size={28} />
           </button>

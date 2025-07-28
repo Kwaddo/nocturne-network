@@ -18,6 +18,7 @@ export interface UserListEntry {
   avatar: string;
   online: boolean;
   lastMessageTime?: Date;
+  lastMessage?: string;
 }
 
 export interface WSMessage {

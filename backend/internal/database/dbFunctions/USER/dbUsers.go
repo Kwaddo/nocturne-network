@@ -16,11 +16,31 @@ func FetchAllUsersWithLastMessage(currentUserID int) ([]models.UserWithLastMessa
                 WHERE
                     (m.from_user_id = u.id AND m.to_user_id = ?)
                     OR (m.from_user_id = ? AND m.to_user_id = u.id)
-            ) as last_message_time
+            ) as last_message_time,
+            (
+                SELECT m.content
+                FROM messages m
+                WHERE
+                    ((m.from_user_id = u.id AND m.to_user_id = ?) OR (m.from_user_id = ? AND m.to_user_id = u.id))
+                ORDER BY m.sent_at DESC
+                LIMIT 1
+            ) as last_message
         FROM users u
         WHERE u.id != ?
+          AND EXISTS (
+              SELECT 1 FROM messages m
+              WHERE
+                  (m.from_user_id = u.id AND m.to_user_id = ?)
+                  OR (m.from_user_id = ? AND m.to_user_id = u.id)
+          )
     `
-	rows, err := database.DB.Query(query, currentUserID, currentUserID, currentUserID)
+	rows, err := database.DB.Query(
+		query,
+		currentUserID, currentUserID,
+		currentUserID, currentUserID,
+		currentUserID,
+		currentUserID, currentUserID,
+	)
 	if err != nil {
 		return nil, err
 	}
@@ -30,7 +50,8 @@ func FetchAllUsersWithLastMessage(currentUserID int) ([]models.UserWithLastMessa
 	for rows.Next() {
 		var u models.UserWithLastMessage
 		var lastMsgStr sql.NullString
-		if err := rows.Scan(&u.UserID, &u.Username, &u.Avatar, &lastMsgStr); err != nil {
+		var lastMessage sql.NullString
+		if err := rows.Scan(&u.UserID, &u.Username, &u.Avatar, &lastMsgStr, &lastMessage); err != nil {
 			return nil, err
 		}
 
@@ -51,6 +72,9 @@ func FetchAllUsersWithLastMessage(currentUserID int) ([]models.UserWithLastMessa
 					break
 				}
 			}
+		}
+		if lastMessage.Valid && lastMessage.String != "" {
+			u.LastMessage = lastMessage.String
 		}
 		users = append(users, u)
 	}
