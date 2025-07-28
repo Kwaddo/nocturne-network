@@ -1,7 +1,6 @@
-import { useAuth } from "@/contexts/AuthContext";
 import { useConnection } from "@/hooks/useConnection";
 import { motion } from "framer-motion";
-import { UserRoundX } from "lucide-react";
+import { MessageCircle, UserRoundX } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -17,15 +16,14 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
 
     const [searchTerm, setSearchTerm] = useState<string>("");
 
-    const { followingList, followersList, unfollow, removeFollower } = useConnection(username as string);
+    const { followingList, followersList } = useConnection(username as string);
 
-    const { user } = useAuth();
 
     return (
         <motion.div
             key={listType}
             initial={{ opacity: 0, height: 0, scale: 0.95 }}
-            animate={{ opacity: 1, height: 280, scale: 1 }}
+            animate={{ opacity: 1, height: 250, scale: 1 }}
             exit={{ opacity: 0, height: 0, scale: 0.95 }}
             transition={{ duration: 0.25, stiffness: 100 }}
             className={`absolute left-1/2 max-xl:max-w-45 max-w-60 max-h-70 h-65 ${showFollowOption ? "top-22" : "top-12"}  -translate-x-1/2 mt-2 w-72 bg-profileBg backdrop-blur-md border-t border-t-neonBlueBorder rounded-xl shadow-lg z-5 p-3`}
@@ -36,7 +34,7 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
                     {listType === "following" && "Following"}
                     {listType === "star" && "Special"}
                 </span>
-                <button onClick={() => setListType(null)} className="hover:text-red-500 transition-colors cursor-pointer text-xl">×</button>
+                <button onClick={() => setListType(null)} className="text-red-500 text-xl">×</button>
             </div>
             {/* Search Bar */}
             <div className="mb-2">
@@ -53,81 +51,62 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
             <div className="max-h-60 overflow-y-auto overflow-x-hidden scrollBar-Style2">
                 {/* Render your list here */}
                 {listType === "followers" && followersList
-                    .filter(follower =>
-                        follower.from_username.toLowerCase().includes(searchTerm.toLowerCase())
+                    .filter(user =>
+                        user.from_username.toLowerCase().includes(searchTerm.toLowerCase())
                     )
-                    .map(follower => (
-                        <Link to={`/profile/${follower.from_username}`} key={follower.id} className="w-full">
-                            <div className="w-full px-2 flex items-center justify-between gap-2 cursor-pointer hover:bg-white/5 p-1 rounded-md">
+                    .map(user => (
+                        <Link to={`/profile/${user.from_username}`} key={user.id} className="w-full">
+                            <div className="w-full pl-3 flex items-center justify-between gap-2 cursor-pointer hover:bg-gray-700 p-1 rounded-md">
                                 <div className="w-full flex items-center gap-2">
                                     <div className="w-8 h-8 rounded-full bg-gradient-to-b from-[#003852] to-[#000F1A] flex items-center justify-center overflow-hidden">
-                                        {follower.from_user_avatar ? (
+                                        {user.from_user_avatar ? (
                                             <img
-                                                src={"https://localhost:8080" + follower.from_user_avatar}
+                                                src={"https://localhost:8080" + user.from_user_avatar}
                                                 className="w-8 h-8 rounded-full object-cover"
                                             />
                                         ) : (
                                             <span className="text-white font-semibold">
-                                                {follower.from_username.charAt(0).toUpperCase()}
+                                                {user.from_username.charAt(0).toUpperCase()}
                                             </span>
                                         )}
                                     </div>
-                                    <div className="text-white py-1 text-sm font-semibold">{follower.from_username}</div>
+                                    <div className="text-white py-1 text-sm font-semibold">{user.from_username}</div>
                                 </div>
-
-                                {
-                                    username === user?.username &&
-                                    <UserRoundX
-                                        className="hover:text-neonBlue"
-                                        size={18}
-                                        onClick={(e) => {
-                                            e.preventDefault();
-                                            e.stopPropagation();
-                                            removeFollower(follower.from_user_id);
-                                        }}
-                                    />
-                                }
+                                <div className="flex items-center justify-between w-15">
+                                    <MessageCircle size={16} />
+                                    <UserRoundX size={16} />
+                                </div>
                             </div>
                         </Link>
-
                     ))
                 }
 
                 {listType === "following" && followingList
-                    .filter(following =>
-                        following.to_username.toLowerCase().includes(searchTerm.toLowerCase())
+                    .filter(user =>
+                        user.to_username.toLowerCase().includes(searchTerm.toLowerCase())
                     )
-                    .map(following => (
-                        <Link to={`/profile/${following.to_username}`} key={following.id} className="w-full">
-                            <div className="w-full px-2 flex items-center justify-between gap-2 cursor-pointer hover:bg-white/5 p-1 rounded-md">
+                    .map(user => (
+                        <Link to={`/profile/${user.to_username}`} key={user.id} className="w-full">
+                            <div className="w-full flex items-center gap-2 cursor-pointer hover:bg-gray-700 p-1 rounded-md">
                                 <div className="w-full flex items-center gap-2">
                                     <div className="w-8 h-8 rounded-full bg-gradient-to-b from-[#003852] to-[#000F1A] flex items-center justify-center overflow-hidden">
-                                        {following.to_user_avatar ? (
+                                        {user.to_user_avatar ? (
                                             <img
-                                                src={"https://localhost:8080" + following.to_user_avatar}
+                                                src={"https://localhost:8080" + user.to_user_avatar}
                                                 className="w-8 h-8 rounded-full object-cover"
                                             />
                                         ) : (
                                             <span className="text-white font-semibold">
-                                                {following.to_username.charAt(0).toUpperCase()}
+                                                {user.to_username.charAt(0).toUpperCase()}
                                             </span>
                                         )}
                                     </div>
-                                    <div className="text-white py-1 text-sm font-semibold">{following.to_username}</div>
+                                    <div className="text-white py-1 text-sm font-semibold">{user.to_username}</div>
                                 </div>
-
-                                {
-                                    username === user?.username &&
-                                    <UserRoundX
-                                        className="hover:text-neonBlue"
-                                        size={18}
-                                        onClick={(e) => {
-                                            e.preventDefault();
-                                            e.stopPropagation();
-                                            unfollow(following.to_user_id);
-                                        }}
-                                    />
-                                }
+                                <div className="flex items-center justify-between w-15">
+                                    <MessageCircle size={16} />
+                                    <UserRoundX size={16} />
+                                </div>
                             </div>
                         </Link>
                     ))
@@ -156,6 +135,7 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
                                     <div className="text-white py-1 text-sm font-semibold">{user.from_username}</div>
                                 </div>
                                 <div className="flex items-center justify-between w-15">
+                                    <MessageCircle size={16} />
                                     <UserRoundX size={16} />
                                 </div>
                             </div>

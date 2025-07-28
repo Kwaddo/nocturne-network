@@ -12,7 +12,6 @@ type UseConnectionReturn = {
   acceptFollowRequest: (userId: number) => void;
   rejectFollowRequest: (userId: number) => void;
   unfollow: (userId: number) => void;
-  removeFollower: (userId: number) => void;
   cancelPending: (userId: number) => void;
   isFollowingLoading: boolean;
   isFollowingError: boolean;
@@ -103,7 +102,7 @@ export const useConnection = (
       },
     });
 
-  const unfollowMutation = connectionClient.unfollow.useMutation({
+  const unfollowMutation = connectionClient.rejectFollowRequest.useMutation({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["profile", username] });
       queryClient.invalidateQueries({
@@ -116,20 +115,6 @@ export const useConnection = (
       toast.error(getErrorMessage(error) || "Failed to unfollow user");
     },
   });
-
-    const removeFollowerMutation = connectionClient.removeFollower.useMutation({
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["profile", username] });
-      queryClient.invalidateQueries({
-        queryKey: ["followersList", username],
-      });
-      toast.success("Follower removed successfully");
-    },
-    onError: (error) => {
-      console.error("Unfollow error:", error);
-      toast.error(getErrorMessage(error) || "Failed to unfollow user");
-    },
-  }); 
 
   const cancelPendingMutation = connectionClient.cancelPending.useMutation({
     onSuccess: () => {
@@ -186,16 +171,6 @@ export const useConnection = (
     [unfollowMutation]
   );
 
-  const removeFollower = useCallback(
-    async (userId: number) => {
-      await removeFollowerMutation.mutateAsync({
-        query: { userId: userId },
-        body: undefined,
-      });
-    },
-    [removeFollowerMutation]
-  );
-
   const cancelPending = useCallback(
     async (userId: number) => {
       await cancelPendingMutation.mutateAsync({
@@ -222,7 +197,6 @@ export const useConnection = (
     acceptFollowRequest,
     rejectFollowRequest,
     unfollow,
-    removeFollower,
     cancelPending,
     isFollowingLoading: isLoading,
     isFollowingError: isError,
