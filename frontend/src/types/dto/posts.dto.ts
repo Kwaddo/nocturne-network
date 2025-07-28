@@ -28,7 +28,7 @@ export interface CreatePostRequest {
   content: string;
   categories: string[];
   media?: File;
-  type: 'PUBLIC' | 'PRIVATE';
+  type: 'PUBLIC' | 'ALMOST PRIVATE' | 'PRIVATE';
 }
 
 export interface CreateCommentRequest {

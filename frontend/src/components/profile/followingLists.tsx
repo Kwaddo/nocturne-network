@@ -112,9 +112,36 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
                     ))
                 }
 
-                {listType === "star" && (
-                    <div className="text-white py-1">Special users here</div>
-                )}
+                {listType === "star" && followersList
+                    .filter(user =>
+                        user.from_username.toLowerCase().includes(searchTerm.toLowerCase())
+                    )
+                    .map(user => (
+                        <Link to={`/profile/${user.from_username}`} key={user.id} className="w-full">
+                            <div className="w-full pl-3 flex items-center justify-between gap-2 cursor-pointer hover:bg-gray-700 p-1 rounded-md">
+                                <div className="w-full flex items-center gap-2">
+                                    <div className="w-8 h-8 rounded-full bg-gradient-to-b from-[#003852] to-[#000F1A] flex items-center justify-center overflow-hidden">
+                                        {user.from_user_avatar ? (
+                                            <img
+                                                src={"https://localhost:8080" + user.from_user_avatar}
+                                                className="w-8 h-8 rounded-full object-cover"
+                                            />
+                                        ) : (
+                                            <span className="text-white font-semibold">
+                                                {user.from_username.charAt(0).toUpperCase()}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="text-white py-1 text-sm font-semibold">{user.from_username}</div>
+                                </div>
+                                <div className="flex items-center justify-between w-15">
+                                    <MessageCircle size={16} />
+                                    <UserRoundX size={16} />
+                                </div>
+                            </div>
+                        </Link>
+                    ))
+                }
             </div>
         </motion.div>
     )

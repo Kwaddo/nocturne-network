@@ -127,13 +127,6 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
     }
   };
 
-  const toggleType = () => {
-    setPostData((prev) => ({
-      ...prev,
-      type: prev.type === "PUBLIC" ? "PRIVATE" : "PUBLIC",
-    }));
-  };
-
   return (
     <AnimatePresence>
       {isOpen && (
@@ -179,22 +172,39 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
             {/* Visibility Toggle */}
             <div className="flex justify-center my-4">
               <button
-                onClick={toggleType}
-                className={`flex items-center gap-2 px-4 py-1.5 rounded-full transition-colors text-sm ${
-                  postData.type === "PUBLIC"
+                onClick={() => {
+                  setPostData((prev) => {
+                    const nextType =
+                      prev.type === "PUBLIC"
+                        ? "PRIVATE"
+                        : prev.type === "PRIVATE"
+                          ? "ALMOST PRIVATE"
+                          : "PUBLIC";
+                    return { ...prev, type: nextType };
+                  });
+                }}
+                className={`flex items-center gap-2 px-4 py-1.5 rounded-full transition-colors text-sm
+      ${postData.type === "PUBLIC"
                     ? "bg-green-200 text-green-800"
-                    : "bg-red-200 text-red-800"
-                }`}
+                    : postData.type === "PRIVATE"
+                      ? "bg-yellow-100 text-yellow-800"
+                      : "bg-red-200 text-red-800"
+                  }`}
               >
                 {postData.type === "PUBLIC" ? (
                   <>
                     <Eye className="w-4 h-4" />
                     Public
                   </>
+                ) : postData.type === "PRIVATE" ? (
+                  <>
+                    <Eye className="w-4 h-4" />
+                    Close Friends Only
+                  </>
                 ) : (
                   <>
                     <Lock className="w-4 h-4" />
-                    Private
+                    Almost Private
                   </>
                 )}
               </button>
