@@ -232,14 +232,14 @@ export function EditComponent({ isMobile }: EditComponentProps) {
                     <div className="flex gap-3 justify-end mr-2 mb-10 max-sm:justify-center max-sm:mt-6 max-sm:mr-0">
                         <button
                             type="reset"
-                            className="flex items-center justify-center gap-2 px-4 py-2 rounded-full w-27 text-xs font-semibold bg-black text-white"
+                            className="flex items-center cursor-pointer justify-center gap-2 px-4 py-2 rounded-full w-27 text-xs font-semibold bg-black text-white"
                         >
                             <RotateCcw width={15} />
                             Reset
                         </button>
                         <button
                             type="submit"
-                            className="flex justify-center items-center gap-2 px-4 py-2 rounded-full w-27 text-xs font-semibold bg-black text-white"
+                            className="flex justify-center cursor-pointer items-center gap-2 px-4 py-2 rounded-full w-27 text-xs font-semibold bg-black text-white"
                         >
                             <SendHorizonal width={15} />
                             Submit
