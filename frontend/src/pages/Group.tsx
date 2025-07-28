@@ -16,6 +16,7 @@ import CreatePostPopup from "@/components/home/createPostPopup";
 import PostContainer from "@/components/home/postContainer";
 import GroupContainer from "@/components/group/groupContainer";
 import { AnimatePresence, motion } from "framer-motion";
+import { FiMessageSquare, FiX } from "react-icons/fi";
 
 const GroupPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -62,9 +63,11 @@ const GroupPage = () => {
   const [group, setGroup] = useState<GroupType | null>(null);
   const { stars600, stars1100 } = useStars();
   const members = getGroupMembers(groupId || 0);
+  const [showMobileGroupChat, setShowMobileGroupChat] = useState(false);
+  const isMobile = window.innerWidth < 1024;
 
-  const handleCreatePost = (formData: FormData) => {
-    createPost(formData);
+  const handleCreatePost = async (formData: FormData) => {
+    await createPost(formData);
   };
 
   const handleDeletePost = (postId: number) => {
@@ -243,24 +246,69 @@ const GroupPage = () => {
           groupId={group.id}
         />
 
-        <motion.div
-          className="flex justify-center"
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            type: "spring",
-            stiffness: 200,
-            damping: 30,
-            duration: 0.7,
-          }}
-        >
-          <GroupContainer
-            group={group}
-            members={members}
-            isLoading={isLoading}
-          />
-          <BottomNav groupId={group.id} />
-        </motion.div>
+        {isMobile && (
+          <>
+            <button
+              className="fixed left-1 top-1/2 z-50 bg-[#000F1A] text-white rounded-full p-3 shadow-lg flex items-center gap-2"
+              onClick={() => setShowMobileGroupChat((v) => !v)}
+              style={{ transition: "all 0.2s" }}
+            >
+              {showMobileGroupChat ? (
+                <>
+                  <FiX className="w-5 h-5" />
+                </>
+              ) : (
+                <>
+                  <FiMessageSquare className="w-5 h-5" />
+                </>
+              )}
+            </button>
+            <AnimatePresence>
+              {showMobileGroupChat && (
+                <motion.div
+                  initial={{ opacity: 0, y: 40 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 40 }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 200,
+                    damping: 30,
+                    duration: 0.7,
+                  }}
+                  className="fixed inset-0 z-40 flex items-center justify-center"
+                  style={{ background: "rgba(0,0,0,0.7)" }}
+                >
+                  <GroupContainer
+                    group={group}
+                    members={members}
+                    isLoading={isLoading}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </>
+        )}
+
+        {!isMobile && (
+          <motion.div
+            className="flex justify-center"
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              type: "spring",
+              stiffness: 200,
+              damping: 30,
+              duration: 0.7,
+            }}
+          >
+            <GroupContainer
+              group={group}
+              members={members}
+              isLoading={isLoading}
+            />
+          </motion.div>
+        )}
+        <BottomNav groupId={group.id} />
 
         <ChatContainer isOpen={isChatOpen} onClose={closeChat} />
         <NotificationContainer

@@ -99,7 +99,6 @@ const ChatView = ({
         selectedUserIsTyping={selectedUserIsTyping}
         messages={chatHistory?.messages || []}
         currentUserId={currentUserId}
-        isLoading={chatHistory?.isLoading || false}
         hasMore={chatHistory?.hasMore || false}
         onScroll={handleScroll}
       />

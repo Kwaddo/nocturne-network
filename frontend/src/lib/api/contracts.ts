@@ -21,14 +21,12 @@ import {
 } from "@/types/dto/group.dto";
 import { GetNotificationsResponse } from "@/types/dto/notification.dto";
 import { GroupMember, GroupEvent } from "@/types/entities/group.entity";
-import { useAnimationFrame } from "framer-motion";
 import {
   EditProfileRequest,
   GetProfileResponse,
 } from "@/types/dto/profile.dto";
 import {
   FollowerListResponse,
-  FollowingList,
   FollowingListResponse,
 } from "@/types/dto/connection.dto";
 

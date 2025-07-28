@@ -1,7 +1,6 @@
 import { useRef, forwardRef, UIEvent, useEffect } from "react";
 import { WSMessage } from "@/types/entities/websocket.entity";
 import MessageItem from "./item";
-import LoadingIndicator from "../../ui/loading";
 import TypingIndicator from "./typing";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -9,21 +8,13 @@ interface MessageListProps {
   selectedUserIsTyping: boolean;
   messages: WSMessage[];
   currentUserId?: number;
-  isLoading: boolean;
   hasMore: boolean;
   onScroll: (e: UIEvent<HTMLDivElement>) => void;
 }
 
 const MessageList = forwardRef<HTMLDivElement, MessageListProps>(
   (
-    {
-      selectedUserIsTyping,
-      messages,
-      currentUserId,
-      isLoading,
-      hasMore,
-      onScroll,
-    },
+    { selectedUserIsTyping, messages, currentUserId, hasMore, onScroll },
     ref
   ) => {
     const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -40,9 +31,7 @@ const MessageList = forwardRef<HTMLDivElement, MessageListProps>(
         className="flex-1 p-4 overflow-y-auto scrollBar-Style2"
         onScroll={onScroll}
       >
-        {isLoading && messages.length === 0 && <LoadingIndicator />}
-
-        {hasMore && !isLoading && (
+        {hasMore && (
           <div className="text-center py-2">
             <span className="text-blue-400 text-sm">
               Scroll up to load older messages
@@ -50,7 +39,7 @@ const MessageList = forwardRef<HTMLDivElement, MessageListProps>(
           </div>
         )}
 
-        {!messages.length && !isLoading ? (
+        {!messages.length ? (
           <div className="text-gray-400 text-center mt-8">
             No messages yet. Start the conversation!
           </div>

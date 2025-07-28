@@ -191,7 +191,7 @@ const GroupContainer: FC<GroupContainerProps> = ({
       className="
       fixed
       left-1/2
-      top-[55%]
+      top-7/12
       w-[95vw]
       max-w-xs
       h-[70vh]

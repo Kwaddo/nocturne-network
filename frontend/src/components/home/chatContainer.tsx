@@ -1,8 +1,9 @@
-import { useState, useRef, useEffect, ChangeEvent, useMemo } from "react";
+import { useState, useRef, useEffect, ChangeEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWebSocket } from "@/contexts/WebSocketContext";
 import type { UserListEntry } from "@/types/entities/websocket.entity";
+import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import ChatHeader from "./chat/header";
 import UserList from "./chat/userList";
 import ChatView from "./chat/view";
@@ -10,9 +11,18 @@ import ChatView from "./chat/view";
 interface ChatContainerProps {
   isOpen: boolean;
   onClose: () => void;
+  startChatUserId?: number | null;
+  newUsername?: string | null;
+  newAvatar?: string | null;
 }
 
-const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
+const ChatContainer = ({
+  isOpen,
+  onClose,
+  startChatUserId,
+  newUsername,
+  newAvatar,
+}: ChatContainerProps) => {
   const { user } = useAuth();
   const {
     isConnected,
@@ -26,16 +36,29 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
   } = useWebSocket();
 
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+  const [selectedUser, setSelectedUser] = useState<UserListEntry | null>(null);
   const [messageText, setMessageText] = useState("");
   const [isUserTyping, setIsUserTyping] = useState(false);
 
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isInitialLoadRef = useRef(false);
 
-  const selectedUser: UserListEntry | null = useMemo(() => {
-    if (!selectedUserId) return null;
-    return users.find((u) => u.user_id === selectedUserId) ?? null;
-  }, [selectedUserId, users]);
+  useEffect(() => {
+    if (selectedUserId) {
+      const foundUser = users.find((u) => u.user_id === selectedUserId) ?? null;
+      setSelectedUser(foundUser);
+      if (!foundUser && selectedUserId !== user?.id) {
+        setSelectedUser({
+          user_id: selectedUserId,
+          username: newUsername || "",
+          avatar: newAvatar || "",
+          online: false,
+        });
+      }
+    } else {
+      setSelectedUser(null);
+    }
+  }, [selectedUserId, users, user?.id, newUsername, newAvatar]);
 
   const chatHistory = selectedUserId
     ? getUserChatHistory(selectedUserId)
@@ -122,45 +145,104 @@ const ChatContainer = ({ isOpen, onClose }: ChatContainerProps) => {
     };
   }, [selectedUserId]);
 
+  useEffect(() => {
+    if (isOpen && startChatUserId !== undefined && startChatUserId !== null) {
+      setSelectedUserId(startChatUserId);
+    }
+    if (!isOpen) {
+      setSelectedUserId(null);
+      setSelectedUser(null);
+      setMessageText("");
+    }
+  }, [isOpen, startChatUserId]);
+
+  // Detect mobile view
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+
   return (
     <AnimatePresence>
       {isOpen && (
-        <motion.div
-          initial={{ opacity: 0, x: 300 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: 300 }}
-          transition={{ duration: 0.3 }}
-          className="fixed right-4 bottom-20 w-80 h-96 bg-[#000F1A] rounded-2xl shadow-xl border border-gray-600 z-40 flex flex-col"
-        >
-          <ChatHeader
-            selectedUser={selectedUser}
-            selectedUserIsTyping={selectedUserIsTyping}
-            onBackClick={handleBackClick}
-            onClose={onClose}
-          />
-
-          <div className="flex-1 overflow-hidden">
-            {!selectedUser ? (
-              <UserList
-                users={users}
-                currentUserId={user?.id}
-                onUserSelect={(u) => setSelectedUserId(u.user_id)}
-              />
-            ) : (
-              <ChatView
-                selectedUser={selectedUser}
-                selectedUserIsTyping={selectedUserIsTyping}
-                chatHistory={chatHistory}
-                messageText={messageText}
-                isConnected={isConnected}
-                onInputChange={handleInputChange}
-                onSendMessage={handleSendMessage}
-                onLoadMoreMessages={loadMoreMessages}
-                currentUserId={user?.id}
-              />
-            )}
-          </div>
-        </motion.div>
+        isMobile ? (
+          <Drawer
+            open={isOpen}
+            onOpenChange={(open: boolean) => {
+              if (!open) {
+                onClose();
+              }
+            }}
+          >
+            <DrawerContent className="h-[60vh] max-h-[90vh]">
+              <div className="absolute inset-1 flex flex-col">
+                <div className="mx-auto mt-2 h-1 w-1/3 rounded-full bg-gray-400" />
+                <div className="flex flex-col flex-1 overflow-y-auto pt-2 text-center">
+                  <ChatHeader
+                    selectedUser={selectedUser}
+                    selectedUserIsTyping={selectedUserIsTyping}
+                    onBackClick={handleBackClick}
+                    onClose={onClose}
+                  />
+                  <div className="flex-1 overflow-hidden w-full h-full">
+                    {!selectedUser ? (
+                      <UserList
+                        users={users}
+                        currentUserId={user?.id}
+                        onUserSelect={(u) => setSelectedUserId(u.user_id)}
+                      />
+                    ) : (
+                      <ChatView
+                        selectedUser={selectedUser}
+                        selectedUserIsTyping={selectedUserIsTyping}
+                        chatHistory={chatHistory}
+                        messageText={messageText}
+                        isConnected={isConnected}
+                        onInputChange={handleInputChange}
+                        onSendMessage={handleSendMessage}
+                        onLoadMoreMessages={loadMoreMessages}
+                        currentUserId={user?.id}
+                      />
+                    )}
+                  </div>
+                </div>
+              </div>
+            </DrawerContent>
+          </Drawer>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, x: 300 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 300 }}
+            transition={{ duration: 0.3 }}
+            className="fixed right-4 bottom-20 w-80 h-96 z-40 bg-[#000F1A] rounded-2xl shadow-xl border border-gray-600 flex flex-col"
+          >
+            <ChatHeader
+              selectedUser={selectedUser}
+              selectedUserIsTyping={selectedUserIsTyping}
+              onBackClick={handleBackClick}
+              onClose={onClose}
+            />
+            <div className="flex-1 overflow-hidden w-full h-full">
+              {!selectedUser ? (
+                <UserList
+                  users={users}
+                  currentUserId={user?.id}
+                  onUserSelect={(u) => setSelectedUserId(u.user_id)}
+                />
+              ) : (
+                <ChatView
+                  selectedUser={selectedUser}
+                  selectedUserIsTyping={selectedUserIsTyping}
+                  chatHistory={chatHistory}
+                  messageText={messageText}
+                  isConnected={isConnected}
+                  onInputChange={handleInputChange}
+                  onSendMessage={handleSendMessage}
+                  onLoadMoreMessages={loadMoreMessages}
+                  currentUserId={user?.id}
+                />
+              )}
+            </div>
+          </motion.div>
+        )
       )}
     </AnimatePresence>
   );

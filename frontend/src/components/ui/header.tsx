@@ -32,7 +32,7 @@ const Header = ({
   const { unreadCount } = useNotifications();
 
   return (
-    <header className="relative w-full h-18 flex items-center justify-between px-6 bg-transparent">
+    <header className="sticky top-0 z-50 w-full h-18 flex items-center justify-between px-6 bg-transparent">
       <Link to={"/"} className="">
         <h1 className="text-3xl font-bold text-neonBlue">Nocturne</h1>
       </Link>

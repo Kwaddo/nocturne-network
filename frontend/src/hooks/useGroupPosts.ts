@@ -210,10 +210,10 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
     fetchNextPage,
     refreshPosts: refetch,
     createPost: (formData) => {
-      createPostMutation.mutate({ body: formData });
+      createPostMutation.mutateAsync({ body: formData });
     },
     deletePost: (userId: number) => {
-      deletePostMutation.mutate({
+      deletePostMutation.mutateAsync({
         query: {
           group_id: (groupId ?? 0).toString(),
           post_id: userId.toString(),

@@ -120,6 +120,7 @@ type UserWithLastMessage struct {
 	Username        string
 	Avatar          string
 	LastMessageTime *time.Time
+	LastMessage     string
 }
 
 type UserListEntry struct {
@@ -129,6 +130,7 @@ type UserListEntry struct {
 	Username        string     `json:"username"`
 	Online          bool       `json:"online"`
 	LastMessageTime *time.Time `json:"lastMessageTime,omitempty"`
+	LastMessage     string     `json:"lastMessage,omitempty"`
 }
 
 type WSMessage struct {
