@@ -69,6 +69,12 @@ const GroupPage = () => {
   const [newPost, setNewPost] = useState<number | undefined>(undefined);
   const [pendingScrollToFirst, setPendingScrollToFirst] = useState(false);
 
+  const [startChatUserId, setStartChatUserId] = useState<number | null>(null);
+  const [startChatUsername, setStartChatUsername] = useState<string | null>(
+    null
+  );
+  const [startChatAvatar, setStartChatAvatar] = useState<string | null>(null);
+
   const handleCreatePost = async (formData: FormData) => {
     await createPost(formData);
     setTimeout(() => {
@@ -189,6 +195,18 @@ const GroupPage = () => {
       </div>
     );
   }
+
+  // Chat handler
+  const handleChatToggle = (
+    userId?: number,
+    username?: string,
+    avatar?: string
+  ) => {
+    setStartChatUserId(userId ?? null);
+    setStartChatUsername(username ?? null);
+    setStartChatAvatar(avatar ?? null);
+    toggleChat();
+  };
 
   return (
     <div className="relative flex flex-col w-full min-h-screen bg-gradient-to-b from-[#00060a] via-[#000406] to-[#00131c] overflow-hidden">
@@ -325,10 +343,17 @@ const GroupPage = () => {
         )}
         <BottomNav groupId={group.id} />
 
-        <ChatContainer isOpen={isChatOpen} onClose={closeChat} />
+        <ChatContainer
+          isOpen={isChatOpen}
+          onClose={closeChat}
+          startChatUserId={startChatUserId}
+          newUsername={startChatUsername}
+          newAvatar={startChatAvatar}
+        />
         <NotificationContainer
           isOpen={isNotificationOpen}
           onClose={closeNotification}
+          onOpenChat={handleChatToggle} // <-- pass handler
         />
       </motion.div>
     </div>

@@ -49,11 +49,28 @@ const HomePage = () => {
   const [newPost, setNewPost] = useState<number | undefined>(undefined);
   const [pendingScrollToFirst, setPendingScrollToFirst] = useState(false);
 
+  // Chat user state
+  const [startChatUserId, setStartChatUserId] = useState<number | null>(null);
+  const [startChatUsername, setStartChatUsername] = useState<string | null>(null);
+  const [startChatAvatar, setStartChatAvatar] = useState<string | null>(null);
+
   const handleCreatePost = async (formData: FormData) => {
     await createPost(formData);
     setTimeout(() => {
       setPendingScrollToFirst(true);
     }, 300);
+  };
+
+  // Chat handler
+  const handleChatToggle = (
+    userId?: number,
+    username?: string,
+    avatar?: string
+  ) => {
+    setStartChatUserId(userId ?? null);
+    setStartChatUsername(username ?? null);
+    setStartChatAvatar(avatar ?? null);
+    toggleChat();
   };
 
   useEffect(() => {
@@ -142,10 +159,17 @@ const HomePage = () => {
           <BottomNav />
         </motion.div>
 
-        <ChatContainer isOpen={isChatOpen} onClose={closeChat} />
+        <ChatContainer
+          isOpen={isChatOpen}
+          onClose={closeChat}
+          startChatUserId={startChatUserId}
+          newUsername={startChatUsername}
+          newAvatar={startChatAvatar}
+        />
         <NotificationContainer
           isOpen={isNotificationOpen}
           onClose={closeNotification}
+          onOpenChat={handleChatToggle} // <-- pass handler
         />
       </motion.div>
     </div>
