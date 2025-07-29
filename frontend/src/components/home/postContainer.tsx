@@ -81,7 +81,7 @@ const PostContainer = ({
   });
 
   console.log("nice", posts);
-  
+
   useEffect(() => {
     const timeout = setTimeout(() => {
       const params = new URLSearchParams(location.search);
@@ -318,71 +318,83 @@ const PostContainer = ({
       ref={scrollRef}
       className="flex-1 relative overflow-x-auto overflow-y-hidden scrollBar-Style snap-x snap-mandatory"
     >
-      {focusedIndex >= 10 && (
-        <div
-          className="
-        fixed
-        top-1/2
-        md:left-4
-        lg:left-8
-        left-2
-        z-30
-        flex flex-col items-center
-        transform -translate-y-1/2
-      "
-        >
-          <button
-            onClick={scrollToFirstPost}
-            aria-label="Go to first post"
-            title="Return to start"
-            className="
-            flex items-center justify-center
-            w-10 h-10 md:w-12 md:h-12
-            text-whitesmoke hover:text-neonBlue
-            hover:scale-110 cursor-pointer
-          "
-          >
-            <LuArrowLeftToLine size={28} />
-          </button>
+      {posts.length === 0 ? (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="text-3xl text-gray-400">
+            no posts available... sorgy :(
+          </span>
         </div>
+      ) : (
+        <>
+          {focusedIndex >= 10 && (
+            <div
+              className="
+            fixed
+            top-1/2
+            md:left-4
+            lg:left-8
+            left-2
+            z-30
+            flex flex-col items-center
+            transform -translate-y-1/2
+          "
+            >
+              <button
+                onClick={scrollToFirstPost}
+                aria-label="Go to first post"
+                title="Return to start"
+                className="
+                flex items-center justify-center
+                w-10 h-10 md:w-12 md:h-12
+                text-whitesmoke hover:text-neonBlue
+                hover:scale-110 cursor-pointer
+              "
+              >
+                <LuArrowLeftToLine size={28} />
+              </button>
+            </div>
+          )}
+
+          <div
+            className="pb-[10rem] absolute h-full flex items-center gap-6 px-[calc((100vw-280px)/2)] min-w-max"
+            style={{
+              scrollSnapType: "x mandatory",
+              scrollPadding: "0 calc(50% - 165px)",
+            }}
+          >
+            {posts.map((post) => {
+              const canDeletePost =
+                user &&
+                (user.username === post.username || user.id === post.user_id);
+              const isFocused = focusedPostId === post.id;
+
+              return (
+                <PostCard
+                  key={post.id}
+                  post={post}
+                  groupId={groupId}
+                  isFocused={isFocused}
+                  canDeletePost={canDeletePost}
+                  showDeleteConfirm={showDeleteConfirm}
+                  setShowDeleteConfirm={setShowDeleteConfirm}
+                  onDelete={handleDelete}
+                  isDeleting={isDeletingPost}
+                  reactionsOpenMap={reactionsOpenMap}
+                  toggleReactionsForPost={toggleReactionsForPost}
+                  handleReactionClick={handleReactionClick}
+                  commentsOpenMap={commentsOpenMap}
+                  toggleCommentsForPost={toggleCommentsForPost}
+                  zIndex={zMap[post.id] ?? -1}
+                  setZIndex={(z) =>
+                    setZMap((prev) => ({ ...prev, [post.id]: z }))
+                  }
+                  data-post-id={post.id}
+                />
+              );
+            })}
+          </div>
+        </>
       )}
-
-      <div
-        className="pb-[10rem] absolute h-full flex items-center gap-6 px-[calc((100vw-280px)/2)] min-w-max"
-        style={{
-          scrollSnapType: "x mandatory",
-          scrollPadding: "0 calc(50% - 165px)",
-        }}
-      >
-        {posts.map((post) => {
-          const canDeletePost =
-            user &&
-            (user.username === post.username || user.id === post.user_id);
-          const isFocused = focusedPostId === post.id;
-
-          return (
-            <PostCard
-              key={post.id}
-              post={post}
-              groupId={groupId}
-              isFocused={isFocused}
-              canDeletePost={canDeletePost}
-              showDeleteConfirm={showDeleteConfirm}
-              setShowDeleteConfirm={setShowDeleteConfirm}
-              onDelete={handleDelete}
-              isDeleting={isDeletingPost}
-              reactionsOpenMap={reactionsOpenMap}
-              toggleReactionsForPost={toggleReactionsForPost}
-              handleReactionClick={handleReactionClick}
-              commentsOpenMap={commentsOpenMap}
-              toggleCommentsForPost={toggleCommentsForPost}
-              zIndex={zMap[post.id] ?? -1}
-              setZIndex={(z) => setZMap((prev) => ({ ...prev, [post.id]: z }))}
-              data-post-id={post.id}
-            />
-          );
-        })}
-      </div>
     </motion.div>
   );
 };
