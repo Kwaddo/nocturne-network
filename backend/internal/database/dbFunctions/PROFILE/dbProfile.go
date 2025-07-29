@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-func GetUserPosts(userID, viewerUserID int) ([]models.Post, error) {
+func GetUserPosts(viewerUserID, userID int) ([]models.Post, error) {
 	rows, err := database.DB.Query(`
 		SELECT 
 		p.id, 
@@ -32,12 +32,14 @@ func GetUserPosts(userID, viewerUserID int) ([]models.Post, error) {
 	LEFT JOIN media m ON p.id = m.post_id
 	LEFT JOIN connections c
 	  ON c.from_user_id = ? AND c.to_user_id = p.user_id AND c.status = 'FOLLOWING'
-	WHERE p.type = 'PUBLIC'
-	   OR p.user_id = ?
-	   OR (p.type = 'ALMOST PRIVATE' AND c.status = 'FOLLOWING')
-	   OR (p.type = 'PRIVATE' AND c.status = 'FOLLOWING' AND c.is_close_friend = true)
+	WHERE p.user_id = ? AND (
+        p.type = 'PUBLIC'
+        OR (? = p.user_id) -- viewer is owner
+        OR (p.type = 'ALMOST PRIVATE' AND c.status = 'FOLLOWING')
+        OR (p.type = 'PRIVATE' AND c.status = 'FOLLOWING' AND c.is_close_friend = true)
+    )
 	ORDER BY p.created_at DESC
-    `, userID, viewerUserID)
+    `, viewerUserID, userID, viewerUserID)
 
 	if err != nil {
 		fmt.Println("Error executing query: ", err)
@@ -107,6 +109,7 @@ func GetUserReactedPosts(userID int) ([]models.ReactedPost, error) {
         p.content, 
         p.created_at,
         p.categories,
+        p.type,
         m.url AS media_url,
         (SELECT COUNT(*) FROM comments WHERE post_id = p.id) AS comment_count,
         (SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'LIKE') AS like_count,
