@@ -4,6 +4,8 @@ import { AnimatePresence, motion, Variants } from "framer-motion";
 import ContentInput from "./create-post/content";
 import Categories from "./create-post/categories";
 import MediaUpload from "./create-post/upload";
+import Button from "../ui/button";
+import { Eye, Lock } from "lucide-react";
 
 interface CreatePostPopupProps {
   isOpen: boolean;
@@ -66,7 +68,9 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
     content: "",
     categories: [],
     media: undefined,
+    type: "PRIVATE",
   });
+
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const handleInputChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
@@ -97,6 +101,7 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
     const formData = new FormData();
 
     formData.append("content", postData.content);
+    formData.append("type", postData.type);
 
     if (postData.categories.length > 0) {
       formData.append("categories", postData.categories.join(","));
@@ -112,7 +117,7 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
 
     onSubmit(formData);
     onClose();
-    setPostData({ content: "", categories: [], media: undefined });
+    setPostData({ content: "", categories: [], media: undefined, type: "PRIVATE" });
     setPreviewUrl(null);
   };
 
@@ -164,19 +169,61 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
               onCategoryChange={handleCategoryChange}
             />
 
-            <div className="flex justify-between space-x-4">
+            {/* Visibility Toggle */}
+            <div className="flex justify-center my-4">
               <button
+                onClick={() => {
+                  setPostData((prev) => {
+                    const nextType =
+                      prev.type === "PUBLIC"
+                        ? "PRIVATE"
+                        : prev.type === "PRIVATE"
+                          ? "ALMOST PRIVATE"
+                          : "PUBLIC";
+                    return { ...prev, type: nextType };
+                  });
+                }}
+                className={`flex items-center gap-2 px-4 py-1.5 rounded-full transition-colors text-sm
+      ${postData.type === "PUBLIC"
+                    ? "bg-green-200 text-green-800"
+                    : postData.type === "PRIVATE"
+                      ? "bg-yellow-100 text-yellow-800"
+                      : "bg-red-200 text-red-800"
+                  }`}
+              >
+                {postData.type === "PUBLIC" ? (
+                  <>
+                    <Eye className="w-4 h-4" />
+                    Public
+                  </>
+                ) : postData.type === "PRIVATE" ? (
+                  <>
+                    <Eye className="w-4 h-4" />
+                    Close Friends Only
+                  </>
+                ) : (
+                  <>
+                    <Lock className="w-4 h-4" />
+                    Almost Private
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex justify-between space-x-4">
+              <Button
                 onClick={onClose}
                 className="bg-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-400 transition-colors"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSubmit}
                 className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors"
               >
                 Submit
-              </button>
+              </Button>
             </div>
           </motion.div>
         </motion.div>

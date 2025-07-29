@@ -78,6 +78,8 @@ const PostContainer = ({
     setIsProfileOpen,
   });
 
+  console.log("nice", posts);
+  
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const postIdParam = params.get("post");

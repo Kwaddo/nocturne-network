@@ -409,6 +409,17 @@ export const profileContract = c.router({
 });
 
 export const connectionContract = c.router({
+  toggleCloseFriend: {
+    method: "POST",
+    path: "/api/connections/toggle-close-friend",
+    query: z.object({
+      userId: z.number(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
   getFollowings: {
     method: "GET",
     path: "/api/connections/get-following-list",

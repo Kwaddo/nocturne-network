@@ -11,9 +11,9 @@ import (
 )
 
 func CreatePost(post models.Post) (int, error) {
-	stmt := `INSERT INTO posts (content, categories, user_id) VALUES (?, ?, ?)`
+	stmt := `INSERT INTO posts (content, categories, user_id, type) VALUES (?, ?, ?, ?)`
 
-	result, err := database.DB.Exec(stmt, post.Content, strings.Join(post.Categories, ", "), post.UserID)
+	result, err := database.DB.Exec(stmt, post.Content, strings.Join(post.Categories, ", "), post.UserID, post.PostType)
 	if err != nil {
 		log.Println(err)
 		return 0, err
@@ -59,49 +59,64 @@ func DeletePost(postID, userID int) error {
 	return nil
 }
 
-func GetAllPosts(limit, offset int) ([]models.Post, int, error) {
+func GetAllPosts(viewerUserID, limit, offset int) ([]models.Post, int, error) {
 	var totalCount int
-	countQuery := `SELECT COUNT(*) FROM posts`
-	err := database.DB.QueryRow(countQuery).Scan(&totalCount)
+	countQuery := `
+	SELECT COUNT(*) FROM posts p
+	LEFT JOIN connections c
+	  ON c.from_user_id = ? AND c.to_user_id = p.user_id AND c.status = 'FOLLOWING'
+	WHERE p.type = 'PUBLIC'
+	   OR p.user_id = ?
+	   OR (p.type = 'ALMOST PRIVATE' AND c.status = 'FOLLOWING')
+	   OR (p.type = 'PRIVATE' AND c.status = 'FOLLOWING' AND c.is_close_friend = true)
+	`
+
+	err := database.DB.QueryRow(countQuery, viewerUserID, viewerUserID).Scan(&totalCount)
 	if err != nil {
 		return nil, 0, fmt.Errorf("failed to get total post count: %v", err)
 	}
 
 	rows, err := database.DB.Query(`
-    SELECT 
-        p.id, 
-        p.user_id,
-        u.username,
+	SELECT 
+		p.id, 
+		p.user_id,
+		u.username,
 		u.avatar,
-        p.content, 
-        p.created_at,
-        p.categories,
-        m.url AS media_url,
-        (SELECT COUNT(*) FROM comments WHERE post_id = p.id) AS comment_count,
-        (SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'LIKE') AS like_count,
-        (SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'LOVE') AS love_count,
-        (SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'HAHA') AS haha_count,
-        (SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'WOW') AS wow_count,
-        (SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'SAD') AS sad_count,
-        (SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'ANGRY') AS angry_count
-    FROM posts p
-    LEFT JOIN users u ON p.user_id = u.id
-    LEFT JOIN media m ON p.id = m.post_id
-    ORDER BY p.created_at DESC
-    LIMIT ? OFFSET ?`, limit, offset)
+		p.content, 
+		p.created_at,
+		p.categories,
+		m.url AS media_url,
+		p.type,
+		(SELECT COUNT(*) FROM comments WHERE post_id = p.id) AS comment_count,
+		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'LIKE') AS like_count,
+		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'LOVE') AS love_count,
+		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'HAHA') AS haha_count,
+		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'WOW') AS wow_count,
+		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'SAD') AS sad_count,
+		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'ANGRY') AS angry_count
+	FROM posts p
+	LEFT JOIN users u ON p.user_id = u.id
+	LEFT JOIN media m ON p.id = m.post_id
+	LEFT JOIN connections c
+	  ON c.from_user_id = ? AND c.to_user_id = p.user_id AND c.status = 'FOLLOWING'
+	WHERE p.type = 'PUBLIC'
+	   OR p.user_id = ?
+	   OR (p.type = 'ALMOST PRIVATE' AND c.status = 'FOLLOWING')
+	   OR (p.type = 'PRIVATE' AND c.status = 'FOLLOWING' AND c.is_close_friend = true)
+	ORDER BY p.created_at DESC
+	LIMIT ? OFFSET ?
+	`, viewerUserID, viewerUserID, limit, offset)
 
 	if err != nil {
-		fmt.Println("Error executing query: ", err)
 		return nil, 0, err
 	}
 	defer rows.Close()
 
 	var posts []models.Post
-
 	for rows.Next() {
 		var post models.Post
 		var mediaURL sql.NullString
-		var cat string
+		var cat, postType string
 		var likeCount, loveCount, hahaCount, wowCount, sadCount, angryCount int
 
 		err := rows.Scan(
@@ -113,6 +128,7 @@ func GetAllPosts(limit, offset int) ([]models.Post, int, error) {
 			&post.CreatedAt,
 			&cat,
 			&mediaURL,
+			&postType,
 			&post.CommentCount,
 			&likeCount,
 			&loveCount,
@@ -123,15 +139,14 @@ func GetAllPosts(limit, offset int) ([]models.Post, int, error) {
 		)
 
 		if err != nil {
-			fmt.Println("Error scanning row:", err)
 			return nil, 0, err
 		}
 
+		post.Categories = strings.Split(cat, ", ")
+		post.PostType = postType
 		if mediaURL.Valid {
 			post.Media = mediaURL.String
 		}
-
-		post.Categories = strings.Split(cat, ", ")
 		post.Reactions = map[string]int{
 			"LIKE":  likeCount,
 			"LOVE":  loveCount,
@@ -140,7 +155,6 @@ func GetAllPosts(limit, offset int) ([]models.Post, int, error) {
 			"SAD":   sadCount,
 			"ANGRY": angryCount,
 		}
-
 		posts = append(posts, post)
 	}
 
