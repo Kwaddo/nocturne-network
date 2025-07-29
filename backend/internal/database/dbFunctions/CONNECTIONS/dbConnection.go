@@ -8,11 +8,40 @@ import (
 	"socialnetwork/internal/models"
 )
 
+func ToggleCloseFriend(userID, targetUserID int) error {
+	var currentStatus bool
+
+	err := database.DB.QueryRow(`
+		SELECT is_close_friend 
+		FROM connections 
+		WHERE from_user_id = ? AND to_user_id = ? AND status = 'FOLLOWING'
+	`, targetUserID, userID).Scan(&currentStatus)
+
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return fmt.Errorf("No following relationship found to toggle close friend")
+		}
+		return err
+	}
+
+	// Flip the boolean
+	newStatus := !currentStatus
+
+	// Update the field
+	_, err = database.DB.Exec(`
+		UPDATE connections 
+		SET is_close_friend = ? 
+		WHERE from_user_id = ? AND to_user_id = ? AND status = 'FOLLOWING'
+	`, newStatus, targetUserID, userID)
+
+	return err
+}
+
 func GetFollowingList(userID int) ([]models.FollowingList, error) {
 	query := `
 		SELECT 
 			c.id,
-			c.from_user_id,
+			c.to_user_id,
 			u_to.username AS to_username,
 			u_to.avatar AS to_avatar,
 			c.created_at
@@ -65,7 +94,8 @@ func GetFollowers(userID int) ([]models.FollowersList, error) {
 			c.From_user_id,
 			u_From.username AS from_username,
 			u_from.avatar AS from_avatar,
-			c.created_at
+			c.created_at,
+			c.is_close_friend
 		FROM connections c
 		JOIN users u_from ON c.from_user_id = u_from.id
 		WHERE c.to_user_id = ?
@@ -87,6 +117,7 @@ func GetFollowers(userID int) ([]models.FollowersList, error) {
 			&follow.FromUsername,
 			&follow.FromUserAvatar,
 			&follow.CreatedAt,
+			&follow.IsCloseFriend,
 		); err != nil {
 			return nil, err
 		}
@@ -270,4 +301,38 @@ func AcceptFollowRequest(userID, fromUserID int) error {
 		return err
 	}
 	return nil
+}
+
+func RemoveFollower(userID, followerUserID int) error {
+    query := `DELETE FROM connections WHERE to_user_id = ? AND from_user_id = ? AND status = 'FOLLOWING'`
+    result, err := database.DB.Exec(query, userID, followerUserID)
+    if err != nil {
+        return err
+    }
+    rowsAffected, err := result.RowsAffected()
+    if err != nil {
+        return err
+    }
+
+    fmt.Println("Rows affected:", rowsAffected)
+
+    return nil
+}
+
+func Unfollow(userID, otherUserID int) error {
+    fmt.Println("Unfollow called with userID:", userID, "and otherUserID:", otherUserID)
+    query := `DELETE FROM connections WHERE from_user_id = ? AND to_user_id = ? AND status = 'FOLLOWING'`
+    result, err := database.DB.Exec(query, userID, otherUserID)
+    if err != nil {
+        fmt.Println(err)
+        return err
+    }
+
+    rowsAffected, err := result.RowsAffected()
+    if err != nil {
+        return err
+    }
+
+    fmt.Println("Rows affected:", rowsAffected)
+    return nil
 }

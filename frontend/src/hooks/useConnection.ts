@@ -12,10 +12,12 @@ type UseConnectionReturn = {
   acceptFollowRequest: (userId: number) => void;
   rejectFollowRequest: (userId: number) => void;
   unfollow: (userId: number) => void;
+  removeFollower: (userId: number) => void;
   cancelPending: (userId: number) => void;
   isFollowingLoading: boolean;
   isFollowingError: boolean;
   followingError: unknown;
+  toggleCloseFriend: (userId: number) => void;
 
   followersList: FollowerList[];
   isFollowersLoading: boolean;
@@ -102,13 +104,27 @@ export const useConnection = (
       },
     });
 
-  const unfollowMutation = connectionClient.rejectFollowRequest.useMutation({
+  const unfollowMutation = connectionClient.unfollow.useMutation({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["profile", username] });
       queryClient.invalidateQueries({
         queryKey: ["followingList", username],
       });
       toast.success("You have unfollowed this user");
+    },
+    onError: (error) => {
+      console.error("Unfollow error:", error);
+      toast.error(getErrorMessage(error) || "Failed to unfollow user");
+    },
+  });
+
+  const removeFollowerMutation = connectionClient.removeFollower.useMutation({
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["profile", username] });
+      queryClient.invalidateQueries({
+        queryKey: ["followersList", username],
+      });
+      toast.success("Follower removed successfully");
     },
     onError: (error) => {
       console.error("Unfollow error:", error);
@@ -130,6 +146,28 @@ export const useConnection = (
       toast.error(getErrorMessage(error) || "Failed to cancel follow request");
     },
   });
+
+  const toggleCloseFriendMutation = connectionClient.toggleCloseFriend.useMutation({
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["followersList", username] });
+      toast.success("Close friend status updated");
+    },
+    onError: (error) => {
+      console.log(error);
+      
+      toast.error(getErrorMessage(error) || "Failed to update close friend status");
+    },
+  });
+
+  const toggleCloseFriend = useCallback(
+    async (userId: number) => {
+      await toggleCloseFriendMutation.mutateAsync({
+        query: { userId },
+        body: undefined,
+      });
+    },
+    [toggleCloseFriendMutation]
+  );
 
   const sendFollowRequest = useCallback(
     async (username: string) => {
@@ -171,6 +209,16 @@ export const useConnection = (
     [unfollowMutation]
   );
 
+  const removeFollower = useCallback(
+    async (userId: number) => {
+      await removeFollowerMutation.mutateAsync({
+        query: { userId: userId },
+        body: undefined,
+      });
+    },
+    [removeFollowerMutation]
+  );
+
   const cancelPending = useCallback(
     async (userId: number) => {
       await cancelPendingMutation.mutateAsync({
@@ -197,7 +245,9 @@ export const useConnection = (
     acceptFollowRequest,
     rejectFollowRequest,
     unfollow,
+    removeFollower,
     cancelPending,
+    toggleCloseFriend,
     isFollowingLoading: isLoading,
     isFollowingError: isError,
     followingError: error,

@@ -59,6 +59,8 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 
+	postType := r.FormValue("type")
+
 	post := models.Post{
 		UserID:     userID,
 		Username:   username,
@@ -66,6 +68,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		Categories: categories,
 		Content:    content,
 		Media:      media.MediaPath, // add path only if media exists
+		PostType:   postType,
 	}
 
 	postID, err := POST.CreatePost(post)
@@ -136,6 +139,12 @@ func GetAllPostsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	userID, _, err := AUTH.GetUserFromSession(r)
+	if err != nil {
+		utils.WriteJSONError(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
 	pageStr := r.URL.Query().Get("page")
 	page := 1
 
@@ -153,7 +162,7 @@ func GetAllPostsHandler(w http.ResponseWriter, r *http.Request) {
 
 	var pagination models.Pagination
 
-	posts, totalPosts, err := POST.GetAllPosts(limit, offset)
+	posts, totalPosts, err := POST.GetAllPosts(userID, limit, offset)
 	if err != nil {
 		utils.WriteJSONError(w, "Error getting posts", http.StatusInternalServerError)
 		return

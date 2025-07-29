@@ -409,6 +409,17 @@ export const profileContract = c.router({
 });
 
 export const connectionContract = c.router({
+  toggleCloseFriend: {
+    method: "POST",
+    path: "/api/connections/toggle-close-friend",
+    query: z.object({
+      userId: z.number(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
   getFollowings: {
     method: "GET",
     path: "/api/connections/get-following-list",
@@ -444,6 +455,28 @@ export const connectionContract = c.router({
   rejectFollowRequest: {
     method: "POST",
     path: "/api/connections/reject-follow-request",
+    query: z.object({
+      userId: z.number(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
+  unfollow: {
+    method: "DELETE",
+    path: "/api/connections/unfollow",
+    query: z.object({
+      userId: z.number(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
+  removeFollower: {
+    method: "DELETE",
+    path: "/api/connections/remove-follower",
     query: z.object({
       userId: z.number(),
     }),

@@ -3,9 +3,9 @@ import {
   Lock,
   Unlock,
   Check,
-  UserPlus,
   MessageSquareText,
   UserRoundPlus,
+  ClockFading,
 } from "lucide-react";
 import ProfileOptions from "./profileOptions";
 import { RefObject, useEffect, useState } from "react";
@@ -69,7 +69,10 @@ const ProfileCard = ({
       setListType(null);
       return;
     }
-    setListType("following");
+
+    if (user_info?.type !== "PRIVATE") {
+      setListType("following");
+    }
   };
 
   const handleFollowerListClick = () => {
@@ -77,7 +80,10 @@ const ProfileCard = ({
       setListType(null);
       return;
     }
-    setListType("followers");
+
+    if (user_info?.type !== "PRIVATE") {
+      setListType("followers");
+    }
   };
 
   const handleStarClick = () => {
@@ -85,6 +91,7 @@ const ProfileCard = ({
       setListType(null);
       return;
     }
+
     setListType("star");
   };
 
@@ -132,11 +139,10 @@ const ProfileCard = ({
       <div className="max-xl:w-80 max-xl:h-110 w-130 h-130 rounded-2xl flex flex-col bg-profileBg backdrop-blur-md border-t border-t-neonBlueBorder backdrop-opacity-100">
         <div className="flex justify-center-safe">
           <div
-            className={`flex justify-center items-center ${
-              userProfileInfo?.avatar
-                ? "bg-none"
-                : "bg-gradient-to-b from-[#003852] to-[#000F1A]"
-            } max-xl:w-25 max-xl:h-25 w-40 h-40 rounded-full ml-10 mt-10 gap-1`}
+            className={`flex justify-center items-center ${userProfileInfo?.avatar
+              ? "bg-none"
+              : "bg-gradient-to-b from-[#003852] to-[#000F1A]"
+              } max-xl:w-25 max-xl:h-25 w-40 h-40 rounded-full ml-10 mt-10 gap-1`}
           >
             {userProfileInfo?.avatar ? (
               <img
@@ -178,8 +184,8 @@ const ProfileCard = ({
                 {userProfileInfo?.nickname
                   ? userProfileInfo?.nickname
                   : userProfileInfo?.first_name +
-                    " " +
-                    userProfileInfo?.last_name}
+                  " " +
+                  userProfileInfo?.last_name}
               </p>
             </div>
 
@@ -221,15 +227,13 @@ const ProfileCard = ({
                 <motion.button
                   whileTap={{ scale: 0.95 }}
                   onClick={handleFollowClick}
-                  className={`overflow-hidden flex items-center justify-center w-20 px-4 py-2 rounded-full text-xs font-semibold transition-colors duration-300 bg-black text-white ${
-                    followed ? "hover:bg-red-700 cursor-pointer" : ""
-                  }`}
+                  className={`overflow-hidden flex items-center justify-center cursor-pointer max-xl:w-20 w-24 px-4 py-2 rounded-full text-xs font-semibold transition-colors duration-300 bg-black text-white`}
                   title={
                     followed
                       ? "Click to unfollow"
                       : pending
-                      ? "Click to cancel request"
-                      : ""
+                        ? "Click to cancel request"
+                        : ""
                   }
                 >
                   <AnimatePresence mode="wait">
@@ -245,9 +249,6 @@ const ProfileCard = ({
                         <Check className="w-4 h-4" />
                         <span className="relative">
                           Followed
-                          <span className="absolute left-1/2 -translate-x-1/2 top-full mt-1 text-xs bg-black text-white px-2 py-1 rounded shadow-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-20">
-                            ? Unfollow?
-                          </span>
                         </span>
                       </motion.div>
                     ) : pending ? (
@@ -259,7 +260,7 @@ const ProfileCard = ({
                         transition={{ duration: 0.2 }}
                         className="flex items-center cursor-pointer gap-2"
                       >
-                        <UserPlus className="w-4 h-4" />
+                        <ClockFading className="w-4 h-4" />
                         Pending
                       </motion.div>
                     ) : (
@@ -279,7 +280,7 @@ const ProfileCard = ({
                 </motion.button>
                 <button
                   ref={chatBtnRef}
-                  className="overflow-hidden flex items-center justify-center w-20 px-4 py-2 rounded-full text-xs bg-black text-white"
+                  className="overflow-hidden flex items-center justify-center max-xl:w-20 w-24 px-4 py-2 rounded-full text-xs cursor-pointer bg-black text-white"
                   onClick={() =>
                     onChatToggle?.(
                       userProfileInfo?.id,
@@ -289,7 +290,7 @@ const ProfileCard = ({
                   }
                 >
                   <div className="flex items-center cursor-pointer gap-[5px] group">
-                    <MessageSquareText className="w-3 h-3" />
+                    <MessageSquareText className="max-xl:w-3 max-xl:h-3 w-4 h-4" />
                     Message
                   </div>
                 </button>
@@ -299,7 +300,7 @@ const ProfileCard = ({
         </div>
         <span className="h-px bg-gradient-to-r from-transparent mt-8 via-gray-400/40 to-transparent"></span>
         <div className="flex flex-col items-center justify-center h-full">
-          {!message ? (
+          {user_info?.type !== 'PRIVATE' ? (
             <>
               <div className="w-full h-20 p-8 flex-1">
                 <h3 className="text-xl mb-1">ABOUT ME</h3>
@@ -314,7 +315,7 @@ const ProfileCard = ({
               </div>
             </>
           ) : (
-            <div className="flex gap-2 text-xl text-white/60">
+            <div className="flex gap-2 text-xl text-white">
               <Lock width={26} height={26} />
               <span>{message}</span>
             </div>
@@ -322,7 +323,7 @@ const ProfileCard = ({
         </div>
       </div>
 
-      {!message && (
+      {user_info?.type !== 'PRIVATE' && (
         <ProfileOptions
           visibleOption={visibleOption}
           handleOptionClick={handleOptionClick}

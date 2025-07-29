@@ -80,6 +80,8 @@ const PostContainer = ({
     setIsProfileOpen,
   });
 
+  console.log("nice", posts);
+  
   useEffect(() => {
     const timeout = setTimeout(() => {
       const params = new URLSearchParams(location.search);

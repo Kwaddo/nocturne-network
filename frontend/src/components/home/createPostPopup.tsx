@@ -5,6 +5,8 @@ import ContentInput from "./create-post/content";
 import Categories from "./create-post/categories";
 import MediaUpload from "./create-post/upload";
 import { SendHorizonal } from "lucide-react";
+import Button from "../ui/button";
+import { Eye, Lock } from "lucide-react";
 
 interface CreatePostPopupProps {
   isOpen: boolean;
@@ -67,7 +69,9 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
     content: "",
     categories: [],
     media: undefined,
+    type: "PRIVATE",
   });
+
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const handleInputChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
@@ -98,6 +102,7 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
     const formData = new FormData();
 
     formData.append("content", postData.content);
+    formData.append("type", postData.type);
 
     if (postData.categories.length > 0) {
       formData.append("categories", postData.categories.join(","));
@@ -113,7 +118,12 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
 
     onSubmit(formData);
     onClose();
-    setPostData({ content: "", categories: [], media: undefined });
+    setPostData({
+      content: "",
+      categories: [],
+      media: undefined,
+      type: "PRIVATE",
+    });
     setPreviewUrl(null);
   };
 
@@ -170,14 +180,57 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
               onCategoryChange={handleCategoryChange}
             />
 
-            <div className="flex justify-between space-x-4 mt-6">
+            {/* Visibility Toggle */}
+            <div className="flex justify-center my-4">
               <button
+                onClick={() => {
+                  setPostData((prev) => {
+                    const nextType =
+                      prev.type === "PUBLIC"
+                        ? "PRIVATE"
+                        : prev.type === "PRIVATE"
+                        ? "ALMOST PRIVATE"
+                        : "PUBLIC";
+                    return { ...prev, type: nextType };
+                  });
+                }}
+                className={`flex items-center gap-2 px-4 py-1.5 rounded-full transition-colors text-sm
+      ${
+        postData.type === "PUBLIC"
+          ? "bg-green-200 text-green-800"
+          : postData.type === "PRIVATE"
+          ? "bg-yellow-100 text-yellow-800"
+          : "bg-red-200 text-red-800"
+      }`}
+              >
+                {postData.type === "PUBLIC" ? (
+                  <>
+                    <Eye className="w-4 h-4" />
+                    Public
+                  </>
+                ) : postData.type === "PRIVATE" ? (
+                  <>
+                    <Eye className="w-4 h-4" />
+                    Close Friends Only
+                  </>
+                ) : (
+                  <>
+                    <Lock className="w-4 h-4" />
+                    Almost Private
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex justify-between space-x-4">
+              <Button
                 onClick={onClose}
                 className="flex justify-center items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#1a1a1a] to-[#2a2a2a] hover:from-[#2a2a2a] hover:to-[#3a3a3a] text-gray-300 hover:text-white border border-gray-700 hover:border-gray-500 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSubmit}
                 disabled={isDisabled}
                 className={`flex justify-center items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold
@@ -188,7 +241,7 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
               >
                 <SendHorizonal width={16} />
                 Submit
-              </button>
+              </Button>
             </div>
           </motion.div>
         </motion.div>
