@@ -68,3 +68,7 @@ export const isDuplicateMessage = (a: WSMessage, b: WSMessage): boolean => {
     ) < 2000
   );
 };
+
+export const isAlphaOnly = (str: string) => {
+  return /^[A-Za-z]+$/.test(str);
+};

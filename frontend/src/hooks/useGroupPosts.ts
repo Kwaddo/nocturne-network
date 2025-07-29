@@ -181,39 +181,23 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
     },
   });
 
-  const useGetComments = (postId: number) => {
-    const { data, isLoading, isError } = useQuery<{ comments: Comment[] }>({
-      queryKey: ["comments", postId],
-      queryFn: async () => {
-        const response = await groupsClient.getComments.query({
-          query: { group_id: groupId ?? 0, post_id: postId },
-        });
-        if (response.status === 200) return { comments: response.body };
-        throw new Error(`Failed to fetch comments: ${response.status}`);
-      },
-      enabled: !!postId,
-    });
-    const commentsArray = Object.entries(data?.comments || []);
-    return {
-      comments: commentsArray.map(([, comment]) => comment),
-      isLoading,
-      isError,
-    };
-  };
-
   return {
     groupPosts,
     isLoading,
     isLoadingMore: isFetchingNextPage,
     error: isError ? error?.message || "Failed to fetch group posts" : null,
     hasNextPage: hasNextPage || false,
-    fetchNextPage,
-    refreshPosts: refetch,
-    createPost: (formData) => {
-      createPostMutation.mutateAsync({ body: formData });
+    fetchNextPage: async () => {
+      await fetchNextPage();
     },
-    deletePost: (userId: number) => {
-      deletePostMutation.mutateAsync({
+    refreshPosts: async () => {
+      await refetch();
+    },
+    createPost: async (formData) => {
+      await createPostMutation.mutateAsync({ body: formData });
+    },
+    deletePost: async (userId: number) => {
+      await deletePostMutation.mutateAsync({
         query: {
           group_id: (groupId ?? 0).toString(),
           post_id: userId.toString(),
@@ -221,11 +205,31 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
         body: undefined,
       });
     },
-    useGetComments,
-    createComment: (formData: FormData) =>
-      createCommentMutation.mutateAsync({ body: formData }),
-    addReaction: (reactionData: GroupReactionRequest) =>
-      addReactionMutation.mutateAsync({ body: reactionData }),
+    useGetComments: (postId: number) => {
+      const { data, isLoading, isError } = useQuery<{ comments: Comment[] }>({
+        queryKey: ["comments", postId],
+        queryFn: async () => {
+          const response = await groupsClient.getComments.query({
+            query: { group_id: groupId ?? 0, post_id: postId },
+          });
+          if (response.status === 200) return { comments: response.body };
+          throw new Error(`Failed to fetch comments: ${response.status}`);
+        },
+        enabled: !!postId,
+      });
+      const commentsArray = Object.entries(data?.comments || []);
+      return {
+        comments: commentsArray.map(([, comment]) => comment),
+        isLoading,
+        isError,
+      };
+    },
+    createComment: async (formData: FormData) => {
+      await createCommentMutation.mutateAsync({ body: formData });
+    },
+    addReaction: async (reactionData: GroupReactionRequest) => {
+      await addReactionMutation.mutateAsync({ body: reactionData });
+    },
     isCreatingPost: createPostMutation.isPending,
     isDeletingPost: deletePostMutation.isPending,
     isAddingReaction: addReactionMutation.isPending,

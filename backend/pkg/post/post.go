@@ -76,7 +76,6 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "Unable to create post", http.StatusInternalServerError)
 		return
 	}
-	post.PostID = postID
 
 	// If media exists, move to final destination & insert into DB
 	if media.TempFile != nil {
@@ -95,7 +94,6 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 
 	utils.RespondWithJSON(w, http.StatusOK, map[string]any{
 		"success": true,
-		"post":    post,
 	})
 }
 

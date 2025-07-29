@@ -10,6 +10,7 @@ import Step1Inputs from "./register/Step1Inputs";
 import Step3Inputs from "./register/Step3Inputs";
 import Step2Inputs from "./register/Step2Inputs";
 import { FaUser, FaLock, FaIdBadge } from "react-icons/fa";
+import { isAlphaOnly } from "@/lib/utils";
 
 const steps = [<FaUser />, <FaLock />, <FaIdBadge />];
 
@@ -39,6 +40,12 @@ const RegisterForm = ({
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target;
+    if (name === "first_name" || name === "last_name") {
+      if (!isAlphaOnly(value) && value !== "") {
+        toast.error("Only letters are allowed, no spaces or numbers.");
+        return;
+      }
+    }
     if (name === "date_of_birth") {
       const isoDate = value ? new Date(value + "T00:00:00").toISOString() : "";
       setFormData((prev) => ({ ...prev, [name]: isoDate }));

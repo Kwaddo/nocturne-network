@@ -4,6 +4,7 @@ import { AnimatePresence, motion, Variants } from "framer-motion";
 import ContentInput from "./create-post/content";
 import Categories from "./create-post/categories";
 import MediaUpload from "./create-post/upload";
+import { SendHorizonal } from "lucide-react";
 import Button from "../ui/button";
 import { Eye, Lock } from "lucide-react";
 
@@ -117,7 +118,12 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
 
     onSubmit(formData);
     onClose();
-    setPostData({ content: "", categories: [], media: undefined, type: "PRIVATE" });
+    setPostData({
+      content: "",
+      categories: [],
+      media: undefined,
+      type: "PRIVATE",
+    });
     setPreviewUrl(null);
   };
 
@@ -126,6 +132,11 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
       onClose();
     }
   };
+
+  const isDisabled =
+    !postData.content.trim() &&
+    postData.categories.length === 0 &&
+    !postData.media;
 
   return (
     <AnimatePresence>
@@ -142,7 +153,7 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
           }}
         >
           <motion.div
-            className="bg-[#2F2F2F] w-96 p-6 rounded-lg shadow-lg"
+            className="bg-gradient-to-b from-[#001F2D] to-[#000F1A] w-96 p-6 rounded-lg shadow-lg border border-neonBlueBorder"
             variants={popupVariants}
             initial="hidden"
             animate="visible"
@@ -178,18 +189,19 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
                       prev.type === "PUBLIC"
                         ? "PRIVATE"
                         : prev.type === "PRIVATE"
-                          ? "ALMOST PRIVATE"
-                          : "PUBLIC";
+                        ? "ALMOST PRIVATE"
+                        : "PUBLIC";
                     return { ...prev, type: nextType };
                   });
                 }}
                 className={`flex items-center gap-2 px-4 py-1.5 rounded-full transition-colors text-sm
-      ${postData.type === "PUBLIC"
-                    ? "bg-green-200 text-green-800"
-                    : postData.type === "PRIVATE"
-                      ? "bg-yellow-100 text-yellow-800"
-                      : "bg-red-200 text-red-800"
-                  }`}
+      ${
+        postData.type === "PUBLIC"
+          ? "bg-green-200 text-green-800"
+          : postData.type === "PRIVATE"
+          ? "bg-yellow-100 text-yellow-800"
+          : "bg-red-200 text-red-800"
+      }`}
               >
                 {postData.type === "PUBLIC" ? (
                   <>
@@ -214,14 +226,20 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
             <div className="flex justify-between space-x-4">
               <Button
                 onClick={onClose}
-                className="bg-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-400 transition-colors"
+                className="flex justify-center items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#1a1a1a] to-[#2a2a2a] hover:from-[#2a2a2a] hover:to-[#3a3a3a] text-gray-300 hover:text-white border border-gray-700 hover:border-gray-500 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
               >
                 Cancel
               </Button>
               <Button
                 onClick={handleSubmit}
-                className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors"
+                disabled={isDisabled}
+                className={`flex justify-center items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold
+    bg-gradient-to-r from-[#002535] to-[#003a4d] hover:from-[#003a4d] hover:to-[#004d66] text-white
+    border border-neonBlue hover:border-[#00eaff] transition-all duration-300 shadow-lg transform hover:scale-105 hover:shadow-[0_0_20px_rgba(0,234,255,0.3)] cursor-pointer
+    disabled:from-[#1a1a1a] disabled:to-[#2a2a2a] disabled:border-gray-600 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none disabled:hover:shadow-none disabled:hover:scale-100
+  `}
               >
+                <SendHorizonal width={16} />
                 Submit
               </Button>
             </div>

@@ -66,9 +66,23 @@ const GroupPage = () => {
   const [showMobileGroupChat, setShowMobileGroupChat] = useState(false);
   const isMobile = window.innerWidth < 1024;
 
+  const [newPost, setNewPost] = useState<number | undefined>(undefined);
+  const [pendingScrollToFirst, setPendingScrollToFirst] = useState(false);
+
   const handleCreatePost = async (formData: FormData) => {
     await createPost(formData);
+    setTimeout(() => {
+      setPendingScrollToFirst(true);
+    }, 300);
   };
+
+  useEffect(() => {
+    if (pendingScrollToFirst && groupPosts.length > 0) {
+      const newestPost = groupPosts.reduce((a, b) => (a.id > b.id ? a : b));
+      setNewPost(newestPost.id);
+      setPendingScrollToFirst(false);
+    }
+  }, [groupPosts, pendingScrollToFirst]);
 
   const handleDeletePost = (postId: number) => {
     if (group) {
@@ -224,6 +238,7 @@ const GroupPage = () => {
 
         <PostContainer
           posts={groupPosts}
+          newPost={newPost}
           deletePost={handleDeletePost}
           isDeletingPost={isDeletingPost}
           groupId={group.id}

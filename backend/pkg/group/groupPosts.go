@@ -99,7 +99,6 @@ func CreatePostForGroupHandler(w http.ResponseWriter, r *http.Request) {
 
 	utils.RespondWithJSON(w, http.StatusOK, map[string]any{
 		"success": true,
-		"post":    post,
 	})
 }
 

@@ -101,8 +101,6 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 
 	log.Println("Registration attempt for:", email)
 
-
-
 	var birthdate time.Time
 	var err error
 	if birthdateStr != "" {
@@ -139,6 +137,11 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 
 	if email != "" && !utils.IsValidEmail(email) {
 		utils.WriteJSONError(w, "Please provide a valid email", http.StatusBadRequest)
+		return
+	}
+
+	if !utils.IsAlphaOnly(firstname) || !utils.IsAlphaOnly(lastname) {
+		utils.WriteJSONError(w, "First name and last name must contain only letters, no spaces or numbers", http.StatusBadRequest)
 		return
 	}
 
