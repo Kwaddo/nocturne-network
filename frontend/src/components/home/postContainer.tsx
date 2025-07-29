@@ -81,34 +81,38 @@ const PostContainer = ({
   });
 
   useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const postIdParam = params.get("post");
-    if (postIdParam) {
-      const postIdNum = Number(postIdParam);
-      if (!isNaN(postIdNum)) {
-        setFocusedPostId(postIdNum);
-        setTimeout(() => {
-          const el = scrollRef.current;
-          if (!el) return;
-          const card = el.querySelector(`[data-post-id="${postIdNum}"]`);
-          if (card && "scrollIntoView" in card) {
-            (card as HTMLElement).scrollIntoView({
-              behavior: "smooth",
-              inline: "center",
-              block: "nearest",
-            });
-          }
-          params.delete("post");
-          navigate(
-            {
-              pathname: location.pathname,
-              search: params.toString(),
-            },
-            { replace: true }
-          );
-        }, 300);
+    const timeout = setTimeout(() => {
+      const params = new URLSearchParams(location.search);
+      const postIdParam = params.get("post");
+      if (postIdParam) {
+        const postIdNum = Number(postIdParam);
+        if (!isNaN(postIdNum)) {
+          setFocusedPostId(postIdNum);
+          setTimeout(() => {
+            const el = scrollRef.current;
+            if (!el) return;
+            const card = el.querySelector(`[data-post-id="${postIdNum}"]`);
+            if (card && "scrollIntoView" in card) {
+              (card as HTMLElement).scrollIntoView({
+                behavior: "smooth",
+                inline: "center",
+                block: "nearest",
+              });
+            }
+            params.delete("post");
+            navigate(
+              {
+                pathname: location.pathname,
+                search: params.toString(),
+              },
+              { replace: true }
+            );
+          }, 300);
+        }
       }
-    }
+    }, 500);
+
+    return () => clearTimeout(timeout);
   }, [location.search, posts.length, navigate, location.pathname]);
 
   useEffect(() => {
