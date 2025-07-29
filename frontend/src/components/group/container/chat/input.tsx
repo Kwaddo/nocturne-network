@@ -1,5 +1,5 @@
 import { FC, ChangeEvent } from "react";
-import MessageInput from "@/components/home/chat/input";
+import MessageInput from "@/components/common/chat/input";
 
 const GroupChatInput: FC<{
   messageText: string;

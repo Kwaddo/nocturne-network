@@ -33,13 +33,17 @@ func GetUserPosts(viewerUserID, userID int) ([]models.Post, error) {
 	LEFT JOIN connections c
 	  ON c.from_user_id = ? AND c.to_user_id = p.user_id AND c.status = 'FOLLOWING'
 	WHERE p.user_id = ? AND (
-        p.type = 'PUBLIC'
+        (u.type != 'PRIVATE')
         OR (? = p.user_id) -- viewer is owner
+        OR (u.type = 'PRIVATE' AND c.status = 'FOLLOWING')
+    ) AND (
+        p.type = 'PUBLIC'
+        OR (? = p.user_id)
         OR (p.type = 'ALMOST PRIVATE' AND c.status = 'FOLLOWING')
         OR (p.type = 'PRIVATE' AND c.status = 'FOLLOWING' AND c.is_close_friend = true)
     )
 	ORDER BY p.created_at DESC
-    `, viewerUserID, userID, viewerUserID)
+    `, viewerUserID, userID, viewerUserID, viewerUserID)
 
 	if err != nil {
 		fmt.Println("Error executing query: ", err)
@@ -75,7 +79,7 @@ func GetUserPosts(viewerUserID, userID int) ([]models.Post, error) {
 		)
 
 		if err != nil {
-			fmt.Println("Error scanning row:", err)
+			fmt.Println("Error scanning row .:", err)
 			return nil, err
 		}
 
@@ -99,7 +103,7 @@ func GetUserPosts(viewerUserID, userID int) ([]models.Post, error) {
 	return posts, nil
 }
 
-func GetUserReactedPosts(userID int) ([]models.ReactedPost, error) {
+func GetUserReactedPosts(viewerUserID int) ([]models.ReactedPost, error) {
 	rows, err := database.DB.Query(`
     SELECT 
         p.id, 
@@ -118,13 +122,25 @@ func GetUserReactedPosts(userID int) ([]models.ReactedPost, error) {
         (SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'WOW') AS wow_count,
         (SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'SAD') AS sad_count,
         (SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'ANGRY') AS angry_count,
-        pr.reaction AS user_reaction  -- Include the user's specific reaction
+        pr.reaction AS user_reaction
     FROM posts p
     LEFT JOIN users u ON p.user_id = u.id
     LEFT JOIN media m ON p.id = m.post_id
-    JOIN post_reactions pr ON p.id = pr.post_id AND pr.user_id = ?  -- Join with reactions table
+    LEFT JOIN connections c
+      ON c.from_user_id = ? AND c.to_user_id = p.user_id AND c.status = 'FOLLOWING'
+    JOIN post_reactions pr ON p.id = pr.post_id AND pr.user_id = ?
+    WHERE (
+        (u.type != 'PRIVATE')
+        OR (? = p.user_id)
+        OR (u.type = 'PRIVATE' AND c.status = 'FOLLOWING')
+    ) AND (
+        p.type = 'PUBLIC'
+        OR (? = p.user_id)
+        OR (p.type = 'ALMOST PRIVATE' AND c.status = 'FOLLOWING')
+        OR (p.type = 'PRIVATE' AND c.status = 'FOLLOWING' AND c.is_close_friend = true)
+    )
     ORDER BY p.created_at DESC
-`, userID)
+`, viewerUserID, viewerUserID, viewerUserID, viewerUserID)
 
 	if err != nil {
 		fmt.Println("Error executing query: ", err)
@@ -148,6 +164,7 @@ func GetUserReactedPosts(userID int) ([]models.ReactedPost, error) {
 			&post.Avatar,
 			&post.Content,
 			&post.CreatedAt,
+			&post.PostType,
 			&cat,
 			&mediaURL,
 			&post.CommentCount,

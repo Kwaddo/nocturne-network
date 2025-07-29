@@ -156,13 +156,12 @@ const ChatContainer = ({
     }
   }, [isOpen, startChatUserId]);
 
-  // Detect mobile view
   const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
 
   return (
     <AnimatePresence>
-      {isOpen && (
-        isMobile ? (
+      {isOpen &&
+        (isMobile ? (
           <Drawer
             open={isOpen}
             onOpenChange={(open: boolean) => {
@@ -242,8 +241,7 @@ const ChatContainer = ({
               )}
             </div>
           </motion.div>
-        )
-      )}
+        ))}
     </AnimatePresence>
   );
 };

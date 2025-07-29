@@ -7,13 +7,20 @@ import { useNotifications } from "@/contexts/NotificationContext";
 import { useWebSocket } from "@/contexts/WebSocketContext";
 import { useConnection } from "@/hooks/useConnection";
 import { useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import { getNotificationText, handleNotificationClick } from "@/utils/notifications.utils";
 
 interface NotificationItemProps {
   notification: NotificationObject;
+  onClose?: () => void;
+  onOpenChat?: (userId: number, username: string, avatar: string) => void;
 }
 
-const NotificationItem = ({ notification }: NotificationItemProps) => {
-  console.log(notification);
+const NotificationItem = ({
+  notification,
+  onClose,
+  onOpenChat,
+}: NotificationItemProps) => {
   const { allGroups, joinGroup, declineGroup } = useGroups();
   const { acceptFollowRequest, rejectFollowRequest } = useConnection(
     notification.from_username,
@@ -21,71 +28,7 @@ const NotificationItem = ({ notification }: NotificationItemProps) => {
   );
   const { notifications } = useNotifications();
   const { setNotifications } = useWebSocket();
-
-  const getNotificationText = (notification: NotificationObject) => {
-    const { type, from_username, group_id } = notification;
-    let groupName = "";
-    if (group_id !== undefined && group_id !== null) {
-      const group = Array.isArray(allGroups)
-        ? allGroups.find((g) => g.id === group_id)
-        : undefined;
-      if (group) {
-        groupName = group.title;
-      }
-    }
-    switch (type) {
-      case "MESSAGE":
-        return `${from_username} sent you a message`;
-      case "LIKE":
-        return `${from_username} liked your post`;
-      case "COMMENT":
-        return `${from_username} commented on your post`;
-      case "REACTION":
-        return `${from_username} reacted to your post`;
-      case "FOLLOW_REQUEST":
-        return `${from_username} wants to follow you`;
-      case "FOLLOW":
-        return `${from_username} started following you`;
-      case "FOLLOW_ACCEPTED":
-        return `${from_username} accepted your follow request`;
-      case "FOLLOW_REJECTED":
-        return `${from_username} rejected your follow request`;
-      case "GROUP_JOIN_REQUEST":
-        return groupName
-          ? `${from_username} wants to join your group "${groupName}"`
-          : `${from_username} wants to join your group`;
-      case "GROUP_JOIN_INVITE":
-        return groupName
-          ? `${from_username} invited you to join the group "${groupName}"`
-          : `${from_username} invited you to join a group`;
-      case "GROUP_INVITE_ACCEPTED":
-        return groupName
-          ? `${from_username} has joined "${groupName}!"`
-          : `${from_username} has joined the group!`;
-      case "GROUP_INVITE_REJECTED":
-        return groupName
-          ? `${from_username} rejected your invite to join "${groupName}"`
-          : `${from_username} rejected your invite to join the group`;
-      case "GROUP_REQUEST_REJECTED":
-        return groupName
-          ? `${from_username} rejected your request to join "${groupName}"`
-          : `${from_username} rejected your request to join the group`;
-      case "GROUP_REQUEST_ACCEPTED":
-        return groupName
-          ? `You have joined "${groupName}!"`
-          : `You have joined the group!`;
-      case "GROUP_MESSAGE_REACTION":
-        return groupName
-          ? `${from_username} reacted to a message in "${groupName}"`
-          : `${from_username} reacted to your group message`;
-      case "GROUP_EVENT":
-        return groupName
-          ? `${from_username} posted a new event in "${groupName}"`
-          : `${from_username} posted a new group event`;
-      default:
-        return `New notification from ${from_username}`;
-    }
-  };
+  const navigate = useNavigate();
 
   const handleAccept = useCallback(() => {
     if (notification.type === "GROUP_JOIN_REQUEST") {
@@ -172,7 +115,10 @@ const NotificationItem = ({ notification }: NotificationItemProps) => {
           ? "bg-[#001a2e] border-gray-600"
           : "bg-[#002040] border-neonBlueBorder"
       }`}
-      onClick={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation();
+        handleNotificationClick(notification, navigate, onClose, onOpenChat);
+      }}
     >
       <div>
         <div className="flex items-start gap-3">
@@ -181,7 +127,7 @@ const NotificationItem = ({ notification }: NotificationItemProps) => {
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm text-whitesmoke mb-1">
-              {getNotificationText(notification)}
+              {getNotificationText(notification, allGroups)}
             </p>
             <p className="text-xs text-gray-400">
               {formatTimestamp(notification.created_at)}

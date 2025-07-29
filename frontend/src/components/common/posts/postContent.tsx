@@ -56,7 +56,7 @@ const PostContent = ({
             src={mediaUrl}
             controls
             preload="metadata"
-            className="w-full h-auto max-h-[80vh] rounded-lg"
+            className="w-full h-auto max-h-[56vh] rounded-lg"
             style={{ aspectRatio }}
           />
         </div>
@@ -65,11 +65,10 @@ const PostContent = ({
 
     return (
       <div
-        className={`relative w-full overflow-hidden rounded-lg ${
-          isInProfile
-            ? "h-[100px] flex items-center justify-center"
-            : "max-h-80"
-        }`}
+        className={`relative w-full overflow-hidden rounded-lg ${isInProfile
+          ? "h-[100px] flex items-center justify-center"
+          : "max-h-61" 
+          }`}
         style={!isInProfile ? { aspectRatio } : {}}
       >
         <div className="w-full h-full">
@@ -77,7 +76,7 @@ const PostContent = ({
             src={mediaUrl}
             alt="Post media"
             loading="lazy"
-            className="w-full h-full object-cover"
+            className="w-full h-full object-contain"
           />
         </div>
       </div>
@@ -94,37 +93,37 @@ const PostContent = ({
   };
 
   return (
-    <div className={`relative flex flex-col justify-between p-1 ${className}`}>
-      {content && (
-        <p
-          className={`text-white ${
-            !isInProfile
-              ? "text-base whitespace-pre-line break-words"
-              : "text-[0.7em]"
-          } px-1 ${
-            media && isInProfile
-              ? "h-[20px] truncate"
-              : "max-h-[100px] overflow-y-auto"
-          }`}
-        >
-          {content}
-        </p>
-      )}
-
-      {renderMedia()}
+    <div className={`relative flex flex-col min-h-full ${className}`}>
+      <div className="flex-1 p-1">
+        {content && (
+          !isInProfile ? (
+            <div
+              className={`max-h-[100px] px-1 ${media ? "overflow-y-auto custom-scroll" : "overflow-y-visible"}`}
+            >
+              <p className="text-white text-base whitespace-pre-line break-words">
+                {content}
+              </p>
+            </div>
+          ) : (
+            <p className="text-white text-[0.7em] px-1 h-[15px] truncate">
+              {content}
+            </p>
+          )
+        )}
+        {renderMedia()}
+      </div>
 
       {reactions && reactionType && isInProfile ? (
-        <div className="absolute flex gap-3 justify-center w-full bottom-[-4px] text-white text-sm font-semibold">
+        <div className="flex gap-3 justify-center w-full mb-[2.55rem] text-white text-sm font-semibold">
           {(() => {
             const upperType = reactionType.toUpperCase();
             const emoji = reactionEmojis[upperType] || "❓";
             const rotateDeg = emojiRotations[upperType] ?? 0;
 
             return (
-              <div className="absolute bottom-[-4px] right-0 flex items-center gap-1 z-10">
+              <div className="flex items-center gap-1 z-10">
                 <span
                   style={{
-                    display: "inline-block",
                     transform: `rotate(${rotateDeg}deg)`,
                   }}
                 >
@@ -135,7 +134,7 @@ const PostContent = ({
           })()}
         </div>
       ) : reactions && !isInProfile ? (
-        <div className="absolute flex gap-3 justify-center w-full bottom-[-4%] text-white text-sm font-semibold">
+        <div className="flex gap-3 justify-center w-full mb-[4.3rem] text-white text-sm font-semibold">
           {reactions.map(([reaction, count]) => {
             const emoji = reactionEmojis[reaction.toUpperCase()] || "❓";
             const rotateDeg = emojiRotations[reaction.toUpperCase()] ?? 0;
@@ -143,7 +142,6 @@ const PostContent = ({
               <div key={reaction} className="flex items-center gap-1 z-10">
                 <span
                   style={{
-                    display: "inline-block",
                     transform: `rotate(${rotateDeg}deg)`,
                   }}
                 >

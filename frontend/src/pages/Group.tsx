@@ -9,11 +9,11 @@ import { useStars } from "@/contexts/StarsContext";
 import Header from "@/components/ui/header";
 import BottomNav from "@/components/ui/bottomNav";
 import ProfileSlider from "@/components/ui/profileSlider";
-import ChatContainer from "@/components/home/chatContainer";
-import NotificationContainer from "@/components/home/notificationContainer";
-import CreatePostButton from "@/components/home/createPostButton";
-import CreatePostPopup from "@/components/home/createPostPopup";
-import PostContainer from "@/components/home/postContainer";
+import ChatContainer from "@/components/common/chatContainer";
+import NotificationContainer from "@/components/common/notificationContainer";
+import CreatePostButton from "@/components/common/createPostButton";
+import CreatePostPopup from "@/components/common/popups/createPostPopup";
+import PostContainer from "@/components/common/postContainer";
 import GroupContainer from "@/components/group/groupContainer";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiMessageSquare, FiX } from "react-icons/fi";
@@ -68,6 +68,12 @@ const GroupPage = () => {
 
   const [newPost, setNewPost] = useState<number | undefined>(undefined);
   const [pendingScrollToFirst, setPendingScrollToFirst] = useState(false);
+
+  const [startChatUserId, setStartChatUserId] = useState<number | null>(null);
+  const [startChatUsername, setStartChatUsername] = useState<string | null>(
+    null
+  );
+  const [startChatAvatar, setStartChatAvatar] = useState<string | null>(null);
 
   const handleCreatePost = async (formData: FormData) => {
     await createPost(formData);
@@ -189,6 +195,18 @@ const GroupPage = () => {
       </div>
     );
   }
+
+  // Chat handler
+  const handleChatToggle = (
+    userId?: number,
+    username?: string,
+    avatar?: string
+  ) => {
+    setStartChatUserId(userId ?? null);
+    setStartChatUsername(username ?? null);
+    setStartChatAvatar(avatar ?? null);
+    toggleChat();
+  };
 
   return (
     <div className="relative flex flex-col w-full min-h-screen bg-gradient-to-b from-[#00060a] via-[#000406] to-[#00131c] overflow-hidden">
@@ -325,10 +343,17 @@ const GroupPage = () => {
         )}
         <BottomNav groupId={group.id} />
 
-        <ChatContainer isOpen={isChatOpen} onClose={closeChat} />
+        <ChatContainer
+          isOpen={isChatOpen}
+          onClose={closeChat}
+          startChatUserId={startChatUserId}
+          newUsername={startChatUsername}
+          newAvatar={startChatAvatar}
+        />
         <NotificationContainer
           isOpen={isNotificationOpen}
           onClose={closeNotification}
+          onOpenChat={handleChatToggle} // <-- pass handler
         />
       </motion.div>
     </div>

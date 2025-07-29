@@ -1,11 +1,11 @@
 import { CreatePostRequest } from "@/types/dto/posts.dto";
 import { FC, ChangeEvent, MouseEvent, useState } from "react";
-import { AnimatePresence, motion, Variants } from "framer-motion";
-import ContentInput from "./create-post/content";
-import Categories from "./create-post/categories";
-import MediaUpload from "./create-post/upload";
-import { SendHorizonal } from "lucide-react";
-import Button from "../ui/button";
+import { AnimatePresence, motion } from "framer-motion";
+import { backdropVariants, popupVariants } from "@/lib/popups";
+import ContentInput from "../create-post/content";
+import Categories from "../create-post/categories";
+import MediaUpload from "../create-post/upload";
+import Button from "@/components/ui/button";
 import { Eye, Lock } from "lucide-react";
 
 interface CreatePostPopupProps {
@@ -14,50 +14,6 @@ interface CreatePostPopupProps {
   onClose: () => void;
   groupId?: number;
 }
-
-const backdropVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      duration: 0.3,
-      ease: [0.25, 0.1, 0.25, 1],
-    },
-  },
-  exit: {
-    opacity: 0,
-    transition: {
-      duration: 0.2,
-      ease: [0.4, 0, 1, 1],
-    },
-  },
-};
-
-const popupVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    scale: 0.8,
-    y: 20,
-  },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    transition: {
-      duration: 0.3,
-      ease: [0.25, 0.1, 0.25, 1],
-    },
-  },
-  exit: {
-    opacity: 0,
-    scale: 0.8,
-    y: -20,
-    transition: {
-      duration: 0.2,
-      ease: [0.4, 0, 1, 1],
-    },
-  },
-};
 
 const CreatePostPopup: FC<CreatePostPopupProps> = ({
   isOpen,
@@ -153,12 +109,20 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
           }}
         >
           <motion.div
-            className="bg-gradient-to-b from-[#001F2D] to-[#000F1A] w-96 p-6 rounded-lg shadow-lg border border-neonBlueBorder"
+            className="bg-gradient-to-b from-[#001F2D] to-[#000F1A] w-96 p-6 rounded-lg shadow-lg border border-neonBlueBorder relative"
             variants={popupVariants}
             initial="hidden"
             animate="visible"
             exit="exit"
           >
+            {/* Close (X) Button */}
+            <button
+              onClick={onClose}
+              className="absolute top-3 right-3 text-gray-400 hover:text-white text-xl font-bold focus:outline-none"
+              aria-label="Close"
+            >
+              &times;
+            </button>
             <h2 className="text-3xl font-bold mb-4 text-white text-center">
               Create a Post
             </h2>
@@ -223,23 +187,12 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
             </div>
 
             {/* Action Buttons */}
-            <div className="flex justify-between space-x-4">
-              <Button
-                onClick={onClose}
-                className="flex justify-center items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#1a1a1a] to-[#2a2a2a] hover:from-[#2a2a2a] hover:to-[#3a3a3a] text-gray-300 hover:text-white border border-gray-700 hover:border-gray-500 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
-              >
-                Cancel
-              </Button>
+            <div className="flex justify-center mt-6">
               <Button
                 onClick={handleSubmit}
                 disabled={isDisabled}
-                className={`flex justify-center items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold
-    bg-gradient-to-r from-[#002535] to-[#003a4d] hover:from-[#003a4d] hover:to-[#004d66] text-white
-    border border-neonBlue hover:border-[#00eaff] transition-all duration-300 shadow-lg transform hover:scale-105 hover:shadow-[0_0_20px_rgba(0,234,255,0.3)] cursor-pointer
-    disabled:from-[#1a1a1a] disabled:to-[#2a2a2a] disabled:border-gray-600 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none disabled:hover:shadow-none disabled:hover:scale-100
-  `}
+                className="px-8 flex justify-center items-center gap-2 py-3 rounded-xl text-sm font-semibold bg-transparent text-white border border-neonBlue hover:border-[#00eaff] transition-all duration-300 shadow-lg transform hover:scale-105 hover:shadow-[0_0_20px_rgba(0,234,255,0.3)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none disabled:hover:shadow-none disabled:hover:scale-100"
               >
-                <SendHorizonal width={16} />
                 Submit
               </Button>
             </div>

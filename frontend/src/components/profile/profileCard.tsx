@@ -150,7 +150,7 @@ const ProfileCard = ({
                 className="max-xl:w-25 max-xl:h-25 w-40 h-40 bg-black object-cover rounded-full"
               />
             ) : (
-              <span className="text-white text-3xl font-semibold">
+              <span className="text-white text-5xl font-semibold">
                 {userProfileInfo?.username.charAt(0).toUpperCase()}
               </span>
             )}

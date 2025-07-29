@@ -1,12 +1,4 @@
-import {
-  useRef,
-  useEffect,
-  useCallback,
-  useState,
-  UIEvent,
-  ChangeEvent,
-  FC,
-} from "react";
+import { useRef, useEffect, useCallback, useState, UIEvent, FC } from "react";
 import { useWebSocket } from "@/contexts/WebSocketContext";
 import { Group, GroupMember } from "@/types/entities/group.entity";
 import { useAuth } from "@/contexts/AuthContext";
@@ -14,12 +6,21 @@ import GroupHeader from "./container/header";
 import GroupMembers from "./container/members";
 import GroupMessages from "./container/chat/messages";
 import GroupChatInput from "./container/chat/input";
-import GroupEventsView from "./container/events/view";
-import GroupInfo from "../home/groupInfoPopup";
+import GroupEventsView from "./container/viewEvents";
+import GroupInfo from "../common/popups/groupInfoPopup";
 import { HiOutlineInformationCircle, HiOutlineUserPlus } from "react-icons/hi2";
 import { useGroups } from "@/contexts/GroupsContext";
-import InviteUserPopup from "./inviteUserPopup";
+import InviteUserPopup from "../common/popups/inviteUserPopup";
 import LoadingIndicator from "@/components/ui/loading";
+import {
+  handleInputChange,
+  handleSendMessage,
+  handleOpenInvitePopup,
+  handleCloseInvitePopup,
+  handleOpenGroupInfo,
+  handleCloseGroupInfo,
+  handleTabSwitch,
+} from "@/utils/groups.utils";
 
 interface GroupContainerProps {
   group: Group;
@@ -125,52 +126,6 @@ const GroupContainer: FC<GroupContainerProps> = ({
     ]
   );
 
-  const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setMessageText(e.target.value);
-  };
-
-  const handleSendMessage = () => {
-    if (messageText.trim()) {
-      sendMessage(group.id, messageText, true);
-      setMessageText("");
-    }
-  };
-
-  const handleOpenInvitePopup = () => {
-    setIsInviteOpen(true);
-  };
-
-  const handleCloseInvitePopup = () => {
-    setIsInviteOpen(false);
-  };
-
-  const handleOpenGroupInfo = () => {
-    setSelectedGroup({
-      id: group.id,
-      name: group.title,
-      icon: group.avatar
-        ? group.avatar.startsWith("https")
-          ? group.avatar
-          : `https://localhost:8080${group.avatar}`
-        : "",
-      description: group.description,
-    });
-  };
-
-  const handleCloseGroupInfo = () => {
-    setSelectedGroup(null);
-  };
-
-  const handleTabSwitch = (tab: "chat" | "events") => {
-    if (activeTab === "chat" && messagesContainerRef.current) {
-      setScrollPositions((prev) => ({
-        ...prev,
-        chat: messagesContainerRef.current!.scrollTop,
-      }));
-    }
-    setActiveTab(tab);
-  };
-
   useEffect(() => {
     if (activeTab === "chat" && messagesContainerRef.current) {
       const pos = scrollPositions.chat ?? 0;
@@ -225,7 +180,10 @@ const GroupContainer: FC<GroupContainerProps> = ({
         tabIndex={0}
       >
         <div className="flex-1 flex items-center">
-          <GroupHeader group={group} onClick={handleOpenGroupInfo} />
+          <GroupHeader
+            group={group}
+            onClick={() => handleOpenGroupInfo(group, setSelectedGroup)}
+          />
           <div className="px-2 py-2 mb-0.5 flex flex-col items-left justify-center gap-1">
             <span className="text-xl font-bold text-white text-left">
               {group.title}
@@ -237,56 +195,69 @@ const GroupContainer: FC<GroupContainerProps> = ({
           <button
             className="p-2 rounded-full hover:bg-[#002535] transition flex"
             title="Invite Users"
-            onClick={handleOpenInvitePopup}
+            onClick={() => handleOpenInvitePopup(setIsInviteOpen)}
           >
             <HiOutlineUserPlus className="text-neonBlue" size={22} />
           </button>
           <button
             className="p-2 rounded-full hover:bg-[#002535] transition flex"
             title="Group Info"
-            onClick={handleOpenGroupInfo}
+            onClick={() => handleOpenGroupInfo(group, setSelectedGroup)}
           >
             <HiOutlineInformationCircle className="text-neonBlue" size={22} />
           </button>
         </div>
       </div>
 
-
-      {
-        user?.id === group.leader_id && (
-          <InviteUserPopup
-            open={isInviteOpen}
-            members={members}
-            onClose={handleCloseInvitePopup}
-            onInvite={(userId: number) => {
-              inviteToGroup(group.id, userId);
-            }}
-          />
-        )
-      }
+      <InviteUserPopup
+        open={isInviteOpen}
+        members={members}
+        onClose={() => handleCloseInvitePopup(setIsInviteOpen)}
+        onInvite={(userId) => {
+          inviteToGroup(group.id, userId);
+        }}
+      />
 
       <GroupInfo
         group={selectedGroup}
-        onClose={handleCloseGroupInfo}
-        onRequestJoin={() => { }}
+        onClose={() => handleCloseGroupInfo(setSelectedGroup)}
+        onRequestJoin={() => {}}
       />
 
       <div className="flex border-b border-gray-700 mb-2">
         <button
-          className={`flex-1 py-2 text-sm font-semibold transition ${activeTab === "chat"
+          className={`flex-1 py-2 text-sm font-semibold transition ${
+            activeTab === "chat"
               ? "text-neonBlue border-b-2 border-neonBlue"
               : "text-gray-400"
-            }`}
-          onClick={() => handleTabSwitch("chat")}
+          }`}
+          onClick={() =>
+            handleTabSwitch(
+              "chat",
+              activeTab,
+              setActiveTab,
+              messagesContainerRef,
+              setScrollPositions
+            )
+          }
         >
           Chat
         </button>
         <button
-          className={`flex-1 py-2 text-sm font-semibold transition ${activeTab === "events"
+          className={`flex-1 py-2 text-sm font-semibold transition ${
+            activeTab === "events"
               ? "text-neonBlue border-b-2 border-neonBlue"
               : "text-gray-400"
-            }`}
-          onClick={() => handleTabSwitch("events")}
+          }`}
+          onClick={() =>
+            handleTabSwitch(
+              "events",
+              activeTab,
+              setActiveTab,
+              messagesContainerRef,
+              setScrollPositions
+            )
+          }
         >
           Events
         </button>
@@ -307,8 +278,15 @@ const GroupContainer: FC<GroupContainerProps> = ({
               <GroupChatInput
                 messageText={messageText}
                 isConnected={isConnected}
-                handleInputChange={handleInputChange}
-                handleSendMessage={handleSendMessage}
+                handleInputChange={(e) => handleInputChange(e, setMessageText)}
+                handleSendMessage={() =>
+                  handleSendMessage(
+                    group.id,
+                    messageText,
+                    sendMessage,
+                    setMessageText
+                  )
+                }
               />
             </>
           )

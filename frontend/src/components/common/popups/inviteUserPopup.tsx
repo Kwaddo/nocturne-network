@@ -19,7 +19,12 @@ interface SimpleUser {
   avatar: string;
 }
 
-export function InviteUserPopup({ open, onClose, onInvite, members }: InviteUserPopupProps) {
+export function InviteUserPopup({
+  open,
+  onClose,
+  onInvite,
+  members,
+}: InviteUserPopupProps) {
   const { user } = useAuth();
   const { followersList, followingList } = useConnection(user?.username);
   const [searchInput, setSearchInput] = useState("");
@@ -35,14 +40,15 @@ export function InviteUserPopup({ open, onClose, onInvite, members }: InviteUser
   // Merge followers and following without duplicates, excluding existing members
   const combinedUsers: SimpleUser[] = useMemo(() => {
     const usersMap = new Map<number, SimpleUser>();
-    const memberIds = new Set(membersList.map(member => member.id));
+    const memberIds = new Set(membersList.map((member) => member.id));
 
     // Process followers - these are users who follow the current user
     followersList.forEach((connection: any) => {
       if (connection.from_user_id && !memberIds.has(connection.from_user_id)) {
         usersMap.set(connection.from_user_id, {
           user_id: connection.from_user_id,
-          username: connection.from_username || `User ${connection.from_user_id}`,
+          username:
+            connection.from_username || `User ${connection.from_user_id}`,
           avatar: connection.from_user_avatar,
         });
       }
@@ -101,17 +107,25 @@ export function InviteUserPopup({ open, onClose, onInvite, members }: InviteUser
             >
               ×
             </button>
-            <h2 className="text-lg font-semibold mb-4 text-white">Invite a User</h2>
+            <h2 className="text-lg font-semibold mb-4 text-white">
+              Invite a User
+            </h2>
             <div className="mb-4">
               <Input
                 id="search"
                 type="text"
                 name="search"
                 value={searchInput}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchInput(e.target.value)}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  setSearchInput(e.target.value)
+                }
                 label="Search..."
-                className={`peer ${searchInput ? "border-neonBlue" : "border-gray-600"} focus:border-neonBlue`}
-                labelClassName={`${searchInput ? "text-neonBlue" : "text-gray-400"} peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`}
+                className={`peer ${
+                  searchInput ? "border-neonBlue" : "border-gray-600"
+                } focus:border-neonBlue`}
+                labelClassName={`${
+                  searchInput ? "text-neonBlue" : "text-gray-400"
+                } peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`}
                 required
               />
             </div>
@@ -130,9 +144,10 @@ export function InviteUserPopup({ open, onClose, onInvite, members }: InviteUser
                   >
                     <div className="flex items-center gap-3">
                       <div
-                        className={`w-8 h-8 rounded-full ${!user.avatar &&
+                        className={`w-8 h-8 rounded-full ${
+                          !user.avatar &&
                           "bg-gradient-to-b from-[#003852] to-[#000F1A]"
-                          }  flex items-center justify-center`}
+                        }  flex items-center justify-center`}
                       >
                         {user.avatar ? (
                           <img

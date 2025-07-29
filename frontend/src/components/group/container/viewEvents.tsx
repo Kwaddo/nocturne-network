@@ -3,7 +3,7 @@ import { Group } from "@/types/entities/group.entity";
 import { User } from "@/types/entities/auth.entity";
 import { useGroupEvents } from "@/hooks/useGroupEvents";
 import { toast } from "sonner";
-import CreateEventPopup from "./createEventPopup";
+import CreateEventPopup from "../../common/popups/createEventPopup";
 
 interface GroupEventsViewProps {
   group: Group;

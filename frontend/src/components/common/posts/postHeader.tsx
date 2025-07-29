@@ -48,7 +48,7 @@ export default function PostHeader({
                 className={`rounded-full ${inReacted ? "w-8 h-8" :"w-15.5 h-15.5"} object-cover`}
               />
             ) : (
-              <span className="text-white font-semibold text-2xl">
+              <span className={`text-white font-semibold ${isInProfile ? 'text-sm' : 'text-2xl'}`}>
                 {username.charAt(0).toUpperCase()}
               </span>
             )}
