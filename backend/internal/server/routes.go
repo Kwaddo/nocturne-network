@@ -75,12 +75,14 @@ func RoutesHandler() {
 
 	// connections related routes
 	mux.HandleFunc("/api/connections/get-following-list", connections.GetFollowingListHandler)
+	mux.HandleFunc("/api/connections/get-followers", connections.GetFollowersHandler)
 	mux.HandleFunc("/api/connections/add-follow-request", connections.AddFollowRequestHandler)
 	mux.HandleFunc("/api/connections/delete-follow-request", connections.DeleteFollowRequestHandler)
 	mux.HandleFunc("/api/connections/accept-follow-request", connections.AcceptFollowRequestHandler)
 	mux.HandleFunc("/api/connections/reject-follow-request", connections.RejectFollowRequestHandler)
 	mux.HandleFunc("/api/connections/get-follow-requests", connections.GetFollowRequestsHandler)
-	mux.HandleFunc("/api/connections/get-followers", connections.GetFollowersHandler)
+	mux.HandleFunc("/api/connections/unfollow", connections.UnfollowUserHandler)
+	mux.HandleFunc("/api/connections/remove-follower", connections.RemoveFollowerUserHandler)
 	mux.HandleFunc("/api/connections/toggle-close-friend", connections.UpdateCloseFriendHandler)
 
 	// profile related routes

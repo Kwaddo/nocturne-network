@@ -41,7 +41,7 @@ func GetFollowingList(userID int) ([]models.FollowingList, error) {
 	query := `
 		SELECT 
 			c.id,
-			c.from_user_id,
+			c.to_user_id,
 			u_to.username AS to_username,
 			u_to.avatar AS to_avatar,
 			c.created_at
@@ -301,4 +301,38 @@ func AcceptFollowRequest(userID, fromUserID int) error {
 		return err
 	}
 	return nil
+}
+
+func RemoveFollower(userID, followerUserID int) error {
+    query := `DELETE FROM connections WHERE to_user_id = ? AND from_user_id = ? AND status = 'FOLLOWING'`
+    result, err := database.DB.Exec(query, userID, followerUserID)
+    if err != nil {
+        return err
+    }
+    rowsAffected, err := result.RowsAffected()
+    if err != nil {
+        return err
+    }
+
+    fmt.Println("Rows affected:", rowsAffected)
+
+    return nil
+}
+
+func Unfollow(userID, otherUserID int) error {
+    fmt.Println("Unfollow called with userID:", userID, "and otherUserID:", otherUserID)
+    query := `DELETE FROM connections WHERE from_user_id = ? AND to_user_id = ? AND status = 'FOLLOWING'`
+    result, err := database.DB.Exec(query, userID, otherUserID)
+    if err != nil {
+        fmt.Println(err)
+        return err
+    }
+
+    rowsAffected, err := result.RowsAffected()
+    if err != nil {
+        return err
+    }
+
+    fmt.Println("Rows affected:", rowsAffected)
+    return nil
 }
