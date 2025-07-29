@@ -12,6 +12,7 @@ import (
 	"socialnetwork/internal/models"
 	"strings"
 	"time"
+	"unicode"
 )
 
 type ErrorResponse struct {
@@ -108,7 +109,7 @@ func HandleMedia(r *http.Request, uploadDir, mediaType string) (models.Media, er
 	timestamp := time.Now().UnixNano()
 	fileName := fmt.Sprintf("%d_%s", timestamp, handler.Filename)
 	media.MediaPath = "/uploads/" + uploadDir + "/" + fileName
-	media.SavePath = filepath.Join("./internal/database/uploads/" + uploadDir, fileName)
+	media.SavePath = filepath.Join("./internal/database/uploads/"+uploadDir, fileName)
 
 	tempFile, err := os.CreateTemp("", "upload-*"+ext)
 	if err != nil {
@@ -127,23 +128,23 @@ func HandleMedia(r *http.Request, uploadDir, mediaType string) (models.Media, er
 }
 
 func SafeMove(srcPath, dstPath string) error {
-    srcFile, err := os.Open(srcPath)
-    if err != nil {
-        return fmt.Errorf("failed to open temp file: %w", err)
-    }
-    defer srcFile.Close()
+	srcFile, err := os.Open(srcPath)
+	if err != nil {
+		return fmt.Errorf("failed to open temp file: %w", err)
+	}
+	defer srcFile.Close()
 
-    dstFile, err := os.Create(dstPath)
-    if err != nil {
-        return fmt.Errorf("failed to create destination file: %w", err)
-    }
-    defer dstFile.Close()
+	dstFile, err := os.Create(dstPath)
+	if err != nil {
+		return fmt.Errorf("failed to create destination file: %w", err)
+	}
+	defer dstFile.Close()
 
-    if _, err := io.Copy(dstFile, srcFile); err != nil {
-        return fmt.Errorf("failed to copy file: %w", err)
-    }
+	if _, err := io.Copy(dstFile, srcFile); err != nil {
+		return fmt.Errorf("failed to copy file: %w", err)
+	}
 
-    return os.Remove(srcPath) // clean up temp file after successful copy
+	return os.Remove(srcPath) // clean up temp file after successful copy
 }
 
 func GetCategories(r *http.Request) []string {
@@ -188,4 +189,13 @@ func IsValidEmail(email string) bool {
 	at := strings.Index(email, "@")
 	dot := strings.LastIndex(email, ".")
 	return at > 0 && dot > at+1 && dot < len(email)-1
+}
+
+func IsAlphaOnly(s string) bool {
+	for _, r := range s {
+		if !unicode.IsLetter(r) {
+			return false
+		}
+	}
+	return true
 }
