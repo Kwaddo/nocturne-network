@@ -463,6 +463,28 @@ export const connectionContract = c.router({
       200: c.type<void>(),
     },
   },
+  unfollow: {
+    method: "DELETE",
+    path: "/api/connections/unfollow",
+    query: z.object({
+      userId: z.number(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
+  removeFollower: {
+    method: "DELETE",
+    path: "/api/connections/remove-follower",
+    query: z.object({
+      userId: z.number(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<void>(),
+    },
+  },
   cancelPending: {
     method: "DELETE",
     path: "/api/connections/delete-follow-request",

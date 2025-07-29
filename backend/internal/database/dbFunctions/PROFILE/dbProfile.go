@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-func GetUserPosts(userID int) ([]models.Post, error) {
+func GetUserPosts(userID, viewerUserID int) ([]models.Post, error) {
 	rows, err := database.DB.Query(`
 		SELECT 
 		p.id, 
@@ -18,6 +18,7 @@ func GetUserPosts(userID int) ([]models.Post, error) {
 		p.content, 
 		p.created_at,
 		p.categories,
+		p.type,
 		m.url AS media_url,
 		(SELECT COUNT(*) FROM comments WHERE post_id = p.id) AS comment_count,
 		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'LIKE') AS like_count,
@@ -29,9 +30,14 @@ func GetUserPosts(userID int) ([]models.Post, error) {
 	FROM posts p
 	LEFT JOIN users u ON p.user_id = u.id 
 	LEFT JOIN media m ON p.id = m.post_id
-	WHERE p.user_id = ? 
+	LEFT JOIN connections c
+	  ON c.from_user_id = ? AND c.to_user_id = p.user_id AND c.status = 'FOLLOWING'
+	WHERE p.type = 'PUBLIC'
+	   OR p.user_id = ?
+	   OR (p.type = 'ALMOST PRIVATE' AND c.status = 'FOLLOWING')
+	   OR (p.type = 'PRIVATE' AND c.status = 'FOLLOWING' AND c.is_close_friend = true)
 	ORDER BY p.created_at DESC
-    `, userID)
+    `, userID, viewerUserID)
 
 	if err != nil {
 		fmt.Println("Error executing query: ", err)
@@ -54,6 +60,7 @@ func GetUserPosts(userID int) ([]models.Post, error) {
 			&post.Avatar,
 			&post.Content,
 			&post.CreatedAt,
+			&post.PostType,
 			&cat,
 			&mediaURL,
 			&post.CommentCount,

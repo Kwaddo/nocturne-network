@@ -32,7 +32,7 @@ func GetUserProfile(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if username == currentUsername {
-		userPosts, err := PROFILE.GetUserPosts(currentUserID)
+		userPosts, err := PROFILE.GetUserPosts(currentUserID, currentUserID)
 		if err != nil {
 			utils.WriteJSONError(w, "Error getting user's posts: "+err.Error(), 500)
 			return
@@ -106,7 +106,7 @@ func GetUserProfile(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		userPosts, err := PROFILE.GetUserPosts(userID)
+		userPosts, err := PROFILE.GetUserPosts(currentUserID, userID)
 		if err != nil {
 			utils.WriteJSONError(w, "Error getting user's posts: "+err.Error(), 500)
 			return
