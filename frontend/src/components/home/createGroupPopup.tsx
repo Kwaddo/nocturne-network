@@ -220,8 +220,8 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
               <button
                 onClick={handleSubmit}
                 disabled={!groupData.title.trim()}
-                className="flex justify-center items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#002535] to-[#003a4d] hover:from-[#003a4d] hover:to-[#004d66] text-white border border-neonBlue hover:border-[#00eaff] transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 hover:shadow-[0_0_20px_rgba(0,234,255,0.3)] disabled:from-[#1a1a1a] disabled:to-[#2a2a2a] disabled:border-gray-600 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none disabled:hover:shadow-none disabled:hover:scale-100"
-              > 
+                className="flex justify-center items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#002535] to-[#003a4d] hover:from-[#003a4d] hover:to-[#004d66] text-white cursor-pointer border border-neonBlue hover:border-[#00eaff] transition-all duration-300 shadow-lg transform hover:scale-105 hover:shadow-[0_0_20px_rgba(0,234,255,0.3)] disabled:from-[#1a1a1a] disabled:to-[#2a2a2a] disabled:border-gray-600 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none disabled:hover:shadow-none disabled:hover:scale-100"
+              >
                 <SendHorizonal width={16} />
                 Create Group
               </button>

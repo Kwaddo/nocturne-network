@@ -32,7 +32,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 
 	// Validate content
 	content := strings.TrimSpace(r.FormValue("content"))
-	
+
 	if len(content) > 500 {
 		utils.WriteJSONError(w, "Post content exceeds 500 characters", http.StatusBadRequest)
 		return
@@ -73,7 +73,6 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "Unable to create post", http.StatusInternalServerError)
 		return
 	}
-	post.PostID = postID
 
 	// If media exists, move to final destination & insert into DB
 	if media.TempFile != nil {
@@ -92,7 +91,6 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 
 	utils.RespondWithJSON(w, http.StatusOK, map[string]any{
 		"success": true,
-		"post":    post,
 	})
 }
 
@@ -169,8 +167,8 @@ func GetAllPostsHandler(w http.ResponseWriter, r *http.Request) {
 	pagination.CurrentPage = page
 
 	utils.RespondWithJSON(w, 200, map[string]any{
-		"success": true,
-		"posts":   posts,
+		"success":    true,
+		"posts":      posts,
 		"pagination": pagination,
 	})
 }

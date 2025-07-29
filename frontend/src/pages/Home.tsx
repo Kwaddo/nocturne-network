@@ -11,6 +11,7 @@ import ProfileSlider from "@/components/ui/profileSlider";
 import ChatContainer from "@/components/home/chatContainer";
 import NotificationContainer from "@/components/home/notificationContainer";
 import PostContainer from "@/components/home/postContainer";
+import { useState, useEffect } from "react";
 
 const HomePage = () => {
   const {
@@ -24,8 +25,6 @@ const HomePage = () => {
     isAddingReaction,
     addReaction,
   } = usePosts();
-
-  console.log("Posts fetched in HomePage:");
 
   const {
     isPopupOpen,
@@ -47,10 +46,23 @@ const HomePage = () => {
   } = useModals();
 
   const { stars600, stars1100 } = useStars();
+  const [newPost, setNewPost] = useState<number | undefined>(undefined);
+  const [pendingScrollToFirst, setPendingScrollToFirst] = useState(false);
 
   const handleCreatePost = async (formData: FormData) => {
     await createPost(formData);
+    setTimeout(() => {
+      setPendingScrollToFirst(true);
+    }, 300);
   };
+
+  useEffect(() => {
+    if (pendingScrollToFirst && posts.length > 0) {
+      const newestPost = posts.reduce((a, b) => (a.id > b.id ? a : b));
+      setNewPost(newestPost.id);
+      setPendingScrollToFirst(false);
+    }
+  }, [posts, pendingScrollToFirst]);
 
   return (
     <div className="relative flex flex-col w-full min-h-screen bg-gradient-to-b from-[#00060a] via-[#000406] to-[#00131c] overflow-hidden">
@@ -100,6 +112,7 @@ const HomePage = () => {
 
         <PostContainer
           posts={posts}
+          newPost={newPost}
           deletePost={deletePost}
           isDeletingPost={isDeletingPost}
           addReaction={addReaction}

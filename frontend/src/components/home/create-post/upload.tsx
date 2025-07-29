@@ -109,7 +109,7 @@ const MediaUpload: FC<MediaUploadProps> = ({
               <p className="mt-2 text-sm text-gray-400">
                 Click to upload or drag and drop
               </p>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-gray-500 max-w-56 mx-auto mt-1">
                 Images: JPG, PNG, GIF, SVG, WebP | Videos: MP4, MOV, AVI
               </p>
             </div>

@@ -18,7 +18,8 @@ import { LuArrowLeftToLine } from "react-icons/lu";
 import { useLocation, useNavigate } from "react-router-dom";
 
 interface PostContainerProps {
-  posts: Post[];/*  */
+  posts: Post[];
+  newPost?: number;
   deletePost: (postId: number) => void;
   isDeletingPost: boolean;
   addReaction?: (params: ReactionRequest) => void;
@@ -36,6 +37,7 @@ interface PostContainerProps {
 
 const PostContainer = ({
   posts,
+  newPost,
   deletePost,
   isDeletingPost,
   addReaction,
@@ -108,6 +110,24 @@ const PostContainer = ({
       }
     }
   }, [location.search, posts.length, navigate, location.pathname]);
+
+  useEffect(() => {
+    if (newPost !== undefined && newPost !== null) {
+      setFocusedPostId(newPost);
+      setTimeout(() => {
+        const el = scrollRef.current;
+        if (!el) return;
+        const card = el.querySelector(`[data-post-id="${newPost}"]`);
+        if (card && "scrollIntoView" in card) {
+          (card as HTMLElement).scrollIntoView({
+            behavior: "smooth",
+            inline: "center",
+            block: "nearest",
+          });
+        }
+      }, 300);
+    }
+  }, [newPost, posts.length]);
 
   const handleDelete = (postId: number) => {
     deletePost(postId);

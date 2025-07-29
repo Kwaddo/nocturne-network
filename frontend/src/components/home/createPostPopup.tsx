@@ -123,6 +123,11 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
     }
   };
 
+  const isDisabled =
+    !postData.content.trim() &&
+    postData.categories.length === 0 &&
+    !postData.media;
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -174,8 +179,13 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
               </button>
               <button
                 onClick={handleSubmit}
-                className="flex justify-center items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#002535] to-[#003a4d] hover:from-[#003a4d] hover:to-[#004d66] text-white border border-neonBlue hover:border-[#00eaff] transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 hover:shadow-[0_0_20px_rgba(0,234,255,0.3)]"
-              > 
+                disabled={isDisabled}
+                className={`flex justify-center items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold
+    bg-gradient-to-r from-[#002535] to-[#003a4d] hover:from-[#003a4d] hover:to-[#004d66] text-white
+    border border-neonBlue hover:border-[#00eaff] transition-all duration-300 shadow-lg transform hover:scale-105 hover:shadow-[0_0_20px_rgba(0,234,255,0.3)] cursor-pointer
+    disabled:from-[#1a1a1a] disabled:to-[#2a2a2a] disabled:border-gray-600 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none disabled:hover:shadow-none disabled:hover:scale-100
+  `}
+              >
                 <SendHorizonal width={16} />
                 Submit
               </button>

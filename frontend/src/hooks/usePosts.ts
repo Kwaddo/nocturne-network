@@ -18,15 +18,15 @@ interface UsePostsReturn {
   hasNextPage: boolean;
   fetchNextPage: () => void;
   refreshPosts: () => void;
-  createPost: (formData: FormData) => void;
-  deletePost: (postId: number) => void;
-  addReaction: (reactionData: ReactionRequest) => void;
+  createPost: (formData: FormData) => Promise<Post>;
+  deletePost: (postId: number) => Promise<void>;
+  addReaction: (reactionData: ReactionRequest) => Promise<void>;
   useGetComments: (postId: number) => {
     comments: Comment[];
     isLoading: boolean;
     isError: boolean;
   };
-  createComment: (commentData: FormData) => void;
+  createComment: (commentData: FormData) => Promise<void>;
   isCreatingPost: boolean;
   isDeletingPost: boolean;
   isAddingReaction: boolean;
@@ -155,7 +155,7 @@ export const usePosts = (): UsePostsReturn => {
     onError: (error) => {
       toast.error(
         (error as { body: { message: string } }).body.message ||
-        "Failed to create comment"
+          "Failed to create comment"
       );
     },
   });
@@ -185,15 +185,16 @@ export const usePosts = (): UsePostsReturn => {
   }, [refetch]);
 
   const createPost = useCallback(
-    (formData: FormData) => {
-      createPostMutation.mutateAsync({ body: formData });
+    async (formData: FormData): Promise<Post> => {
+      const response = await createPostMutation.mutateAsync({ body: formData });
+      return (response as { body: Post }).body;
     },
     [createPostMutation]
   );
 
   const deletePost = useCallback(
-    (postId: number) => {
-      deletePostMutation.mutateAsync({
+    async (postId: number): Promise<void> => {
+      await deletePostMutation.mutateAsync({
         query: { post_id: postId },
         body: undefined,
       });
@@ -202,15 +203,15 @@ export const usePosts = (): UsePostsReturn => {
   );
 
   const addReaction = useCallback(
-    (reactionData: ReactionRequest) => {
-      addReactionMutation.mutateAsync({ body: reactionData });
+    async (reactionData: ReactionRequest): Promise<void> => {
+      await addReactionMutation.mutateAsync({ body: reactionData });
     },
     [addReactionMutation]
   );
 
   const createComment = useCallback(
-    (formData: FormData) => {
-      createCommentMutation.mutateAsync({ body: formData });
+    async (formData: FormData): Promise<void> => {
+      await createCommentMutation.mutateAsync({ body: formData });
     },
     [createCommentMutation]
   );
