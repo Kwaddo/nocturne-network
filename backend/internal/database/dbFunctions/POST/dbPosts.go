@@ -63,15 +63,24 @@ func GetAllPosts(viewerUserID, limit, offset int) ([]models.Post, int, error) {
 	var totalCount int
 	countQuery := `
 	SELECT COUNT(*) FROM posts p
+	LEFT JOIN users u ON p.user_id = u.id
 	LEFT JOIN connections c
 	  ON c.from_user_id = ? AND c.to_user_id = p.user_id AND c.status = 'FOLLOWING'
-	WHERE p.type = 'PUBLIC'
-	   OR p.user_id = ?
-	   OR (p.type = 'ALMOST PRIVATE' AND c.status = 'FOLLOWING')
-	   OR (p.type = 'PRIVATE' AND c.status = 'FOLLOWING' AND c.is_close_friend = true)
+	WHERE 
+	  (
+	    u.type != 'PRIVATE'
+	    OR p.user_id = ?
+	    OR (u.type = 'PRIVATE' AND c.status = 'FOLLOWING')
+	  )
+	  AND (
+	    p.type = 'PUBLIC'
+	    OR p.user_id = ?
+	    OR (p.type = 'ALMOST PRIVATE' AND c.status = 'FOLLOWING')
+	    OR (p.type = 'PRIVATE' AND c.status = 'FOLLOWING' AND c.is_close_friend = true)
+	  )
 	`
 
-	err := database.DB.QueryRow(countQuery, viewerUserID, viewerUserID).Scan(&totalCount)
+	err := database.DB.QueryRow(countQuery, viewerUserID, viewerUserID, viewerUserID).Scan(&totalCount)
 	if err != nil {
 		return nil, 0, fmt.Errorf("failed to get total post count: %v", err)
 	}
@@ -99,13 +108,21 @@ func GetAllPosts(viewerUserID, limit, offset int) ([]models.Post, int, error) {
 	LEFT JOIN media m ON p.id = m.post_id
 	LEFT JOIN connections c
 	  ON c.from_user_id = ? AND c.to_user_id = p.user_id AND c.status = 'FOLLOWING'
-	WHERE p.type = 'PUBLIC'
-	   OR p.user_id = ?
-	   OR (p.type = 'ALMOST PRIVATE' AND c.status = 'FOLLOWING')
-	   OR (p.type = 'PRIVATE' AND c.status = 'FOLLOWING' AND c.is_close_friend = true)
+	WHERE 
+	  (
+	    u.type != 'PRIVATE'
+	    OR p.user_id = ?
+	    OR (u.type = 'PRIVATE' AND c.status = 'FOLLOWING')
+	  )
+	  AND (
+	    p.type = 'PUBLIC'
+	    OR p.user_id = ?
+	    OR (p.type = 'ALMOST PRIVATE' AND c.status = 'FOLLOWING')
+	    OR (p.type = 'PRIVATE' AND c.status = 'FOLLOWING' AND c.is_close_friend = true)
+	  )
 	ORDER BY p.created_at DESC
 	LIMIT ? OFFSET ?
-	`, viewerUserID, viewerUserID, limit, offset)
+	`, viewerUserID, viewerUserID, viewerUserID, limit, offset)
 
 	if err != nil {
 		return nil, 0, err
