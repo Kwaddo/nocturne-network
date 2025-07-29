@@ -251,37 +251,41 @@ const GroupContainer: FC<GroupContainerProps> = ({
         </div>
       </div>
 
-      <InviteUserPopup
-        isOpen={isInviteOpen}
-        onClose={handleCloseInvitePopup}
-        onInvite={(userId) => {
-          inviteToGroup(group.id, userId);
-        }}
-      />
+
+      {
+        user?.id === group.leader_id && (
+          <InviteUserPopup
+            open={isInviteOpen}
+            members={members}
+            onClose={handleCloseInvitePopup}
+            onInvite={(userId: number) => {
+              inviteToGroup(group.id, userId);
+            }}
+          />
+        )
+      }
 
       <GroupInfo
         group={selectedGroup}
         onClose={handleCloseGroupInfo}
-        onRequestJoin={() => {}}
+        onRequestJoin={() => { }}
       />
 
       <div className="flex border-b border-gray-700 mb-2">
         <button
-          className={`flex-1 py-2 text-sm font-semibold transition ${
-            activeTab === "chat"
+          className={`flex-1 py-2 text-sm font-semibold transition ${activeTab === "chat"
               ? "text-neonBlue border-b-2 border-neonBlue"
               : "text-gray-400"
-          }`}
+            }`}
           onClick={() => handleTabSwitch("chat")}
         >
           Chat
         </button>
         <button
-          className={`flex-1 py-2 text-sm font-semibold transition ${
-            activeTab === "events"
+          className={`flex-1 py-2 text-sm font-semibold transition ${activeTab === "events"
               ? "text-neonBlue border-b-2 border-neonBlue"
               : "text-gray-400"
-          }`}
+            }`}
           onClick={() => handleTabSwitch("events")}
         >
           Events
