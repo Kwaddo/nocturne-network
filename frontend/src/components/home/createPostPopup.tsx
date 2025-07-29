@@ -138,7 +138,7 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
           }}
         >
           <motion.div
-            className="bg-[#2F2F2F] w-96 p-6 rounded-lg shadow-lg"
+            className="bg-gradient-to-b from-[#001F2D] to-[#000F1A] w-96 p-6 rounded-lg shadow-lg border border-neonBlueBorder"
             variants={popupVariants}
             initial="hidden"
             animate="visible"
@@ -165,18 +165,18 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
               onCategoryChange={handleCategoryChange}
             />
 
-            <div className="flex justify-between space-x-4">
+            <div className="flex justify-between space-x-4 mt-6">
               <button
                 onClick={onClose}
-                className="flex justify-center items-center gap-2 px-4 py-2 rounded-full w-27 text-xs font-semibold bg-black text-white"
+                className="flex justify-center items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#1a1a1a] to-[#2a2a2a] hover:from-[#2a2a2a] hover:to-[#3a3a3a] text-gray-300 hover:text-white border border-gray-700 hover:border-gray-500 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSubmit}
-                className="flex justify-center items-center gap-2 px-4 py-2 rounded-full w-27 text-xs font-semibold bg-black text-white"
+                className="flex justify-center items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#002535] to-[#003a4d] hover:from-[#003a4d] hover:to-[#004d66] text-white border border-neonBlue hover:border-[#00eaff] transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 hover:shadow-[0_0_20px_rgba(0,234,255,0.3)]"
               > 
-              <SendHorizonal width={15} />
+                <SendHorizonal width={16} />
                 Submit
               </button>
             </div>

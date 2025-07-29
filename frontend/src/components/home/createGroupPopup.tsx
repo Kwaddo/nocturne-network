@@ -1,6 +1,7 @@
 import { FC, ChangeEvent, MouseEvent, useState } from "react";
 import { AnimatePresence, motion, Variants } from "framer-motion";
 import { CreateGroupRequest } from "@/types/dto/group.dto";
+import { SendHorizonal } from "lucide-react";
 
 interface CreateGroupPopupProps {
   isOpen: boolean;
@@ -123,7 +124,7 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
           }}
         >
           <motion.div
-            className="bg-[#2F2F2F] w-96 p-6 rounded-lg shadow-lg max-h-[90vh] overflow-y-auto"
+            className="bg-gradient-to-b from-[#001F2D] to-[#000F1A] w-96 p-6 rounded-lg shadow-lg max-h-[90vh] overflow-y-auto border border-neonBlueBorder"
             variants={popupVariants}
             initial="hidden"
             animate="visible"
@@ -135,30 +136,33 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
 
             {/* Avatar Upload  */}
             <div className="flex flex-col mt-7 mb-6 ml-0">
-              <label className="block text-white text-sm font-medium mb-2">
+              <label className="block text-white text-sm font-medium mb-3">
                 Group Avatar
               </label>
-              <div className="flex justify-center items-center gap-4">
-                <label htmlFor="avatar" className="cursor-pointer">
-                  <div className="w-15.5 h-15.5 rounded-full overflow-hidden transition-all duration-200 flex items-center justify-center">
-                    {groupData.avatar ? (
+              <div className="flex flex-col items-center gap-4">
+                <label htmlFor="avatar" className="cursor-pointer group">
+                  {groupData.avatar ? (
+                    <div className="relative w-24 h-24 rounded-lg overflow-hidden transition-all duration-300 border-2 border-gray-600 hover:border-neonBlue group-hover:scale-105 group-hover:shadow-[0_0_20px_rgba(0,234,255,0.3)]">
                       <img
                         src={URL.createObjectURL(groupData.avatar)}
                         alt="avatar preview"
                         className="w-full h-full object-cover"
                       />
-                    ) : (
-                      <img
-                        src="/moataz.svg"
-                        alt="Upload"
-                        title="Group Avatar"
-                      />
-                    )}
-                  </div>
+                    </div>
+                  ) : (
+                    <img
+                      src="/moataz.svg"
+                      alt="Upload"
+                      title="Group Avatar"
+                      className="w-24 h-24 opacity-60 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
+                    />
+                  )}
                 </label>
-                <span className="text-sm text-gray-400 cursor-default">
-                  Click Moataz to upload
-                </span>
+                <div className="text-center">
+                  <span className="text-sm text-gray-400 cursor-default">
+                    Click to upload group avatar
+                  </span>
+                </div>
               </div>
               <input
                 id="avatar"
@@ -181,7 +185,7 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
                 value={groupData.title}
                 onChange={handleInputChange}
                 placeholder="Enter group title..."
-                className="w-full p-3 border border-gray-600 rounded-md bg-[#1F1F1F] text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full p-3 border border-gray-600 rounded-md bg-[#002535] text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-neonBlue focus:border-neonBlue transition-all duration-200"
                 maxLength={10}
               />
             </div>
@@ -197,7 +201,7 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
                 onChange={handleInputChange}
                 placeholder="Describe your group..."
                 rows={4}
-                className="w-full p-3 border border-gray-600 rounded-md bg-[#1F1F1F] text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                className="w-full p-3 border border-gray-600 rounded-md bg-[#002535] text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-neonBlue focus:border-neonBlue transition-all duration-200 resize-none"
                 maxLength={200}
               />
               <div className="text-right text-xs text-gray-400 mt-1">
@@ -206,18 +210,19 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
             </div>
 
             {/* Action Buttons */}
-            <div className="flex justify-between space-x-4">
+            <div className="flex justify-between space-x-4 mt-6">
               <button
                 onClick={onClose}
-                className="bg-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-400 transition-colors"
+                className="flex justify-center items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#1a1a1a] to-[#2a2a2a] hover:from-[#2a2a2a] hover:to-[#3a3a3a] text-gray-300 hover:text-white border border-gray-700 hover:border-gray-500 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSubmit}
                 disabled={!groupData.title.trim()}
-                className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors disabled:bg-gray-500 disabled:cursor-not-allowed"
-              >
+                className="flex justify-center items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#002535] to-[#003a4d] hover:from-[#003a4d] hover:to-[#004d66] text-white border border-neonBlue hover:border-[#00eaff] transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 hover:shadow-[0_0_20px_rgba(0,234,255,0.3)] disabled:from-[#1a1a1a] disabled:to-[#2a2a2a] disabled:border-gray-600 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none disabled:hover:shadow-none disabled:hover:scale-100"
+              > 
+                <SendHorizonal width={16} />
                 Create Group
               </button>
             </div>
