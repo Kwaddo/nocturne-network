@@ -239,6 +239,7 @@ type FollowersList struct {
 	FromUsername   string `json:"from_username"`
 	FromUserAvatar string `json:"from_user_avatar"`
 	CreatedAt      string `json:"created_at"`
+	IsCloseFriend  bool   `json:"is_close_friend"`
 }
 
 type GroupEvent struct {

@@ -12,6 +12,41 @@ import (
 	"strings"
 )
 
+func UpdateCloseFriendHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	userID, _, err := AUTH.GetUserFromSession(r)
+	if err != nil {
+		utils.WriteJSONError(w, "Unauthorized user", http.StatusUnauthorized)
+		return
+	}
+
+	targetUserIDStr := r.URL.Query().Get("userId")
+	if targetUserIDStr == "" {
+		utils.WriteJSONError(w, "userId is required", http.StatusBadRequest)
+		return
+	}
+
+	targetUserID, err := strconv.Atoi(targetUserIDStr)
+	if err != nil {
+		utils.WriteJSONError(w, "Invalid userId", http.StatusBadRequest)
+		return
+	}
+
+	err = CONNECTIONS.ToggleCloseFriend(userID, targetUserID)
+	if err != nil {
+		utils.WriteJSONError(w, "Failed to toggle close friend", http.StatusInternalServerError)
+		return
+	}
+
+	utils.RespondWithJSON(w, 200, map[string]any{
+		"success": true,
+	})
+}
+
 func GetFollowingListHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)

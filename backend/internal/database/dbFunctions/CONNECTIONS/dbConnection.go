@@ -8,6 +8,35 @@ import (
 	"socialnetwork/internal/models"
 )
 
+func ToggleCloseFriend(userID, targetUserID int) error {
+	var currentStatus bool
+
+	err := database.DB.QueryRow(`
+		SELECT is_close_friend 
+		FROM connections 
+		WHERE from_user_id = ? AND to_user_id = ? AND status = 'FOLLOWING'
+	`, targetUserID, userID).Scan(&currentStatus)
+
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return fmt.Errorf("No following relationship found to toggle close friend")
+		}
+		return err
+	}
+
+	// Flip the boolean
+	newStatus := !currentStatus
+
+	// Update the field
+	_, err = database.DB.Exec(`
+		UPDATE connections 
+		SET is_close_friend = ? 
+		WHERE from_user_id = ? AND to_user_id = ? AND status = 'FOLLOWING'
+	`, newStatus, targetUserID, userID)
+
+	return err
+}
+
 func GetFollowingList(userID int) ([]models.FollowingList, error) {
 	query := `
 		SELECT 
@@ -65,7 +94,8 @@ func GetFollowers(userID int) ([]models.FollowersList, error) {
 			c.From_user_id,
 			u_From.username AS from_username,
 			u_from.avatar AS from_avatar,
-			c.created_at
+			c.created_at,
+			c.is_close_friend
 		FROM connections c
 		JOIN users u_from ON c.from_user_id = u_from.id
 		WHERE c.to_user_id = ?
@@ -87,6 +117,7 @@ func GetFollowers(userID int) ([]models.FollowersList, error) {
 			&follow.FromUsername,
 			&follow.FromUserAvatar,
 			&follow.CreatedAt,
+			&follow.IsCloseFriend,
 		); err != nil {
 			return nil, err
 		}

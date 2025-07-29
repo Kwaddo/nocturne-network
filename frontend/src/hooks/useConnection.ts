@@ -13,15 +13,14 @@ type UseConnectionReturn = {
   rejectFollowRequest: (userId: number) => void;
   unfollow: (userId: number) => void;
   cancelPending: (userId: number) => void;
+  toggleCloseFriend: (userId: number) => void;
   isFollowingLoading: boolean;
   isFollowingError: boolean;
   followingError: unknown;
-
   followersList: FollowerList[];
   isFollowersLoading: boolean;
   isFollowersError: boolean;
   followersError: unknown;
-
   isLoading: boolean;
   isError: boolean;
 };
@@ -33,18 +32,27 @@ export const useConnection = (
 ): UseConnectionReturn => {
   const queryClient = useQueryClient();
   const { sendNotification } = useWebSocket();
+
   const { data, isLoading, isError, error } =
     connectionClient.getFollowings.useQuery(["followingList", username], {
       query: { username: username || "" },
     });
 
+  const {
+    data: followersData,
+    isLoading: isFollowersLoading,
+    isError: isFollowersError,
+    error: followersError,
+  } = connectionClient.getFollowers.useQuery(
+    ["followersList", username ?? ""],
+    { query: { username: username ?? "" } }
+  );
+
   const sendFollowRequestMutation =
     connectionClient.sendFollowRequest.useMutation({
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["profile", username] });
-        queryClient.invalidateQueries({
-          queryKey: ["followingList", username],
-        });
+        queryClient.invalidateQueries({ queryKey: ["followingList", username] });
 
         switch (type) {
           case "PUBLIC":
@@ -61,7 +69,6 @@ export const useConnection = (
         }
       },
       onError: (error) => {
-        console.log(error);
         toast.error(getErrorMessage(error) || "Failed to send follow request");
       },
     });
@@ -70,17 +77,12 @@ export const useConnection = (
     connectionClient.acceptFollowRequest.useMutation({
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["profile", username] });
-        queryClient.invalidateQueries({
-          queryKey: ["followingList", username],
-        });
+        queryClient.invalidateQueries({ queryKey: ["followingList", username] });
         sendNotification("FOLLOW_ACCEPTED", userId);
         toast.success("Follow request accepted");
       },
       onError: (error) => {
-        console.error("Accept follow request error:", error);
-        toast.error(
-          getErrorMessage(error) || "Failed to accept follow request"
-        );
+        toast.error(getErrorMessage(error) || "Failed to accept follow request");
       },
     });
 
@@ -88,30 +90,22 @@ export const useConnection = (
     connectionClient.rejectFollowRequest.useMutation({
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["profile", username] });
-        queryClient.invalidateQueries({
-          queryKey: ["followingList", username],
-        });
+        queryClient.invalidateQueries({ queryKey: ["followingList", username] });
         sendNotification("FOLLOW_REJECTED", userId);
         toast.success("Follow request rejected");
       },
       onError: (error) => {
-        console.error("Reject follow request error:", error);
-        toast.error(
-          getErrorMessage(error) || "Failed to reject follow request"
-        );
+        toast.error(getErrorMessage(error) || "Failed to reject follow request");
       },
     });
 
   const unfollowMutation = connectionClient.rejectFollowRequest.useMutation({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["profile", username] });
-      queryClient.invalidateQueries({
-        queryKey: ["followingList", username],
-      });
+      queryClient.invalidateQueries({ queryKey: ["followingList", username] });
       toast.success("You have unfollowed this user");
     },
     onError: (error) => {
-      console.error("Unfollow error:", error);
       toast.error(getErrorMessage(error) || "Failed to unfollow user");
     },
   });
@@ -119,22 +113,29 @@ export const useConnection = (
   const cancelPendingMutation = connectionClient.cancelPending.useMutation({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["profile", username] });
-      queryClient.invalidateQueries({
-        queryKey: ["followingList", username],
-      });
+      queryClient.invalidateQueries({ queryKey: ["followingList", username] });
       sendNotification("UPDATE", userId);
       toast.success("Follow request cancelled");
     },
     onError: (error) => {
-      console.error("Cancel pending follow request error:", error);
       toast.error(getErrorMessage(error) || "Failed to cancel follow request");
+    },
+  });
+
+  const toggleCloseFriendMutation = connectionClient.toggleCloseFriend.useMutation({
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["followersList", username] });
+      toast.success("Close friend status updated");
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error) || "Failed to update close friend status");
     },
   });
 
   const sendFollowRequest = useCallback(
     async (username: string) => {
       await sendFollowRequestMutation.mutateAsync({
-        query: { username: username },
+        query: { username },
         body: undefined,
       });
     },
@@ -144,7 +145,7 @@ export const useConnection = (
   const acceptFollowRequest = useCallback(
     async (userId: number) => {
       await acceptFollowRequestMutation.mutateAsync({
-        query: { userId: userId },
+        query: { userId },
         body: undefined,
       });
     },
@@ -154,7 +155,7 @@ export const useConnection = (
   const rejectFollowRequest = useCallback(
     async (userId: number) => {
       await rejectFollowRequestMutation.mutateAsync({
-        query: { userId: userId },
+        query: { userId },
         body: undefined,
       });
     },
@@ -164,7 +165,7 @@ export const useConnection = (
   const unfollow = useCallback(
     async (userId: number) => {
       await unfollowMutation.mutateAsync({
-        query: { userId: userId },
+        query: { userId },
         body: undefined,
       });
     },
@@ -174,21 +175,21 @@ export const useConnection = (
   const cancelPending = useCallback(
     async (userId: number) => {
       await cancelPendingMutation.mutateAsync({
-        query: { userId: userId },
+        query: { userId },
         body: undefined,
       });
     },
     [cancelPendingMutation]
   );
 
-  const {
-    data: followersData,
-    isLoading: isFollowersLoading,
-    isError: isFollowersError,
-    error: followersError,
-  } = connectionClient.getFollowers.useQuery(
-    ["followersList", username ?? ""],
-    { query: { username: username ?? "" } }
+  const toggleCloseFriend = useCallback(
+    async (userId: number) => {
+      await toggleCloseFriendMutation.mutateAsync({
+        query: { userId },
+        body: undefined,
+      });
+    },
+    [toggleCloseFriendMutation]
   );
 
   return {
@@ -198,6 +199,7 @@ export const useConnection = (
     rejectFollowRequest,
     unfollow,
     cancelPending,
+    toggleCloseFriend,
     isFollowingLoading: isLoading,
     isFollowingError: isError,
     followingError: error,

@@ -24,4 +24,5 @@ export interface FollowerList {
     from_username: string;
     from_user_avatar: string;
     created_at: string;
+    is_close_friend: boolean;
 }

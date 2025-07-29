@@ -67,7 +67,8 @@ func GetAllPosts(viewerUserID, limit, offset int) ([]models.Post, int, error) {
 	  ON c.from_user_id = ? AND c.to_user_id = p.user_id AND c.status = 'FOLLOWING'
 	WHERE p.type = 'PUBLIC'
 	   OR p.user_id = ?
-	   OR (p.type = 'PRIVATE' AND c.status = 'FOLLOWING')
+	   OR (p.type = 'ALMOST PRIVATE' AND c.status = 'FOLLOWING')
+	   OR (p.type = 'PRIVATE' AND c.status = 'FOLLOWING' AND c.is_close_friend = true)
 	`
 
 	err := database.DB.QueryRow(countQuery, viewerUserID, viewerUserID).Scan(&totalCount)
@@ -100,7 +101,8 @@ func GetAllPosts(viewerUserID, limit, offset int) ([]models.Post, int, error) {
 	  ON c.from_user_id = ? AND c.to_user_id = p.user_id AND c.status = 'FOLLOWING'
 	WHERE p.type = 'PUBLIC'
 	   OR p.user_id = ?
-	   OR (p.type = 'PRIVATE' AND c.status = 'FOLLOWING')
+	   OR (p.type = 'ALMOST PRIVATE' AND c.status = 'FOLLOWING')
+	   OR (p.type = 'PRIVATE' AND c.status = 'FOLLOWING' AND c.is_close_friend = true)
 	ORDER BY p.created_at DESC
 	LIMIT ? OFFSET ?
 	`, viewerUserID, viewerUserID, limit, offset)
