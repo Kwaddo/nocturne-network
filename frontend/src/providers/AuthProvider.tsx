@@ -17,7 +17,6 @@ import {
 import { User } from "@/types/entities/auth.entity";
 import { getErrorMessage } from "@/lib/utils";
 import { toast } from "sonner";
-import Cookies from "js-cookie";
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -115,26 +114,32 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    const hasSession = !!Cookies.get("session_token");
-    if (!hasSession) return;
+    if (!user) return;
 
-    const interval = setInterval(async () => {
+    let isValidating = false;
+
+    const validateSession = async () => {
+      if (isValidating) return;
+      isValidating = true;
       try {
         const validateResponse = await authClient.validate.query();
         const body = validateResponse.body as { valid: boolean };
         if (!body.valid) {
           setUser(null);
-          queryClient.clear();
           toast.error("Session expired. You have been signed out.");
         }
+        console.log("Session is valid");
       } catch {
         setUser(null);
-        queryClient.clear();
+      } finally {
+        isValidating = false;
       }
-    }, 45000);
+    };
+
+    const interval = setInterval(validateSession, 60000);
 
     return () => clearInterval(interval);
-  }, [queryClient]);
+  }, [user]);
 
   const login = useCallback(
     async (credentials: LoginRequest): Promise<AuthResponse> => {

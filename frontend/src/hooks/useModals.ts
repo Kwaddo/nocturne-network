@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 
 export const useModals = () => {
   const [isPopupOpen, setIsPopupOpen] = useState(false);
@@ -10,6 +10,25 @@ export const useModals = () => {
   const profileBtnRef = useRef<HTMLButtonElement | null>(null);
   const chatBtnRef = useRef<HTMLButtonElement | null>(null);
   const notificationBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+
+      if (
+        isProfileOpen &&
+        sliderRef.current &&
+        !sliderRef.current.contains(target) &&
+        profileBtnRef.current &&
+        !profileBtnRef.current.contains(target)
+      ) {
+        setIsProfileOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isProfileOpen, sliderRef, profileBtnRef, setIsProfileOpen]);
 
   const toggleProfile = () => setIsProfileOpen((prev) => !prev);
   const toggleChat = () => setIsChatOpen((prev) => !prev);

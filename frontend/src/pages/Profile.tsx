@@ -68,10 +68,16 @@ const ProfilePage = () => {
   };
 
   const [startChatUserId, setStartChatUserId] = useState<number | null>(null);
-  const [startChatUsername, setStartChatUsername] = useState<string | null>(null);
+  const [startChatUsername, setStartChatUsername] = useState<string | null>(
+    null
+  );
   const [startChatAvatar, setStartChatAvatar] = useState<string | null>(null);
 
-  const handleChatToggle = (userId?: number, username?: string, avatar?: string) => {
+  const handleChatToggle = (
+    userId?: number,
+    username?: string,
+    avatar?: string
+  ) => {
     setStartChatUserId(userId ?? null);
     setStartChatUsername(username ?? null);
     setStartChatAvatar(avatar ?? null);
@@ -146,14 +152,7 @@ const ProfilePage = () => {
           onClose={closePopup}
         />
 
-        <motion.div
-          className="flex justify-center"
-          initial={{ y: 200 }}
-          animate={{ y: 0 }}
-          transition={{ duration: 1 }}
-        >
-          <BottomNav />
-        </motion.div>
+        <BottomNav />
 
         <ChatContainer
           isOpen={isChatOpen}

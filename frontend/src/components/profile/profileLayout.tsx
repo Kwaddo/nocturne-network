@@ -36,11 +36,9 @@ const ProfileLayout = ({
   onChatToggle,
   chatBtnRef,
 }: ProfileLayoutProps) => {
-  const { followers, following } = useProfile(username);
+  const { followers, following, error, isLoading } = useProfile(username);
 
   const renderOptionComponent = useCallback(() => {
-    console.log(visibleOption);
-
     switch (visibleOption) {
       case "edit":
         return <EditComponent isMobile={isMobile} />;
@@ -52,6 +50,26 @@ const ProfileLayout = ({
         return null;
     }
   }, [visibleOption, username, isMobile]);
+
+  if (isLoading) {
+    return (
+      <div className="absolute left-1/2 top-[35%] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center w-full">
+        <span className="text-2xl font-bold text-neonBlue animate-pulse">
+          Loading...
+        </span>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="absolute left-1/2 top-[35%] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center w-full">
+        <span className="text-2xl font-bold text-neonBlue">
+          User not found!
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div className="flex items-center justify-center gap-5 w-full absolute top-[43%] left-[50%] -translate-x-1/2 -translate-y-1/2">

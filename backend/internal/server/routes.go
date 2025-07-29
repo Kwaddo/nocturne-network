@@ -85,6 +85,7 @@ func RoutesHandler() {
 	// profile related routes
 	mux.HandleFunc("/api/profile", profile.GetUserProfile)
 	mux.HandleFunc("/api/profile/edit", profile.EditUserProfile)
+	mux.HandleFunc("/api/profile/search", profile.SearchUsers)
 
 	// uploades route
 	mux.Handle("/uploads/", http.StripPrefix("/uploads/", http.FileServer(http.Dir("./internal/database/uploads/"))))

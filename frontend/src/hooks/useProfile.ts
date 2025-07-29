@@ -1,7 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { profileClient } from "@/lib/api/clients";
 import { Post } from "@/types/entities/posts.entity";
-import { GetProfileResponse, UserProfileInfo } from "@/types/dto/profile.dto";
+import {
+  GetProfileResponse,
+  SearchUsersResponse,
+  UserProfileInfo,
+} from "@/types/dto/profile.dto";
 import { getErrorMessage } from "@/lib/utils";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -14,11 +18,12 @@ interface UseProfileReturn {
   type: string | undefined;
   isLoading: boolean;
   refreshProfileData: () => void;
-  error: string | null;
+  error: Error | null;
   is_following: "FOLLOWING" | "PENDING" | "BLOCKED" | "REJECTED" | undefined;
   user_info: UserProfileInfo | undefined;
   message: string | undefined;
   editProfile: (data: FormData) => void;
+  searchUsers: (query: string) => Promise<SearchUsersResponse>;
 }
 
 export const useProfile = (username?: string): UseProfileReturn => {
@@ -28,7 +33,6 @@ export const useProfile = (username?: string): UseProfileReturn => {
   const {
     data,
     isLoading,
-    isError,
     error,
     refetch: refreshProfileData,
   } = useQuery({
@@ -59,6 +63,24 @@ export const useProfile = (username?: string): UseProfileReturn => {
     },
   });
 
+  const searchUsers = async (query: string): Promise<SearchUsersResponse> => {
+    if (!query) return { success: false, users: [] };
+    try {
+      const response = await profileClient.searchUsers.query({
+        query: { q: query },
+      });
+      if (response.status !== 200) {
+        throw new Error(
+          getErrorMessage(response.body) || "Failed to search users"
+        );
+      }
+      return response.body || { success: false, users: [] };
+    } catch (err) {
+      toast.error(getErrorMessage(err) || "Failed to search users");
+      return { success: false, users: [] };
+    }
+  };
+
   return {
     createdPosts: data?.posts,
     is_following: data?.is_following,
@@ -69,10 +91,11 @@ export const useProfile = (username?: string): UseProfileReturn => {
     type: data?.account_type,
     isLoading,
     refreshProfileData,
-    error: isError ? error?.message || "Failed to fetch profile data" : null,
+    error: error,
     message: data?.message,
     editProfile: (data: FormData) => {
       updateProfileMutation.mutateAsync({ body: data });
     },
+    searchUsers,
   };
 };
