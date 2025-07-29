@@ -2,20 +2,26 @@ import {
   useState,
   useRef,
   useEffect,
-  useCallback,
   type RefObject,
   type Dispatch,
   type SetStateAction,
 } from "react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
-import PostCard from "@/components/posts/postCard";
+import PostCard from "@/components/common/posts/postCard";
 import type { Post } from "@/types/entities/posts.entity";
 import { usePostEffects } from "@/hooks/usePostEffects";
 import type { ReactionRequest } from "@/types/dto/posts.dto";
 import type { GroupReactionRequest } from "@/types/dto/group.dto";
 import { LuArrowLeftToLine } from "react-icons/lu";
 import { useLocation, useNavigate } from "react-router-dom";
+import {
+  handleDelete,
+  toggleReactionsForPost,
+  handleReactionClick,
+  toggleCommentsForPost,
+  trackFocusedPost,
+} from "@/utils/posts.utils";
 
 interface PostContainerProps {
   posts: Post[];
@@ -79,6 +85,7 @@ const PostContainer = ({
     posts,
     setIsProfileOpen,
   });
+
   useEffect(() => {
     const timeout = setTimeout(() => {
       const params = new URLSearchParams(location.search);
@@ -132,133 +139,18 @@ const PostContainer = ({
     }
   }, [newPost, posts.length]);
 
-  const handleDelete = (postId: number) => {
-    deletePost(postId);
-    setShowDeleteConfirm(null);
-  };
-
-  const toggleReactionsForPost = (postId: number) => {
-    setReactionsOpenMap((prev) => ({ ...prev, [postId]: !prev[postId] }));
-  };
-
-  const handleReactionClick = (postId: number, reactionType: string) => {
-    if (!user) return;
-
-    if (addGroupPostReaction) {
-      addGroupPostReaction({
-        group_id: groupId ?? 0,
-        id: postId,
-        type: "post",
-        reaction: reactionType,
-      });
-    } else if (addReaction) {
-      addReaction({
-        id: postId,
-        type: "post",
-        reaction: reactionType,
-      });
-    }
-
-    setReactionsOpenMap((prev) => ({ ...prev, [postId]: false }));
-  };
-
-  const trackFocusedPost = useCallback(() => {
-    if (!scrollRef.current) return;
-
-    const container = scrollRef.current;
-    const cards = container.querySelectorAll("[data-post-id]");
-    let closestId: number | null = null;
-    let closestDistance = Number.POSITIVE_INFINITY;
-
-    cards.forEach((card) => {
-      const rect = card.getBoundingClientRect();
-      const center = rect.left + rect.width / 2;
-      const distance = Math.abs(center - window.innerWidth / 2);
-
-      if (distance < closestDistance) {
-        closestDistance = distance;
-        closestId = Number(card.getAttribute("data-post-id"));
-      }
-    });
-
-    setFocusedPostId((prevId) => {
-      if (prevId !== closestId) {
-        setReactionsOpenMap((prev) => {
-          const updated = { ...prev };
-          Object.keys(updated).forEach((postIdStr) => {
-            const postId = Number(postIdStr);
-            if (postId !== closestId) {
-              updated[postId] = false;
-            }
-          });
-          return updated;
-        });
-
-        setCommentsOpenMap((prev) => {
-          const updated = { ...prev };
-          Object.keys(updated).forEach((postIdStr) => {
-            const postId = Number(postIdStr);
-            if (postId !== closestId) {
-              updated[postId] = false;
-            }
-          });
-          return updated;
-        });
-
-        setZMap((prev) => {
-          const updated = { ...prev };
-          if (prevId !== null) updated[prevId] = -1;
-          if (closestId !== null) updated[closestId] = -1;
-          return updated;
-        });
-      }
-      return closestId;
-    });
-  }, []);
-
-  const toggleCommentsForPost = (postId: number) => {
-    setCommentsOpenMap((prev) => ({ ...prev, [postId]: !prev[postId] }));
-  };
-
-  useEffect(() => {
-    if (focusedPostId !== null) {
-      setReactionsOpenMap((prev) => {
-        const updated = { ...prev };
-        Object.keys(updated).forEach((postIdStr) => {
-          const postId = Number(postIdStr);
-          if (postId !== focusedPostId && updated[postId]) {
-            updated[postId] = false;
-          }
-        });
-        return updated;
-      });
-
-      setCommentsOpenMap((prev) => {
-        const updated = { ...prev };
-        Object.keys(updated).forEach((postIdStr) => {
-          const postId = Number(postIdStr);
-          if (postId !== focusedPostId && updated[postId]) {
-            updated[postId] = false;
-          }
-        });
-        return updated;
-      });
-
-      setShowDeleteConfirm((prev) => {
-        if (prev !== null && prev !== focusedPostId) {
-          return null;
-        }
-        return prev;
-      });
-    }
-  }, [focusedPostId]);
-
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
 
     const handleScroll = () => {
-      trackFocusedPost();
+      trackFocusedPost(
+        scrollRef,
+        setFocusedPostId,
+        setReactionsOpenMap,
+        setCommentsOpenMap,
+        setZMap
+      );
       const { scrollLeft, scrollWidth, clientWidth } = el;
       if (
         scrollLeft + clientWidth >= scrollWidth - 100 &&
@@ -276,13 +168,7 @@ const PostContainer = ({
       clearTimeout(timeout);
       el.removeEventListener("scroll", handleScroll);
     };
-  }, [
-    trackFocusedPost,
-    posts.length,
-    hasNextPage,
-    isLoadingMore,
-    fetchNextPage,
-  ]);
+  }, [posts.length, hasNextPage, isLoadingMore, fetchNextPage]);
 
   const focusedIndex = posts.findIndex((post) => post.id === focusedPostId);
 
@@ -374,13 +260,31 @@ const PostContainer = ({
                   canDeletePost={canDeletePost}
                   showDeleteConfirm={showDeleteConfirm}
                   setShowDeleteConfirm={setShowDeleteConfirm}
-                  onDelete={handleDelete}
+                  onDelete={(postId) =>
+                    handleDelete(postId, deletePost, setShowDeleteConfirm)
+                  }
                   isDeleting={isDeletingPost}
                   reactionsOpenMap={reactionsOpenMap}
-                  toggleReactionsForPost={toggleReactionsForPost}
-                  handleReactionClick={handleReactionClick}
+                  toggleReactionsForPost={(postId) =>
+                    toggleReactionsForPost(postId, setReactionsOpenMap)
+                  }
+                  handleReactionClick={(postId, reactionType) =>
+                    user
+                      ? handleReactionClick(
+                          postId,
+                          reactionType,
+                          user,
+                          addReaction,
+                          addGroupPostReaction,
+                          groupId,
+                          setReactionsOpenMap
+                        )
+                      : undefined
+                  }
                   commentsOpenMap={commentsOpenMap}
-                  toggleCommentsForPost={toggleCommentsForPost}
+                  toggleCommentsForPost={(postId) =>
+                    toggleCommentsForPost(postId, setCommentsOpenMap)
+                  }
                   zIndex={zMap[post.id] ?? -1}
                   setZIndex={(z) =>
                     setZMap((prev) => ({ ...prev, [post.id]: z }))

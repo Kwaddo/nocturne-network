@@ -1,35 +1,8 @@
 import { FC, useState, ChangeEvent, FormEvent, MouseEvent } from "react";
 import { CreateGroupEventRequest } from "@/types/dto/group.dto";
 import { toast } from "sonner";
-import { AnimatePresence, motion, Variants } from "framer-motion";
-
-const backdropVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { duration: 0.2 },
-  },
-  exit: {
-    opacity: 0,
-    transition: { duration: 0.15 },
-  },
-};
-
-const popupVariants: Variants = {
-  hidden: { opacity: 0, scale: 0.9, y: 30 },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    transition: { duration: 0.25 },
-  },
-  exit: {
-    opacity: 0,
-    scale: 0.9,
-    y: -20,
-    transition: { duration: 0.15 },
-  },
-};
+import { AnimatePresence, motion } from "framer-motion";
+import { backdropVariants, popupVariants } from "@/lib/popups";
 
 const CreateEventPopup: FC<{
   isOpen: boolean;

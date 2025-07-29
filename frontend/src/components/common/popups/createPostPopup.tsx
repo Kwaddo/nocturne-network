@@ -1,11 +1,11 @@
 import { CreatePostRequest } from "@/types/dto/posts.dto";
 import { FC, ChangeEvent, MouseEvent, useState } from "react";
-import { AnimatePresence, motion, Variants } from "framer-motion";
-import ContentInput from "./create-post/content";
-import Categories from "./create-post/categories";
-import MediaUpload from "./create-post/upload";
-import { SendHorizonal } from "lucide-react";
-import Button from "../ui/button";
+import { AnimatePresence, motion } from "framer-motion";
+import { backdropVariants, popupVariants } from "@/lib/popups";
+import ContentInput from "../create-post/content";
+import Categories from "../create-post/categories";
+import MediaUpload from "../create-post/upload";
+import Button from "@/components/ui/button";
 import { Eye, Lock } from "lucide-react";
 
 interface CreatePostPopupProps {
@@ -14,50 +14,6 @@ interface CreatePostPopupProps {
   onClose: () => void;
   groupId?: number;
 }
-
-const backdropVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      duration: 0.3,
-      ease: [0.25, 0.1, 0.25, 1],
-    },
-  },
-  exit: {
-    opacity: 0,
-    transition: {
-      duration: 0.2,
-      ease: [0.4, 0, 1, 1],
-    },
-  },
-};
-
-const popupVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    scale: 0.8,
-    y: 20,
-  },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    transition: {
-      duration: 0.3,
-      ease: [0.25, 0.1, 0.25, 1],
-    },
-  },
-  exit: {
-    opacity: 0,
-    scale: 0.8,
-    y: -20,
-    transition: {
-      duration: 0.2,
-      ease: [0.4, 0, 1, 1],
-    },
-  },
-};
 
 const CreatePostPopup: FC<CreatePostPopupProps> = ({
   isOpen,

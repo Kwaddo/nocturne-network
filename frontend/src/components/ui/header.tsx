@@ -1,10 +1,16 @@
-import { RefObject, useState, useRef, ChangeEvent } from "react";
+import { RefObject, useState, useRef } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProfile } from "@/hooks/useProfile";
 import { useNotifications } from "@/contexts/NotificationContext";
 import { Search, Bell, MessageCircle, CircleUserRound } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { SearchedUser } from "@/types/entities/profile.entity";
+import {
+  handleSearchClick,
+  handleSearchClose,
+  handleSearchChange,
+  handleUserSelect,
+} from "@/utils/header.utils";
 
 const Header = ({
   onProfileToggle,
@@ -43,39 +49,6 @@ const Header = ({
 
   const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
 
-  const handleSearchClick = () => {
-    setShowSearch(true);
-    setTimeout(() => {
-      if (searchInputRef.current) {
-        searchInputRef.current.focus();
-      }
-    }, 150);
-  };
-
-  const handleSearchClose = () => {
-    setShowSearch(false);
-    setSearchValue("");
-  };
-
-  const handleSearchChange = async (e: ChangeEvent<HTMLInputElement>) => {
-    setSearchValue(e.target.value);
-    setIsSearching(true);
-    if (e.target.value.trim() === "") {
-      setSearchResults([]);
-      setIsSearching(false);
-      return;
-    }
-    const results = await searchUsers(e.target.value);
-    setSearchResults(results.users);
-    setIsSearching(false);
-  };
-
-  const handleUserSelect = async (username: string) => {
-    setShowSearch(false);
-    setSearchValue("");
-    await navigate(`/profile/${username}`);
-  };
-
   return (
     <header className="sticky top-0 z-50 w-full h-18 flex flex-col bg-transparent">
       <div className="flex items-center justify-between px-6 py-2">
@@ -88,7 +61,9 @@ const Header = ({
               {!showSearch && (
                 <button
                   className="cursor-pointer p-3 transition-all duration-300 text-whitesmoke hover:text-neonBlue hover:scale-110"
-                  onClick={handleSearchClick}
+                  onClick={() =>
+                    handleSearchClick(setShowSearch, searchInputRef)
+                  }
                   aria-label="Search users"
                 >
                   <Search size={24} />
@@ -103,10 +78,20 @@ const Header = ({
                     ref={searchInputRef}
                     type="text"
                     value={searchValue}
-                    onChange={handleSearchChange}
+                    onChange={(e) =>
+                      handleSearchChange(
+                        e,
+                        setSearchValue,
+                        setIsSearching,
+                        setSearchResults,
+                        searchUsers
+                      )
+                    }
                     placeholder="Search users..."
                     className="mx-auto px-3 py-2 rounded-lg border border-neonBlue outline-none bg-[#001a2e] text-whitesmoke transition-all duration-300 w-full"
-                    onBlur={handleSearchClose}
+                    onBlur={() =>
+                      handleSearchClose(setShowSearch, setSearchValue)
+                    }
                     autoFocus
                     style={{ minWidth: "180px" }}
                   />
@@ -128,10 +113,20 @@ const Header = ({
                                     : ""
                                 }`}
                                 onMouseDown={() =>
-                                  handleUserSelect(user.username)
+                                  handleUserSelect(
+                                    user.username,
+                                    setShowSearch,
+                                    setSearchValue,
+                                    navigate
+                                  )
                                 }
                                 onTouchStart={() =>
-                                  handleUserSelect(user.username)
+                                  handleUserSelect(
+                                    user.username,
+                                    setShowSearch,
+                                    setSearchValue,
+                                    navigate
+                                  )
                                 }
                               >
                                 {user.avatar ? (
@@ -160,7 +155,9 @@ const Header = ({
               ) : (
                 <button
                   className="cursor-pointer p-3 transition-all duration-300 text-whitesmoke hover:text-neonBlue hover:scale-110"
-                  onClick={handleSearchClick}
+                  onClick={() =>
+                    handleSearchClick(setShowSearch, searchInputRef)
+                  }
                   aria-label="Search users"
                 >
                   <Search size={24} />
@@ -239,10 +236,20 @@ const Header = ({
                   ref={searchInputRef}
                   type="text"
                   value={searchValue}
-                  onChange={handleSearchChange}
+                  onChange={(e) =>
+                    handleSearchChange(
+                      e,
+                      setSearchValue,
+                      setIsSearching,
+                      setSearchResults,
+                      searchUsers
+                    )
+                  }
                   placeholder="Search users..."
                   className="mx-auto px-3 py-2 rounded-lg border border-neonBlue outline-none bg-[#001a2e] text-whitesmoke transition-all duration-300 w-full"
-                  onBlur={handleSearchClose}
+                  onBlur={() =>
+                    handleSearchClose(setShowSearch, setSearchValue)
+                  }
                   autoFocus
                   style={{ minWidth: "180px" }}
                 />
@@ -264,10 +271,20 @@ const Header = ({
                                   : ""
                               }`}
                               onMouseDown={() =>
-                                handleUserSelect(user.username)
+                                handleUserSelect(
+                                  user.username,
+                                  setShowSearch,
+                                  setSearchValue,
+                                  navigate
+                                )
                               }
                               onTouchStart={() =>
-                                handleUserSelect(user.username)
+                                handleUserSelect(
+                                  user.username,
+                                  setShowSearch,
+                                  setSearchValue,
+                                  navigate
+                                )
                               }
                             >
                               {user.avatar ? (

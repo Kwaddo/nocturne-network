@@ -3,7 +3,7 @@ import { Trash } from "lucide-react";
 import PostSidebar from "./postSidebar";
 import PostDisplay from "./postDisplay";
 import { Post } from "@/types/entities/posts.entity";
-import CommentSection from "./commentSection/commentSection";
+import CommentSection from "./comments/commentSection";
 import { useIsMobile } from "@/hooks/useMobile";
 
 type PostCardProps = {

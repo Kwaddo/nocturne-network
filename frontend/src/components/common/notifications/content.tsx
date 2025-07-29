@@ -1,5 +1,8 @@
 import { Bell } from "lucide-react";
-import { NotificationObject } from "@/types/entities/notification.entity";
+import {
+  NotificationObject,
+  StackedNotification,
+} from "@/types/entities/notification.entity";
 import NotificationItem from "./item";
 import { useMemo } from "react";
 
@@ -10,15 +13,6 @@ interface NotificationContentProps {
   onRefresh: () => void;
   onClose?: () => void;
   onOpenChat?: (userId: number, username: string, avatar: string) => void;
-}
-
-interface StackedNotification {
-  id: string;
-  type: string;
-  notifications: NotificationObject[];
-  latestNotification: NotificationObject;
-  count: number;
-  allSeen: boolean;
 }
 
 const NotificationContent = ({

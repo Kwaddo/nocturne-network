@@ -1,5 +1,6 @@
 import { FC, useState, MouseEvent } from "react";
-import { AnimatePresence, motion, Variants } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { backdropVariants, popupVariants } from "@/lib/popups";
 import { UserListEntry } from "@/types/entities/websocket.entity";
 import { useWebSocket } from "@/contexts/WebSocketContext";
 import { createPortal } from "react-dom";
@@ -9,18 +10,6 @@ interface InviteUserPopupProps {
   onClose: () => void;
   onInvite: (userId: number) => void;
 }
-
-const backdropVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { duration: 0.3 } },
-  exit: { opacity: 0, transition: { duration: 0.2 } },
-};
-
-const popupVariants: Variants = {
-  hidden: { opacity: 0, scale: 0.8, y: 20 },
-  visible: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.3 } },
-  exit: { opacity: 0, scale: 0.8, y: -20, transition: { duration: 0.2 } },
-};
 
 const InviteUserPopup: FC<InviteUserPopupProps> = ({
   isOpen,
