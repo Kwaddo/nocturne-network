@@ -79,7 +79,7 @@ func GetUserPosts(viewerUserID, userID int) ([]models.Post, error) {
 		)
 
 		if err != nil {
-			fmt.Println("Error scanning row:", err)
+			fmt.Println("Error scanning row .:", err)
 			return nil, err
 		}
 
@@ -164,6 +164,7 @@ func GetUserReactedPosts(viewerUserID int) ([]models.ReactedPost, error) {
 			&post.Avatar,
 			&post.Content,
 			&post.CreatedAt,
+			&post.PostType,
 			&cat,
 			&mediaURL,
 			&post.CommentCount,

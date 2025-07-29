@@ -61,6 +61,7 @@ type ReactedPost struct {
 	Reactions    map[string]int `json:"reactions"`
 	ReactionType string         `json:"reaction_type"`
 	CreatedAt    time.Time      `json:"created_at"`
+	PostType     string         `json:"post_type"`
 }
 
 type GroupPost struct {

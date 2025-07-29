@@ -5,8 +5,6 @@ import { useProfile } from "@/hooks/useProfile"; // Assumes mutation is inside
 import { EditProfileRequest } from "@/types/dto/profile.dto";
 import { useAuth } from "@/contexts/AuthContext";
 import { AnimatePresence, motion } from "framer-motion";
-import SmallInput from "../ui/input2";
-
 interface EditComponentProps {
     isMobile: boolean;
 }
@@ -43,7 +41,7 @@ export function EditComponent({ isMobile }: EditComponentProps) {
         });
     };
 
-    const [_, setAvatarFile] = useState<File | null>(null);
+    const [, setAvatarFile] = useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
