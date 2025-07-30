@@ -160,8 +160,8 @@ func EditUserProfile(w http.ResponseWriter, r *http.Request) {
 
 	fmt.Println(req)
 
-	if strings.TrimSpace(req.CurrentPassword) != "" && strings.TrimSpace(req.NewPassword) != "" && len(req.NewPassword) < 6 && len(req.CurrentPassword) < 6 {
-		utils.WriteJSONError(w, "New password must be at least 6 characters", 400)
+	if strings.TrimSpace(req.CurrentPassword) != "" && strings.TrimSpace(req.NewPassword) != "" && len(req.NewPassword) < 8 && len(req.CurrentPassword) < 8 {
+		utils.WriteJSONError(w, "New password must be at least 8 characters", 400)
 		return
 	}
 	if req.Nickname != "" && (len(req.Nickname) < 2 || len(req.Nickname) > 20) {

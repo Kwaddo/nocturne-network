@@ -1,7 +1,7 @@
 import { useState, FormEvent, ChangeEvent } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { LoginRequest } from "@/types/dto/auth.dto";
-import Button from "@/components/ui/button";
+import Button from "@/components/ui/defaultbutton";
 import Input from "@/components/ui/input";
 
 const LoginForm = ({

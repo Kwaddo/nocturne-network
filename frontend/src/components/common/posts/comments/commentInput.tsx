@@ -65,6 +65,7 @@ const CommentInput = ({
       value={commentText}
       onChange={(e) => setCommentText(e.target.value)}
       type="text"
+      maxLength={500}
       placeholder="Add a comment..."
       disabled={!!commentMedia}
       className="w-[74.5%] p-2 bg-transparent border-b h-10 border-neonBlue focus:outline-none text-white disabled:opacity-40 disabled:cursor-not-allowed"

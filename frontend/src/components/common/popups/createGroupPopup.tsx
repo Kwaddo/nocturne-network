@@ -150,7 +150,7 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
                 onChange={handleInputChange}
                 placeholder="Enter group title..."
                 className="w-full p-3 border border-gray-600 rounded-md bg-[#002535] text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-neonBlue focus:border-neonBlue transition-all duration-200"
-                maxLength={10}
+                maxLength={20}
               />
             </div>
 
