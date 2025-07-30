@@ -29,7 +29,7 @@ const CommentInput = ({
       <button
         type="submit"
         aria-label="Submit comment"
-        className={`text-white hover:text-neonBlue transition-colors cursor-pointer p-1 ${
+        className={`text-white hover:text-[var(--neon-color)] transition-colors cursor-pointer p-1 ${
           (!commentText.trim() && !commentMedia) ||
           (commentText.trim() && commentMedia)
             ? "opacity-50 pointer-events-none"
@@ -42,10 +42,10 @@ const CommentInput = ({
       <label
         className={`cursor-pointer transition-colors ${
           commentMedia
-            ? "text-neonBlue"
+            ? "text-[var(--neon-color)]"
             : commentText
-            ? "text-gray-400 pointer-events-none"
-            : "text-white hover:text-neonBlue"
+            ? "text-[var(--text)] pointer-events-none"
+            : "text-white hover:text-[var(--neon-color)]"
         }`}
         aria-label="Upload image"
       >
@@ -68,7 +68,7 @@ const CommentInput = ({
       maxLength={500}
       placeholder="Add a comment..."
       disabled={!!commentMedia}
-      className="w-[74.5%] p-2 bg-transparent border-b h-10 border-neonBlue focus:outline-none text-white disabled:opacity-40 disabled:cursor-not-allowed"
+      className="w-[74.5%] p-2 bg-transparent border-b h-10 border-[var(--neon-color)] focus:outline-none text-white disabled:opacity-40 disabled:cursor-not-allowed"
     />
   </form>
 );

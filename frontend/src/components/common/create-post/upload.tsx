@@ -94,7 +94,7 @@ const MediaUpload: FC<MediaUploadProps> = ({
           ) : (
             <div className="py-4">
               <svg
-                className="mx-auto h-12 w-12 text-gray-400"
+                className="mx-auto h-12 w-12 text-[var(--text)]"
                 stroke="currentColor"
                 fill="none"
                 viewBox="0 0 48 48"
@@ -106,7 +106,7 @@ const MediaUpload: FC<MediaUploadProps> = ({
                   strokeLinejoin="round"
                 />
               </svg>
-              <p className="mt-2 text-sm text-gray-400">
+              <p className="mt-2 text-sm text-[var(--text)]">
                 Click to upload or drag and drop
               </p>
               <p className="text-xs text-gray-500 max-w-56 mx-auto mt-1">

@@ -86,14 +86,14 @@ const PostCard = ({
             >
               <button
                 onClick={() => setShowDeleteConfirm(null)}
-                className="bg-gray-600 cursor-pointer hover:bg-gray-700 text-white text-xs px-2 py-1 rounded"
+                className="bg-[var(--placeholder-600)] cursor-pointer hover:bg-[var(--gray-700)] text-[var(--text)] text-xs px-2 py-1 rounded"
               >
                 Cancel
               </button>
               <button
                 onClick={() => onDelete(post.id)}
                 disabled={isDeleting}
-                className="bg-red-600 cursor-pointer hover:bg-red-700 text-white text-xs px-2 py-1 rounded"
+                className="bg-red-600 cursor-pointer hover:bg-red-700 text-[var(--text)] text-xs px-2 py-1 rounded"
               >
                 {isDeleting ? "..." : "Delete"}
               </button>

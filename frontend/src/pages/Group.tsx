@@ -209,7 +209,7 @@ const GroupPage = () => {
   };
 
   return (
-    <div className="relative flex flex-col w-full min-h-screen bg-gradient-to-b from-[#00060a] via-[#000406] to-[#00131c] overflow-hidden">
+    <div className="relative flex flex-col w-full min-h-screen bg-gradient-to-b from-[var(--from-home)] via-[var(--via-home)] to-[var(--to-home)] overflow-hidden">
       <Stars topValue={600} stars={stars600} />
       <Stars topValue={1100} stars={stars1100} />
 

@@ -175,12 +175,12 @@ const CommentList = ({
               onClick={() => handleReactionButtonClick(comment.id)}
               className={`absolute right-3 top-4 z-20 cursor-pointer ${isMobile ? 'opacity-100' : 'opacity-0'} group-hover:opacity-100 transition-opacity ${
                 activeReactionCommentId === comment.id
-                  ? "text-neonBlue"
+                  ? "text-[var(--neon-color)]"
                   : ""
               }`}
               disabled={!user}
             >
-              <SmilePlus className="size-4.5 hover:text-neonBlue transition-all" />
+              <SmilePlus className="size-4.5 hover:text-[var(--neon-color)] transition-all" />
             </button>
 
             {/* Horizontal Emoji Picker */}
@@ -221,11 +221,11 @@ const CommentList = ({
           </div>
         ))
       ) : isLoading ? (
-        <div className="text-gray-400 p-2">Loading comments...</div>
+        <div className="text-[var(--text)] p-2">Loading comments...</div>
       ) : isError ? (
-        <div className="text-gray-400 p-2">Error loading comments</div>
+        <div className="text-[var(--text)] p-2">Error loading comments</div>
       ) : (
-        <div className="text-gray-400 p-2">No comments yet</div>
+        <div className="text-[var(--text)] p-2">No comments yet</div>
       )}
       <div ref={bottomRef} />
     </div>

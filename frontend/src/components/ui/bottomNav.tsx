@@ -63,7 +63,7 @@ const BottomNav: FC<BottomNavProps> = ({ groupId }) => {
   return (
     <>
       <nav className="fixed bottom-0 left-0 w-full z-40">
-        <div className="relative max-w-5xl mx-auto z-40 h-20.5 bg-black/5 backdrop-blur-md border-t border-neonBlueBorder rounded-t-3xl  px-5 flex justify-between items-center gap-2 md:gap-4">
+        <div className="relative max-w-5xl mx-auto z-40 h-20.5 bg-black/5 backdrop-blur-md border-t border-[var(--neon-border)] rounded-t-3xl  px-5 flex justify-between items-center gap-2 md:gap-4">
           <AnimatePresence>
             {showBrowser && (
               <BrowseGroups
@@ -76,7 +76,7 @@ const BottomNav: FC<BottomNavProps> = ({ groupId }) => {
 
           <div className="flex flex-1 gap-3 overflow-x-auto no-scrollbar">
             {isLoading ? (
-              <div className="text-xs text-gray-400 p-2 whitespace-nowrap">
+              <div className="text-xs text-[var(--text)] p-2 whitespace-nowrap">
                 Loading groups...
               </div>
             ) : error ? (
@@ -84,7 +84,7 @@ const BottomNav: FC<BottomNavProps> = ({ groupId }) => {
                 Error loading groups
               </div>
             ) : !hasUserGroups ? (
-              <div className="text-xs text-gray-500 p-2 whitespace-nowrap">
+              <div className="text-xs text-[var(--placeholder-500)] p-2 whitespace-nowrap">
                 No groups yet
               </div>
             ) : (
@@ -93,12 +93,12 @@ const BottomNav: FC<BottomNavProps> = ({ groupId }) => {
                   key={group.id}
                   to={`/channel/${group.id}`}
                   state={{ fromNavigation: true }}
-                  className="flex flex-col mb-3 items-center justify-center rounded-2xl text-whitesmoke group cursor-pointer transition-all shadow-sm flex-shrink-0"
+                  className="flex flex-col mb-3 items-center justify-center rounded-2xl text-whitesmoke group cursor-pointer transition-all flex-shrink-0"
                 >
                   <div className="relative h-4 w-[50px]">
                     <div
                       title={group.title || "Unnamed Group"}
-                      className="absolute bg-black p-1 pb-0 left-1/2 group-hover:text-neonBlue -translate-x-1/2 text-xs text-white opacity-0 group-hover:opacity-100 group-hover:-translate-y-1.5 transition-all duration-300 pointer-events-none max-w-20 truncate whitespace-nowrap text-center"
+                      className="absolute p-1 pb-0 left-1/2 group-hover:text-[var(--neon-color)] -translate-x-1/2 text-xs text-[var(--text)] opacity-0 group-hover:opacity-100 group-hover:-translate-y-1.5 transition-all duration-300 pointer-events-none max-w-20 truncate whitespace-nowrap text-center"
                     >
                       {group.title || "Unnamed Group"}
                     </div>
@@ -108,7 +108,7 @@ const BottomNav: FC<BottomNavProps> = ({ groupId }) => {
                       src={`https://localhost:8080${group.avatar}`}
                       alt={group.title || "Group"}
                       className={`w-8 h-8 rounded-full object-cover ${
-                        groupId === group.id ? "border-2 border-neonBlue" : ""
+                        groupId === group.id ? "border-2 border-[var(--neon-color)]" : ""
                       }`}
                       onError={(e) => {
                         e.currentTarget.style.display = "none";
@@ -125,7 +125,7 @@ const BottomNav: FC<BottomNavProps> = ({ groupId }) => {
                       group.avatar ? "hidden" : "flex"
                     } ${
                       groupId === group.id
-                        ? "bg-gray-600 border-2 border-neonBlue"
+                        ? "bg-gray-600 border-2 border-[var(--neon-color)]"
                         : "bg-gray-600"
                     }`}
                   >
@@ -136,7 +136,7 @@ const BottomNav: FC<BottomNavProps> = ({ groupId }) => {
             )}
           </div>
 
-          <div className="h-full w-px bg-gradient-to-b from-transparent via-neonBlueBorder to-transparent" />
+          <div className="h-full w-px bg-gradient-to-b from-transparent via-[var(--neon-border)] to-transparent" />
 
           <div className="flex gap-2 sm:gap-3 flex-shrink-0">
             {utils.map((item) => (
@@ -148,21 +148,21 @@ const BottomNav: FC<BottomNavProps> = ({ groupId }) => {
                       ? () => setShowBrowser((prev) => !prev)
                       : () => setShowCreateGroup(true)
                   }
-                  className={`flex peer cursor-pointer items-center justify-center size-10 rounded-xl transition-all shadow-sm ${
+                  className={`flex peer cursor-pointer items-center justify-center size-10 rounded-xl transition-all ${
                     showBrowser && item.tooltip === "Browse"
-                      ? "text-neonBlue"
-                      : "text-whitesmoke hover:text-neonBlue"
+                      ? "text-[var(--neon-color)]"
+                      : "text-whitesmoke hover:text-[var(--neon-color)]"
                   }`}
                 >
                   {item.icon}
                 </button>
 
                 <span
-                  className={`absolute bottom-7 left-1/2 -translate-x-1/2 px-2 py-1 text-xs rounded-md shadow-lg transition-all duration-300 pointer-events-none whitespace-nowrap
+                  className={`absolute bottom-7 left-1/2 -translate-x-1/2 px-2 py-1 text-xs rounded-md transition-all duration-300 pointer-events-none whitespace-nowrap
                       ${
                         item.tooltip === "Browse" && showBrowser
-                          ? "opacity-100 -translate-y-1 text-neonBlue"
-                          : "opacity-0 group-hover:opacity-100 group-hover:-translate-y-1 peer-hover:text-neonBlue"
+                          ? "opacity-100 -translate-y-1 text-[var(--neon-color)]"
+                          : "opacity-0 group-hover:opacity-100 group-hover:-translate-y-1 peer-hover:text-[var(--neon-color)]"
                       }
                       `}
                 >

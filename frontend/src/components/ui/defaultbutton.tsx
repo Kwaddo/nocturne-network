@@ -8,7 +8,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 const Button: FC<ButtonProps> = ({ className, children, ...props }) => (
   <button
     className={cn(
-      "px-4 py-2 rounded hover:font-bold focus:font-bold hover:border-gray-100 focus:border-gray-100 border border-gray-600 text-white transition-all focus:outline-none cursor-pointer",
+      "px-4 py-2 rounded hover:font-bold focus:font-bold hover:border-[var(--border-100)] focus:border-[var(--border-100)] border border-[var(--placeholder-600)] text-[var(--text)] transition-all focus:outline-none cursor-pointer",
       className
     )}
     {...props}

@@ -16,7 +16,7 @@ const GroupMessages: FC<{
     style={{ minHeight: 0 }}
   >
     {chatHistory.messages.length === 0 && (
-      <div className="text-gray-400 text-center">There's nothing here!</div>
+      <div className="text-[var(--text)] text-center">There's nothing here!</div>
     )}
     {chatHistory.messages.map((msg, idx) => {
       const isOwnMessage =

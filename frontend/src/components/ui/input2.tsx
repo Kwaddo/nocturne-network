@@ -45,7 +45,7 @@ const SmallInput = forwardRef<HTMLInputElement | HTMLTextAreaElement, InputProps
               `absolute left-2 px-1 text-xs top-1.5 transition-all
                peer-placeholder-shown:top-2.5 peer-placeholder-shown:text-sm
                peer-focus:top-1.5 peer-focus:text-xs
-               peer-placeholder-shown:text-gray-400 peer-focus:text-neonBlue
+               peer-placeholder-shown:text-[var(--text)] peer-focus:text-[var(--neon-color)]
                cursor-text bg-transparent rounded`,
               labelClassName
             )}

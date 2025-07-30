@@ -51,13 +51,13 @@ const InviteUserPopup: FC<InviteUserPopupProps> = ({
             exit="exit"
           >
             <button
-              className="absolute top-2 right-2 text-gray-400 hover:text-white text-xl"
+              className="absolute top-2 right-2 text-[var(--text)] hover:text-white text-xl"
               onClick={onClose}
               aria-label="Close"
             >
               ×
             </button>
-            <h2 className="text-xl font-semibold text-neonBlue mb-4">
+            <h2 className="text-xl font-semibold text-[var(--neon-color)] mb-4">
               Invite User to Group
             </h2>
             <select
@@ -76,7 +76,7 @@ const InviteUserPopup: FC<InviteUserPopupProps> = ({
               ))}
             </select>
             <button
-              className="px-4 py-2 bg-neonBlue text-white rounded-lg hover:bg-blue-600 transition"
+              className="px-4 py-2 bg-[var(--neon-color)] text-white rounded-lg hover:bg-blue-600 transition"
               onClick={handleInvite}
               disabled={!selectedUser}
             >

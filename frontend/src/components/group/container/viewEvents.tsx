@@ -46,7 +46,7 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group, user }) => {
     <div className="flex flex-col h-full">
       <div className="flex justify-center items-center mb-2">
         <button
-          className="bg-neonBlue text-white px-3 py-1 rounded text-sm font-semibold hover:bg-neonBlue/80 transition"
+          className="bg-[var(--neon-color)] text-white px-3 py-1 rounded text-sm font-semibold hover:bg-[var(--neon-color)]/80 transition"
           onClick={() => setShowForm(true)}
         >
           New Event
@@ -64,7 +64,7 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group, user }) => {
       />
       <div className="flex-1 overflow-y-auto">
         {groupEvents.length === 0 ? (
-          <div className="text-gray-400 text-center py-8">
+          <div className="text-[var(--text)] text-center py-8">
             No events scheduled.
           </div>
         ) : (
@@ -79,7 +79,7 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group, user }) => {
                     <div className="font-semibold text-white text-lg">
                       {event.title}
                     </div>
-                    <div className="text-xs text-gray-400">
+                    <div className="text-xs text-[var(--text)]">
                       {event.time ? new Date(event.time).toLocaleString() : ""}
                     </div>
                   </div>
@@ -101,7 +101,7 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group, user }) => {
                   {(["YES", "NO", "FU"] as const).map((reaction) => (
                     <button
                       key={reaction}
-                      className="flex items-center gap-1 px-2 py-1 rounded bg-[#00304a] text-white hover:bg-neonBlue/70 transition"
+                      className="flex items-center gap-1 px-2 py-1 rounded bg-[#00304a] text-white hover:bg-[var(--neon-color)]/70 transition"
                       title={reactionLabels[reaction]}
                       onClick={() => handleReaction(event.id, reaction)}
                     >

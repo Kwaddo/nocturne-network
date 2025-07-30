@@ -40,7 +40,7 @@ const MessageList = forwardRef<HTMLDivElement, MessageListProps>(
         )}
 
         {!messages.length ? (
-          <div className="text-gray-400 text-center mt-8">
+          <div className="text-[var(--text)] text-center mt-8">
             No messages yet. Start the conversation!
           </div>
         ) : (

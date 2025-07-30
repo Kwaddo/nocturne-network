@@ -10,7 +10,7 @@ const NotificationHeader = ({
   onClose,
 }: NotificationHeaderProps) => {
   return (
-    <div className="flex items-center justify-between p-4 border-b border-neonBlueBorder">
+    <div className="flex items-center justify-between p-4 border-b border-[var(--neon-border)]">
       <div className="flex items-center gap-2">
         <h2 className="text-lg font-semibold text-whitesmoke">Notifications</h2>
         {unreadCount > 0 && (
@@ -22,7 +22,7 @@ const NotificationHeader = ({
       <div className="flex items-center gap-2">
         <button
           onClick={onClose}
-          className="text-gray-400 hover:text-whitesmoke transition-colors"
+          className="text-[var(--text)] hover:text-whitesmoke transition-colors"
         >
           <X size={20} />
         </button>

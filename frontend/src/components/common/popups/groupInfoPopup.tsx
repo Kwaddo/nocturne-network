@@ -80,7 +80,7 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
             exit="exit"
           >
             <button
-              className="absolute top-2 right-2 text-gray-400 hover:text-white text-xl"
+              className="absolute top-2 right-2 text-[var(--text)] hover:text-white text-xl"
               onClick={onClose}
               aria-label="Close"
             >
@@ -105,7 +105,7 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
                 {group.name.charAt(0).toUpperCase()}
               </div>
             )}
-            <h2 className="text-xl font-semibold text-neonBlue mb-2">
+            <h2 className="text-xl font-semibold text-[var(--neon-color)] mb-2">
               {group.name}
             </h2>
             {group.description && (
@@ -119,7 +119,7 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
             </div>
             {!isMember && (
               <button
-                className="mt-4 px-4 py-2 bg-neonBlue text-white rounded-lg hover:bg-blue-600 transition"
+                className="mt-4 px-4 py-2 bg-[var(--neon-color)] text-white rounded-lg hover:bg-blue-600 transition"
                 onClick={() => onRequestJoin && onRequestJoin(group.id)}
               >
                 Request to Join

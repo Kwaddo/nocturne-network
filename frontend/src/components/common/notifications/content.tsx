@@ -80,7 +80,7 @@ const NotificationContent = ({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-32">
-        <div className="animate-spin w-6 h-6 border-2 border-neonBlue border-t-transparent rounded-full" />
+        <div className="animate-spin w-6 h-6 border-2 border-[var(--neon-color)] border-t-transparent rounded-full" />
       </div>
     );
   }
@@ -91,7 +91,7 @@ const NotificationContent = ({
         <p className="text-sm mb-2">{error}</p>
         <button
           onClick={onRefresh}
-          className="text-xs text-neonBlue hover:underline"
+          className="text-xs text-[var(--neon-color)] hover:underline"
         >
           Try again
         </button>
@@ -101,7 +101,7 @@ const NotificationContent = ({
 
   if (notifications.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-32 text-gray-400">
+      <div className="flex flex-col items-center justify-center h-32 text-[var(--text)]">
         <Bell size={32} className="mb-2 opacity-50" />
         <p>No notifications yet</p>
       </div>
@@ -119,7 +119,7 @@ const NotificationContent = ({
               onOpenChat={onOpenChat}
             />
             {stackedNotification.count > 1 && (
-              <div className="absolute -top-2 -right-2 bg-neonBlue text-white text-xs font-semibold px-2 py-1 rounded-full min-w-[20px] text-center">
+              <div className="absolute -top-2 -right-2 bg-[var(--neon-color)] text-white text-xs font-semibold px-2 py-1 rounded-full min-w-[20px] text-center">
                 {stackedNotification.count}
               </div>
             )}

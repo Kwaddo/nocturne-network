@@ -203,7 +203,7 @@ const PostContainer = ({
     >
       {posts.length === 0 ? (
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-3xl text-gray-400">
+          <span className="text-3xl text-[var(--text)]">
             no posts available... sorgy :(
           </span>
         </div>
@@ -229,7 +229,7 @@ const PostContainer = ({
                 className="
                 flex items-center justify-center
                 w-10 h-10 md:w-12 md:h-12
-                text-whitesmoke hover:text-neonBlue
+                text-[var(--text)] hover:text-[var(--neon-color)]
                 hover:scale-110 cursor-pointer
               "
               >

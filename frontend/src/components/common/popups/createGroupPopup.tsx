@@ -80,7 +80,7 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
           }}
         >
           <motion.div
-            className="bg-gradient-to-b from-[#001F2D] to-[#000F1A] w-96 p-6 rounded-lg shadow-lg max-h-[90vh] overflow-y-auto border border-neonBlueBorder relative"
+            className="bg-gradient-to-b from-[#001F2D] to-[#000F1A] w-96 p-6 rounded-lg shadow-lg max-h-[90vh] overflow-y-auto border border-[var(--neon-border)] relative"
             variants={popupVariants}
             initial="hidden"
             animate="visible"
@@ -89,7 +89,7 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
             {/* Close (X) Button */}
             <button
               onClick={onClose}
-              className="absolute top-3 right-3 text-gray-400 hover:text-white text-xl font-bold focus:outline-none"
+              className="absolute top-3 right-3 text-[var(--text)] hover:text-white text-xl font-bold focus:outline-none"
               aria-label="Close"
             >
               &times;
@@ -106,7 +106,7 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
               <div className="flex flex-col items-center gap-4">
                 <label htmlFor="avatar" className="cursor-pointer group">
                   {groupData.avatar ? (
-                    <div className="relative w-24 h-24 rounded-lg overflow-hidden transition-all duration-300 border-2 border-gray-600 hover:border-neonBlue group-hover:scale-105 group-hover:shadow-[0_0_20px_rgba(0,234,255,0.3)]">
+                    <div className="relative w-24 h-24 rounded-lg overflow-hidden transition-all duration-300 border-2 border-gray-600 hover:border-[var(--neon-color)] group-hover:scale-105 group-hover:shadow-[0_0_20px_rgba(0,234,255,0.3)]">
                       <img
                         src={URL.createObjectURL(groupData.avatar)}
                         alt="avatar preview"
@@ -123,7 +123,7 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
                   )}
                 </label>
                 <div className="text-center">
-                  <span className="text-sm text-gray-400 cursor-default">
+                  <span className="text-sm text-[var(--text)] cursor-default">
                     Click to upload group avatar
                   </span>
                 </div>
@@ -149,7 +149,7 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
                 value={groupData.title}
                 onChange={handleInputChange}
                 placeholder="Enter group title..."
-                className="w-full p-3 border border-gray-600 rounded-md bg-[#002535] text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-neonBlue focus:border-neonBlue transition-all duration-200"
+                className="w-full p-3 border border-gray-600 rounded-md bg-[#002535] text-white placeholder-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--neon-color)] focus:border-[var(--neon-color)] transition-all duration-200"
                 maxLength={20}
               />
             </div>
@@ -165,10 +165,10 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
                 onChange={handleInputChange}
                 placeholder="Describe your group..."
                 rows={4}
-                className="w-full p-3 border border-gray-600 rounded-md bg-[#002535] text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-neonBlue focus:border-neonBlue transition-all duration-200 resize-none"
+                className="w-full p-3 border border-gray-600 rounded-md bg-[#002535] text-white placeholder-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--neon-color)] focus:border-[var(--neon-color)] transition-all duration-200 resize-none"
                 maxLength={200}
               />
-              <div className="text-right text-xs text-gray-400 mt-1">
+              <div className="text-right text-xs text-[var(--text)] mt-1">
                 {groupData.description.length}/200
               </div>
             </div>
@@ -178,7 +178,7 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
               <button
                 onClick={handleSubmit}
                 disabled={!groupData.title.trim()}
-                className="px-8 flex justify-center items-center gap-2 py-3 rounded-xl text-sm font-semibold bg-transparent text-white border border-neonBlue hover:border-[#00eaff] transition-all duration-300 shadow-lg transform hover:scale-105 hover:shadow-[0_0_20px_rgba(0,234,255,0.3)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none disabled:hover:shadow-none disabled:hover:scale-100"
+                className="px-8 flex justify-center items-center gap-2 py-3 rounded-xl text-sm font-semibold bg-transparent text-white border border-[var(--neon-color)] hover:border-[#00eaff] transition-all duration-300 shadow-lg transform hover:scale-105 hover:shadow-[0_0_20px_rgba(0,234,255,0.3)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none disabled:hover:shadow-none disabled:hover:scale-100"
               >
                 Create Group
               </button>

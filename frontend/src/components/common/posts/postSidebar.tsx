@@ -67,8 +67,8 @@ const PostSidebar = ({
     >
       <div className="relative">
         <button
-          className={`p-2 rounded-full outline-none transition-all cursor-pointer hover:text-neonBlue duration-200 ${
-            showReactions || reacted ? "text-neonBlue" : "text-white"
+          className={`p-2 rounded-full outline-none transition-all cursor-pointer hover:text-[var(--neon-color)] duration-200 ${
+            showReactions || reacted ? "text-[var(--neon-color)]" : "text-white"
           }`}
           onClick={toggleReactions}
           disabled={isAddingReaction || !user}
@@ -110,18 +110,18 @@ const PostSidebar = ({
 
       <button
         className={`${
-          showComments ? "text-neonBlue" : "text-white"
-        } p-2 hover:text-neonBlue cursor-pointer transition-colors duration-200 outline-none`}
+          showComments ? "text-[var(--neon-color)]" : "text-white"
+        } p-2 hover:text-[var(--neon-color)] cursor-pointer transition-colors duration-200 outline-none`}
         onClick={onToggleComments}
       >
         <MessageSquare
-          className={`size-4.5 ${showComments ? "fill-neonBlue" : "fill-none"}`}
+          className={`size-4.5 ${showComments ? "fill-[var(--neon-color)]" : "fill-none"}`}
         />
         <span className="text-sm">{commentCount > 0 ? commentCount : 0}</span>
       </button>
 
       <button
-        className="p-2 text-white outline-none hover:text-neonBlue cursor-pointer transition-colors duration-200 relative"
+        className="p-2 text-white outline-none hover:text-[var(--neon-color)] cursor-pointer transition-colors duration-200 relative"
         onClick={handleShare}
         type="button"
       >

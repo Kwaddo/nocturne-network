@@ -53,14 +53,14 @@ const Header = ({
     <header className="sticky top-0 z-50 w-full h-18 flex flex-col bg-transparent">
       <div className="flex items-center justify-between px-6 py-2">
         <Link to={"/"} className="">
-          <h1 className="text-3xl font-bold text-neonBlue">Nocturne</h1>
+          <h1 className="text-3xl font-bold text-[var(--neon-color)]">Nocturne</h1>
         </Link>
         <div className="flex items-center z-20 gap-2">
           {isMobile ? (
             <>
               {!showSearch && (
                 <button
-                  className="cursor-pointer p-3 transition-all duration-300 text-whitesmoke hover:text-neonBlue hover:scale-110"
+                  className="cursor-pointer p-3 transition-all duration-300 text-whitesmoke hover:text-[var(--neon-color)] hover:scale-110"
                   onClick={() =>
                     handleSearchClick(setShowSearch, searchInputRef)
                   }
@@ -88,7 +88,7 @@ const Header = ({
                       )
                     }
                     placeholder="Search users..."
-                    className="mx-auto px-3 py-2 rounded-lg border border-neonBlue outline-none bg-[#001a2e] text-whitesmoke transition-all duration-300 w-full"
+                    className="mx-auto px-3 py-2 rounded-lg border border-[var(--neon-color)] outline-none bg-[#001a2e] text-whitesmoke transition-all duration-300 w-full"
                     onBlur={() =>
                       handleSearchClose(setShowSearch, setSearchValue)
                     }
@@ -96,7 +96,7 @@ const Header = ({
                     style={{ minWidth: "180px" }}
                   />
                   {searchValue && (
-                    <div className="absolute left-0 w-full bg-[#001a2e] border border-neonBlue rounded-xl mt-2 shadow-2xl z-50">
+                    <div className="absolute left-0 w-full bg-[#001a2e] border border-[var(--neon-color)] rounded-xl mt-2 shadow-2xl z-50">
                       {isSearching ? null : searchResults?.length === 0 ? (
                         <div className="p-4 text-center text-whitesmoke text-sm">
                           No users found.
@@ -107,9 +107,9 @@ const Header = ({
                             <li key={user.id}>
                               <button
                                 type="button"
-                                className={`flex items-center w-full px-4 py-3 gap-3 hover:bg-neonBlue/80 hover:text-white transition-colors rounded-lg cursor-pointer ${
+                                className={`flex items-center w-full px-4 py-3 gap-3 hover:bg-[var(--neon-color)]/80 hover:text-white transition-colors rounded-lg cursor-pointer ${
                                   idx !== searchResults.length - 1
-                                    ? "border-b border-neonBlueBorder"
+                                    ? "border-b border-[var(--neon-border)]"
                                     : ""
                                 }`}
                                 onMouseDown={() =>
@@ -133,12 +133,12 @@ const Header = ({
                                   <img
                                     src={`https://localhost:8080${user.avatar}`}
                                     alt={user.username}
-                                    className="w-8 h-8 rounded-full object-cover border border-neonBlue"
+                                    className="w-8 h-8 rounded-full object-cover border border-[var(--neon-color)]"
                                   />
                                 ) : (
                                   <CircleUserRound
                                     size={32}
-                                    className="text-neonBlue"
+                                    className="text-[var(--neon-color)]"
                                   />
                                 )}
                                 <span className="font-medium text-base">
@@ -154,7 +154,7 @@ const Header = ({
                 </div>
               ) : (
                 <button
-                  className="cursor-pointer p-3 transition-all duration-300 text-whitesmoke hover:text-neonBlue hover:scale-110"
+                  className="cursor-pointer p-3 transition-all duration-300 text-whitesmoke hover:text-[var(--neon-color)] hover:scale-110"
                   onClick={() =>
                     handleSearchClick(setShowSearch, searchInputRef)
                   }
@@ -168,16 +168,16 @@ const Header = ({
           <button
             ref={chatBtnRef}
             className={`cursor-pointer p-3 transition-all duration-300 ${
-              isChatOpen ? "text-neonBlue scale-110" : "text-whitesmoke"
-            } hover:text-neonBlue hover:scale-110`}
+              isChatOpen ? "text-[var(--neon-color)] scale-110" : "text-whitesmoke"
+            } hover:text-[var(--neon-color)] hover:scale-110`}
             onClick={onChatToggle}
           >
             <MessageCircle size={24} />
           </button>
           <button
             ref={notificationBtnRef}
-            className={`cursor-pointer p-3 hover:text-neonBlue hover:scale-110 transition-all duration-300 relative ${
-              isNotificationOpen ? "text-neonBlue scale-110" : "text-whitesmoke"
+            className={`cursor-pointer p-3 hover:text-[var(--neon-color)] hover:scale-110 transition-all duration-300 relative ${
+              isNotificationOpen ? "text-[var(--neon-color)] scale-110" : "text-whitesmoke"
             }`}
             onClick={onNotificationToggle}
           >
@@ -191,8 +191,8 @@ const Header = ({
           <button
             ref={profileBtnRef}
             className={`cursor-pointer p-3 pr-0 transition-all duration-300 ${
-              isProfileOpen ? "text-neonBlue scale-110" : "text-whitesmoke"
-            } hover:text-neonBlue hover:scale-110`}
+              isProfileOpen ? "text-[var(--neon-color)] scale-110" : "text-whitesmoke"
+            } hover:text-[var(--neon-color)] hover:scale-110`}
             onClick={onProfileToggle}
           >
             {useravatar ? (
@@ -246,7 +246,7 @@ const Header = ({
                     )
                   }
                   placeholder="Search users..."
-                  className="mx-auto px-3 py-2 rounded-lg border border-neonBlue outline-none bg-[#001a2e] text-whitesmoke transition-all duration-300 w-full"
+                  className="mx-auto px-3 py-2 rounded-lg border border-[var(--neon-color)] outline-none bg-[#001a2e] text-whitesmoke transition-all duration-300 w-full"
                   onBlur={() =>
                     handleSearchClose(setShowSearch, setSearchValue)
                   }
@@ -254,7 +254,7 @@ const Header = ({
                   style={{ minWidth: "180px" }}
                 />
                 {searchValue && (
-                  <div className="absolute left-0 w-full bg-[#001a2e] border border-neonBlue rounded-xl mt-2 shadow-2xl z-50">
+                  <div className="absolute left-0 w-full bg-[#001a2e] border border-[var(--neon-color)] rounded-xl mt-2 shadow-2xl z-50">
                     {isSearching ? null : searchResults?.length === 0 ? (
                       <div className="p-4 text-center text-whitesmoke text-sm">
                         No users found.
@@ -265,9 +265,9 @@ const Header = ({
                           <li key={user.id}>
                             <button
                               type="button"
-                              className={`flex items-center w-full px-4 py-3 gap-3 hover:bg-neonBlue/80 hover:text-white transition-colors rounded-lg ${
+                              className={`flex items-center w-full px-4 py-3 gap-3 hover:bg-[var(--neon-color)]/80 hover:text-white transition-colors rounded-lg ${
                                 idx !== searchResults.length - 1
-                                  ? "border-b border-neonBlueBorder"
+                                  ? "border-b border-[var(--neon-border)]"
                                   : ""
                               }`}
                               onMouseDown={() =>
@@ -291,12 +291,12 @@ const Header = ({
                                 <img
                                   src={`https://localhost:8080${user.avatar}`}
                                   alt={user.username}
-                                  className="w-8 h-8 rounded-full object-cover border border-neonBlue"
+                                  className="w-8 h-8 rounded-full object-cover border border-[var(--neon-color)]"
                                 />
                               ) : (
                                 <CircleUserRound
                                   size={32}
-                                  className="text-neonBlue"
+                                  className="text-[var(--neon-color)]"
                                 />
                               )}
                               <span className="font-medium text-base">

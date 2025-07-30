@@ -13,7 +13,7 @@ export type InputProps = (InputHTMLAttributes<HTMLInputElement> | TextareaHTMLAt
 const Input = forwardRef<HTMLInputElement | HTMLTextAreaElement, InputProps>(
   ({ label, className, containerClassName, labelClassName, id, multiline, ...props }, ref) => {
     const commonClasses = twMerge(
-      "peer w-full bg-transparent text-white p-7 pb-3 pl-[1.2rem] border rounded-2xl focus:outline-none transition-all",
+      "peer w-full bg-transparent text-[var(--text)] p-7 pb-3 pl-[1.2rem] border rounded-2xl focus:outline-none transition-all",
       className
     );
 
@@ -42,10 +42,10 @@ const Input = forwardRef<HTMLInputElement | HTMLTextAreaElement, InputProps>(
           <label
             htmlFor={id}
             className={twMerge(
-              `absolute left-2 transition-all px-[0.7rem] text-sm top-2
+              `input-container absolute left-2 transition-all px-[0.7rem] text-sm top-2
                peer-placeholder-shown:top-5 peer-placeholder-shown:text-base
                peer-focus:top-2 peer-focus:text-sm
-               peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue
+               peer-placeholder-shown:text-[var(--text)] peer-focus:text-[var(--neon-color)]
                cursor-text bg-transparent rounded-md`,
               labelClassName
             )}

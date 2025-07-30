@@ -18,7 +18,7 @@ const ChatHeader = ({
       {selectedUser && (
         <button
           onClick={onBackClick}
-          className="text-white/90 hover:text-neonBlue text-xl cursor-pointer"
+          className="text-white/90 hover:text-[var(--neon-color)] text-xl cursor-pointer"
         >
           <ChevronLeft />
         </button>
@@ -36,7 +36,7 @@ const ChatHeader = ({
           {selectedUser ?
             <div className="flex gap-2">
               <div className="truncate max-w-35">{selectedUser?.username}</div>
-              <div className="text-gray-400 text-sm flex justify-center items-center w-2">
+              <div className="text-[var(--text)] text-sm flex justify-center items-center w-2">
                 {selectedUser?.online ? (
                   <div className="w-1.5 h-1.5 border rounded-full bg-green-500 shadow-[0_0_8px_2px_#22c55e]" />
                 ) : (

@@ -196,14 +196,14 @@ const GroupContainer: FC<GroupContainerProps> = ({
             title="Invite Users"
             onClick={() => handleOpenInvitePopup(setIsInviteOpen)}
           >
-            <HiOutlineUserPlus className="text-neonBlue" size={22} />
+            <HiOutlineUserPlus className="text-[var(--neon-color)]" size={22} />
           </button>
           <button
             className="p-2 rounded-full hover:bg-[#002535] transition flex"
             title="Group Info"
             onClick={() => handleOpenGroupInfo(group, setSelectedGroup)}
           >
-            <HiOutlineInformationCircle className="text-neonBlue" size={22} />
+            <HiOutlineInformationCircle className="text-[var(--neon-color)]" size={22} />
           </button>
         </div>
       </div>
@@ -226,8 +226,8 @@ const GroupContainer: FC<GroupContainerProps> = ({
         <button
           className={`flex-1 py-2 text-sm font-semibold transition ${
             activeTab === "chat"
-              ? "text-neonBlue border-b-2 border-neonBlue"
-              : "text-gray-400"
+              ? "text-[var(--neon-color)] border-b-2 border-[var(--neon-color)]"
+              : "text-[var(--text)]"
           }`}
           onClick={() =>
             handleTabSwitch(
@@ -244,8 +244,8 @@ const GroupContainer: FC<GroupContainerProps> = ({
         <button
           className={`flex-1 py-2 text-sm font-semibold transition ${
             activeTab === "events"
-              ? "text-neonBlue border-b-2 border-neonBlue"
-              : "text-gray-400"
+              ? "text-[var(--neon-color)] border-b-2 border-[var(--neon-color)]"
+              : "text-[var(--text)]"
           }`}
           onClick={() =>
             handleTabSwitch(
