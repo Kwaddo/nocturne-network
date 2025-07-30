@@ -8,6 +8,7 @@ import { useWebSocket } from "@/contexts/WebSocketContext";
 import { useConnection } from "@/hooks/useConnection";
 import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { getNotificationText, handleNotificationClick } from "@/utils/notifications.utils";
 
 interface NotificationItemProps {
   notification: NotificationObject;
@@ -28,65 +29,6 @@ const NotificationItem = ({
   const { notifications } = useNotifications();
   const { setNotifications } = useWebSocket();
   const navigate = useNavigate();
-
-  const getNotificationText = (notification: NotificationObject) => {
-    const { type, from_username, group_id } = notification;
-    let groupName = "";
-    if (group_id !== undefined && group_id !== null) {
-      const group = Array.isArray(allGroups)
-        ? allGroups.find((g) => g.id === group_id)
-        : undefined;
-      if (group) {
-        groupName = group.title;
-      }
-    }
-    switch (type) {
-      case "MESSAGE":
-        return `${from_username} sent you a message`;
-      case "COMMENT":
-        return `${from_username} commented on your post`;
-      case "REACTION":
-        return `${from_username} reacted to your post`;
-      case "FOLLOW_REQUEST":
-        return `${from_username} wants to follow you`;
-      case "FOLLOW":
-        return `${from_username} started following you`;
-      case "FOLLOW_ACCEPTED":
-        return `${from_username} accepted your follow request`;
-      case "FOLLOW_REJECTED":
-        return `${from_username} rejected your follow request`;
-      case "GROUP_JOIN_REQUEST":
-        return groupName
-          ? `${from_username} wants to join your group "${groupName}"`
-          : `${from_username} wants to join your group`;
-      case "GROUP_JOIN_INVITE":
-        return groupName
-          ? `${from_username} invited you to join the group "${groupName}"`
-          : `${from_username} invited you to join a group`;
-      case "GROUP_INVITE_ACCEPTED":
-        return groupName
-          ? `${from_username} has joined "${groupName}!"`
-          : `${from_username} has joined the group!`;
-      case "GROUP_INVITE_REJECTED":
-        return groupName
-          ? `${from_username} rejected your invite to join "${groupName}"`
-          : `${from_username} rejected your invite to join the group`;
-      case "GROUP_REQUEST_REJECTED":
-        return groupName
-          ? `${from_username} rejected your request to join "${groupName}"`
-          : `${from_username} rejected your request to join the group`;
-      case "GROUP_REQUEST_ACCEPTED":
-        return groupName
-          ? `You have joined "${groupName}!"`
-          : `You have joined the group!`;
-      case "GROUP_EVENT":
-        return groupName
-          ? `${from_username} posted a new event in "${groupName}"`
-          : `${from_username} posted a new group event`;
-      default:
-        return `New notification from ${from_username}`;
-    }
-  };
 
   const handleAccept = useCallback(() => {
     if (notification.type === "GROUP_JOIN_REQUEST") {
@@ -164,66 +106,6 @@ const NotificationItem = ({
     notification.type === "FOLLOW_REQUEST" &&
     (notification.accepted === true || notification.accepted === false);
 
-  const handleNotificationClick = () => {
-    const groupTypes = [
-      "GROUP_JOIN_INVITE",
-      "GROUP_INVITE_ACCEPTED",
-      "GROUP_INVITE_REJECTED",
-      "GROUP_REQUEST_ACCEPTED",
-      "GROUP_REQUEST_REJECTED",
-      "GROUP_MESSAGE_REACTION",
-      "GROUP_EVENT",
-      "GROUP_JOIN_REQUEST",
-    ];
-    const excludedTypes = [
-      "GROUP_INVITE_REJECTED",
-      "GROUP_REQUEST_REJECTED",
-      "GROUP_JOIN_REQUEST",
-    ];
-
-    if (
-      (notification.type === "COMMENT" || notification.type === "REACTION") &&
-      notification.post_id
-    ) {
-      if (onClose) onClose();
-      navigate(`/?post=${notification.post_id}`);
-      return;
-    }
-
-    if (
-      notification.type === "MESSAGE" &&
-      onOpenChat &&
-      notification.from_user_id &&
-      notification.from_username
-    ) {
-      onOpenChat(notification.from_user_id, notification.from_username, "");
-      if (onClose) onClose();
-      return;
-    }
-
-    const followTypes = [
-      "FOLLOW_REQUEST",
-      "FOLLOW",
-      "FOLLOW_ACCEPTED",
-      "FOLLOW_REJECTED",
-    ];
-    if (followTypes.includes(notification.type) && notification.from_username) {
-      if (onClose) onClose();
-      navigate(`/profile/${notification.from_username}`);
-      return;
-    }
-
-    if (
-      groupTypes.includes(notification.type) &&
-      notification.group_id &&
-      !excludedTypes.includes(notification.type) &&
-      notification.accepted !== false
-    ) {
-      if (onClose) onClose();
-      navigate(`/channel/${notification.group_id}`);
-    }
-  };
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -235,7 +117,7 @@ const NotificationItem = ({
       }`}
       onClick={(e) => {
         e.stopPropagation();
-        handleNotificationClick();
+        handleNotificationClick(notification, navigate, onClose, onOpenChat);
       }}
     >
       <div>
@@ -245,7 +127,7 @@ const NotificationItem = ({
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm text-whitesmoke mb-1">
-              {getNotificationText(notification)}
+              {getNotificationText(notification, allGroups)}
             </p>
             <p className="text-xs text-gray-400">
               {formatTimestamp(notification.created_at)}

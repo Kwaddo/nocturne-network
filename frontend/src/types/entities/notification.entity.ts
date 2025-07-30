@@ -12,3 +12,12 @@ export interface NotificationObject {
   seen: boolean;
   accepted: boolean | null;
 }
+
+export interface StackedNotification {
+  id: string;
+  type: string;
+  notifications: NotificationObject[];
+  latestNotification: NotificationObject;
+  count: number;
+  allSeen: boolean;
+}

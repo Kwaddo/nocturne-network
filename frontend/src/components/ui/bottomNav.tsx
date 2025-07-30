@@ -4,9 +4,9 @@ import { MdGroupAdd } from "react-icons/md";
 import { AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import BrowseGroups from "./browseGroups";
-import CreateGroupPopup from "../home/createGroupPopup";
+import CreateGroupPopup from "../common/popups/createGroupPopup";
 import { useGroups } from "@/contexts/GroupsContext";
-import GroupInfo from "../home/groupInfoPopup";
+import GroupInfo from "../common/popups/groupInfoPopup";
 
 interface BottomNavProps {
   groupId?: number;

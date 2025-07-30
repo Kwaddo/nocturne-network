@@ -1,57 +1,13 @@
 import { FC, ChangeEvent, MouseEvent, useState } from "react";
-import { AnimatePresence, motion, Variants } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { CreateGroupRequest } from "@/types/dto/group.dto";
-import { SendHorizonal } from "lucide-react";
+import { backdropVariants, popupVariants } from "@/lib/popups";
 
 interface CreateGroupPopupProps {
   isOpen: boolean;
   onSubmit: (groupData: FormData) => void;
   onClose: () => void;
 }
-
-const backdropVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      duration: 0.3,
-      ease: [0.25, 0.1, 0.25, 1],
-    },
-  },
-  exit: {
-    opacity: 0,
-    transition: {
-      duration: 0.2,
-      ease: [0.4, 0, 1, 1],
-    },
-  },
-};
-
-const popupVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    scale: 0.8,
-    y: 20,
-  },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    transition: {
-      duration: 0.3,
-      ease: [0.25, 0.1, 0.25, 1],
-    },
-  },
-  exit: {
-    opacity: 0,
-    scale: 0.8,
-    y: -20,
-    transition: {
-      duration: 0.2,
-      ease: [0.4, 0, 1, 1],
-    },
-  },
-};
 
 const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
   isOpen,

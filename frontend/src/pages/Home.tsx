@@ -3,14 +3,14 @@ import { useModals } from "@/hooks/useModals";
 import Stars from "@/components/ui/stars";
 import { AnimatePresence, motion } from "framer-motion";
 import { useStars } from "@/contexts/StarsContext";
-import CreatePostButton from "@/components/home/createPostButton";
-import CreatePostPopup from "@/components/home/createPostPopup";
+import CreatePostButton from "@/components/common/createPostButton";
+import CreatePostPopup from "@/components/common/popups/createPostPopup";
 import Header from "@/components/ui/header";
 import BottomNav from "@/components/ui/bottomNav";
 import ProfileSlider from "@/components/ui/profileSlider";
-import ChatContainer from "@/components/home/chatContainer";
-import NotificationContainer from "@/components/home/notificationContainer";
-import PostContainer from "@/components/home/postContainer";
+import ChatContainer from "@/components/common/chatContainer";
+import NotificationContainer from "@/components/common/notificationContainer";
+import PostContainer from "@/components/common/postContainer";
 import { useState, useEffect } from "react";
 
 const HomePage = () => {
@@ -49,9 +49,10 @@ const HomePage = () => {
   const [newPost, setNewPost] = useState<number | undefined>(undefined);
   const [pendingScrollToFirst, setPendingScrollToFirst] = useState(false);
 
-  // Chat user state
   const [startChatUserId, setStartChatUserId] = useState<number | null>(null);
-  const [startChatUsername, setStartChatUsername] = useState<string | null>(null);
+  const [startChatUsername, setStartChatUsername] = useState<string | null>(
+    null
+  );
   const [startChatAvatar, setStartChatAvatar] = useState<string | null>(null);
 
   const handleCreatePost = async (formData: FormData) => {
@@ -61,7 +62,6 @@ const HomePage = () => {
     }, 300);
   };
 
-  // Chat handler
   const handleChatToggle = (
     userId?: number,
     username?: string,
