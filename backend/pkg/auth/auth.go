@@ -111,11 +111,11 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "Username must be between 2 and 20 characters", http.StatusBadRequest)
 		return
 	}
-	if len(nickname) < 2 || len(nickname) > 20 {
+	if len(nickname) > 0 && (len(nickname) < 2 || len(nickname) > 20) {
 		utils.WriteJSONError(w, "Nickname must be between 2 and 20 characters", http.StatusBadRequest)
 		return
 	}
-	if len(aboutme) > 500 {
+	if len(aboutme) > 0 && len(aboutme) > 500 {
 		utils.WriteJSONError(w, "About me must be 500 characters or less", http.StatusBadRequest)
 		return
 	}
