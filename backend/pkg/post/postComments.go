@@ -32,6 +32,11 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 
 	content := strings.TrimSpace(r.FormValue("content"))
 
+	if len(content) > 500 {
+		utils.WriteJSONError(w, "Comment content exceeds 500 characters", http.StatusBadRequest)
+		return
+	}
+
 	postID, err := strconv.Atoi(r.FormValue("post_id"))
 	if err != nil || postID <= 0 {
 		utils.WriteJSONError(w, "Invalid or missing post_id", http.StatusBadRequest)
@@ -54,12 +59,12 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	comment := models.Comment{
-		UserID:    userID,
-		Username:  username,
-		PostID:    postID,
+		UserID:     userID,
+		Username:   username,
+		PostID:     postID,
 		UserAvatar: userInfo.Avatar,
-		Content:   content,
-		CreatedAt: time.Now(),
+		Content:    content,
+		CreatedAt:  time.Now(),
 	}
 
 	commentID, err := POST.CreateComment(comment)

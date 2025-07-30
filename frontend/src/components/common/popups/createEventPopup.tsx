@@ -3,6 +3,17 @@ import { CreateGroupEventRequest } from "@/types/dto/group.dto";
 import { toast } from "sonner";
 import { AnimatePresence, motion } from "framer-motion";
 import { backdropVariants, popupVariants } from "@/lib/popups";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
+import Input from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ChevronDownIcon } from "lucide-react";
+import { format } from "date-fns";
 
 const CreateEventPopup: FC<{
   isOpen: boolean;
@@ -19,6 +30,12 @@ const CreateEventPopup: FC<{
     time: "",
   });
 
+  const [calendarOpen, setCalendarOpen] = useState(false);
+
+  const eventDate =
+    form.time && form.time instanceof Date ? form.time : undefined;
+  const eventTimeStr = eventDate ? format(eventDate, "HH:mm:ss") : "";
+
   const handleBackdropClick = (e: MouseEvent<HTMLDivElement>) => {
     if (e.target === e.currentTarget) onClose();
   };
@@ -26,12 +43,32 @@ const CreateEventPopup: FC<{
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
-    if (e.target.name === "time") {
-      const value = e.target.value;
-      setForm({ ...form, time: value ? new Date(value) : "" });
-    } else {
+    if (e.target.name === "title" || e.target.name === "description") {
       setForm({ ...form, [e.target.name]: e.target.value });
     }
+  };
+
+  const handleDateSelect = (date: Date | undefined) => {
+    if (!date) return;
+
+    if (eventDate) {
+      date.setHours(eventDate.getHours());
+      date.setMinutes(eventDate.getMinutes());
+      date.setSeconds(eventDate.getSeconds());
+    }
+    setForm({ ...form, time: date });
+    setCalendarOpen(false);
+  };
+
+  const handleTimeChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    if (!eventDate) return;
+    const [hours, minutes, seconds] = value.split(":");
+    const newDate = new Date(eventDate);
+    newDate.setHours(Number(hours));
+    newDate.setMinutes(Number(minutes));
+    newDate.setSeconds(Number(seconds || 0));
+    setForm({ ...form, time: newDate });
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -100,23 +137,59 @@ const CreateEventPopup: FC<{
                 className="px-3 py-2 rounded bg-[#002535] text-white resize-none"
                 rows={2}
               />
-              <input
-                name="time"
-                type="datetime-local"
-                value={
-                  form.time
-                    ? new Date(form.time as Date).toISOString().slice(0, 16)
-                    : ""
-                }
-                onChange={handleChange}
-                className="px-2 py-1 rounded bg-[#002535] text-white"
-                required
-              />
+              <div className="flex gap-4">
+                <div className="flex flex-col gap-3 w-1/2">
+                  <Label htmlFor="event-date-picker" className="px-1">
+                    Date
+                  </Label>
+                  <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        id="event-date-picker"
+                        className="w-full justify-between font-normal border-gray-700"
+                        type="button"
+                      >
+                        {eventDate
+                          ? format(eventDate, "yyyy-MM-dd")
+                          : "Select date"}
+                        <ChevronDownIcon />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent
+                      className="w-[14rem] max-w-[90vw] p-0 bg-[#001a2e] border border-gray-700 shadow-lg rounded-xl"
+                      align="center"
+                    >
+                      <Calendar
+                        mode="single"
+                        selected={eventDate}
+                        captionLayout="label"
+                        onSelect={handleDateSelect}
+                        className="rounded-md border bg-[#001a2e] text-white w-full"
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+                <div className="flex flex-col gap-3 w-1/2">
+                  <Label htmlFor="event-time-picker" className="px-1">
+                    Time
+                  </Label>
+                  <Input
+                    type="time"
+                    id="event-time-picker"
+                    step="1"
+                    value={eventTimeStr}
+                    onChange={handleTimeChange}
+                    className="bg-[#001a2e] text-white border border-gray-700 rounded px-3 py-2"
+                    required
+                  />
+                </div>
+              </div>
               <button
                 type="submit"
                 className="bg-neonBlue text-white px-4 py-2 rounded font-semibold hover:bg-neonBlue/80 transition"
               >
-                "Create Event"
+                Create Event
               </button>
             </form>
           </motion.div>

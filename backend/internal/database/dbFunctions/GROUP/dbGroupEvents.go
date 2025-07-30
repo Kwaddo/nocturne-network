@@ -15,6 +15,9 @@ func CreateGroupEvent(userID, groupID int, title, description string, eventTime 
 	if !inGroup {
 		return fmt.Errorf("user is not a member of the group")
 	}
+	if !eventTime.After(time.Now()) {
+		return fmt.Errorf("event time must be in the future")
+	}
 	_, err = database.DB.Exec(
 		`INSERT INTO group_events (user_id, group_id, title, description, time) VALUES (?, ?, ?, ?, ?)`,
 		userID, groupID, title, description, eventTime,
@@ -87,9 +90,17 @@ func DeleteGroupEvent(eventID, userID int) error {
 	return err
 }
 
-func DeleteExpiredGroupEvents() error {
-	_, err := database.DB.Exec(`DELETE FROM group_events WHERE time <= ?`, time.Now())
-	return err
+func CleanupExpiredGroupEvents() {
+	for {
+		_, err := database.DB.Exec(
+			`DELETE FROM group_events WHERE time <= ?`,
+			time.Now(),
+		)
+		if err != nil {
+			fmt.Printf("Expired group events cleanup error: %v\n", err)
+		}
+		time.Sleep(1 * time.Hour)
+	}
 }
 
 func AddOrRemoveReaction(groupID, eventID, userID int, reaction string) error {

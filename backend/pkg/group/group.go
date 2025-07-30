@@ -38,8 +38,8 @@ func CreateGroupHandler(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "Title cannot be empty!", 400)
 		return
 	}
-	if len(title) > 10 {
-		utils.WriteJSONError(w, "Title cannot be longer than 10 characters!", 400)
+	if len(title) > 20 {
+		utils.WriteJSONError(w, "Title cannot be longer than 20 characters!", 400)
 		return
 	}
 	if len(description) > 200 {

@@ -26,6 +26,7 @@ const MessageInput = ({
         <input
           type="text"
           value={messageText}
+          maxLength={500}
           onChange={onInputChange}
           onKeyDown={handleKeyDown}
           placeholder="Type a message..."
