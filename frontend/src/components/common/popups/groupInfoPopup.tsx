@@ -173,20 +173,19 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
                   >
                     View Members
                   </Button>
-                  {!isMember && (
-                    <Button
-                      className="mt-5 text-xs p-2 px-4"
-                      onClick={() => onRequestJoin && onRequestJoin(group.id)}
-                    >
-                      Request to Join
-                    </Button>
-                  )}
                   {isLeader ? (
                     <Button
                       className="mt-5 text-xs p-2 px-4"
                       onClick={handleDeleteGroup}
                     >
                       Delete Group
+                    </Button>
+                  ) : !isMember ? (
+                    <Button
+                      className="mt-5 text-xs p-2 px-4"
+                      onClick={() => onRequestJoin && onRequestJoin(group.id)}
+                    >
+                      Request to Join
                     </Button>
                   ) : (
                     <Button
@@ -199,6 +198,7 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
                       Leave Group
                     </Button>
                   )}
+
                 </div>
               </>
             ) : (

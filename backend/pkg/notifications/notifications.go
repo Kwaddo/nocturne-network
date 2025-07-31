@@ -1,6 +1,7 @@
 package notifications
 
 import (
+	"fmt"
 	"net/http"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/database/dbFunctions/NOTIFS"
@@ -45,6 +46,7 @@ func MarkAllNotificationsAsSeen(w http.ResponseWriter, r *http.Request) {
 
 	err = NOTIFS.MarkAllNotificationAsSeen(userID)
 	if err != nil {
+		fmt.Println(err)
 		utils.WriteJSONError(w, "Failed to mark all notifications as seen", http.StatusInternalServerError)
 		return
 	}

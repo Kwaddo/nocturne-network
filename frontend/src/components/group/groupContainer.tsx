@@ -184,7 +184,7 @@ const GroupContainer: FC<GroupContainerProps> = ({
         <div className="flex-1 flex items-center">
           <GroupHeader group={group} />
           <div className="px-2 py-2 mt-1 flex flex-col items-left justify-center gap-1">
-            <span className="text-xl max-md:text-sm font-bold text-white text-left max-md:w-35 truncate mb-0.5">
+            <span className="text-lg max-md:text-sm font-bold text-white text-left max-md:w-35 truncate mb-0.5">
               {group.title}
             </span>
             <GroupMembers members={members} user={user} inHeader={true} />

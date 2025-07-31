@@ -3,7 +3,6 @@ import { CreateGroupEventRequest } from "@/types/dto/group.dto";
 import { toast } from "sonner";
 import { AnimatePresence, motion } from "framer-motion";
 import { backdropVariants, popupVariants } from "@/lib/popups";
-import { useIsMobile } from "@/hooks/useMobile";
 import Button from "@/components/ui/defaultbutton";
 import { ChevronLeft } from "lucide-react";
 
@@ -21,8 +20,6 @@ const CreateEventPopup: FC<{
     description: "",
     time: "",
   });
-
-  const isMobile = useIsMobile();
 
   const handleBackdropClick = (e: MouseEvent<HTMLDivElement>) => {
     if (e.target === e.currentTarget) onClose();

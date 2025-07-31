@@ -187,25 +187,27 @@ const Header = ({
           </button>
           <button
             ref={profileBtnRef}
-            className={`cursor-pointer scale-110 transition-all p-3 mb-1 duration-300 ${isProfileOpen ? "text-neonBlue scale-115" : "text-whitesmoke"
+            className={`cursor-pointer scale-110 transition-all p-3 duration-300 ${isProfileOpen ? "text-neonBlue scale-115" : "text-whitesmoke"
               } hover:text-neonBlue hover:scale-115`}
             onClick={onProfileToggle}
           >
-            {useravatar ? (
-              <img
-                src={useravatar}
-                alt="User avatar"
-                className="w-6 h-6 rounded-full object-cover"
-                onError={(e) => {
-                  console.error("Failed to load avatar:", useravatar);
-                  e.currentTarget.style.display = "none";
-                }}
-              />
-            ) : (
-              <span className="text-white bg-gradient-to-b from-[#003852] to-[#000F1A] py-1.5 px-2 rounded-full text-[0.6em] font-semibold">
-                {user?.username.charAt(0).toUpperCase()}
-              </span>
-            )}
+            <div className={`w-6.5 rounded-full h-6.5 ${!useravatar && "bg-gradient-to-b from-[#003852] to-[#000F1A] flex items-center justify-center"}`}>
+              {useravatar ? (
+                <img
+                  src={useravatar}
+                  alt="User avatar"
+                  className="w-6.5 h-6.5 rounded-full object-cover"
+                  onError={(e) => {
+                    console.error("Failed to load avatar:", useravatar);
+                    e.currentTarget.style.display = "none";
+                  }}
+                />
+              ) : (
+                <span className="text-white rounded-full text-[0.6em] font-semibold">
+                  {user?.username.charAt(0).toUpperCase()}
+                </span>
+              )}
+            </div>
           </button>
         </div>
       </div>
