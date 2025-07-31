@@ -18,7 +18,7 @@ package-lock.json
 bun.lock
 
 # SQLite and other DB files
-*.db
+**/app.db
 *.sqlite
 *.sqlite3
 backend/internal/database/db/*.db
