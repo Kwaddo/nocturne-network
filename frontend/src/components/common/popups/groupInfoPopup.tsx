@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { GroupMember } from "@/types/entities/group.entity";
 import { createPortal } from "react-dom";
 import { backdropVariants, popupVariants } from "@/lib/popups";
+import { leaveGroupHandler } from "@/utils/groups.utils";
 import GroupMembers from "../../group/container/members";
 
 interface GroupInfoProps {
@@ -20,7 +21,7 @@ interface GroupInfoProps {
 }
 
 const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
-  const { userGroups, deleteGroup, getGroupMembers } = useGroups();
+  const { userGroups, deleteGroup, getGroupMembers, leaveGroup } = useGroups();
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -47,6 +48,10 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
     if (e.target === e.currentTarget) {
       onClose();
     }
+  };
+
+  const handleLeaveGroup = async () => {
+    await leaveGroupHandler(group!.id, leaveGroup, navigate);
   };
 
   const handleDeleteGroup = () => {
@@ -117,15 +122,7 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
             <div className="w-full flex justify-center mb-2">
               <GroupMembers members={members} user={user} inHeader={false} />
             </div>
-            {!isMember && (
-              <button
-                className="mt-4 px-4 py-2 bg-neonBlue text-white rounded-lg hover:bg-blue-600 transition"
-                onClick={() => onRequestJoin && onRequestJoin(group.id)}
-              >
-                Request to Join
-              </button>
-            )}
-            {isLeader && (
+            {isLeader ? (
               <div className="flex gap-3 mt-4">
                 <button
                   className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-800 transition"
@@ -134,6 +131,25 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
                   Delete Group
                 </button>
               </div>
+            ) : isMember ? (
+              <div className="flex gap-3 mt-4">
+                <button
+                  className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-800 transition"
+                  onClick={() => {
+                    handleLeaveGroup();
+                    onClose();
+                  }}
+                >
+                  Leave Group
+                </button>
+              </div>
+            ) : (
+              <button
+                className="mt-4 px-4 py-2 bg-neonBlue text-white rounded-lg hover:bg-blue-600 transition"
+                onClick={() => onRequestJoin && onRequestJoin(group.id)}
+              >
+                Request to Join
+              </button>
             )}
           </motion.div>
         </motion.div>

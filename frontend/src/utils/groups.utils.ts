@@ -71,3 +71,12 @@ export const handleTabSwitch = (
   }
   setActiveTab(tab);
 };
+
+export const leaveGroupHandler = async (
+  groupId: number,
+  leaveGroup: (groupId: number) => void,
+  navigate: (to: string) => void | Promise<void>
+) => {
+  leaveGroup(groupId);
+  navigate("/");
+};

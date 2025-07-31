@@ -79,6 +79,18 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
     },
   });
 
+  const leaveGroupMutation = groupsClient.leave.useMutation({
+    onSuccess: (response) => {
+      toast.success(response.body.message);
+      queryClient.invalidateQueries({ queryKey: ["userGroups"] });
+      queryClient.invalidateQueries({ queryKey: ["allGroups"] });
+    },
+    onError: (error) => {
+      handleApiError(error);
+      toast.error(getErrorMessage(error.body));
+    },
+  });
+
   const requestJoinGroupMutation = groupsClient.requestJoinGroup.useMutation({
     onSuccess: (response, variables) => {
       toast.success(response.body.message);
@@ -210,24 +222,27 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
     },
   });
 
-  const getGroupMembers = useCallback(async (groupId: number) => {
-    try {
-      const response = await groupsClient.getMembers.query({
-        query: { group_id: groupId.toString() },
-      });
-      if (response.status !== 200) {
-        throw new Error(
-          (response.body as { message?: string })?.message ||
-            "Failed to fetch group members"
-        );
+  const getGroupMembers = useCallback(
+    async (groupId: number) => {
+      try {
+        const response = await groupsClient.getMembers.query({
+          query: { group_id: groupId.toString() },
+        });
+        if (response.status !== 200) {
+          throw new Error(
+            (response.body as { message?: string })?.message ||
+              "Failed to fetch group members"
+          );
+        }
+        return response.body.members;
+      } catch (error) {
+        handleApiError(error);
+        toast.error(getErrorMessage(error));
+        return [];
       }
-      return response.body.members;
-    } catch (error) {
-      handleApiError(error);
-      toast.error(getErrorMessage(error));
-      return [];
-    }
-  }, [handleApiError]);
+    },
+    [handleApiError]
+  );
 
   const value = useMemo<GroupsContextType>(
     () => ({
@@ -304,6 +319,17 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
         await refetchAllGroups();
         await refetchUserGroups();
       },
+      leaveGroup: async (groupId: number) => {
+        try {
+          await leaveGroupMutation.mutateAsync({
+            query: { group_id: groupId },
+            body: undefined,
+          });
+        } catch (error) {
+          handleApiError(error);
+          toast.error(getErrorMessage(error));
+        }
+      },
       isCreatingGroup: createGroupMutation.isPending,
       getGroupMembers,
     }),
@@ -325,6 +351,8 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
       requestJoinGroupMutation,
       refetchAllGroups,
       refetchUserGroups,
+      handleApiError,
+      leaveGroupMutation,
     ]
   );
 
