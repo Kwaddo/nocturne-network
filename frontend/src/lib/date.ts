@@ -42,7 +42,7 @@ export const formatFullDateTime = (timestamp: string): string => {
   });
 };
 
-export const formatDate = (timestamp: string | undefined): string => {
+export const formatDate = (timestamp: string): string => {
   if (!timestamp) return "Invalid date";
 
   const date = new Date(timestamp);

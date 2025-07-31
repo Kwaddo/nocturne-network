@@ -297,8 +297,8 @@ const ProfileCard = ({
             )}
           </div>
         </div>
-        <div className="w-full h-px bg-gradient-to-r from-transparent via-gray-400/40 to-transparent" />
-        <span className="h-px bg-gradient-to-r from-transparent mt-8 via-gray-400/40 to-transparent">
+        <div className="w-full h-px bg-gradient-to-r from-transparent sm:mt-10 max-md:mt-10 via-gray-400/40 to-transparent" />
+        <span className="h-px bg-gradient-to-r from-transparent mt-0 xl:mt-1 via-gray-400/40 to-transparent">
           {" "}
         </span>
         <div className="flex flex-col items-center justify-center h-full">
@@ -313,7 +313,7 @@ const ProfileCard = ({
                 </p>
               </div>
               <div className="self-center mb-3 text-white/70 text-xs">
-                Member From {formatDate(userProfileInfo?.created_at)}
+                Member From {formatDate(userProfileInfo?.created_at as string)}
               </div>
             </>
           ) : (

@@ -4,7 +4,10 @@ import { User } from "@/types/entities/auth.entity";
 import { useGroupEvents } from "@/hooks/useGroupEvents";
 import { toast } from "sonner";
 import CreateEventPopup from "../../common/popups/createEventPopup";
-import { CalendarPlus } from "lucide-react";
+import { CalendarPlus, Trash } from "lucide-react";
+import { formatFullDateTime } from "@/lib/date";
+import { motion } from "framer-motion"
+import Button from "@/components/ui/defaultbutton";
 
 interface GroupEventsViewProps {
   group: Group;
@@ -12,15 +15,15 @@ interface GroupEventsViewProps {
 }
 
 const reactionIcons: Record<string, string> = {
-  YES: "👍",
-  NO: "👎",
-  FU: "🖕",
+  YES: "👍🏿",
+  NO: "👎🏿",
+  IDK: "🤷🏿",
 };
 
 const reactionLabels: Record<string, string> = {
   YES: "Thumbs Up",
   NO: "Thumbs Down",
-  FU: "Middle Finger",
+  IDK: "Not Sure",
 };
 
 const GroupEventsView: FC<GroupEventsViewProps> = ({ group, user }) => {
@@ -28,9 +31,11 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group, user }) => {
     useGroupEvents(group.id);
 
   const [showForm, setShowForm] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState<number | null>(
+    null
+  );
 
   const handleDelete = async (eventId: number) => {
-    if (!window.confirm("Delete this event?")) return;
     try {
       await deleteGroupEvent(eventId);
       toast.success("Event deleted");
@@ -39,7 +44,7 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group, user }) => {
     }
   };
 
-  const handleReaction = (eventId: number, reaction: "YES" | "NO" | "FU") => {
+  const handleReaction = (eventId: number, reaction: "YES" | "NO" | "IDK") => {
     reactToEvent(eventId, reaction);
   };
 
@@ -50,7 +55,6 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group, user }) => {
         onClose={() => setShowForm(false)}
         createGroupEvent={async (data) => {
           await createGroupEvent(data);
-          toast.success("Event created!");
           setShowForm(false);
         }}
         groupId={group.id}
@@ -68,41 +72,62 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group, user }) => {
                 className="bg-[#002535] rounded-xl p-4 flex flex-col relative shadow m-2"
               >
                 <div className="flex justify-between items-center">
-                  <div>
-                    <div className="font-semibold text-white text-lg">
+                  <div className="flex flex-col gap-1">
+                    <div className="font-semibold text-white">
                       {event.title}
                     </div>
-                    <div className="text-xs text-gray-400">
-                      {event.time ? new Date(event.time).toLocaleString() : ""}
+                    <div className="text-[0.7em] text-gray-400">
+                      Event At {event.time ? formatFullDateTime(event.time) : ""}
                     </div>
                   </div>
-                  {user?.id === event.user_id && (
+                  {showDeleteConfirm !== event.id ? (
                     <button
-                      className="text-xs text-red-400 hover:underline"
-                      onClick={() => handleDelete(event.id)}
+                      onClick={() => setShowDeleteConfirm(event.id)}
+                      className="text-red-400 hover:text-red-500 absolute top-3 right-3 outline-none cursor-pointer transition-all p-2"
+                      title="Delete Post"
                     >
-                      Delete
+                      <Trash className="size-4" />
                     </button>
+                  ) : (
+                    <motion.div
+                      initial={{ scale: 0.9, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      exit={{ scale: 0.9, opacity: 0 }}
+                      className="absolute right-0 backdrop-blur-sm z-10 top-3 rounded-lg p-1 flex gap-1"
+                    >
+                      <button
+                        onClick={() => setShowDeleteConfirm(null)}
+                        className="bg-gray-600 cursor-pointer hover:bg-gray-700 text-white text-xs px-2 py-1 rounded"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={() => handleDelete(event.id)}
+                        className="bg-red-600 cursor-pointer hover:bg-red-700 text-white text-xs px-2 py-1 rounded"
+                      >
+                        Delete
+                      </button>
+                    </motion.div>
                   )}
                 </div>
                 {event.description && (
-                  <div className="text-sm text-gray-300 mt-2">
+                  <div className="text-sm text-gray-300 break-all mt-2">
                     {event.description}
                   </div>
                 )}
                 <div className="flex gap-4 mt-3">
-                  {(["YES", "NO", "FU"] as const).map((reaction) => (
-                    <button
+                  {(["YES", "NO", "IDK"] as const).map((reaction) => (
+                    <Button
                       key={reaction}
-                      className="flex items-center gap-1 px-2 py-1 rounded bg-[#00304a] text-white hover:bg-neonBlue/70 transition"
+                      className="flex items-center gap-1 px-2 py-1 rounded text-white transition"
                       title={reactionLabels[reaction]}
                       onClick={() => handleReaction(event.id, reaction)}
                     >
-                      <span>{reactionIcons[reaction]}</span>
-                      <span className="text-xs">
+                      <span className="text-xs">{reactionIcons[reaction]}</span>
+                      <span className="text-xs font-normal">
                         {event.reactions?.[reaction] || 0}
                       </span>
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </li>
@@ -112,7 +137,7 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group, user }) => {
       </div>
       <div className="flex justify-center items-center absolute bottom-6 right-6">
         <button
-          className="text-gray-400 border flex items-center p-3 justify-center border-gray-400 cursor-pointer rounded-full text-sm font-semibold transition-all hover:border-white hover:text-white"
+          className="text-gray-400 border flex items-center p-3 justify-center bg-gray-900 border-gray-400 cursor-pointer rounded-full text-sm font-semibold transition-all hover:border-white hover:text-white"
           onClick={() => setShowForm(true)}
         >
           <CalendarPlus className="inline" size={20} />

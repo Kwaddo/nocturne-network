@@ -168,7 +168,7 @@ const GroupContainer: FC<GroupContainerProps> = ({
 
       lg:left-4
       lg:top-20
-      lg:w-96
+      lg:w-95
       lg:max-w-none
       lg:translate-x-0
       lg:translate-y-0
@@ -184,36 +184,35 @@ const GroupContainer: FC<GroupContainerProps> = ({
         <div className="flex-1 flex items-center">
           <GroupHeader
             group={group}
-            onClick={() => handleOpenGroupInfo(group, setSelectedGroup)}
           />
-          <div className="px-2 py-2 mb-0.5 flex flex-col items-left justify-center gap-1">
-            <span className="text-xl font-bold text-white text-left">
+          <div className="px-2 py-2 mt-1 flex flex-col items-left justify-center gap-1">
+            <span className="text-xl max-md:text-sm font-bold text-white text-left max-md:w-35 truncate mb-0.5">
               {group.title}
             </span>
             <GroupMembers members={members} user={user} inHeader={true} />
           </div>
         </div>
-        <div className="absolute items-center gap-0.5 top-3 right-2 flex">
+        <div className="absolute items-center justify-center top-3 right-2 flex">
           {user?.id === group.leader_id && (
             <button
-              className="p-2 rounded-full hover:bg-[#002535] transition flex"
+              className="p-1.5 rounded-full hover:bg-[#002535] transition"
               title="Invite Users"
               onClick={() => handleOpenInvitePopup(setIsInviteOpen)}
             >
               <UserRoundPlus
                 className="text-neonBlue cursor-pointer"
-                size={22}
+                size={20}
               />
             </button>
           )}
           <button
-            className="p-2 rounded-full hover:bg-[#002535] transition flex"
+            className="p-1.5 rounded-full hover:bg-[#002535] transition flex"
             title="Group Info"
             onClick={() => handleOpenGroupInfo(group, setSelectedGroup)}
           >
             <HiOutlineInformationCircle
               className="text-neonBlue cursor-pointer"
-              size={22}
+              size={20}
             />
           </button>
         </div>
@@ -252,7 +251,7 @@ const GroupContainer: FC<GroupContainerProps> = ({
               )
             }
           >
-            <MessageCircle />
+            <MessageCircle size={21} />
           </button>
           <button
             className={`flex-1 flex justify-center py-2 text-sm font-semibold transition-colors duration-200 ${
@@ -268,7 +267,7 @@ const GroupContainer: FC<GroupContainerProps> = ({
               )
             }
           >
-            <Calendar />
+            <Calendar size={21} />
           </button>
         </div>
 

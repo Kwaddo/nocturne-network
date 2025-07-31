@@ -1,13 +1,11 @@
 import { FC } from "react";
 import { Group } from "@/types/entities/group.entity";
 
-const GroupHeader: FC<{ group: Group; onClick: () => void }> = ({
+const GroupHeader: FC<{ group: Group; }> = ({
   group,
-  onClick,
 }) => (
   <div
-    className="flex items-center rounded-xl px-3 py-2 shadow cursor-pointer hover:bg-[#002535] transition-colors relative"
-    onClick={onClick}
+    className="flex items-center rounded-xl px-3 py-2 shadow transition-colors relative"
     tabIndex={0}
     role="button"
     aria-label="Show group info"

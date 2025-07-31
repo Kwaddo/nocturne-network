@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useConnection } from "@/hooks/useConnection";
 import Input from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import Button from "@/components/ui/defaultbutton";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { GroupMember } from "@/types/entities/group.entity";
-import { ClockFading, UserRoundPlus } from "lucide-react";
+import { ChevronLeft, ClockFading, UserRoundPlus } from "lucide-react";
 import { backdropVariants, popupVariants } from "@/lib/popups";
-import { useIsMobile } from "@/hooks/useMobile";
 import { FollowerList, FollowingList } from "@/types/dto/connection.dto";
 
 interface InviteUserPopupProps {
@@ -34,7 +33,6 @@ export function InviteUserPopup({
   const [searchInput, setSearchInput] = useState("");
   const [membersList, setMembersList] = useState<GroupMember[]>([]);
   const [invited, setInvited] = useState<{ [userId: number]: boolean }>({});
-  const isMobile = useIsMobile();
 
   // Resolve the members Promise and store in state
   useEffect(() => {
@@ -110,25 +108,23 @@ export function InviteUserPopup({
           onClick={(e) => e.target === e.currentTarget && onClose()}
         >
           <motion.div
-            className={`bg-profileBg backdrop-blur-xl ${
-              isMobile ? "w-70" : "w-85"
-            } rounded-xl p-6 relative max-h-[60vh] flex flex-col`}
+            className={`bg-profileBg backdrop-blur-xl w-full h-full rounded-2xl p-6 relative flex flex-col`}
             variants={popupVariants}
             initial="hidden"
             animate="visible"
             exit="exit"
           >
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-xl font-semibold text-neonBlue">
-                Invite Users
-              </h3>
               <button
                 onClick={onClose}
-                className="text-2xl text-white/70 hover:text-red-500 cursor-pointer transition mb-2"
+                className="text-2xl text-white/70 hover:text-neonBlue cursor-pointer transition mb-2"
                 aria-label="Close"
               >
-                ×
+                <ChevronLeft />
               </button>
+              <h3 className="text-xl font-semibold text-neonBlue text-center w-full mb-2">
+                Invite Users
+              </h3>
             </div>
             <div className="mb-1">
               <Input
@@ -140,12 +136,10 @@ export function InviteUserPopup({
                   setSearchInput(e.target.value)
                 }
                 label="Search..."
-                className={`peer ${
-                  searchInput ? "border-neonBlue" : "border-gray-600"
-                } focus:border-neonBlue text-sm`}
-                labelClassName={`${
-                  searchInput ? "text-neonBlue" : "text-gray-400"
-                } peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`}
+                className={`peer ${searchInput ? "border-neonBlue" : "border-gray-600"
+                  } focus:border-neonBlue text-sm`}
+                labelClassName={`${searchInput ? "text-neonBlue" : "text-gray-400"
+                  } peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`}
                 required
               />
             </div>
@@ -164,10 +158,9 @@ export function InviteUserPopup({
                   >
                     <div className="flex items-center gap-3">
                       <div
-                        className={`w-8 h-8 rounded-full ${
-                          !user.avatar &&
+                        className={`w-8 h-8 rounded-full ${!user.avatar &&
                           "bg-gradient-to-b from-[#003852] to-[#000F1A]"
-                        }  flex items-center justify-center`}
+                          }  flex items-center justify-center`}
                       >
                         {user.avatar ? (
                           <img

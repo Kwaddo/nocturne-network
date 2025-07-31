@@ -180,15 +180,15 @@ const Header = ({
           >
             <Bell size={24} />
             {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+              <span className="absolute p-3 -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
                 {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}
           </button>
           <button
             ref={profileBtnRef}
-            className={`cursor-pointer p-3 pr-0 transition-all duration-300 ${isProfileOpen ? "text-neonBlue scale-110" : "text-whitesmoke"
-              } hover:text-neonBlue hover:scale-110`}
+            className={`cursor-pointer scale-110 transition-all p-3 mb-1 duration-300 ${isProfileOpen ? "text-neonBlue scale-115" : "text-whitesmoke"
+              } hover:text-neonBlue hover:scale-115`}
             onClick={onProfileToggle}
           >
             {useravatar ? (
@@ -202,7 +202,7 @@ const Header = ({
                 }}
               />
             ) : (
-              <span className="text-white w-6 h-6 bg-gradient-to-b from-[#003852] to-[#000F1A] rounded-full text-xs font-semibold">
+              <span className="text-white bg-gradient-to-b from-[#003852] to-[#000F1A] py-1.5 px-2 rounded-full text-[0.6em] font-semibold">
                 {user?.username.charAt(0).toUpperCase()}
               </span>
             )}
