@@ -128,6 +128,10 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 			utils.WriteJSONError(w, "Invalid date format. Use YYYY-MM-DD", http.StatusBadRequest)
 			return
 		}
+		if birthdate.After(time.Now()) {
+			utils.WriteJSONError(w, "Birthdate cannot be in the future", http.StatusBadRequest)
+			return
+		}
 	}
 
 	gender = strings.ToLower(strings.TrimSpace(gender))

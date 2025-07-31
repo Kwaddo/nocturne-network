@@ -117,7 +117,12 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
                         follower.from_username?.toLowerCase().includes(searchTerm.toLowerCase())
                     )
                     .map(follower => (
-                        <Link to={`/profile/${follower.from_username}`} key={follower.id} className="w-full">
+                        <Link
+                            to={`/profile/${follower.from_username}`}
+                            key={follower.id}
+                            className="w-full"
+                            onClick={() => setListType(null)}
+                        >
                             <div className="w-full px-2 flex items-center justify-between gap-2 cursor-pointer hover:bg-white/5 p-1 rounded-md">
                                 <div className="w-full flex items-center gap-2">
                                     <div className="w-8 h-8 rounded-full bg-gradient-to-b from-[#003852] to-[#000F1A] flex items-center justify-center overflow-hidden">
@@ -160,7 +165,12 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
                         following.to_username.toLowerCase().includes(searchTerm.toLowerCase())
                     )
                     .map(following => (
-                        <Link to={`/profile/${following.to_username}`} key={following.id} className="w-full">
+                        <Link
+                            to={`/profile/${following.to_username}`}
+                            key={following.id}
+                            className="w-full"
+                            onClick={() => setListType(null)}
+                        >
                             <div className="w-full px-2 flex items-center justify-between gap-2 cursor-pointer hover:bg-white/5 p-1 rounded-md">
                                 <div className="w-full flex items-center gap-2">
                                     <div className="w-8 h-8 rounded-full bg-gradient-to-b from-[#003852] to-[#000F1A] flex items-center justify-center overflow-hidden">

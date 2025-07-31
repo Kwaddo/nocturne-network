@@ -297,15 +297,11 @@ func UpdateUserProfile(userID int, newPasswordHash, nickname, email, aboutMe, av
 		return err
 	}
 
-	// Use new values if provided, otherwise keep current
 	if nickname == "" {
 		nickname = currentNickname
 	}
 	if email == "" {
 		email = currentEmail
-	}
-	if aboutMe == "" {
-		aboutMe = currentAboutMe
 	}
 	if avatar == "" {
 		avatar = currentAvatar

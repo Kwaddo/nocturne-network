@@ -306,7 +306,7 @@ const ProfileCard = ({
             <>
               <div className="w-full h-20 p-8 flex-1">
                 <h3 className="text-xl mb-1">ABOUT ME</h3>
-                <p className="text-[0.75em] text-white/70 break-all overflow-wrap-anywhere word-break-break-all">
+                <p className="text-[0.75em] max-xl:text-[0.65em] max-md:text-[0.62em] text-white/70 break-all overflow-wrap-anywhere word-break-break-all">
                   {userProfileInfo?.about_me
                     ? userProfileInfo.about_me
                     : "User does not have an about me yet!"}
