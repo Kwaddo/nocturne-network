@@ -9,6 +9,7 @@ interface BrowseGroupsProps {
   onGroupClick: (group: {
     id: number;
     name: string;
+    leader_id: number;
     icon: string;
     description?: string;
   }) => void;
@@ -34,6 +35,7 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
     icon: group.avatar
       ? `https://localhost:8080${group.avatar}`
       : "/default-group-avatar.png",
+    leader_id: group.leader_id,
     description: group.description || "",
   }));
 
@@ -45,9 +47,14 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
 
-      if (target.closest("#browseIcon")) {
+      if (
+        target.closest("#browseIcon") ||
+        target.closest(".group-popup") ||
+        containerRef.current?.contains(target)
+      ) {
         return;
       }
+
 
       if (containerRef.current && !containerRef.current.contains(target)) {
         setShowBrowser(false);
@@ -101,9 +108,8 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
           />
         </div>
         <div
-          className={`p-2 overflow-x-hidden ${
-            animationDone ? "overflow-y-auto" : "overflow-y-hidden"
-          } scroll scrollBar-Style`}
+          className={`p-2 overflow-x-hidden ${animationDone ? "overflow-y-auto" : "overflow-y-hidden"
+            } scroll scrollBar-Style`}
         >
           <motion.div className="space-y-2 pt-0">
             {filteredChannels.length === 0 ? (
@@ -136,11 +142,10 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
                       />
                     ) : null}
                     <div
-                      className={`w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-white font-semibold text-sm ${
-                        channel.icon !== "/default-group-avatar.png"
+                      className={`w-8 h-8 rounded-full bg-gradient-to-b from-[#003852] to-[#000F1A] flex items-center justify-center text-white font-semibold text-sm ${channel.icon !== "/default-group-avatar.png"
                           ? "hidden"
                           : "flex"
-                      }`}
+                        }`}
                     >
                       {channel.name.charAt(0).toUpperCase()}
                     </div>

@@ -5,7 +5,7 @@ import { backdropVariants, popupVariants } from "@/lib/popups";
 import ContentInput from "../create-post/content";
 import Categories from "../create-post/categories";
 import MediaUpload from "../create-post/upload";
-import Button from "@/components/ui/defaultbutton";
+import { Button } from "@/components/ui/button";
 import { Eye, Lock } from "lucide-react";
 
 interface CreatePostPopupProps {

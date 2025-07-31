@@ -8,17 +8,7 @@ import (
 )
 
 func CreateGroupEvent(userID, groupID int, title, description string, eventTime time.Time) error {
-	inGroup, err := IsUserInGroup(userID, groupID)
-	if err != nil {
-		return err
-	}
-	if !inGroup {
-		return fmt.Errorf("user is not a member of the group")
-	}
-	if !eventTime.After(time.Now()) {
-		return fmt.Errorf("event time must be in the future")
-	}
-	_, err = database.DB.Exec(
+	_, err := database.DB.Exec(
 		`INSERT INTO group_events (user_id, group_id, title, description, time) VALUES (?, ?, ?, ?, ?)`,
 		userID, groupID, title, description, eventTime,
 	)
@@ -37,7 +27,7 @@ func GetGroupEvents(userID, groupID int) ([]models.GroupEvent, error) {
             e.created_at,
             COALESCE(SUM(CASE WHEN r.reaction = 'YES' THEN 1 ELSE 0 END), 0) AS yes_count,
             COALESCE(SUM(CASE WHEN r.reaction = 'NO' THEN 1 ELSE 0 END), 0) AS no_count,
-            COALESCE(SUM(CASE WHEN r.reaction = 'FU' THEN 1 ELSE 0 END), 0) AS fu_count,
+            COALESCE(SUM(CASE WHEN r.reaction = 'IDK' THEN 1 ELSE 0 END), 0) AS fu_count,
 			(SELECT reaction FROM group_events_reactions WHERE event_id = e.id AND user_id = ? AND group_id = ? LIMIT 1) AS viewer_reaction
         FROM group_events e
         LEFT JOIN group_events_reactions r ON e.id = r.event_id
@@ -72,7 +62,7 @@ func GetGroupEvents(userID, groupID int) ([]models.GroupEvent, error) {
 		e.Reactions = map[string]int{
 			"YES": yesCount,
 			"NO":  noCount,
-			"FU":  fuCount,
+			"IDK": fuCount,
 		}
 		events = append(events, e)
 	}
@@ -106,7 +96,7 @@ func CleanupExpiredGroupEvents() {
 }
 
 func AddOrRemoveReaction(groupID, eventID, userID int, reaction string) error {
-	if reaction != "YES" && reaction != "NO" && reaction != "FU" {
+	if reaction != "YES" && reaction != "NO" && reaction != "IDK" {
 		return fmt.Errorf("invalid reaction type")
 	}
 
@@ -147,7 +137,7 @@ func GetEventReactionsCount(eventID int) (map[string]int, error) {
 	}
 	defer rows.Close()
 
-	result := map[string]int{"YES": 0, "NO": 0, "FU": 0}
+	result := map[string]int{"YES": 0, "NO": 0, "IDK": 0}
 	for rows.Next() {
 		var reaction string
 		var count int

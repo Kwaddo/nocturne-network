@@ -107,11 +107,10 @@ const Header = ({
                             <li key={user.id}>
                               <button
                                 type="button"
-                                className={`flex items-center w-full px-4 py-3 gap-3 hover:bg-neonBlue/80 hover:text-white transition-colors rounded-lg cursor-pointer ${
-                                  idx !== searchResults.length - 1
-                                    ? "border-b border-neonBlueBorder"
-                                    : ""
-                                }`}
+                                className={`flex items-center w-full px-4 py-3 gap-3 hover:bg-neonBlue/80 hover:text-white transition-colors rounded-lg cursor-pointer ${idx !== searchResults.length - 1
+                                  ? "border-b border-neonBlueBorder"
+                                  : ""
+                                  }`}
                                 onMouseDown={() =>
                                   handleUserSelect(
                                     user.username,
@@ -167,32 +166,29 @@ const Header = ({
           )}
           <button
             ref={chatBtnRef}
-            className={`cursor-pointer p-3 transition-all duration-300 ${
-              isChatOpen ? "text-neonBlue scale-110" : "text-whitesmoke"
-            } hover:text-neonBlue hover:scale-110`}
+            className={`cursor-pointer p-3 transition-all duration-300 ${isChatOpen ? "text-neonBlue scale-110" : "text-whitesmoke"
+              } hover:text-neonBlue hover:scale-110`}
             onClick={onChatToggle}
           >
             <MessageCircle size={24} />
           </button>
           <button
             ref={notificationBtnRef}
-            className={`cursor-pointer p-3 hover:text-neonBlue hover:scale-110 transition-all duration-300 relative ${
-              isNotificationOpen ? "text-neonBlue scale-110" : "text-whitesmoke"
-            }`}
+            className={`cursor-pointer p-3 hover:text-neonBlue hover:scale-110 transition-all duration-300 relative ${isNotificationOpen ? "text-neonBlue scale-110" : "text-whitesmoke"
+              }`}
             onClick={onNotificationToggle}
           >
             <Bell size={24} />
             {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+              <span className="absolute p-3 -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
                 {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}
           </button>
           <button
             ref={profileBtnRef}
-            className={`cursor-pointer p-3 pr-0 transition-all duration-300 ${
-              isProfileOpen ? "text-neonBlue scale-110" : "text-whitesmoke"
-            } hover:text-neonBlue hover:scale-110`}
+            className={`cursor-pointer scale-110 transition-all p-3 mb-1 duration-300 ${isProfileOpen ? "text-neonBlue scale-115" : "text-whitesmoke"
+              } hover:text-neonBlue hover:scale-115`}
             onClick={onProfileToggle}
           >
             {useravatar ? (
@@ -206,7 +202,9 @@ const Header = ({
                 }}
               />
             ) : (
-              <CircleUserRound size={24} />
+              <span className="text-white bg-gradient-to-b from-[#003852] to-[#000F1A] py-1.5 px-2 rounded-full text-[0.6em] font-semibold">
+                {user?.username.charAt(0).toUpperCase()}
+              </span>
             )}
           </button>
         </div>
@@ -220,11 +218,10 @@ const Header = ({
           }}
         >
           <div
-            className={`transition-all duration-300 ${
-              showSearch
-                ? "opacity-100 scale-100 pointer-events-auto"
-                : "opacity-0 scale-95 pointer-events-none"
-            } flex justify-center`}
+            className={`transition-all duration-300 ${showSearch
+              ? "opacity-100 scale-100 pointer-events-auto"
+              : "opacity-0 scale-95 pointer-events-none"
+              } flex justify-center`}
             style={{
               width: "100%",
               marginTop: "0.5rem",
@@ -265,11 +262,10 @@ const Header = ({
                           <li key={user.id}>
                             <button
                               type="button"
-                              className={`flex items-center w-full px-4 py-3 gap-3 hover:bg-neonBlue/80 hover:text-white transition-colors rounded-lg ${
-                                idx !== searchResults.length - 1
-                                  ? "border-b border-neonBlueBorder"
-                                  : ""
-                              }`}
+                              className={`flex items-center w-full px-4 py-3 gap-3 hover:bg-neonBlue/80 hover:text-white transition-colors rounded-lg ${idx !== searchResults.length - 1
+                                ? "border-b border-neonBlueBorder"
+                                : ""
+                                }`}
                               onMouseDown={() =>
                                 handleUserSelect(
                                   user.username,
@@ -291,13 +287,12 @@ const Header = ({
                                 <img
                                   src={`https://localhost:8080${user.avatar}`}
                                   alt={user.username}
-                                  className="w-8 h-8 rounded-full object-cover border border-neonBlue"
+                                  className="w-7 h-7 rounded-full object-cover"
                                 />
                               ) : (
-                                <CircleUserRound
-                                  size={32}
-                                  className="text-neonBlue"
-                                />
+                                <span className="text-white w-7 h-7 rounded-full flex items-center justify-center bg-gradient-to-b from-[#003852] to-[#000F1A] text-xs font-semibold">
+                                  {user.username.charAt(0).toUpperCase()}
+                                </span>
                               )}
                               <span className="font-medium text-base">
                                 {user.username}

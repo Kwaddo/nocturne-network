@@ -16,7 +16,7 @@ interface UseGroupEventsReturn {
   deleteGroupEvent: (eventId: number) => Promise<void>;
   reactToEvent: (
     eventId: number,
-    reaction: "YES" | "NO" | "FU"
+    reaction: "YES" | "NO" | "IDK"
   ) => Promise<void>;
 }
 
@@ -56,7 +56,7 @@ export const useGroupEvents = (groupId?: number): UseGroupEventsReturn => {
     onError: (error) => {
       handleApiError(error);
       console.log(error);
-      toast.error(getErrorMessage(error) || "Failed to create event");
+      toast.error(getErrorMessage(error.body) || "Failed to create event");
     },
   });
 
