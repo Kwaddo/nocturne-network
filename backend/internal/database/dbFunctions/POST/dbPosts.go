@@ -102,7 +102,7 @@ func GetAllPosts(viewerUserID, limit, offset int) ([]models.Post, int, error) {
 		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'HAHA') AS haha_count,
 		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'WOW') AS wow_count,
 		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'SAD') AS sad_count,
-		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'ANGRY') AS angry_count
+		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'ANGRY') AS angry_count,
 		(SELECT reaction FROM post_reactions WHERE post_id = p.id AND user_id = ? LIMIT 1) AS viewer_reaction
 	FROM posts p
 	LEFT JOIN users u ON p.user_id = u.id
@@ -182,6 +182,8 @@ func GetAllPosts(viewerUserID, limit, offset int) ([]models.Post, int, error) {
 		}
 		posts = append(posts, post)
 	}
+
+	fmt.Println("Total posts fetched:", len(posts))
 
 	return posts, totalCount, nil
 }

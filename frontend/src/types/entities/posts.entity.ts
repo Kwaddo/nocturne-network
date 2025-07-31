@@ -9,7 +9,8 @@ export interface Post {
   media: string;
   reactions: Record<string, number>;
   created_at: string;
-  type: 'PUBLIC' | 'ALMOST PRIVATE' | 'PRIVATE'
+  type: "PUBLIC" | "ALMOST PRIVATE" | "PRIVATE";
+  viewer_reaction?: string;
 }
 
 export interface Comment {

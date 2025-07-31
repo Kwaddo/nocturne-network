@@ -6,6 +6,7 @@ import { useState } from "react";
 
 type PostSidebarProps = {
   reactionEmojis: Record<string, string>;
+  viewerReaction?: string;
   showReactions: boolean;
   isAddingReaction: boolean;
   onReactionClick: (type: string) => void;
@@ -19,6 +20,7 @@ type PostSidebarProps = {
 
 const PostSidebar = ({
   reactionEmojis,
+  viewerReaction,
   showReactions,
   isAddingReaction,
   onReactionClick,
@@ -62,49 +64,74 @@ const PostSidebar = ({
 
   return (
     <div
-      className="absolute mt-75 right-0 flex flex-col items-center gap-2"
+      className="absolute mt-75 -right-1 flex flex-col items-center gap-2"
       style={{ zIndex }}
     >
-      <div className="relative">
-        <button
-          className={`p-2 rounded-full outline-none transition-all cursor-pointer hover:text-neonBlue duration-200 ${
-            showReactions || reacted ? "text-neonBlue" : "text-white"
-          }`}
-          onClick={toggleReactions}
-          disabled={isAddingReaction || !user}
-        >
-          {isAddingReaction ? (
-            <div className="size-4.5 flex items-center justify-center">...</div>
-          ) : (
-            <SmilePlus className="size-4.5" />
-          )}
-        </button>
-
-        {/* Reactions popup */}
-        {showReactions && user && (
-          <motion.div
-            className="absolute bottom-full left-1/2 -translate-x-1/2 rounded-full p-2 pl-[3px] flex flex-col"
-            variants={wrapperVariants}
-            initial="hidden"
-            animate="visible"
-            style={{ zIndex: 999 }}
+      <div
+        className="relative flex items-center justify-center"
+        style={{ minHeight: "44px", minWidth: "44px" }}
+      >
+        {/* Reaction button logic */}
+        {user && viewerReaction ? (
+          <button
+            className="p-2 w-11 h-11 flex items-center justify-center rounded-full outline-none transition-all cursor-pointer text-neonBlue duration-200"
+            onClick={() => {
+              onReactionClick(viewerReaction);
+              setReacted(false);
+            }}
+            disabled={isAddingReaction}
+            title={`Remove ${viewerReaction} reaction`}
+            style={{ minWidth: "44px", minHeight: "44px" }}
           >
-            {Object.entries(reactionEmojis).map(([type, emoji]) => (
-              <motion.button
-                key={type}
-                variants={emojiVariants}
-                onClick={() => {
-                  onReactionClick(type);
-                  setReacted(true);
-                }}
-                className="text-md cursor-pointer scale-90 hover:scale-110 duration-200"
-                disabled={isAddingReaction}
-                title={type}
+            {reactionEmojis[viewerReaction] ?? (
+              <SmilePlus className="size-4.5" />
+            )}
+          </button>
+        ) : (
+          <>
+            <button
+              className={`p-2 w-11 h-11 flex items-center justify-center rounded-full outline-none transition-all cursor-pointer hover:text-neonBlue duration-200 ${
+                showReactions || reacted ? "text-neonBlue" : "text-white"
+              }`}
+              onClick={toggleReactions}
+              disabled={isAddingReaction || !user}
+              style={{ minWidth: "44px", minHeight: "44px" }}
+            >
+              {isAddingReaction ? (
+                <div className="size-4.5 flex items-center justify-center">
+                  ...
+                </div>
+              ) : (
+                <SmilePlus className="size-4.5" />
+              )}
+            </button>
+            {/* Reactions popup */}
+            {showReactions && user && (
+              <motion.div
+                className="absolute bottom-full left-1/2 -translate-x-1/2 rounded-full p-2 pl-[3px] flex flex-col"
+                variants={wrapperVariants}
+                initial="hidden"
+                animate="visible"
+                style={{ zIndex: 999 }}
               >
-                {emoji}
-              </motion.button>
-            ))}
-          </motion.div>
+                {Object.entries(reactionEmojis).map(([type, emoji]) => (
+                  <motion.button
+                    key={type}
+                    variants={emojiVariants}
+                    onClick={() => {
+                      onReactionClick(type);
+                      setReacted(true);
+                    }}
+                    className="text-md cursor-pointer scale-90 hover:scale-110 duration-200"
+                    disabled={isAddingReaction}
+                    title={type}
+                  >
+                    {emoji}
+                  </motion.button>
+                ))}
+              </motion.div>
+            )}
+          </>
         )}
       </div>
 

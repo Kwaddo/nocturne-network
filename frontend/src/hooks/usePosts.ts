@@ -3,7 +3,6 @@ import {
   useQueryClient,
   useInfiniteQuery,
   useQuery,
-  useMutation,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Post, Comment } from "@/types/entities/posts.entity";

@@ -164,7 +164,7 @@ func GetAllPostsHandler(w http.ResponseWriter, r *http.Request) {
 
 	posts, totalPosts, err := POST.GetAllPosts(userID, limit, offset)
 	if err != nil {
-		utils.WriteJSONError(w, "Error getting posts", http.StatusInternalServerError)
+		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
