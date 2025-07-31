@@ -87,13 +87,13 @@ const PostSidebar = ({
           {user && viewerReaction ? (
             <motion.button
               key={viewerReaction}
-              className="p-2 w-11 h-11 flex items-center justify-center rounded-full outline-none transition-all cursor-pointer text-neonBlue duration-200 hover:scale-125"
+              className="p-2 w-11 h-11 flex items-center justify-center rounded-full outline-none transition-all cursor-pointer text-neonBlue duration-200 hover:scale-110"
               onClick={() => {
                 onReactionClick(viewerReaction);
                 setReacted(false);
               }}
               disabled={isAddingReaction}
-              title={`Remove ${viewerReaction} reaction`}
+              title={`Remove reaction`}
               style={{ minWidth: "44px", minHeight: "44px" }}
               initial="initial"
               animate="animate"
