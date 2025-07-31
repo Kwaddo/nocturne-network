@@ -1,16 +1,16 @@
-import { FC, ReactNode, useMemo, useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { FC, ReactNode } from "react";
 import { notificationsClient } from "@/lib/api/clients";
+import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { NotificationObject } from "@/types/entities/notification.entity";
 import { useWebSocket } from "@/contexts/WebSocketContext";
 import { useGroups } from "@/contexts/GroupsContext";
 import { useProfile } from "@/hooks/useProfile";
-import { toast } from "sonner";
-import { useApiErrorHandler } from "@/hooks/useApiErrorHandler";
+import { useMemo, useEffect, useState, useCallback } from "react";
 import {
   NotificationContext,
   NotificationContextType,
 } from "@/contexts/NotificationContext";
-import { NotificationObject } from "@/types/entities/notification.entity";
 
 interface NotificationProviderProps {
   children: ReactNode;
@@ -28,7 +28,6 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
   } = useWebSocket();
   const { refreshGroups } = useGroups();
   const { refreshProfileData } = useProfile();
-  const { handleApiError } = useApiErrorHandler();
 
   const [hasInitialLoad, setHasInitialLoad] = useState(false);
   const [initialNotifications, setInitialNotifications] = useState<
@@ -68,7 +67,6 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
 
   const markAllAsSeenMutation = notificationsClient.markAllAsSeen.useMutation({
     onError: (error) => {
-      handleApiError(error);
       console.error("Mark all as seen error:", error);
       toast.error("Failed to mark all notifications as seen");
     },
@@ -77,62 +75,139 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
   const allNotifications = useMemo(() => {
     const currentInitialNotifications = hasInitialLoad
       ? initialNotifications
-      : apiData?.notifications || [];
+      : [];
 
-    const combinedNotifications = [
+    const formattedRealtimeNotifications: NotificationObject[] =
+      realtimeNotifications.map((notif) => ({
+        id: notif.id,
+        user_id: notif.user_id,
+        from_user_id: notif.from_user_id,
+        from_username: notif.from_username,
+        type: notif.type,
+        post_id: notif.post_id,
+        comment_id: notif.comment_id,
+        message_id: notif.message_id,
+        group_id: notif.group_id,
+        seen: notif.seen,
+        created_at: notif.created_at,
+        accepted: notif.accepted,
+      }));
+
+    const combined = [
+      ...formattedRealtimeNotifications,
       ...currentInitialNotifications,
-      ...realtimeNotifications,
     ];
 
-    // Remove duplicates based on notification ID
-    const uniqueNotifications = combinedNotifications.filter(
-      (notification, index, self) =>
-        index === self.findIndex((n) => n.id === notification.id)
+    return combined.sort(
+      (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+  }, [initialNotifications, realtimeNotifications, hasInitialLoad]);
+
+  const markAllAsSeen = useCallback(async (): Promise<void> => {
+    setInitialNotifications((prev) =>
+      prev.map((notif) => ({ ...notif, seen: true }))
     );
 
-    return uniqueNotifications.sort(
-      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-    );
-  }, [hasInitialLoad, initialNotifications, apiData?.notifications, realtimeNotifications]);
+    markAllNotificationsAsSeen();
 
-  const unreadNotificationCount = useMemo(() => {
-    return allNotifications.filter((notification) => !notification.seen).length;
-  }, [allNotifications]);
+    try {
+      await markAllAsSeenMutation.mutateAsync({
+        body: undefined,
+      });
+    } catch (error) {
+      console.error("Failed to mark all notifications as seen:", error);
+      setInitialNotifications((prev) =>
+        prev.map((notif) => ({
+          ...notif,
+          seen:
+            apiData?.notifications.find((n) => n.id === notif.id)?.seen ||
+            false,
+        }))
+      );
+      throw error;
+    }
+  }, [
+    markAllNotificationsAsSeen,
+    markAllAsSeenMutation,
+    apiData?.notifications,
+  ]);
+
+  const unreadCount = useMemo(() => {
+    const unreadInitialCount = initialNotifications.filter(
+      (notif) => !notif.seen
+    ).length;
+
+    return unreadInitialCount + realtimeUnreadCount;
+  }, [initialNotifications, realtimeUnreadCount]);
+
+  const refreshNotifications = useCallback(() => {
+    setHasInitialLoad(false);
+    setInitialNotifications([]);
+    refetch();
+  }, [refetch]);
 
   const value = useMemo<NotificationContextType>(
     () => ({
       notifications: allNotifications,
-      unreadCount: unreadNotificationCount,
-      isLoading,
-      error: error?.message || null,
-      refreshNotifications: refetch,
-      markAllAsSeen: async () => {
-        try {
-          await markAllAsSeenMutation.mutateAsync({ body: undefined });
-          setNotifications([]);
-          setUnreadNotificationCount(0);
-          refreshGroups();
-          refreshProfileData();
-        } catch (error) {
-          handleApiError(error);
-          console.error("Mark all as seen error:", error);
-        }
-      },
+      unreadCount,
+      isLoading: isLoading && !hasInitialLoad,
+      error: isError ? error?.message || "Failed to fetch notifications" : null,
+      refreshNotifications,
+      markAllAsSeen,
     }),
     [
       allNotifications,
-      unreadNotificationCount,
+      unreadCount,
       isLoading,
+      hasInitialLoad,
+      isError,
       error,
-      refetch,
-      markAllAsSeenMutation,
-      setNotifications,
-      setUnreadNotificationCount,
-      refreshGroups,
-      refreshProfileData,
-      handleApiError,
+      refreshNotifications,
+      markAllAsSeen,
     ]
   );
+
+  useEffect(() => {
+    if (
+      realtimeNotifications.some((notif) =>
+        [
+          "GROUP_JOIN_INVITE",
+          "GROUP_JOIN_REQUEST",
+          "GROUP_INVITE_ACCEPTED",
+          "GROUP_REQUEST_ACCEPTED",
+        ].includes(notif.type)
+      )
+    ) {
+      refreshGroups();
+    }
+    if (
+      realtimeNotifications.some((notif) =>
+        [
+          "FOLLOW_REQUEST",
+          "FOLLOW_ACCEPTED",
+          "FOLLOW_REJECTED",
+          "FOLLOW",
+        ].includes(notif.type)
+      )
+    ) {
+      refreshProfileData();
+    }
+    if (realtimeNotifications.some((notif) => notif.type === "UPDATE")) {
+      setNotifications([]);
+      refetch();
+      if (typeof setUnreadNotificationCount === "function") {
+        setUnreadNotificationCount(0);
+      }
+    }
+  }, [
+    realtimeNotifications,
+    refreshGroups,
+    refreshProfileData,
+    refetch,
+    setNotifications,
+    setUnreadNotificationCount,
+  ]);
 
   return (
     <NotificationContext.Provider value={value}>
