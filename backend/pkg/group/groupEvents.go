@@ -59,8 +59,13 @@ func GetGroupEventsHandler(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
+	userID, _, err := AUTH.GetUserFromSession(r)
+	if err != nil {
+		utils.WriteJSONError(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
 	groupID, _ := strconv.Atoi(r.URL.Query().Get("group_id"))
-	events, err := GROUP.GetGroupEvents(groupID)
+	events, err := GROUP.GetGroupEvents(userID, groupID)
 	if err != nil {
 		utils.WriteJSONError(w, "Failed to get events", http.StatusInternalServerError)
 		return

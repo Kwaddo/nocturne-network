@@ -25,7 +25,7 @@ func CreateGroupEvent(userID, groupID int, title, description string, eventTime 
 	return err
 }
 
-func GetGroupEvents(groupID int) ([]models.GroupEvent, error) {
+func GetGroupEvents(userID, groupID int) ([]models.GroupEvent, error) {
 	rows, err := database.DB.Query(`
         SELECT 
             e.id, 
@@ -37,13 +37,14 @@ func GetGroupEvents(groupID int) ([]models.GroupEvent, error) {
             e.created_at,
             COALESCE(SUM(CASE WHEN r.reaction = 'YES' THEN 1 ELSE 0 END), 0) AS yes_count,
             COALESCE(SUM(CASE WHEN r.reaction = 'NO' THEN 1 ELSE 0 END), 0) AS no_count,
-            COALESCE(SUM(CASE WHEN r.reaction = 'FU' THEN 1 ELSE 0 END), 0) AS fu_count
+            COALESCE(SUM(CASE WHEN r.reaction = 'FU' THEN 1 ELSE 0 END), 0) AS fu_count,
+			(SELECT reaction FROM group_events_reactions WHERE event_id = e.id AND user_id = ? AND group_id = ? LIMIT 1) AS viewer_reaction
         FROM group_events e
         LEFT JOIN group_events_reactions r ON e.id = r.event_id
         WHERE e.group_id = ? AND e.time > ?
         GROUP BY e.id
         ORDER BY e.time ASC
-    `, groupID, time.Now())
+    `, userID, groupID, groupID, time.Now())
 	if err != nil {
 		return nil, err
 	}
@@ -64,6 +65,7 @@ func GetGroupEvents(groupID int) ([]models.GroupEvent, error) {
 			&yesCount,
 			&noCount,
 			&fuCount,
+			&e.ViewerReaction,
 		); err != nil {
 			return nil, err
 		}

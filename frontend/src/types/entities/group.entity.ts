@@ -24,6 +24,7 @@ export interface GroupEvent {
   time: string;
   created_at: string;
   reactions: Record<string, number>;
+  viewer_reaction?: string;
 }
 
 export interface GroupEventReaction {

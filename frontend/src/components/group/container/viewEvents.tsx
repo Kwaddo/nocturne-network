@@ -25,6 +25,7 @@ const reactionLabels: Record<string, string> = {
 const GroupEventsView: FC<GroupEventsViewProps> = ({ group, user }) => {
   const { groupEvents, createGroupEvent, deleteGroupEvent, reactToEvent } =
     useGroupEvents(group.id);
+  console.log(groupEvents);
 
   const [showForm, setShowForm] = useState(false);
 
