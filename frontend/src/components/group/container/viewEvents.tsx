@@ -1,17 +1,15 @@
 import { useState, FC } from "react";
 import { Group } from "@/types/entities/group.entity";
-import { User } from "@/types/entities/auth.entity";
 import { useGroupEvents } from "@/hooks/useGroupEvents";
 import { toast } from "sonner";
 import CreateEventPopup from "../../common/popups/createEventPopup";
 import { CalendarPlus, Trash } from "lucide-react";
 import { formatFullDateTime } from "@/lib/date";
-import { motion } from "framer-motion"
+import { motion } from "framer-motion";
 import Button from "@/components/ui/defaultbutton";
 
 interface GroupEventsViewProps {
   group: Group;
-  user: User | null;
 }
 
 const reactionIcons: Record<string, string> = {
@@ -26,7 +24,7 @@ const reactionLabels: Record<string, string> = {
   IDK: "Not Sure",
 };
 
-const GroupEventsView: FC<GroupEventsViewProps> = ({ group, user }) => {
+const GroupEventsView: FC<GroupEventsViewProps> = ({ group }) => {
   const { groupEvents, createGroupEvent, deleteGroupEvent, reactToEvent } =
     useGroupEvents(group.id);
   console.log(groupEvents);
@@ -78,7 +76,8 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group, user }) => {
                       {event.title}
                     </div>
                     <div className="text-[0.7em] text-gray-400">
-                      Event At {event.time ? formatFullDateTime(event.time) : ""}
+                      Event At{" "}
+                      {event.time ? formatFullDateTime(event.time) : ""}
                     </div>
                   </div>
                   {showDeleteConfirm !== event.id ? (
