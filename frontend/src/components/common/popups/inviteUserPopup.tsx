@@ -5,6 +5,9 @@ import Button from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { GroupMember } from "@/types/entities/group.entity";
+import { ClockFading, UserRoundPlus } from "lucide-react";
+import { backdropVariants, popupVariants } from "@/lib/popups";
+import { useIsMobile } from "@/hooks/useMobile";
 
 interface InviteUserPopupProps {
   open: boolean;
@@ -29,6 +32,8 @@ export function InviteUserPopup({
   const { followersList, followingList } = useConnection(user?.username);
   const [searchInput, setSearchInput] = useState("");
   const [membersList, setMembersList] = useState<GroupMember[]>([]);
+  const [invited, setInvited] = useState<{ [userId: number]: boolean }>({});
+  const isMobile = useIsMobile();
 
   // Resolve the members Promise and store in state
   useEffect(() => {
@@ -84,33 +89,47 @@ export function InviteUserPopup({
   useEffect(() => {
     if (open) {
       setSearchInput("");
-      console.log("Combined users:", combinedUsers); // Debugging log
     }
   }, [open, combinedUsers]);
+
+
+  const handleInvite = (userId: number) => {
+    onInvite(userId);
+    setInvited((prev) => ({ ...prev, [userId]: true }));
+  };
 
   return (
     <AnimatePresence>
       {open && (
         <motion.div
-          initial={{ opacity: 0, y: 30, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 30, scale: 0.98 }}
-          transition={{ duration: 0.22, type: "spring", stiffness: 120 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-md rounded-2xl bg-black/60"
+          variants={backdropVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
           onClick={(e) => e.target === e.currentTarget && onClose()}
         >
-          <div className="bg-profileBg max-w-md w-full rounded-xl shadow-xl p-6 relative max-h-[80vh] flex flex-col">
-            <button
-              onClick={onClose}
-              className="absolute top-3 right-4 text-xl text-white/60 hover:text-neonBlue transition"
-              aria-label="Close"
-            >
-              ×
-            </button>
-            <h2 className="text-lg font-semibold mb-4 text-white">
-              Invite a User
-            </h2>
-            <div className="mb-4">
+          <motion.div
+            className={`bg-profileBg backdrop-blur-xl ${isMobile ? "w-70" : "w-85"} rounded-xl p-6 relative max-h-[60vh] flex flex-col`}
+            variants={popupVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+          >
+
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-xl font-semibold text-neonBlue">
+                Invite Users
+              </h3>
+              <button
+                onClick={onClose}
+                className="text-2xl text-white/70 hover:text-red-500 cursor-pointer transition mb-2"
+                aria-label="Close"
+              >
+                ×
+              </button>
+            </div>
+            <div className="mb-1">
               <Input
                 id="search"
                 type="text"
@@ -120,16 +139,14 @@ export function InviteUserPopup({
                   setSearchInput(e.target.value)
                 }
                 label="Search..."
-                className={`peer ${
-                  searchInput ? "border-neonBlue" : "border-gray-600"
-                } focus:border-neonBlue`}
-                labelClassName={`${
-                  searchInput ? "text-neonBlue" : "text-gray-400"
-                } peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`}
+                className={`peer ${searchInput ? "border-neonBlue" : "border-gray-600"
+                  } focus:border-neonBlue text-sm`}
+                labelClassName={`${searchInput ? "text-neonBlue" : "text-gray-400"
+                  } peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`}
                 required
               />
             </div>
-            <div className="space-y-2 overflow-y-auto flex-1">
+            <div className="space-y-2 overflow-y-auto scrollBar-Style2 flex-1">
               {filteredUsers.length === 0 ? (
                 <p className="text-sm text-gray-400 text-center py-4">
                   {combinedUsers.length === 0
@@ -140,14 +157,13 @@ export function InviteUserPopup({
                 filteredUsers.map((user) => (
                   <div
                     key={user.user_id}
-                    className="flex items-center justify-between gap-3 bg-muted/30 px-3 py-2 rounded-md hover:bg-muted/50 transition-colors"
+                    className="flex items-center justify-between gap-3 bg-muted/30 px-4 py-3 bg-white/5 rounded-md hover:bg-muted/50 transition-colors"
                   >
                     <div className="flex items-center gap-3">
                       <div
-                        className={`w-8 h-8 rounded-full ${
-                          !user.avatar &&
+                        className={`w-8 h-8 rounded-full ${!user.avatar &&
                           "bg-gradient-to-b from-[#003852] to-[#000F1A]"
-                        }  flex items-center justify-center`}
+                          }  flex items-center justify-center`}
                       >
                         {user.avatar ? (
                           <img
@@ -165,19 +181,29 @@ export function InviteUserPopup({
                       </span>
                     </div>
                     <Button
-                      onClick={() => onInvite(user.user_id)}
-                      className="text-xs px-3 py-1 bg-neonBlue hover:bg-neonBlue/80"
+                      onClick={() => handleInvite(user.user_id)}
+                      className="text-xs px-3 py-1 flex"
+                      disabled={invited[user.user_id]}
                     >
-                      Invite
+                      {invited[user.user_id] ?
+                        <div className="flex items-center gap-1">
+                          <ClockFading size={13} />
+                          Pending
+                        </div> :
+                        <div className="flex items-center gap-1">
+                          <UserRoundPlus size={13} />
+                          Invite
+                        </div>}
                     </Button>
                   </div>
                 ))
               )}
             </div>
-          </div>
+          </motion.div>
         </motion.div>
-      )}
-    </AnimatePresence>
+      )
+      }
+    </AnimatePresence >
   );
 }
 

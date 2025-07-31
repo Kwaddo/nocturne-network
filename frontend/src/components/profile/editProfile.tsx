@@ -97,7 +97,7 @@ export function EditComponent({ isMobile }: EditComponentProps) {
         <form onSubmit={handleSubmit} onReset={handleReset}>
             <div className="p-4 bg-profileBg max-md:bg-transparent backdrop-blur-md rounded-2xl shadow w-135 h-115 border-t border-t-neonBlueBorder max-lg:w-100 max-md:w-full max-md:h-full max-md:border-none">
                 <h3 className="text-xl font-semibold mb-2">Edit Your Profile</h3>
-                <div className="flex flex-col h-full justify-center max-sm:overflow-y-auto">
+                <div className="flex flex-col h-full justify-center max-md:overflow-y-auto ">
                     <div className="flex max-sm:flex-col items-center justify-around ml-5 max-sm:ml-0 max-sm:gap-4">
                         <div className="flex flex-col items-center justify-center gap-2">
                             <div

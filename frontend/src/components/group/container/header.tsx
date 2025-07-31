@@ -27,9 +27,8 @@ const GroupHeader: FC<{ group: Group; onClick: () => void }> = ({
       />
     ) : null}
     <div
-      className={`w-14 h-14 rounded-full bg-gray-600 flex items-center justify-center text-white font-semibold text-sm ${
-        group.avatar ? "hidden" : "flex"
-      }`}
+      className={`w-14 h-14 rounded-full bg-gradient-to-b from-[#003852] to-[#000F1A] flex items-center justify-center text-white font-semibold text-lg ${group.avatar ? "hidden" : "flex"
+        }`}
     >
       {(group.title || "G").charAt(0).toUpperCase()}
     </div>

@@ -142,7 +142,7 @@ const ProfileCard = ({
             className={`flex justify-center items-center ${userProfileInfo?.avatar
               ? "bg-none"
               : "bg-gradient-to-b from-[#003852] to-[#000F1A]"
-              } max-xl:w-25 max-xl:h-25 w-40 h-40 rounded-full ml-10 mt-10 gap-1`}
+              } max-xl:w-25 max-xl:h-25 w-40 h-40 rounded-full ml-10 mt-10 max-xl:ml-6 max-xl:mt-15 gap-1`}
           >
             {userProfileInfo?.avatar ? (
               <img
@@ -150,7 +150,7 @@ const ProfileCard = ({
                 className="max-xl:w-25 max-xl:h-25 w-40 h-40 bg-black object-cover rounded-full"
               />
             ) : (
-              <span className="text-white text-5xl font-semibold">
+              <span className="text-white text-5xl max-xl:text-3xl font-semibold">
                 {userProfileInfo?.username.charAt(0).toUpperCase()}
               </span>
             )}
@@ -223,7 +223,7 @@ const ProfileCard = ({
             </div>
 
             {showFollowOption && (
-              <div className="mt-3 w-full flex justify-center-safe gap-5 relative mr-2 max-xl:gap-2 max-xl:mr-1">
+              <div className="mt-3 max-xl:mt-2 w-full flex justify-center-safe gap-5 relative mr-2 max-xl:gap-2 max-xl:mr-1">
                 <motion.button
                   whileTap={{ scale: 0.95 }}
                   onClick={handleFollowClick}
@@ -298,7 +298,8 @@ const ProfileCard = ({
             )}
           </div>
         </div>
-        <span className="h-px bg-gradient-to-r from-transparent mt-8 via-gray-400/40 to-transparent"></span>
+        <div className="w-full h-px bg-gradient-to-r from-transparent via-gray-400/40 to-transparent" />
+        <span className="h-px bg-gradient-to-r from-transparent mt-8 via-gray-400/40 to-transparent"> </span>
         <div className="flex flex-col items-center justify-center h-full">
           {user_info?.type !== 'PRIVATE' ? (
             <>

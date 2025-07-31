@@ -8,7 +8,7 @@ import GroupMessages from "./container/chat/messages";
 import GroupChatInput from "./container/chat/input";
 import GroupEventsView from "./container/viewEvents";
 import GroupInfo from "../common/popups/groupInfoPopup";
-import { HiOutlineInformationCircle, HiOutlineUserPlus } from "react-icons/hi2";
+import { HiOutlineInformationCircle } from "react-icons/hi2";
 import { useGroups } from "@/contexts/GroupsContext";
 import InviteUserPopup from "../common/popups/inviteUserPopup";
 import LoadingIndicator from "@/components/ui/loading";
@@ -21,6 +21,7 @@ import {
   handleCloseGroupInfo,
   handleTabSwitch,
 } from "@/utils/groups.utils";
+import { Calendar, MessageCircle, UserRoundPlus } from "lucide-react";
 
 interface GroupContainerProps {
   group: Group;
@@ -55,6 +56,7 @@ const GroupContainer: FC<GroupContainerProps> = ({
   const [activeTab, setActiveTab] = useState<"chat" | "events">("chat");
   const [selectedGroup, setSelectedGroup] = useState<null | {
     id: number;
+    leader_id: number;
     name: string;
     icon: string;
     description?: string;
@@ -192,76 +194,90 @@ const GroupContainer: FC<GroupContainerProps> = ({
           </div>
         </div>
         <div className="absolute items-center gap-0.5 top-3 right-2 flex">
-          <button
-            className="p-2 rounded-full hover:bg-[#002535] transition flex"
-            title="Invite Users"
-            onClick={() => handleOpenInvitePopup(setIsInviteOpen)}
-          >
-            <HiOutlineUserPlus className="text-neonBlue" size={22} />
-          </button>
+          {user?.id === group.leader_id && (
+            <button
+              className="p-2 rounded-full hover:bg-[#002535] transition flex"
+              title="Invite Users"
+              onClick={() => handleOpenInvitePopup(setIsInviteOpen)}
+            >
+              <UserRoundPlus className="text-neonBlue cursor-pointer" size={22} />
+            </button>
+          )}
           <button
             className="p-2 rounded-full hover:bg-[#002535] transition flex"
             title="Group Info"
             onClick={() => handleOpenGroupInfo(group, setSelectedGroup)}
           >
-            <HiOutlineInformationCircle className="text-neonBlue" size={22} />
+            <HiOutlineInformationCircle className="text-neonBlue cursor-pointer" size={22} />
           </button>
         </div>
       </div>
 
-      <InviteUserPopup
-        open={isInviteOpen}
-        members={members}
-        onClose={() => handleCloseInvitePopup(setIsInviteOpen)}
-        onInvite={(userId) => {
-          inviteToGroup(group.id, userId);
-        }}
-      />
+      {
+        user?.id === group.leader_id && (
+          <InviteUserPopup
+            open={isInviteOpen}
+            members={members}
+            onClose={() => handleCloseInvitePopup(setIsInviteOpen)}
+            onInvite={(userId) => {
+              inviteToGroup(group.id, userId);
+            }}
+          />
+        )
+      }
+
 
       <GroupInfo
         group={selectedGroup}
         onClose={() => handleCloseGroupInfo(setSelectedGroup)}
-        onRequestJoin={() => {}}
+        onRequestJoin={() => { }}
       />
 
-      <div className="flex border-b border-gray-700 mb-2">
-        <button
-          className={`flex-1 py-2 text-sm font-semibold transition ${
-            activeTab === "chat"
-              ? "text-neonBlue border-b-2 border-neonBlue"
-              : "text-gray-400"
-          }`}
-          onClick={() =>
-            handleTabSwitch(
-              "chat",
-              activeTab,
-              setActiveTab,
-              messagesContainerRef,
-              setScrollPositions
-            )
-          }
-        >
-          Chat
-        </button>
-        <button
-          className={`flex-1 py-2 text-sm font-semibold transition ${
-            activeTab === "events"
-              ? "text-neonBlue border-b-2 border-neonBlue"
-              : "text-gray-400"
-          }`}
-          onClick={() =>
-            handleTabSwitch(
-              "events",
-              activeTab,
-              setActiveTab,
-              messagesContainerRef,
-              setScrollPositions
-            )
-          }
-        >
-          Events
-        </button>
+      <div className="relative border-b border-gray-700 mb-2">
+        <div className="flex">
+          <button
+            className={`flex-1 flex justify-center py-2 text-sm font-semibold transition-colors duration-200 ${activeTab === "chat" ? "text-neonBlue" : "text-gray-400"
+              }`}
+            onClick={() =>
+              handleTabSwitch(
+                "chat",
+                activeTab,
+                setActiveTab,
+                messagesContainerRef,
+                setScrollPositions
+              )
+            }
+          >
+            <MessageCircle />
+          </button>
+          <button
+            className={`flex-1 flex justify-center py-2 text-sm font-semibold transition-colors duration-200 ${activeTab === "events" ? "text-neonBlue" : "text-gray-400"
+              }`}
+            onClick={() =>
+              handleTabSwitch(
+                "events",
+                activeTab,
+                setActiveTab,
+                messagesContainerRef,
+                setScrollPositions
+              )
+            }
+          >
+            <Calendar />
+          </button>
+        </div>
+
+        {/* Sliding indicator bar */}
+        <div
+          className="absolute bottom-0 h-0.5 bg-neonBlue transition-all duration-300 ease-in-out"
+          style={{
+            width: "50%",
+            left: activeTab === "chat" ? "0%" : "50%",
+          }}
+        />
       </div>
+
+
 
       <div className="flex-1 flex flex-col min-h-0">
         {activeTab === "chat" ? (

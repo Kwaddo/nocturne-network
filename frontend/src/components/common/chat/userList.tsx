@@ -20,7 +20,7 @@ const UserList = ({ users, currentUserId, onUserSelect }: UserListProps) => {
           >
             <div className="flex items-center space-x-3 w-full">
               <div
-                className={`w-10 h-8 rounded-full ${
+                className={`w-9 h-9 rounded-full ${
                   !chatUser.avatar &&
                   "bg-gradient-to-b from-[#003852] to-[#000F1A]"
                 }  flex items-center justify-center`}
@@ -28,10 +28,10 @@ const UserList = ({ users, currentUserId, onUserSelect }: UserListProps) => {
                 {chatUser.avatar ? (
                   <img
                     src={"https://localhost:8080" + chatUser.avatar}
-                    className="w-10 h-8 rounded-full object-cover"
+                    className="w-9 h-9 rounded-full object-cover"
                   />
                 ) : (
-                  <span className="text-white font-semibold">
+                  <span className="text-white text-xs font-semibold">
                     {chatUser.username.charAt(0).toUpperCase()}
                   </span>
                 )}

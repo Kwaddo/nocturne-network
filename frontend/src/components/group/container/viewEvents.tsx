@@ -4,6 +4,7 @@ import { User } from "@/types/entities/auth.entity";
 import { useGroupEvents } from "@/hooks/useGroupEvents";
 import { toast } from "sonner";
 import CreateEventPopup from "../../common/popups/createEventPopup";
+import { Calendar, CalendarPlus } from "lucide-react";
 
 interface GroupEventsViewProps {
   group: Group;
@@ -43,15 +44,7 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group, user }) => {
   };
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex justify-center items-center mb-2">
-        <button
-          className="bg-neonBlue text-white px-3 py-1 rounded text-sm font-semibold hover:bg-neonBlue/80 transition"
-          onClick={() => setShowForm(true)}
-        >
-          New Event
-        </button>
-      </div>
+    <div className="flex flex-col relative h-full">
       <CreateEventPopup
         isOpen={showForm}
         onClose={() => setShowForm(false)}
@@ -62,7 +55,7 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group, user }) => {
         }}
         groupId={group.id}
       />
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto scrollBar-Style2 p-4">
         {groupEvents.length === 0 ? (
           <div className="text-gray-400 text-center py-8">
             No events scheduled.
@@ -116,6 +109,14 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group, user }) => {
             ))}
           </ul>
         )}
+      </div>
+      <div className="flex justify-center items-center absolute bottom-6 right-6">
+        <button
+          className="text-gray-400 border flex items-center p-3 justify-center border-gray-400 cursor-pointer rounded-full text-sm font-semibold transition-all hover:border-white hover:text-white"
+          onClick={() => setShowForm(true)}
+        >
+          <CalendarPlus className="inline" size={20} />
+        </button>
       </div>
     </div>
   );

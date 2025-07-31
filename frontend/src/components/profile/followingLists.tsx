@@ -127,7 +127,7 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
                                                 className="w-8 h-8 rounded-full object-cover"
                                             />
                                         ) : (
-                                            <span className="text-white font-semibold">
+                                            <span className="text-white max-xl:text-xs font-semibold">
                                                 {follower.from_username?.charAt(0).toUpperCase()}
                                             </span>
                                         )}

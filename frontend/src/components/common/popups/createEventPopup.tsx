@@ -3,6 +3,8 @@ import { CreateGroupEventRequest } from "@/types/dto/group.dto";
 import { toast } from "sonner";
 import { AnimatePresence, motion } from "framer-motion";
 import { backdropVariants, popupVariants } from "@/lib/popups";
+import { useIsMobile } from "@/hooks/useMobile";
+import Button from "@/components/ui/button";
 
 const CreateEventPopup: FC<{
   isOpen: boolean;
@@ -18,6 +20,8 @@ const CreateEventPopup: FC<{
     description: "",
     time: "",
   });
+
+  const isMobile = useIsMobile();
 
   const handleBackdropClick = (e: MouseEvent<HTMLDivElement>) => {
     if (e.target === e.currentTarget) onClose();
@@ -55,8 +59,7 @@ const CreateEventPopup: FC<{
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm"
-          style={{ backgroundColor: "rgba(0,0,0,0.25)" }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 rounded-2xl backdrop-blur-md"
           variants={backdropVariants}
           initial="hidden"
           animate="visible"
@@ -64,7 +67,7 @@ const CreateEventPopup: FC<{
           onClick={handleBackdropClick}
         >
           <motion.div
-            className="bg-[#001a2e] w-[95vw] max-w-md p-6 rounded-2xl shadow-lg flex flex-col gap-3 relative"
+            className={`bg-profileBg ${isMobile ? "w-70" : "w-85"}  p-6 rounded-2xl shadow-lg flex flex-col gap-3 relative`}
             variants={popupVariants}
             initial="hidden"
             animate="visible"
@@ -78,9 +81,9 @@ const CreateEventPopup: FC<{
             >
               ×
             </button>
-            <h2 className="text-xl font-bold text-neonBlue mb-2 text-center">
+            <h3 className="text-xl font-bold text-neonBlue mb-2 text-center">
               Create Group Event
-            </h2>
+            </h3>
             <form onSubmit={handleSubmit} className="flex flex-col gap-3">
               <input
                 name="title"
@@ -88,7 +91,7 @@ const CreateEventPopup: FC<{
                 onChange={handleChange}
                 maxLength={32}
                 placeholder="Event Title"
-                className="px-3 py-2 rounded bg-[#002535] text-white"
+                className="px-3 py-2 outline-0 rounded bg-[#002535] text-white"
                 required
               />
               <textarea
@@ -97,7 +100,7 @@ const CreateEventPopup: FC<{
                 onChange={handleChange}
                 maxLength={200}
                 placeholder="Description (optional)"
-                className="px-3 py-2 rounded bg-[#002535] text-white resize-none"
+                className="px-3 py-2 outline-0 rounded bg-[#002535] text-white resize-none"
                 rows={2}
               />
               <input
@@ -109,15 +112,17 @@ const CreateEventPopup: FC<{
                     : ""
                 }
                 onChange={handleChange}
-                className="px-2 py-1 rounded bg-[#002535] text-white"
+                className="p-2 rounded outline-0 text-sm bg-[#002535] text-white"
                 required
               />
-              <button
-                type="submit"
-                className="bg-neonBlue text-white px-4 py-2 rounded font-semibold hover:bg-neonBlue/80 transition"
-              >
-                "Create Event"
-              </button>
+              <div className="flex justify-center items-center mt-4">
+                <Button
+                  type="submit"
+                  className="text-xs p-2 px-3 w-fit flex"
+                >
+                  Create Event
+                </Button>
+              </div>
             </form>
           </motion.div>
         </motion.div>
