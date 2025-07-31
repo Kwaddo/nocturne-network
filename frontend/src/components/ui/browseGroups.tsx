@@ -78,7 +78,7 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
           damping: 20,
           duration: 0.5,
         }}
-        className="absolute bottom-[5.2rem] right-0 w-35 z-30 bg-gradient-to-b from-[#001f2d]/60 to-transparent border-t border-[var(--neon-border)] flex flex-col rounded-2xl"
+        className="absolute bottom-[5.2rem] right-0 w-35 z-30 bg-gradient-to-b from-[var(--browse)]/60 to-transparent border-t border-[var(--neon-border)] flex flex-col rounded-2xl"
         onAnimationComplete={() => setAnimationDone(true)}
         onAnimationStart={() => setAnimationDone(false)}
       >
@@ -94,7 +94,7 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
             placeholder="Search..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className={`peer w-full bg-transparent outline-none placeholder-whitesmoke text-slate-300 text-xs
+            className={`peer w-full bg-transparent outline-none placeholder-whitesmoke text-[var(--text)] text-xs
                             border-b border-[var(--neon-border)] focus:border-[var(--neon-color)] rounded-md px-3 py-2 mb-3 transition duration-300 ease
                             shadow-sm focus:shadow`}
             autoFocus
@@ -136,7 +136,7 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
                       />
                     ) : null}
                     <div
-                      className={`w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-white font-semibold text-sm ${
+                      className={`w-8 h-8 rounded-full bg-[var(--placeholder-600)] flex items-center justify-center text-[var(--border-100)] font-semibold text-sm ${
                         channel.icon !== "/default-group-avatar.png"
                           ? "hidden"
                           : "flex"
@@ -150,7 +150,7 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
                     {/* Show join icon if not already a member */}
                     {!isMember && (
                       <button
-                        className="ml-auto text-[var(--neon-color)] hover:text-blue-400 transition"
+                        className="ml-auto text-[var(--border-100)] cursor-pointer hover:text-[var(--neon-color)] transition"
                         title="Request to join"
                         onClick={(e) => {
                           e.stopPropagation();

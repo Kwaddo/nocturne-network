@@ -2,11 +2,21 @@ import { useAuth } from "@/contexts/AuthContext";
 import { LogOut, SunIcon, Moon, User, HomeIcon } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const ProfileSlider = () => {
   const { user, logout } = useAuth();
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<"light" | "dark" | string>("light");
+
+  // Load theme from localStorage on mount
+  useEffect(() => {
+    const stored = localStorage.getItem("theme");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const defaultTheme = stored || (prefersDark ? "dark" : "light");
+
+    setTheme(defaultTheme);
+    document.documentElement.classList.toggle("dark", defaultTheme === "dark");
+  }, []);
 
   const toggleTheme = () => {
     const newTheme = theme === "light" ? "dark" : "light";
@@ -19,8 +29,8 @@ const ProfileSlider = () => {
     { icon: <HomeIcon size={22} />, label: "Home", path: "/" },
     { icon: <User size={22} />, label: "Profile", path: `/profile/${user?.username}` },
     {
-      icon: theme === "light" ? <Moon size={22} /> : <SunIcon size={22} />,
-      label: "Theme",
+      icon: theme === "light" ?  <SunIcon size={22} /> : <Moon size={22} />,
+      label: theme === "light" ? "Day" : "Night",
     },
     {
       icon: <LogOut size={22} />,
@@ -66,7 +76,7 @@ const ProfileSlider = () => {
               onClick={
                 item.label === "Logout"
                   ? logout
-                  : item.label === "Theme"
+                  : item.label === "Day" || item.label === "Night"
                   ? toggleTheme
                   : undefined
               }

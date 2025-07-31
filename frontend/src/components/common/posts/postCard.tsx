@@ -1,5 +1,4 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Trash } from "lucide-react";
 import PostSidebar from "./postSidebar";
 import PostDisplay from "./postDisplay";
 import { Post } from "@/types/entities/posts.entity";
@@ -48,7 +47,6 @@ const PostCard = ({
   commentsOpenMap,
   toggleCommentsForPost,
   zIndex,
-  setZIndex,
 }: PostCardProps) => {
   const isMobile = useIsMobile();
   const showComments = commentsOpenMap[post.id] || false;
@@ -64,68 +62,26 @@ const PostCard = ({
       className="relative lg:w-[330px] md:w-[330px] w-[280px] h-[450px] transition-all flex-shrink-0 rounded-lg overflow-visible snap-center skew-card"
       style={{ scrollSnapAlign: "center" }}
     >
-      {isFocused && canDeletePost && (
-        <div className="absolute right-0">
-          {showDeleteConfirm !== post.id ? (
-            <motion.button
-              initial={{ x: 0, opacity: 0.7 }}
-              animate={{ x: 25, opacity: 0.7 }}
-              onClick={() => setShowDeleteConfirm(post.id)}
-              disabled={isDeleting}
-              className="text-red-400 hover:text-red-300 outline-none cursor-pointer transition-all p-2"
-              title="Delete Post"
-            >
-              <Trash className="size-4" />
-            </motion.button>
-          ) : (
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="absolute left-full z-10 top-0 backdrop-blur-xs rounded-lg p-1 flex gap-1"
-            >
-              <button
-                onClick={() => setShowDeleteConfirm(null)}
-                className="bg-[var(--placeholder-600)] cursor-pointer hover:bg-[var(--gray-700)] text-[var(--text)] text-xs px-2 py-1 rounded"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => onDelete(post.id)}
-                disabled={isDeleting}
-                className="bg-red-600 cursor-pointer hover:bg-red-700 text-[var(--text)] text-xs px-2 py-1 rounded"
-              >
-                {isDeleting ? "..." : "Delete"}
-              </button>
-            </motion.div>
-          )}
-        </div>
-      )}
-
       {isFocused && (
-        <motion.div
-          initial={{ x: 0, opacity: 0 }}
-          animate={{ x: 28, opacity: 1 }}
-          onAnimationComplete={() => setZIndex(20)}
-          className="relative transition-all"
-          style={{ zIndex }}
-        >
+        <div className="absolute right-[-.5rem] z-10 h-full top-101">
           <PostSidebar
             reactionEmojis={reactionEmojis}
             showReactions={!!reactionsOpenMap[post.id]}
             isAddingReaction={false}
             onReactionClick={(type) => handleReactionClick(post.id, type)}
-            toggleReactions={() => {
-              toggleReactionsForPost(post.id);
-              setZIndex(20);
-            }}
+            toggleReactions={() => toggleReactionsForPost(post.id)}
             commentCount={post.comment_count}
             postId={post.id}
             zIndex={zIndex}
             onToggleComments={handleToggleComments}
             showComments={showComments}
+            canDeletePost={canDeletePost}
+            showDeleteConfirm={showDeleteConfirm}
+            setShowDeleteConfirm={setShowDeleteConfirm}
+            onDelete={onDelete}
+            isDeleting={isDeleting}
           />
-        </motion.div>
+        </div>
       )}
 
       <PostDisplay {...post} />

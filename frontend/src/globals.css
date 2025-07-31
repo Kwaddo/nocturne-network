@@ -17,6 +17,10 @@
   color-scheme: light dark;
   color: rgba(255, 255, 255, 0.87);
   background-color: #242424;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   --flicker-1: rgba(255, 255, 255, 0.8);
   --flicker-2: rgba(255, 255, 255, 0.5);
   --flicker-3: rgba(255, 255, 255, 0.65);
@@ -25,25 +29,29 @@
   --from: #719AED;
   --via: #97BDFC;
   --to: #b6e4ff;
-  --from-home: #2e4064;
-  --via-home: #425f83;
-  --to-home: #6b8ea5;
+  --from-home: #3b485f;
+  --via-home: #6c93c6;
+  --to-home: #92b5fb;
   --neon-color: white;
   --neon-border: rgba(255, 255, 255, 0.2);
   --text: #475569;
+  --text2: #475569;
   --placeholder-500: #717171;
   --placeholder-600: #737373;
   --border-100: #1f2937;
   --gray-300: #9ca3af;
   --gray-900: #e5e7eb;
   --gray-700: #d1d5db;
-  --from-post: #b7daf9;
-  --to-post: #5083ab;
+  --from-post: #b0d6f8;
+  --to-post: #5078bc;
+  --comment-area: #202021;
   --from-profile: #b8dcec;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --create-button-norm: rgba(100, 100, 100, 0.3);
+  --create-button-hover: #4755699d;
+  --create-button-text: #5b5c5d;
+  --browse: #1f2937;
+  --nav: #475569;
+  --msg-text: #b7daf9;
 }
 
 /* Night Mode */
@@ -53,6 +61,7 @@
   --flicker-2: #006677;
   --flicker-3: #007799;
   --text: #d1d5dc;
+  --text2: white;
   --border-100: #f3f4f6;
   --gray-300: #d1d5db;
   --gray-700: #364153;
@@ -67,11 +76,18 @@
   --from-home: #00060a;
   --via-home: #000406;
   --to-home: #00131c;
+  --comment-area: black;
   --neon-color: #00eaff;
   --neon-border: rgba(0, 234, 255, 0.2);
   --from-post: #001F2D;
   --to-post: #000F1A;
   --from-profile: #003852;
+  --create-button-norm: rgba(255, 255, 255, 0.1);
+  --create-button-hover: rgba(255, 255, 255, 0.25);
+  --create-button-text: #4a5565;
+  --browse: #001F2D;
+  --nav: black;
+  --msg-text: #002a3d;
 }
 
 .input-container:has(input:not(:placeholder-shown)) label {

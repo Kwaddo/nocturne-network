@@ -134,7 +134,7 @@ const PostContent = ({
           })()}
         </div>
       ) : reactions && !isInProfile ? (
-        <div className="flex gap-3 justify-center w-full mb-[4.3rem] text-[var(--text)] text-sm font-semibold">
+        <div className="flex gap-3 z-10 justify-start ml-2 w-full mb-[4rem] text-[var(--border-100)] text-sm font-semibold">
           {reactions.map(([reaction, count]) => {
             const emoji = reactionEmojis[reaction.toUpperCase()] || "❓";
             const rotateDeg = emojiRotations[reaction.toUpperCase()] ?? 0;
@@ -147,7 +147,7 @@ const PostContent = ({
                 >
                   {emoji}
                 </span>
-                <span>{count}</span>
+                <span className="pt-2 text-[var(--text)]">{count}</span>
               </div>
             );
           })}

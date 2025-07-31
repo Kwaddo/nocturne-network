@@ -63,7 +63,7 @@ const BottomNav: FC<BottomNavProps> = ({ groupId }) => {
   return (
     <>
       <nav className="fixed bottom-0 left-0 w-full z-40">
-        <div className="relative max-w-5xl mx-auto z-40 h-20.5 bg-black/5 backdrop-blur-md border-t border-[var(--neon-border)] rounded-t-3xl  px-5 flex justify-between items-center gap-2 md:gap-4">
+        <div className="relative max-w-5xl mx-auto z-40 h-20.5 bg-[var(--nav)]/10 backdrop-blur-md border-t border-[var(--neon-border)] rounded-t-3xl px-5 flex justify-between items-center gap-2 md:gap-4">
           <AnimatePresence>
             {showBrowser && (
               <BrowseGroups
@@ -98,7 +98,7 @@ const BottomNav: FC<BottomNavProps> = ({ groupId }) => {
                   <div className="relative h-4 w-[50px]">
                     <div
                       title={group.title || "Unnamed Group"}
-                      className="absolute p-1 pb-0 left-1/2 group-hover:text-[var(--neon-color)] -translate-x-1/2 text-xs text-[var(--text)] opacity-0 group-hover:opacity-100 group-hover:-translate-y-1.5 transition-all duration-300 pointer-events-none max-w-20 truncate whitespace-nowrap text-center"
+                      className="absolute p-1 pb-0 left-1/2 -translate-x-1/2 text-xs text-[var(--text)] opacity-0 group-hover:opacity-100 group-hover:-translate-y-1.5 transition-all duration-300 pointer-events-none max-w-20 truncate whitespace-nowrap text-center"
                     >
                       {group.title || "Unnamed Group"}
                     </div>
@@ -121,12 +121,12 @@ const BottomNav: FC<BottomNavProps> = ({ groupId }) => {
                     />
                   ) : null}
                   <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center text-white font-semibold text-sm ${
+                    className={`w-8 h-8 rounded-full flex items-center justify-center text-[var(--border-100)] font-semibold text-sm ${
                       group.avatar ? "hidden" : "flex"
                     } ${
                       groupId === group.id
-                        ? "bg-gray-600 border-2 border-[var(--neon-color)]"
-                        : "bg-gray-600"
+                        ? "bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)] border-2 border-[var(--neon-color)]"
+                        : "bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)]"
                     }`}
                   >
                     {(group.title || "G").charAt(0).toUpperCase()}

@@ -30,7 +30,7 @@ const PostDisplay = ({
 
   if (!post) {
     return (
-      <div className="w-full bg-[#00527A] rounded-md p-4 h-full flex items-center justify-center">
+      <div className="w-full rounded-md p-4 h-full flex items-center justify-center">
         <span className="text-[var(--text)]">Post not available</span>
       </div>
     );

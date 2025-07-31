@@ -109,7 +109,7 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
           }}
         >
           <motion.div
-            className="bg-gradient-to-b from-[#001F2D] to-[#000F1A] w-96 p-6 rounded-lg shadow-lg border border-[var(--neon-border)] relative"
+            className="bg-gradient-to-b from-[var(--from-post)] to-[var(--to-post)] w-96 p-6 rounded-lg shadow-lg relative"
             variants={popupVariants}
             initial="hidden"
             animate="visible"
@@ -118,12 +118,12 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
             {/* Close (X) Button */}
             <button
               onClick={onClose}
-              className="absolute top-3 right-3 text-[var(--text)] hover:text-white text-xl font-bold focus:outline-none"
+              className="absolute top-3 right-3 text-[var(--text)] hover:text-[var(--text)] text-xl font-bold focus:outline-none"
               aria-label="Close"
             >
               &times;
             </button>
-            <h2 className="text-3xl font-bold mb-4 text-white text-center">
+            <h2 className="text-3xl font-bold mb-4 text-[var(--neon-color)] text-center">
               Create a Post
             </h2>
 
