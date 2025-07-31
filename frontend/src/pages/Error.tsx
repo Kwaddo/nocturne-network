@@ -4,6 +4,7 @@ import { useStars } from "@/contexts/StarsContext";
 import { getWavePath } from "@/lib/utils";
 import { waves } from "@/lib/constants";
 import { useState, useRef, useEffect } from "react";
+import { useError } from "@/contexts/ErrorContext";
 
 // Helper: get Y position of the main wave at a given X (px)
 function getMainWaveY(x: number, width: number) {
@@ -40,6 +41,7 @@ const ErrorPage = ({
   status?: number;
 }) => {
   const { stars600 } = useStars();
+  const { clearServerError } = useError();
   const [hideWaves] = useState(false);
   const [startTransition] = useState(false);
 
@@ -406,6 +408,11 @@ const ErrorPage = ({
             )}
             <a
               href="/"
+              onClick={() => {
+                if (status === 500) {
+                  clearServerError();
+                }
+              }}
               className="text-neonBlue font-bold underline hover:text-white transition-colors"
             >
               Go Home

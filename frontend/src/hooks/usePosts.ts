@@ -3,12 +3,15 @@ import {
   useQueryClient,
   useInfiniteQuery,
   useQuery,
+  useMutation,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Post, Comment } from "@/types/entities/posts.entity";
 import { ReactionRequest, ReactionResponse } from "@/types/dto/posts.dto";
 import { useWebSocket } from "@/contexts/WebSocketContext";
 import { useMemo, useCallback } from "react";
+import { useApiErrorHandler } from "@/hooks/useApiErrorHandler";
+import { getErrorMessage } from "@/lib/utils";
 
 interface UsePostsReturn {
   posts: Post[];
@@ -35,6 +38,7 @@ interface UsePostsReturn {
 export const usePosts = (): UsePostsReturn => {
   const queryClient = useQueryClient();
   const { sendNotification } = useWebSocket();
+  const { handleApiError } = useApiErrorHandler();
 
   const {
     data: infiniteData,
@@ -97,6 +101,7 @@ export const usePosts = (): UsePostsReturn => {
       toast.success("Post created successfully!");
     },
     onError: (error) => {
+      handleApiError(error);
       console.error("Create post error:", error);
       toast.error("Failed to create post");
     },
@@ -105,11 +110,12 @@ export const usePosts = (): UsePostsReturn => {
   const deletePostMutation = postsClient.deletePost.useMutation({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["profile"] });
       toast.success("Post deleted successfully!");
     },
     onError: (error) => {
-      console.error("Delete post error:", error);
-      toast.error("Failed to delete post");
+      handleApiError(error);
+      toast.error(getErrorMessage(error.body) || "Failed to delete post");
     },
   });
 
@@ -135,7 +141,7 @@ export const usePosts = (): UsePostsReturn => {
       }
     },
     onError: (error) => {
-      console.error("Add reaction error:", error);
+      handleApiError(error);
       toast.error("Failed to add reaction");
     },
   });
@@ -153,6 +159,7 @@ export const usePosts = (): UsePostsReturn => {
       }
     },
     onError: (error) => {
+      handleApiError(error);
       toast.error(
         (error as { body: { message: string } }).body.message ||
           "Failed to create comment"

@@ -14,6 +14,7 @@ import {
 import { getErrorMessage } from "@/lib/utils";
 import { useMemo } from "react";
 import { Comment } from "@/types/entities/posts.entity";
+import { useApiErrorHandler } from "@/hooks/useApiErrorHandler";
 
 interface UseGroupPostsReturn {
   groupPosts: Post[];
@@ -40,6 +41,7 @@ interface UseGroupPostsReturn {
 export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
   const queryClient = useQueryClient();
   const { sendNotification } = useWebSocket();
+  const { handleApiError } = useApiErrorHandler();
 
   const {
     data: infiniteData,
@@ -118,7 +120,8 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
       refetch();
     },
     onError: (error) => {
-      toast.error(getErrorMessage(error.body));
+      handleApiError(error);
+      toast.error(getErrorMessage(error.body) || "Failed to create post");
     },
   });
 
@@ -129,8 +132,8 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
       refetch();
     },
     onError: (error) => {
-      console.error("Delete post error:", error);
-      toast.error("Failed to delete post");
+      handleApiError(error);
+      toast.error(getErrorMessage(error.body) || "Failed to delete post");
     },
   });
 
@@ -156,8 +159,8 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
       }
     },
     onError: (error) => {
-      console.error("Add reaction error:", error);
-      toast.error("Failed to add reaction");
+      handleApiError(error);
+      toast.error(getErrorMessage(error.body) || "Failed to add reaction");
     },
   });
 
@@ -174,6 +177,7 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
       }
     },
     onError: (error) => {
+      handleApiError(error);
       toast.error(
         (error as { body: { message: string } }).body.message ||
           "Failed to create comment"

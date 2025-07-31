@@ -6,6 +6,7 @@ import { GroupReactionRequest } from "@/types/dto/group.dto";
 import { User } from "@/types/entities/auth.entity";
 import { Comment } from "@/types/entities/posts.entity";
 import { useIsMobile } from "@/hooks/useMobile";
+import { useApiErrorHandler } from "@/hooks/useApiErrorHandler";
 
 type CommentListProps = {
   comments: Comment[];
@@ -68,6 +69,7 @@ const CommentList = ({
   const [hoveredCommentId, setHoveredCommentId] = useState<number | null>(null);
   const reactionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isMobile = useIsMobile();
+  const { handleApiError } = useApiErrorHandler();
 
   const handleReactionButtonClick = (commentId: number) => {
     setActiveReactionCommentId(
@@ -207,6 +209,7 @@ const CommentList = ({
                         });
                         setActiveReactionCommentId(null);
                       } catch (error) {
+                        handleApiError(error);
                         console.error("Failed to react to comment:", error);
                       }
                     }}

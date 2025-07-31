@@ -9,6 +9,7 @@ import {
 import { getErrorMessage } from "@/lib/utils";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import { useApiErrorHandler } from "@/hooks/useApiErrorHandler";
 
 interface UseProfileReturn {
   createdPosts: Post[] | undefined;
@@ -29,6 +30,7 @@ interface UseProfileReturn {
 export const useProfile = (username?: string): UseProfileReturn => {
   const finalData = {} as GetProfileResponse;
   const { refreshUser } = useAuth();
+  const { handleApiError } = useApiErrorHandler();
 
   const {
     data,
@@ -58,6 +60,7 @@ export const useProfile = (username?: string): UseProfileReturn => {
       toast.success("Profile edited successfully!");
     },
     onError: (error) => {
+      handleApiError(error);
       console.error("Edit profile error:", error);
       toast.error("Failed to edit profile");
     },
@@ -76,6 +79,7 @@ export const useProfile = (username?: string): UseProfileReturn => {
       }
       return response.body || { success: false, users: [] };
     } catch (err) {
+      handleApiError(err);
       toast.error(getErrorMessage(err) || "Failed to search users");
       return { success: false, users: [] };
     }
@@ -91,7 +95,7 @@ export const useProfile = (username?: string): UseProfileReturn => {
     type: data?.account_type,
     isLoading,
     refreshProfileData,
-    error: error,
+    error: error?.message || null,
     message: data?.message,
     editProfile: (data: FormData) => {
       updateProfileMutation.mutateAsync({ body: data });

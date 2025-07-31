@@ -5,6 +5,7 @@ import { GroupEvent } from "@/types/entities/group.entity";
 import { CreateGroupEventRequest } from "@/types/dto/group.dto";
 import { getErrorMessage } from "@/lib/utils";
 import { useWebSocket } from "@/contexts/WebSocketContext";
+import { useApiErrorHandler } from "@/hooks/useApiErrorHandler";
 
 interface UseGroupEventsReturn {
   groupEvents: GroupEvent[];
@@ -22,6 +23,7 @@ interface UseGroupEventsReturn {
 export const useGroupEvents = (groupId?: number): UseGroupEventsReturn => {
   const queryClient = useQueryClient();
   const { sendNotification } = useWebSocket();
+  const { handleApiError } = useApiErrorHandler();
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["groupEvents", groupId],
@@ -52,6 +54,7 @@ export const useGroupEvents = (groupId?: number): UseGroupEventsReturn => {
       toast.success("Event created successfully!");
     },
     onError: (error) => {
+      handleApiError(error);
       console.log(error);
       toast.error(getErrorMessage(error) || "Failed to create event");
     },
@@ -63,6 +66,7 @@ export const useGroupEvents = (groupId?: number): UseGroupEventsReturn => {
       toast.success("Event deleted successfully!");
     },
     onError: (error) => {
+      handleApiError(error);
       toast.error(getErrorMessage(error) || "Failed to delete event");
     },
   });
@@ -72,6 +76,7 @@ export const useGroupEvents = (groupId?: number): UseGroupEventsReturn => {
       queryClient.invalidateQueries({ queryKey: ["groupEvents", groupId] });
     },
     onError: (error) => {
+      handleApiError(error);
       toast.error(getErrorMessage(error) || "Failed to send reaction");
     },
   });

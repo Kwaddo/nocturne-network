@@ -65,7 +65,7 @@ export const trackFocusedPost = (
   setCommentsOpenMap: Dispatch<SetStateAction<Record<number, boolean>>>,
   setZMap: Dispatch<SetStateAction<Record<number, number>>>
 ) => {
-  if (!scrollRef.current) return;
+  if (!scrollRef?.current) return;
 
   const container = scrollRef.current;
   const cards = container.querySelectorAll("[data-post-id]");

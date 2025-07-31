@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
 import { GroupsContext, GroupsContextType } from "@/contexts/GroupsContext";
 import { useWebSocket } from "@/contexts/WebSocketContext";
+import { useApiErrorHandler } from "@/hooks/useApiErrorHandler";
 
 interface GroupsProviderProps {
   children: ReactNode;
@@ -13,6 +14,7 @@ interface GroupsProviderProps {
 export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
   const queryClient = useQueryClient();
   const { sendNotification } = useWebSocket();
+  const { handleApiError } = useApiErrorHandler();
 
   const {
     data: allGroupsData,
@@ -60,6 +62,7 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
       toast.success("Group created successfully!");
     },
     onError: (error) => {
+      handleApiError(error);
       toast.error(getErrorMessage(error.body));
     },
   });
@@ -71,6 +74,7 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
       queryClient.invalidateQueries({ queryKey: ["userGroups"] });
     },
     onError: (error) => {
+      handleApiError(error);
       toast.error(getErrorMessage(error.body));
     },
   });
@@ -97,6 +101,7 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
       queryClient.invalidateQueries({ queryKey: ["userGroups"] });
     },
     onError: (error) => {
+      handleApiError(error);
       toast.error(getErrorMessage(error.body));
     },
   });
@@ -120,6 +125,7 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
       queryClient.invalidateQueries({ queryKey: ["userGroups"] });
     },
     onError: (error) => {
+      handleApiError(error);
       toast.error(getErrorMessage(error.body));
     },
   });
@@ -159,6 +165,7 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
         queryClient.invalidateQueries({ queryKey: ["userGroups"] });
       },
       onError: (error) => {
+        handleApiError(error);
         toast.error(getErrorMessage(error.body));
       },
     }
@@ -198,6 +205,7 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
       queryClient.invalidateQueries({ queryKey: ["allGroups"] });
     },
     onError: (error) => {
+      handleApiError(error);
       toast.error(getErrorMessage(error.body));
     },
   });
@@ -215,10 +223,11 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
       }
       return response.body.members;
     } catch (error) {
+      handleApiError(error);
       toast.error(getErrorMessage(error));
       return [];
     }
-  }, []);
+  }, [handleApiError]);
 
   const value = useMemo<GroupsContextType>(
     () => ({
@@ -236,6 +245,7 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
         try {
           await createGroupMutation.mutateAsync({ body: formData });
         } catch (error) {
+          handleApiError(error);
           toast.error(getErrorMessage(error));
         }
       },
@@ -246,6 +256,7 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
             body: undefined,
           });
         } catch (error) {
+          handleApiError(error);
           toast.error(getErrorMessage(error));
         }
       },
@@ -255,6 +266,7 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
             body: { group_id: groupId, user_id: userId },
           });
         } catch (error) {
+          handleApiError(error);
           toast.error(getErrorMessage(error));
         }
       },
@@ -264,6 +276,7 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
             body: { group_id: groupId, user_id: userId },
           });
         } catch (error) {
+          handleApiError(error);
           toast.error(getErrorMessage(error));
         }
       },
@@ -273,6 +286,7 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
             body: { group_id: groupId, user_id: userId },
           });
         } catch (error) {
+          handleApiError(error);
           toast.error(getErrorMessage(error));
         }
       },
@@ -282,6 +296,7 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
             body: { group_id: groupId },
           });
         } catch (error) {
+          handleApiError(error);
           toast.error(getErrorMessage(error));
         }
       },
