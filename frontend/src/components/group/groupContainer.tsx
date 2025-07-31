@@ -200,7 +200,10 @@ const GroupContainer: FC<GroupContainerProps> = ({
               title="Invite Users"
               onClick={() => handleOpenInvitePopup(setIsInviteOpen)}
             >
-              <UserRoundPlus className="text-neonBlue cursor-pointer" size={22} />
+              <UserRoundPlus
+                className="text-neonBlue cursor-pointer"
+                size={22}
+              />
             </button>
           )}
           <button
@@ -208,36 +211,37 @@ const GroupContainer: FC<GroupContainerProps> = ({
             title="Group Info"
             onClick={() => handleOpenGroupInfo(group, setSelectedGroup)}
           >
-            <HiOutlineInformationCircle className="text-neonBlue cursor-pointer" size={22} />
+            <HiOutlineInformationCircle
+              className="text-neonBlue cursor-pointer"
+              size={22}
+            />
           </button>
         </div>
       </div>
 
-      {
-        user?.id === group.leader_id && (
-          <InviteUserPopup
-            open={isInviteOpen}
-            members={members}
-            onClose={() => handleCloseInvitePopup(setIsInviteOpen)}
-            onInvite={(userId) => {
-              inviteToGroup(group.id, userId);
-            }}
-          />
-        )
-      }
-
+      {user?.id === group.leader_id && (
+        <InviteUserPopup
+          open={isInviteOpen}
+          members={members}
+          onClose={() => handleCloseInvitePopup(setIsInviteOpen)}
+          onInvite={(userId) => {
+            inviteToGroup(group.id, userId);
+          }}
+        />
+      )}
 
       <GroupInfo
         group={selectedGroup}
         onClose={() => handleCloseGroupInfo(setSelectedGroup)}
-        onRequestJoin={() => { }}
+        onRequestJoin={() => {}}
       />
 
       <div className="relative border-b border-gray-700 mb-2">
         <div className="flex">
           <button
-            className={`flex-1 flex justify-center py-2 text-sm font-semibold transition-colors duration-200 ${activeTab === "chat" ? "text-neonBlue" : "text-gray-400"
-              }`}
+            className={`flex-1 flex justify-center py-2 text-sm font-semibold transition-colors duration-200 ${
+              activeTab === "chat" ? "text-neonBlue" : "text-gray-400"
+            }`}
             onClick={() =>
               handleTabSwitch(
                 "chat",
@@ -251,8 +255,9 @@ const GroupContainer: FC<GroupContainerProps> = ({
             <MessageCircle />
           </button>
           <button
-            className={`flex-1 flex justify-center py-2 text-sm font-semibold transition-colors duration-200 ${activeTab === "events" ? "text-neonBlue" : "text-gray-400"
-              }`}
+            className={`flex-1 flex justify-center py-2 text-sm font-semibold transition-colors duration-200 ${
+              activeTab === "events" ? "text-neonBlue" : "text-gray-400"
+            }`}
             onClick={() =>
               handleTabSwitch(
                 "events",
@@ -276,8 +281,6 @@ const GroupContainer: FC<GroupContainerProps> = ({
           }}
         />
       </div>
-
-
 
       <div className="flex-1 flex flex-col min-h-0">
         {activeTab === "chat" ? (

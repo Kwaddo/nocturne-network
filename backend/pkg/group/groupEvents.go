@@ -8,6 +8,7 @@ import (
 	"socialnetwork/internal/database/dbFunctions/GROUP"
 	"socialnetwork/internal/utils"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -33,7 +34,24 @@ func CreateGroupEventHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	log.Println(req.Time)
+	req.Title = strings.TrimSpace(req.Title)
+	req.Description = strings.TrimSpace(req.Description)
+
+	if req.GroupID < 1 || req.Title == "" || req.Time.IsZero() {
+		log.Println("Invalid input:", req)
+		utils.WriteJSONError(w, "Invalid input", http.StatusBadRequest)
+		return
+	}
+
+	if len(req.Title) > 100 {
+		utils.WriteJSONError(w, "Title must be 100 characters or less", http.StatusBadRequest)
+		return
+	}
+
+	if len(req.Description) > 500 {
+		utils.WriteJSONError(w, "Description must be 500 characters or less", http.StatusBadRequest)
+		return
+	}
 
 	if err := GROUP.CreateGroupEvent(userID, req.GroupID, req.Title, req.Description, req.Time); err != nil {
 		utils.WriteJSONError(w, "Failed to create event", http.StatusInternalServerError)

@@ -5,7 +5,7 @@
   --color-neonBlue: #00eaff;
   --color-neonPink: #ff00f7;
   --color-neonBlueBorder: rgba(0, 234, 255, 0.2);
-  --color-profileBg: #010f16b0
+  --color-profileBg: #010f16b0;
 }
 
 :root {
@@ -237,4 +237,14 @@ h3 {
 
 .topShadow {
   box-shadow: 0px 0px 20px rgb(33, 33, 33);
+}
+
+.rdp-caption_dropdowns select {
+  background-color: #001a2e !important;
+  color: #fff !important;
+  border: 1px solid #334155 !important;
+}
+.rdp-caption_dropdowns option {
+  background-color: #001a2e !important;
+  color: #fff !important;
 }

@@ -38,6 +38,11 @@ func CreateGroupCommentHandler(w http.ResponseWriter, r *http.Request) {
 
 	content := strings.TrimSpace(r.FormValue("content"))
 
+	if len(content) > 500 {
+		utils.WriteJSONError(w, "Comment content exceeds 500 characters", http.StatusBadRequest)
+		return
+	}
+
 	groupID, err := strconv.Atoi(r.FormValue("group_id"))
 	if err != nil || groupID < 1 {
 		utils.WriteJSONError(w, "Invalid or missing group_id", http.StatusBadRequest)

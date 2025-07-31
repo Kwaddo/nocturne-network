@@ -2,7 +2,7 @@ import { useState, ChangeEvent, FormEvent } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { RegisterRequest } from "@/types/dto/auth.dto";
 import { flattenZodErrors } from "@/lib/utils";
-import Button from "@/components/ui/button";
+import Button from "@/components/ui/defaultbutton";
 import { toast } from "sonner";
 import { registerSchema } from "@/lib/schemas";
 import RegisterProgressBar from "./register/RegisterProgressBar";

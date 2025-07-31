@@ -99,7 +99,26 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	gender := r.FormValue("gender")
 	userType := r.FormValue("type")
 
-	log.Println("Registration attempt for:", email)
+	if len(firstname) > 32 {
+		utils.WriteJSONError(w, "First name must be 32 characters or less", http.StatusBadRequest)
+		return
+	}
+	if len(lastname) > 32 {
+		utils.WriteJSONError(w, "Last name must be 32 characters or less", http.StatusBadRequest)
+		return
+	}
+	if len(username) < 2 || len(username) > 20 {
+		utils.WriteJSONError(w, "Username must be between 2 and 20 characters", http.StatusBadRequest)
+		return
+	}
+	if len(nickname) < 2 || len(nickname) > 20 {
+		utils.WriteJSONError(w, "Nickname must be between 2 and 20 characters", http.StatusBadRequest)
+		return
+	}
+	if len(aboutme) > 500 {
+		utils.WriteJSONError(w, "About me must be 500 characters or less", http.StatusBadRequest)
+		return
+	}
 
 	var birthdate time.Time
 	var err error
@@ -122,7 +141,12 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if username == "" || password == "" || firstname == "" || lastname == "" || email == "" || gender == "" {
+	if strings.TrimSpace(username) == "" ||
+		strings.TrimSpace(password) == "" ||
+		strings.TrimSpace(firstname) == "" ||
+		strings.TrimSpace(lastname) == "" ||
+		strings.TrimSpace(email) == "" ||
+		strings.TrimSpace(gender) == "" {
 		utils.WriteJSONError(w, "All fields are required", http.StatusBadRequest)
 		return
 	}

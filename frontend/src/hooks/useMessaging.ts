@@ -6,6 +6,7 @@ export const useMessaging = (
   ws: RefObject<WebSocket | null>,
   setMessages: Dispatch<SetStateAction<WSMessage[]>>,
   setUserChatHistories: Dispatch<SetStateAction<Map<number, UserChatHistory>>>,
+  setGroupChatHistories: Dispatch<SetStateAction<Map<number, UserChatHistory>>>,
   sendNotification: (
     notificationType: string,
     to?: number,
@@ -23,6 +24,7 @@ export const useMessaging = (
         return;
       }
 
+      const now = new Date();
       if (isGroup) {
         const message = {
           Type: "group_chat",
@@ -31,8 +33,41 @@ export const useMessaging = (
           To: to,
           Text: text.trim(),
           Avatar: user.avatar || "",
-          Timestamp: new Date().toISOString(),
+          Timestamp: now.toISOString(),
         };
+
+        const localMessage: WSMessage = {
+          type: "group_chat",
+          from: user.id,
+          to: to,
+          text: text.trim(),
+          timestamp: now,
+          username: user.username,
+          avatar: user.avatar || "",
+        };
+
+        // Update local group chat history immediately
+        setGroupChatHistories((prev) => {
+          const newHistories = new Map(prev);
+          const currentHistory = newHistories.get(to) || {
+            messages: [],
+            currentPage: 1,
+            totalPages: 1,
+            hasMore: false,
+            isLoading: false,
+            hasInitialLoad: true,
+          };
+          const updatedHistory = {
+            ...currentHistory,
+            messages: [...currentHistory.messages, localMessage].sort(
+              (a, b) =>
+                new Date(a.timestamp).getTime() -
+                new Date(b.timestamp).getTime()
+            ),
+          };
+          newHistories.set(to, updatedHistory);
+          return newHistories;
+        });
 
         try {
           ws.current.send(JSON.stringify(message));
@@ -85,7 +120,14 @@ export const useMessaging = (
         }
       }
     },
-    [user, ws, setMessages, setUserChatHistories, sendNotification]
+    [
+      user,
+      ws,
+      setMessages,
+      setUserChatHistories,
+      setGroupChatHistories,
+      sendNotification,
+    ]
   );
 
   const sendTyping = useCallback(

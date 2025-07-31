@@ -35,7 +35,13 @@ export const handleCloseInvitePopup = (
 export const handleOpenGroupInfo = (
   group: Group,
   setSelectedGroup: (
-    val: { id: number; name: string; leader_id:number ; icon: string; description?: string } | null
+    val: {
+      id: number;
+      name: string;
+      leader_id: number;
+      icon: string;
+      description?: string;
+    } | null
   ) => void
 ) => {
   setSelectedGroup({

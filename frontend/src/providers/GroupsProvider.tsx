@@ -220,18 +220,6 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
     }
   }, []);
 
-  const sendGroupJoinRequest = useCallback(
-    (groupId: number) => {
-      requestJoinGroupMutation.mutateAsync({ body: { group_id: groupId } });
-    },
-    [requestJoinGroupMutation]
-  );
-
-  const refreshGroups = useCallback(() => {
-    refetchAllGroups();
-    refetchUserGroups();
-  }, [refetchAllGroups, refetchUserGroups]);
-
   const value = useMemo<GroupsContextType>(
     () => ({
       allGroups: allGroupsData?.groups || [],
@@ -244,52 +232,84 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
       allGroupsError: isAllGroupsError
         ? allGroupsError?.message || "Failed to fetch all groups"
         : null,
-      createGroup: (formData: FormData) => {
-        createGroupMutation.mutate({ body: formData });
+      createGroup: async (formData: FormData) => {
+        try {
+          await createGroupMutation.mutateAsync({ body: formData });
+        } catch (error) {
+          toast.error(getErrorMessage(error));
+        }
       },
-      deleteGroup: (groupId: number) => {
-        deleteGroupMutation.mutate({
-          query: { group_id: groupId.toString() },
-          body: undefined,
-        });
+      deleteGroup: async (groupId: number) => {
+        try {
+          await deleteGroupMutation.mutateAsync({
+            query: { group_id: groupId.toString() },
+            body: undefined,
+          });
+        } catch (error) {
+          toast.error(getErrorMessage(error));
+        }
       },
-      joinGroup: (groupId: number, userId?: number) => {
-        joinGroupMutation.mutate({
-          body: { group_id: groupId, user_id: userId },
-        });
+      joinGroup: async (groupId: number, userId?: number) => {
+        try {
+          await joinGroupMutation.mutateAsync({
+            body: { group_id: groupId, user_id: userId },
+          });
+        } catch (error) {
+          toast.error(getErrorMessage(error));
+        }
       },
-      inviteToGroup: (groupId: number, userId: number) => {
-        inviteToGroupMutation.mutate({
-          body: { group_id: groupId, user_id: userId },
-        });
+      inviteToGroup: async (groupId: number, userId: number) => {
+        try {
+          await inviteToGroupMutation.mutateAsync({
+            body: { group_id: groupId, user_id: userId },
+          });
+        } catch (error) {
+          toast.error(getErrorMessage(error));
+        }
       },
-      declineGroup: (groupId: number, userId?: number) => {
-        declineGroupRequestMutation.mutate({
-          body: { group_id: groupId, user_id: userId },
-        });
+      declineGroup: async (groupId: number, userId?: number) => {
+        try {
+          await declineGroupRequestMutation.mutateAsync({
+            body: { group_id: groupId, user_id: userId },
+          });
+        } catch (error) {
+          toast.error(getErrorMessage(error));
+        }
       },
-      sendGroupJoinRequest,
-      refreshGroups,
+      sendGroupJoinRequest: async (groupId: number) => {
+        try {
+          await requestJoinGroupMutation.mutateAsync({
+            body: { group_id: groupId },
+          });
+        } catch (error) {
+          toast.error(getErrorMessage(error));
+        }
+      },
+      refreshGroups: async () => {
+        await refetchAllGroups();
+        await refetchUserGroups();
+      },
       isCreatingGroup: createGroupMutation.isPending,
       getGroupMembers,
     }),
     [
-      allGroupsData,
-      userGroupsData,
+      allGroupsData?.groups,
+      userGroupsData?.groups,
       isUserGroupsLoading,
       isUserGroupsError,
+      userGroupsError?.message,
       isAllGroupsLoading,
       isAllGroupsError,
+      allGroupsError?.message,
       createGroupMutation,
+      getGroupMembers,
       deleteGroupMutation,
       joinGroupMutation,
       inviteToGroupMutation,
       declineGroupRequestMutation,
-      sendGroupJoinRequest,
-      refreshGroups,
-      getGroupMembers,
-      userGroupsError?.message,
-      allGroupsError?.message,
+      requestJoinGroupMutation,
+      refetchAllGroups,
+      refetchUserGroups,
     ]
   );
 

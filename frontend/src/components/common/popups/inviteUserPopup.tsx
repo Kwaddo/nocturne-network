@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useConnection } from "@/hooks/useConnection";
 import Input from "@/components/ui/input";
-import Button from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { GroupMember } from "@/types/entities/group.entity";
 import { ClockFading, UserRoundPlus } from "lucide-react";
 import { backdropVariants, popupVariants } from "@/lib/popups";
 import { useIsMobile } from "@/hooks/useMobile";
+import { FollowerList, FollowingList } from "@/types/dto/connection.dto";
 
 interface InviteUserPopupProps {
   open: boolean;
@@ -48,7 +49,7 @@ export function InviteUserPopup({
     const memberIds = new Set(membersList.map((member) => member.id));
 
     // Process followers - these are users who follow the current user
-    followersList.forEach((connection: any) => {
+    followersList.forEach((connection: FollowerList) => {
       if (connection.from_user_id && !memberIds.has(connection.from_user_id)) {
         usersMap.set(connection.from_user_id, {
           user_id: connection.from_user_id,
@@ -60,7 +61,7 @@ export function InviteUserPopup({
     });
 
     // Process following - these are users the current user follows
-    followingList.forEach((connection: any) => {
+    followingList.forEach((connection: FollowingList) => {
       if (connection.to_user_id && !memberIds.has(connection.to_user_id)) {
         usersMap.set(connection.to_user_id, {
           user_id: connection.to_user_id,
@@ -92,7 +93,6 @@ export function InviteUserPopup({
     }
   }, [open, combinedUsers]);
 
-
   const handleInvite = (userId: number) => {
     onInvite(userId);
     setInvited((prev) => ({ ...prev, [userId]: true }));
@@ -110,13 +110,14 @@ export function InviteUserPopup({
           onClick={(e) => e.target === e.currentTarget && onClose()}
         >
           <motion.div
-            className={`bg-profileBg backdrop-blur-xl ${isMobile ? "w-70" : "w-85"} rounded-xl p-6 relative max-h-[60vh] flex flex-col`}
+            className={`bg-profileBg backdrop-blur-xl ${
+              isMobile ? "w-70" : "w-85"
+            } rounded-xl p-6 relative max-h-[60vh] flex flex-col`}
             variants={popupVariants}
             initial="hidden"
             animate="visible"
             exit="exit"
           >
-
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-xl font-semibold text-neonBlue">
                 Invite Users
@@ -139,10 +140,12 @@ export function InviteUserPopup({
                   setSearchInput(e.target.value)
                 }
                 label="Search..."
-                className={`peer ${searchInput ? "border-neonBlue" : "border-gray-600"
-                  } focus:border-neonBlue text-sm`}
-                labelClassName={`${searchInput ? "text-neonBlue" : "text-gray-400"
-                  } peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`}
+                className={`peer ${
+                  searchInput ? "border-neonBlue" : "border-gray-600"
+                } focus:border-neonBlue text-sm`}
+                labelClassName={`${
+                  searchInput ? "text-neonBlue" : "text-gray-400"
+                } peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`}
                 required
               />
             </div>
@@ -161,9 +164,10 @@ export function InviteUserPopup({
                   >
                     <div className="flex items-center gap-3">
                       <div
-                        className={`w-8 h-8 rounded-full ${!user.avatar &&
+                        className={`w-8 h-8 rounded-full ${
+                          !user.avatar &&
                           "bg-gradient-to-b from-[#003852] to-[#000F1A]"
-                          }  flex items-center justify-center`}
+                        }  flex items-center justify-center`}
                       >
                         {user.avatar ? (
                           <img
@@ -185,15 +189,17 @@ export function InviteUserPopup({
                       className="text-xs px-3 py-1 flex"
                       disabled={invited[user.user_id]}
                     >
-                      {invited[user.user_id] ?
+                      {invited[user.user_id] ? (
                         <div className="flex items-center gap-1">
                           <ClockFading size={13} />
                           Pending
-                        </div> :
+                        </div>
+                      ) : (
                         <div className="flex items-center gap-1">
                           <UserRoundPlus size={13} />
                           Invite
-                        </div>}
+                        </div>
+                      )}
                     </Button>
                   </div>
                 ))
@@ -201,9 +207,8 @@ export function InviteUserPopup({
             </div>
           </motion.div>
         </motion.div>
-      )
-      }
-    </AnimatePresence >
+      )}
+    </AnimatePresence>
   );
 }
 

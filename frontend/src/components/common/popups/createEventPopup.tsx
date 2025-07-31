@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { AnimatePresence, motion } from "framer-motion";
 import { backdropVariants, popupVariants } from "@/lib/popups";
 import { useIsMobile } from "@/hooks/useMobile";
-import Button from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 const CreateEventPopup: FC<{
   isOpen: boolean;
@@ -67,7 +67,9 @@ const CreateEventPopup: FC<{
           onClick={handleBackdropClick}
         >
           <motion.div
-            className={`bg-profileBg ${isMobile ? "w-70" : "w-85"}  p-6 rounded-2xl shadow-lg flex flex-col gap-3 relative`}
+            className={`bg-profileBg ${
+              isMobile ? "w-70" : "w-85"
+            }  p-6 rounded-2xl shadow-lg flex flex-col gap-3 relative`}
             variants={popupVariants}
             initial="hidden"
             animate="visible"
@@ -116,10 +118,7 @@ const CreateEventPopup: FC<{
                 required
               />
               <div className="flex justify-center items-center mt-4">
-                <Button
-                  type="submit"
-                  className="text-xs p-2 px-3 w-fit flex"
-                >
+                <Button type="submit" className="text-xs p-2 px-3 w-fit flex">
                   Create Event
                 </Button>
               </div>

@@ -7,7 +7,7 @@ import { GroupMember } from "@/types/entities/group.entity";
 import { createPortal } from "react-dom";
 import { backdropVariants, popupVariants } from "@/lib/popups";
 import GroupMembers from "../../group/container/members";
-import Button from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { ChevronLeft } from "lucide-react";
 import { FaCrown } from "react-icons/fa";
 import { Link } from "react-router-dom";
@@ -30,7 +30,6 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
   const navigate = useNavigate();
   const [view, setView] = useState<"info" | "members">("info");
   const [search, setSearch] = useState("");
-
 
   const [members, setMembers] = useState<Promise<GroupMember[]>>(
     Promise.resolve([])
@@ -139,7 +138,11 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
                 </div>
 
                 <div className="my-2 w-full">
-                  <div className="flex w-full gap-2 items-center"> <div className="w-1 h-1 bg-white rounded-full" /> <h3>Group Description</h3> </div>
+                  <div className="flex w-full gap-2 items-center">
+                    {" "}
+                    <div className="w-1 h-1 bg-white rounded-full" />{" "}
+                    <h3>Group Description</h3>{" "}
+                  </div>
                   {group.description ? (
                     <p className="text-[0.78em] my-3 break-all text-gray-300">
                       {group.description}
@@ -153,7 +156,11 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
 
                 {/* Show full members list under description */}
                 <div className="w-full flex justify-center truncate">
-                  <GroupMembers members={members} user={user} inHeader={false} />
+                  <GroupMembers
+                    members={members}
+                    user={user}
+                    inHeader={false}
+                  />
                 </div>
 
                 <div className="flex w-full gap-3 justify-center">
@@ -187,13 +194,12 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
             ) : (
               <>
                 <button
-                  onClick={() => setView('info')} // or whatever state controls going back
+                  onClick={() => setView("info")} // or whatever state controls going back
                   className="hover:text-neonBlue text-gray-400 transition-all cursor-pointer absolute top-3 left-2"
                 >
                   <ChevronLeft size={18} />
                 </button>
                 <div className="flex items-center justify-between mb-2">
-
                   <input
                     id="search"
                     placeholder="Search..."
@@ -212,7 +218,7 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
                       user.username.toLowerCase().includes(search.toLowerCase())
                     )
                     .map((user: GroupMember) => (
-                      <Link to={"/profile/"+user.username}>
+                      <Link to={"/profile/" + user.username}>
                         <div
                           key={user.id}
                           className="flex w-full items-center gap-3 p-2 bg-white/5 rounded-lg"
@@ -241,21 +247,19 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
                               </span>
                             )}
                           </div>
-                          <span className="text-white text-sm">{user.username}</span>
+                          <span className="text-white text-sm">
+                            {user.username}
+                          </span>
                         </div>
                       </Link>
                     ))}
                 </div>
               </>
-
             )}
-
-
           </motion.div>
-        </motion.div >
-      )
-      }
-    </AnimatePresence >,
+        </motion.div>
+      )}
+    </AnimatePresence>,
     document.body
   );
 };

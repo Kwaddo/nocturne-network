@@ -21,6 +21,7 @@ const ContentInput: FC<ContentInputProps> = ({ content, onChange }) => {
         onChange={onChange}
         className="w-full border border-gray-300 rounded-md p-2"
         rows={4}
+        maxLength={500}
         placeholder="Write your post content here..."
       />
     </div>

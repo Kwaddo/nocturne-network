@@ -24,7 +24,11 @@ const GroupMessages: FC<{
 
       return (
         <div
-          key={msg.id ?? idx}
+          key={
+            msg.id
+              ? `${msg.id}-${msg.timestamp}-${idx}`
+              : `${msg.username}-${msg.timestamp}-${idx}`
+          }
           className={`flex mb-2 ${
             isOwnMessage ? "justify-end" : "justify-start"
           }`}
@@ -65,10 +69,16 @@ const GroupMessages: FC<{
               }`}
             >
               {!isOwnMessage && (
-                <div className="text-[0.65em] font-semibold text-neonBlue">{msg.username}</div>
+                <div className="text-[0.65em] font-semibold text-neonBlue">
+                  {msg.username}
+                </div>
               )}
               <div>{msg.text}</div>
-              <div className={`text-[0.5em] text-right ${isOwnMessage ? "text-white" : "text-gray-400"}`}>
+              <div
+                className={`text-[0.5em] text-right ${
+                  isOwnMessage ? "text-white" : "text-gray-400"
+                }`}
+              >
                 {formatTime(msg.timestamp)}
               </div>
             </div>

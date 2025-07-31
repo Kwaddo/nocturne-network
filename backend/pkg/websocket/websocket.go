@@ -13,6 +13,7 @@ import (
 	"socialnetwork/internal/models"
 	"socialnetwork/internal/utils"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 
@@ -58,6 +59,8 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 
 	BroadCastUserStatus()
 
+	const maxMessageLength = 500
+
 	for {
 		var msg models.WSMessage
 		err := conn.ReadJSON(&msg)
@@ -70,6 +73,14 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 		switch msg.Type {
 		case "chat":
 			if msg.From == msg.To {
+				continue
+			}
+			if len(msg.Text) > maxMessageLength || strings.TrimSpace(msg.Text) == "" {
+				errMsg := map[string]interface{}{
+					"type":  "error",
+					"error": fmt.Sprintf("Message must be %d characters or less", maxMessageLength),
+				}
+				conn.WriteJSON(errMsg)
 				continue
 			}
 
@@ -103,6 +114,15 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 			BroadCastUserStatus()
 
 		case "group_chat":
+			if len(msg.Text) > maxMessageLength || strings.TrimSpace(msg.Text) == "" {
+				errMsg := map[string]interface{}{
+					"type":  "error",
+					"error": fmt.Sprintf("Message must be %d characters or less", maxMessageLength),
+				}
+				conn.WriteJSON(errMsg)
+				continue
+			}
+
 			err := GROUP.SaveGroupMessage(msg.From, msg.To, msg.Text)
 			if err != nil {
 				fmt.Printf("Error storing group message: %v\n", err)
@@ -202,7 +222,7 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "REACTION", notifData.PostID, nil, nil, nil)
 				}
 			case "UPDATE":
-				// Do nothing for update notifications
+
 			case "GROUP_EVENT":
 				if notifData.GroupID != nil {
 					members, err := GROUP.GetGroupMembers(*notifData.GroupID)

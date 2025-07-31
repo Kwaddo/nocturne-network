@@ -4,7 +4,7 @@ import { User } from "@/types/entities/auth.entity";
 import { useGroupEvents } from "@/hooks/useGroupEvents";
 import { toast } from "sonner";
 import CreateEventPopup from "../../common/popups/createEventPopup";
-import { Calendar, CalendarPlus } from "lucide-react";
+import { CalendarPlus } from "lucide-react";
 
 interface GroupEventsViewProps {
   group: Group;
