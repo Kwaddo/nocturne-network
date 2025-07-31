@@ -47,6 +47,7 @@ type Post struct {
 	Reactions    map[string]int `json:"reactions"`
 	CreatedAt    time.Time      `json:"created_at"`
 	PostType     string         `json:"post_type"`
+	ViewerReaction string       `json:"viewer_reaction,omitempty"` 
 }
 
 type ReactedPost struct {
@@ -76,6 +77,7 @@ type GroupPost struct {
 	Categories   []string       `json:"categories"`
 	Media        string         `json:"media,omitempty"`
 	Reactions    map[string]int `json:"reactions"`
+	ViewerReaction string       `json:"viewer_reaction,omitempty"`
 }
 
 type ReactionRequest struct {

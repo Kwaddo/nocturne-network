@@ -103,6 +103,7 @@ func GetAllPosts(viewerUserID, limit, offset int) ([]models.Post, int, error) {
 		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'WOW') AS wow_count,
 		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'SAD') AS sad_count,
 		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND reaction = 'ANGRY') AS angry_count
+		(SELECT reaction FROM post_reactions WHERE post_id = p.id AND user_id = ? LIMIT 1) AS viewer_reaction
 	FROM posts p
 	LEFT JOIN users u ON p.user_id = u.id
 	LEFT JOIN media m ON p.id = m.post_id
@@ -122,7 +123,7 @@ func GetAllPosts(viewerUserID, limit, offset int) ([]models.Post, int, error) {
 	  )
 	ORDER BY p.created_at DESC
 	LIMIT ? OFFSET ?
-	`, viewerUserID, viewerUserID, viewerUserID, limit, offset)
+	`, viewerUserID, viewerUserID, viewerUserID, viewerUserID, limit, offset)
 
 	if err != nil {
 		return nil, 0, err
@@ -135,6 +136,7 @@ func GetAllPosts(viewerUserID, limit, offset int) ([]models.Post, int, error) {
 		var mediaURL sql.NullString
 		var cat, postType string
 		var likeCount, loveCount, hahaCount, wowCount, sadCount, angryCount int
+		var viewerReaction sql.NullString
 
 		err := rows.Scan(
 			&post.PostID,
@@ -153,6 +155,7 @@ func GetAllPosts(viewerUserID, limit, offset int) ([]models.Post, int, error) {
 			&wowCount,
 			&sadCount,
 			&angryCount,
+			&viewerReaction,
 		)
 
 		if err != nil {
@@ -164,6 +167,11 @@ func GetAllPosts(viewerUserID, limit, offset int) ([]models.Post, int, error) {
 		if mediaURL.Valid {
 			post.Media = mediaURL.String
 		}
+
+		if viewerReaction.Valid {
+			post.ViewerReaction = viewerReaction.String
+		}
+
 		post.Reactions = map[string]int{
 			"LIKE":  likeCount,
 			"LOVE":  loveCount,
