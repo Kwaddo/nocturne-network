@@ -80,10 +80,21 @@ export const GroupsProvider: FC<GroupsProviderProps> = ({ children }) => {
   });
 
   const leaveGroupMutation = groupsClient.leave.useMutation({
-    onSuccess: (response) => {
+    onSuccess: (response, variables) => {
       toast.success(response.body.message);
       queryClient.invalidateQueries({ queryKey: ["userGroups"] });
       queryClient.invalidateQueries({ queryKey: ["allGroups"] });
+      const groupId = variables.query.group_id;
+      const group = allGroupsData?.groups?.find((g) => g.id === groupId);
+      const leaderId = group?.leader_id;
+      sendNotification(
+        "GROUP_LEAVE",
+        leaderId,
+        undefined,
+        undefined,
+        undefined,
+        groupId
+      );
     },
     onError: (error) => {
       handleApiError(error);

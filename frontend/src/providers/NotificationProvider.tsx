@@ -11,6 +11,7 @@ import {
   NotificationContext,
   NotificationContextType,
 } from "@/contexts/NotificationContext";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface NotificationProviderProps {
   children: ReactNode;
@@ -28,6 +29,7 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
   } = useWebSocket();
   const { refreshGroups } = useGroups();
   const { refreshProfileData } = useProfile();
+  const queryClient = useQueryClient();
 
   const [hasInitialLoad, setHasInitialLoad] = useState(false);
   const [initialNotifications, setInitialNotifications] = useState<
@@ -142,10 +144,13 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
   }, [initialNotifications, realtimeUnreadCount]);
 
   const refreshNotifications = useCallback(() => {
+    queryClient.invalidateQueries({
+      queryKey: ["notifications"],
+    });
     setHasInitialLoad(false);
     setInitialNotifications([]);
     refetch();
-  }, [refetch]);
+  }, [refetch, queryClient]);
 
   const value = useMemo<NotificationContextType>(
     () => ({
