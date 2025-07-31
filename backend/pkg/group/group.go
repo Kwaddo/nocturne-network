@@ -454,3 +454,34 @@ func DeclineGroupRequestHandler(w http.ResponseWriter, r *http.Request) {
 		"message": "Join request declined",
 	})
 }
+
+func LeaveGroupHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodDelete {
+		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	userID, _, err := AUTH.GetUserFromSession(r)
+	if err != nil {
+		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
+		return
+	}
+
+	groupIDStr := r.URL.Query().Get("group_id")
+	groupID, err := strconv.Atoi(groupIDStr)
+	if err != nil || groupID < 1 {
+		utils.WriteJSONError(w, "Invalid group id", http.StatusBadRequest)
+		return
+	}
+
+	err = GROUP.LeaveGroup(userID, groupID)
+	if err != nil {
+		utils.WriteJSONError(w, "Failed to leave group: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	utils.RespondWithJSON(w, 200, map[string]any{
+		"success": true,
+		"message": "Left group successfully",
+	})
+}

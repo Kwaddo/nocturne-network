@@ -45,6 +45,7 @@ func RoutesHandler() {
 	mux.HandleFunc("/api/group/invite", group.InviteMemberToGroupHandler)
 	mux.HandleFunc("/api/group/decline-invite", group.DeclineGroupRequestHandler)
 	mux.HandleFunc("/api/group/remove-members", group.RemoveMemberToGroupHandler)
+	mux.HandleFunc("/api/group/leave", group.LeaveGroupHandler)
 	// group posts routes
 	mux.HandleFunc("/api/group/post/create", group.CreatePostForGroupHandler)
 	mux.HandleFunc("/api/group/post/delete", group.DeleteGroupPostHandler)

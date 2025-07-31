@@ -388,3 +388,12 @@ func GetGroupByID(groupID int) (*models.Group, error) {
 
 	return &group, nil
 }
+
+func LeaveGroup(userID, groupID int) error {
+	stmt := `DELETE FROM group_members WHERE user_id = ? AND group_id = ?`
+	_, err := database.DB.Exec(stmt, userID, groupID)
+	if err != nil {
+		return err
+	}
+	return nil
+}
