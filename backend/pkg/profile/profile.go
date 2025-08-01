@@ -247,13 +247,19 @@ func SearchUsers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	userID, _, err := AUTH.GetUserFromSession(r)
+	if err != nil {
+		utils.WriteJSONError(w, "Unauthorized User", 403)
+		return
+	}
+
 	query := r.URL.Query().Get("q")
 	if strings.TrimSpace(query) == "" {
 		utils.WriteJSONError(w, "Missing search query", 400)
 		return
 	}
 
-	users, err := PROFILE.SearchUsersByQuery(query)
+	users, err := PROFILE.SearchUsersByQuery(query, userID)
 	if err != nil {
 		utils.WriteJSONError(w, "Error searching users: "+err.Error(), 500)
 		return

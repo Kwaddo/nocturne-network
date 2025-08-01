@@ -56,7 +56,7 @@ export const flattenZodErrors = (errorObj: Record<string, unknown>) =>
 export const getErrorMessage = (body: unknown) => {
   const errorMessage = body as { message: string };
   console.log(errorMessage);
-  
+
   return errorMessage.message;
 };
 

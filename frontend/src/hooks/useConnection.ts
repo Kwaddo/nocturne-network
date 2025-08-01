@@ -66,7 +66,9 @@ export const useConnection = (
       },
       onError: (error) => {
         handleApiError(error);
-        toast.error(getErrorMessage(error.body) || "Failed to send follow request");
+        toast.error(
+          getErrorMessage(error.body) || "Failed to send follow request"
+        );
       },
     });
 
@@ -82,7 +84,9 @@ export const useConnection = (
       },
       onError: (error) => {
         handleApiError(error);
-        toast.error(getErrorMessage(error.body) || "Failed to accept follow request");
+        toast.error(
+          getErrorMessage(error.body) || "Failed to accept follow request"
+        );
       },
     });
 
@@ -98,7 +102,9 @@ export const useConnection = (
       },
       onError: (error) => {
         handleApiError(error);
-        toast.error(getErrorMessage(error.body) || "Failed to reject follow request");
+        toast.error(
+          getErrorMessage(error.body) || "Failed to reject follow request"
+        );
       },
     });
 
@@ -141,20 +147,27 @@ export const useConnection = (
     },
     onError: (error) => {
       handleApiError(error);
-      toast.error(getErrorMessage(error.body) || "Failed to cancel follow request");
+      toast.error(
+        getErrorMessage(error.body) || "Failed to cancel follow request"
+      );
     },
   });
 
-  const toggleCloseFriendMutation = connectionClient.toggleCloseFriend.useMutation({
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["followersList", username] });
-      toast.success("Close friend status updated");
-    },
-    onError: (error) => {
-      handleApiError(error);
-      toast.error(getErrorMessage(error.body) || "Failed to update close friend status");
-    },
-  });
+  const toggleCloseFriendMutation =
+    connectionClient.toggleCloseFriend.useMutation({
+      onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: ["followersList", username],
+        });
+        toast.success("Close friend status updated");
+      },
+      onError: (error) => {
+        handleApiError(error);
+        toast.error(
+          getErrorMessage(error.body) || "Failed to update close friend status"
+        );
+      },
+    });
 
   const toggleCloseFriend = useCallback(
     async (userId: number) => {

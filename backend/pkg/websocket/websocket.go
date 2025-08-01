@@ -106,7 +106,6 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 			}
 			usersMutex.RUnlock()
 
-			err = conn.WriteJSON(msg)
 			if err != nil {
 				fmt.Printf("Error sending confirmation to sender: %v\n", err)
 			}
@@ -147,11 +146,6 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 					}
 				}
 				usersMutex.RUnlock()
-			}
-
-			err = conn.WriteJSON(msg)
-			if err != nil {
-				fmt.Printf("Error sending confirmation to sender: %v\n", err)
 			}
 
 			BroadCastUserStatus()

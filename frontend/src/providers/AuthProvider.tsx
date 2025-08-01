@@ -111,7 +111,7 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
         }
       }
     } catch (error) {
-      console.error("Auth initialization error:", error);
+      const err = error as { body: { message: string } };
       handleApiError(error);
       setUser(null);
     } finally {

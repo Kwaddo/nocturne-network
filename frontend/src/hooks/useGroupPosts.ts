@@ -143,7 +143,7 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
 
       if (variables.body.type === "comment" && variables.body.post_id) {
         queryClient.invalidateQueries({
-          queryKey: ["comments", variables.body.post_id],
+          queryKey: ["groupComments", variables.body.post_id],
         });
       }
       if (
@@ -153,8 +153,16 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
         (response.body as GroupReactionResponse).isRemoved === false
       ) {
         const post = groupPosts.find((p) => p.id === variables.body.id);
+        console.log(groupId);
         if (post) {
-          sendNotification("REACTION", post.user_id, undefined, post.id);
+          sendNotification(
+            "REACTION",
+            post.user_id,
+            undefined,
+            post.id,
+            undefined,
+            groupId
+          );
         }
       }
     },
@@ -166,15 +174,33 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
 
   const createCommentMutation = groupsClient.createComment.useMutation({
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["groupPosts", groupId] });
       const formData = variables.body as FormData;
-      const postId = formData.get("post_id");
+      const postIdEntry = formData.get("post_id");
+      const postId = postIdEntry !== null ? Number(postIdEntry) : undefined;
+      const commentIdEntry = variables.body.get("comment_id");
+      const commentId =
+        commentIdEntry !== null ? Number(commentIdEntry) : undefined;
 
-      if (postId) {
+      let postCreatorId: number | undefined = undefined;
+      if (postId !== undefined) {
         queryClient.invalidateQueries({
-          queryKey: ["comments", parseInt(postId as string)],
+          queryKey: ["groupComments", groupId, postId],
         });
+        const post = groupPosts.find((p) => p.id === postId);
+        if (post) {
+          postCreatorId = post.user_id;
+        }
       }
+
+      sendNotification(
+        "COMMENT",
+        postCreatorId,
+        undefined,
+        postId,
+        commentId,
+        groupId
+      );
     },
     onError: (error) => {
       handleApiError(error);
@@ -211,7 +237,7 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
     },
     useGetComments: (postId: number) => {
       const { data, isLoading, isError } = useQuery<{ comments: Comment[] }>({
-        queryKey: ["comments", postId],
+        queryKey: ["groupComments", groupId, postId],
         queryFn: async () => {
           const response = await groupsClient.getComments.query({
             query: { group_id: groupId ?? 0, post_id: postId },
@@ -219,7 +245,7 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
           if (response.status === 200) return { comments: response.body };
           throw new Error(`Failed to fetch comments: ${response.status}`);
         },
-        enabled: !!postId,
+        enabled: !!postId && !!groupId,
       });
       const commentsArray = Object.entries(data?.comments || []);
       return {

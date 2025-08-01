@@ -141,7 +141,6 @@ func ReactToGroupEventHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	
 	fmt.Println(req.Reaction)
 
 	if req.GroupID < 1 || req.EventID < 1 || (req.Reaction != "YES" && req.Reaction != "NO" && req.Reaction != "IDK") {

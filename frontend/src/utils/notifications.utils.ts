@@ -93,8 +93,15 @@ export const handleNotificationClick = (
     (notification.type === "COMMENT" || notification.type === "REACTION") &&
     notification.post_id
   ) {
+    console.log(notification);
     if (onClose) onClose();
-    navigate(`/?post=${notification.post_id}`);
+    if (notification.group_id) {
+      navigate(
+        `/channel/${notification.group_id}/?post=${notification.post_id}`
+      );
+    } else {
+      navigate(`/?post=${notification.post_id}`);
+    }
     return;
   }
 
