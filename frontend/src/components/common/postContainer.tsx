@@ -22,6 +22,7 @@ import {
   toggleCommentsForPost,
   trackFocusedPost,
 } from "@/utils/posts.utils";
+import { Globe } from "@/components/magicui/globe";
 
 interface PostContainerProps {
   posts: Post[];
@@ -218,7 +219,8 @@ const PostContainer = ({
     >
       {posts.length === 0 ? (
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-3xl text-gray-400">
+          <Globe />
+          <span className="text-3xl text-[var(--text)] z-10">
             no posts available... sorgy :(
           </span>
         </div>
@@ -244,7 +246,7 @@ const PostContainer = ({
                 className="
                 flex items-center justify-center
                 w-10 h-10 md:w-12 md:h-12
-                text-whitesmoke hover:text-neonBlue
+                text-[var(--text)] hover:text-[var(--neon-color)]
                 hover:scale-110 cursor-pointer
               "
               >
@@ -252,7 +254,6 @@ const PostContainer = ({
               </button>
             </div>
           )}
-
           <div
             className="pb-[10rem] absolute h-full flex items-center gap-6 px-[calc((100vw-280px)/2)] min-w-max"
             style={{
@@ -286,14 +287,14 @@ const PostContainer = ({
                   handleReactionClick={(postId, reactionType) =>
                     user
                       ? handleReactionClick(
-                          postId,
-                          reactionType,
-                          user,
-                          addReaction,
-                          addGroupPostReaction,
-                          groupId,
-                          setReactionsOpenMap
-                        )
+                        postId,
+                        reactionType,
+                        user,
+                        addReaction,
+                        addGroupPostReaction,
+                        groupId,
+                        setReactionsOpenMap
+                      )
                       : undefined
                   }
                   commentsOpenMap={commentsOpenMap}

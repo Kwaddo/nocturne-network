@@ -11,7 +11,7 @@ const RegisterProgressBar = ({ steps, step }: RegisterProgressBarProps) => (
           key={i}
           className={`flex-1 flex justify-center items-center transition-all duration-300 ${
             i === step || i <= step
-              ? "text-neonBlue drop-shadow-[0_0_8px_#00eaff] scale-125"
+              ? "text-[var(--neon-color)] drop-shadow-[0_0_8px_[var(--neon-color)]] scale-125"
               : "text-gray-500"
           }`}
         >
@@ -24,8 +24,8 @@ const RegisterProgressBar = ({ steps, step }: RegisterProgressBarProps) => (
         className="absolute top-0 left-0 h-full rounded-full transition-all duration-500"
         style={{
           width: `${((step + 1) / steps.length) * 100}%`,
-          background: "linear-gradient(90deg, #00eaff 0%, #1e90ff 100%)",
-          boxShadow: "0 0 16px 4px #00eaff, 0 0 32px 8px #1e90ff",
+          background: "linear-gradient(90deg, var(--neon-color) 0%, var(--neon-color) 100%)",
+          boxShadow: "0 0 16px 4px var(--neon-color), 0 0 32px 8px var(--neon-color)",
           filter: "brightness(1.2)",
         }}
       />

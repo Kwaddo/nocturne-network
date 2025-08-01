@@ -121,7 +121,7 @@ const NotificationItem = ({
       className={`p-3 mb-2 rounded-lg border transition-colors group relative ${
         notification.seen
           ? "bg-[#001a2e] border-gray-600"
-          : "bg-[#002040] border-neonBlueBorder"
+          : "bg-[#002040] border-[var(--neon-border)]"
       }`}
       onClick={(e) => {
         e.stopPropagation();
@@ -137,7 +137,7 @@ const NotificationItem = ({
             <p className="text-sm text-whitesmoke mb-1">
               {getNotificationText(notification, allGroups)}
             </p>
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-[var(--text)]">
               {formatTimestamp(notification.created_at)}
             </p>
           </div>
@@ -170,7 +170,7 @@ const NotificationItem = ({
       </div>
 
       {!notification.seen && (
-        <div className="absolute right-2 top-3 w-2 h-2 bg-neonBlue rounded-full" />
+        <div className="absolute right-2 top-3 w-2 h-2 bg-[var(--neon-color)] rounded-full" />
       )}
       {notification.id === 0 && (
         <div className="absolute left-1 top-1 w-1 h-1 bg-green-400 rounded-full animate-pulse" />

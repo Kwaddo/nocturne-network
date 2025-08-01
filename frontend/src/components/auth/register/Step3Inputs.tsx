@@ -69,8 +69,10 @@ const Step3Inputs = ({
           <label
             htmlFor="gender"
             className={`${
-              formData.gender ? "text-neonBlue" : "text-gray-400"
-            } peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`}
+              formData.gender
+                ? "text-[var(--neon-color)]"
+                : "text-[var(--text)]"
+            } peer-placeholder-shown:text-[var(--placeholder-500)] peer-focus:text-[var(--neon-color)]`}
           >
             Gender
           </label>
@@ -80,21 +82,30 @@ const Step3Inputs = ({
             value={formData.gender}
             onChange={handleChange}
             required
-            className={`w-full cursor-pointer outline-none bg-transparent border rounded-lg px-2 py-2 appearance-none text-white ${inputColor(
+            className={`w-full placeholder-shown:text-[var(--text)] cursor-pointer outline-none bg-transparent border rounded-lg px-2 py-2 appearance-none text-[var(--text)] ${inputColor(
               formData.gender
             )}`}
             style={{
               backgroundColor: "transparent",
-              color: "white",
             }}
           >
-            <option value="" disabled className="bg-gray-900 text-gray-400">
+            <option
+              value=""
+              disabled
+              className="bg-[var(--gray-900)] text-[var(--text)]"
+            >
               Select Gender
             </option>
-            <option value="Male" className="bg-gray-900 text-white">
+            <option
+              value="Male"
+              className="bg-[var(--gray-900)] text-[var(--text)]"
+            >
               Male
             </option>
-            <option value="Female" className="bg-gray-900 text-white">
+            <option
+              value="Female"
+              className="bg-[var(--gray-900)] text-[var(--text)]"
+            >
               Female
             </option>
           </select>
@@ -102,7 +113,7 @@ const Step3Inputs = ({
 
         {/* Vertical Divider */}
         <div className="h-10 flex items-center">
-          <div className="w-px h-25 bg-gradient-to-t mt-3 from-transparent via-gray-400/40 to-transparent" />
+          <div className="w-px h-25 bg-gradient-to-t mt-3 from-transparent via-[var(--text)]/40 to-transparent" />
         </div>
 
         {/* Date of Birth */}
@@ -110,17 +121,20 @@ const Step3Inputs = ({
           <label
             htmlFor="date_of_birth"
             className={`${
-              formData.date_of_birth ? "text-neonBlue" : "text-gray-400"
-            } peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`}
+              formData.date_of_birth
+                ? "text-[var(--neon-color)]"
+                : "text-[var(--text)]"
+            } peer-placeholder-shown:text-[var(--placeholder-500)] peer-focus:text-[var(--neon-color)]`}
           >
             Date of Birth
           </label>
           <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
             <PopoverTrigger asChild>
               <Button
-                variant="outline"
-                className={`w-full justify-between text-left font-normal flex items-center ${
-                  !dobValue ? "text-muted-foreground" : ""
+                className={`w-full border text-md cursor-pointer border-[var(--placeholder-600)] justify-start text-left font-normal ${
+                  !dobValue
+                    ? "text-[var(--text)]"
+                    : "border-[var(--neon-color)] text-[var(--text)]"
                 }`}
                 onClick={() => setCalendarOpen((open) => !open)}
                 type="button"
@@ -134,7 +148,7 @@ const Step3Inputs = ({
               </Button>
             </PopoverTrigger>
             <PopoverContent
-              className="w-[14rem] max-w-[90vw] p-0 bg-[#001a2e] border border-gray-700 shadow-lg rounded-xl"
+              className="w-[11rem] max-w-[90vw] p-0 bg-[var(--from-fog)] border border-[var(--gray-700)] shadow-lg rounded-xl"
               align="center"
               sideOffset={8}
             >
@@ -142,7 +156,7 @@ const Step3Inputs = ({
                 mode="single"
                 selected={dobValue}
                 onSelect={handleDateSelect}
-                className="rounded-md border bg-[#001a2e] text-white w-full
+                className="rounded-md border bg-[var(--from-fog)] text-[var(--text)] w-full
     [&_select]:bg-[#001a2e] [&_select]:text-white [&_option]:bg-[#001a2e] [&_option]:text-white"
                 captionLayout="dropdown"
                 fromYear={1900}
@@ -155,7 +169,11 @@ const Step3Inputs = ({
 
       {/* Upload Avatar */}
       <div className="flex flex-col mt-7 mb-2 ml-0">
-        <label className={avatar ? "text-neonBlue mb-2" : "text-gray-400 mb-2"}>
+        <label
+          className={
+            avatar ? "text-[var(--neon-color)] mb-2" : "text-[var(--text)] mb-2"
+          }
+        >
           Upload Avatar (optional)
         </label>
         <div className="flex justify-center items-center gap-4">
@@ -172,7 +190,7 @@ const Step3Inputs = ({
               )}
             </div>
           </label>
-          <span className="text-sm text-gray-400 cursor-default">
+          <span className="text-sm text-[var(--text)] cursor-default">
             Click logo to upload
           </span>
         </div>

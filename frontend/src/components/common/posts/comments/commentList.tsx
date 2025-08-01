@@ -6,7 +6,6 @@ import { GroupReactionRequest } from "@/types/dto/group.dto";
 import { User } from "@/types/entities/auth.entity";
 import { Comment } from "@/types/entities/posts.entity";
 import { useIsMobile } from "@/hooks/useMobile";
-import { useApiErrorHandler } from "@/hooks/useApiErrorHandler";
 
 type CommentListProps = {
   comments: Comment[];
@@ -73,7 +72,6 @@ const CommentList = ({
   const [hoveredCommentId, setHoveredCommentId] = useState<number | null>(null);
   const reactionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isMobile = useIsMobile();
-  const { handleApiError, toApiError } = useApiErrorHandler();
 
   const handleReactionButtonClick = (commentId: number) => {
     setActiveReactionCommentId(
@@ -182,11 +180,13 @@ const CommentList = ({
               className={`absolute right-3 top-4 z-20 cursor-pointer ${
                 isMobile ? "opacity-100" : "opacity-0"
               } group-hover:opacity-100 transition-opacity ${
-                activeReactionCommentId === comment.id ? "text-neonBlue" : ""
+                activeReactionCommentId === comment.id
+                  ? "text-[var(--neon-color)]"
+                  : ""
               }`}
               disabled={!user}
             >
-              <SmilePlus className="size-4.5 hover:text-neonBlue transition-all" />
+              <SmilePlus className="size-4.5 hover:text-[var(--neon-color)] transition-all" />
             </button>
 
             {/* Horizontal Emoji Picker */}
@@ -213,7 +213,6 @@ const CommentList = ({
                         });
                         setActiveReactionCommentId(null);
                       } catch (error) {
-                        handleApiError(toApiError(error));
                         console.error("Failed to react to comment:", error);
                       }
                     }}
@@ -228,11 +227,11 @@ const CommentList = ({
           </div>
         ))
       ) : isLoading ? (
-        <div className="text-gray-400 p-2">Loading comments...</div>
+        <div className="text-[var(--text)] p-2">Loading comments...</div>
       ) : isError ? (
-        <div className="text-gray-400 p-2">Error loading comments</div>
+        <div className="text-[var(--text)] p-2">Error loading comments</div>
       ) : (
-        <div className="text-gray-400 p-2">No comments yet</div>
+        <div className="text-[var(--text)] p-2">No comments yet</div>
       )}
       <div ref={bottomRef} />
     </div>

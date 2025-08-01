@@ -21,7 +21,7 @@ const ChatHeader = ({
       {selectedUser && (
         <button
           onClick={onBackClick}
-          className="text-white/90 hover:text-neonBlue text-xl cursor-pointer"
+          className="text-[var(--text)]/90 hover:text-[var(--neon-color)] text-xl cursor-pointer"
         >
           <ChevronLeft />
         </button>
@@ -32,8 +32,8 @@ const ChatHeader = ({
             className={`w-8 h-8 ${
               selectedUser.avatar
                 ? "bg-none"
-                : "bg-gradient-to-b from-[#003852] to-[#000F1A]"
-            } rounded-full flex items-center justify-center cursor-pointer`}
+                : "bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)]"
+            } rounded-full flex items-center justify-center`}
             onClick={() => navigate(`/profile/${selectedUser.username}`)}
           >
             {selectedUser.avatar ? (

@@ -55,7 +55,6 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
         return;
       }
 
-
       if (containerRef.current && !containerRef.current.contains(target)) {
         setShowBrowser(false);
       }
@@ -85,12 +84,12 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
           damping: 20,
           duration: 0.5,
         }}
-        className="absolute bottom-[5.2rem] right-0 w-35 z-30 bg-gradient-to-b from-[#001f2d]/60 to-transparent border-t border-neonBlueBorder flex flex-col rounded-2xl"
+        className="absolute bottom-[5.2rem] right-0 w-35 z-30 bg-gradient-to-b from-[var(--browse)]/60 to-transparent border-t border-[var(--neon-border)] flex flex-col rounded-2xl"
         onAnimationComplete={() => setAnimationDone(true)}
         onAnimationStart={() => setAnimationDone(false)}
       >
         <div className="flex items-center justify-center p-4 pb-3 relative">
-          <h3 className="text-[1.3em] cursor-default font-semibold text-neonBlue mr-2">
+          <h3 className="text-[1.3em] cursor-default font-semibold text-[var(--neon-color)] mr-2">
             Channels
           </h3>
         </div>
@@ -101,19 +100,20 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
             placeholder="Search..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className={`peer w-full bg-transparent outline-none placeholder-whitesmoke text-slate-300 text-xs
-                            border-b border-neonBlueBorder focus:border-neonBlue rounded-md px-3 py-2 mb-3 transition duration-300 ease
+            className={`peer w-full bg-transparent outline-none placeholder-whitesmoke text-[var(--text)] text-xs
+                            border-b border-[var(--neon-border)] focus:border-[var(--neon-color)] rounded-md px-3 py-2 mb-3 transition duration-300 ease
                             shadow-sm focus:shadow`}
             autoFocus
           />
         </div>
         <div
-          className={`p-2 overflow-x-hidden ${animationDone ? "overflow-y-auto" : "overflow-y-hidden"
-            } scroll scrollBar-Style`}
+          className={`p-2 overflow-x-hidden ${
+            animationDone ? "overflow-y-auto" : "overflow-y-hidden"
+          } scroll scrollBar-Style`}
         >
           <motion.div className="space-y-2 pt-0">
             {filteredChannels.length === 0 ? (
-              <div className="text-center text-gray-400 text-sm py-4">
+              <div className="text-center text-[var(--text)] text-sm py-4">
                 {searchTerm ? "No channels found" : "No channels available"}
               </div>
             ) : (
@@ -142,10 +142,11 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
                       />
                     ) : null}
                     <div
-                      className={`w-8 h-8 rounded-full bg-gradient-to-b from-[#003852] to-[#000F1A] flex items-center justify-center text-white font-semibold text-sm ${channel.icon !== "/default-group-avatar.png"
+                      className={`w-8 h-8 rounded-full bg-[var(--placeholder-600)] flex items-center justify-center text-[var(--border-100)] font-semibold text-sm ${
+                        channel.icon !== "/default-group-avatar.png"
                           ? "hidden"
                           : "flex"
-                        }`}
+                      }`}
                     >
                       {channel.name.charAt(0).toUpperCase()}
                     </div>
@@ -155,7 +156,7 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
                     {/* Show join icon if not already a member */}
                     {!isMember && (
                       <button
-                        className="ml-auto text-neonBlue hover:text-blue-400 transition"
+                        className="ml-auto text-[var(--border-100)] cursor-pointer hover:text-[var(--neon-color)] transition"
                         title="Request to join"
                         onClick={(e) => {
                           e.stopPropagation();

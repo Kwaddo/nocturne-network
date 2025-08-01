@@ -389,7 +389,7 @@ const ErrorPage = ({
           style={{ perspective: "1500px" }}
         >
           <div className="rounded-2xl bg-white/5 backdrop-blur-md p-10 overflow-hidden shadow-xl flex flex-col items-center">
-            <h1 className="text-7xl font-bold text-neonBlue drop-shadow-[0_0_8px_#00eaff,0_0_20px_#00eaff] mb-4">
+            <h1 className="text-7xl font-bold text-[var(--neon-color)] drop-shadow-[0_0_8px_#00eaff,0_0_20px_#00eaff] mb-4">
               {status}
             </h1>
             <h2 className="text-2xl font-semibold text-white mb-2">
@@ -413,7 +413,7 @@ const ErrorPage = ({
                   clearServerError();
                 }
               }}
-              className="text-neonBlue font-bold underline hover:text-white transition-colors"
+              className="text-[var(--neon-color)] font-bold underline hover:text-white transition-colors"
             >
               Go Home
             </a>

@@ -46,7 +46,9 @@ const Header = ({
     <header className="sticky top-0 z-50 w-full h-18 flex flex-col bg-transparent">
       <div className="flex items-center justify-between px-6 py-2">
         <Link to={"/"} className="">
-          <h1 className="text-3xl font-bold text-neonBlue">Nocturne</h1>
+          <h1 className="text-3xl font-bold text-[var(--neon-color)]">
+            Nocturne
+          </h1>
         </Link>
         <div className="flex items-center z-20 gap-2">
           <UserSearchBar
@@ -64,16 +66,20 @@ const Header = ({
           <button
             ref={chatBtnRef}
             className={`cursor-pointer p-3 transition-all duration-300 ${
-              isChatOpen ? "text-neonBlue scale-110" : "text-whitesmoke"
-            } hover:text-neonBlue hover:scale-110`}
+              isChatOpen
+                ? "text-[var(--neon-color)] scale-110"
+                : "text-whitesmoke"
+            } hover:text-[var(--neon-color)] hover:scale-110`}
             onClick={onChatToggle}
           >
             <MessageCircle size={24} />
           </button>
           <button
             ref={notificationBtnRef}
-            className={`cursor-pointer p-3 hover:text-neonBlue hover:scale-110 transition-all duration-300 relative ${
-              isNotificationOpen ? "text-neonBlue scale-110" : "text-whitesmoke"
+            className={`cursor-pointer p-3 hover:text-[var(--neon-color)] hover:scale-110 transition-all duration-300 relative ${
+              isNotificationOpen
+                ? "text-[var(--neon-color)] scale-110"
+                : "text-whitesmoke"
             }`}
             onClick={onNotificationToggle}
           >
@@ -86,9 +92,11 @@ const Header = ({
           </button>
           <button
             ref={profileBtnRef}
-            className={`cursor-pointer scale-110 transition-all p-3 duration-300 ${
-              isProfileOpen ? "text-neonBlue scale-115" : "text-whitesmoke"
-            } hover:text-neonBlue hover:scale-115`}
+            className={`cursor-pointer p-3 pr-0 transition-all duration-300 ${
+              isProfileOpen
+                ? "text-[var(--neon-color)] scale-110"
+                : "text-whitesmoke"
+            } hover:text-[var(--neon-color)] hover:scale-110`}
             onClick={onProfileToggle}
           >
             <div

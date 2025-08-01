@@ -186,7 +186,7 @@ const ChatContainer = ({
           >
             <DrawerContent className="h-[60vh] max-h-[90vh]">
               <div className="absolute inset-1 flex flex-col">
-                <div className="mx-auto mt-2 h-1 w-1/3 rounded-full bg-gray-400" />
+                <div className="mx-auto mt-2 h-1 w-1/3 rounded-full bg-[var(--text)]" />
                 <div className="flex flex-col flex-1 overflow-y-auto pt-2 text-center">
                   <ChatHeader
                     selectedUser={selectedUser}
@@ -226,7 +226,7 @@ const ChatContainer = ({
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 300 }}
             transition={{ duration: 0.3 }}
-            className="fixed right-4 bottom-20 w-80 h-96 z-40 bg-[#000F1A] rounded-2xl shadow-xl border border-gray-600 flex flex-col"
+            className="fixed right-4 bottom-20 w-80 h-96 z-40 bg-[var(--to-post)] rounded-2xl shadow-xl flex flex-col"
           >
             <ChatHeader
               selectedUser={selectedUser}

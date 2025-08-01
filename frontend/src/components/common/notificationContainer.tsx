@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNotifications } from "@/contexts/NotificationContext";
-import { useApiErrorHandler } from "@/hooks/useApiErrorHandler";
 import NotificationHeader from "./notifications/header";
 import NotificationContent from "./notifications/content";
 
@@ -24,16 +23,14 @@ const NotificationContainer = ({
     refreshNotifications,
     markAllAsSeen,
   } = useNotifications();
-  const { handleApiError } = useApiErrorHandler();
 
   useEffect(() => {
     if (isOpen && unreadCount > 0) {
       markAllAsSeen().catch((error) => {
-        handleApiError(error);
         console.error("Error marking all notifications as seen:", error);
       });
     }
-  }, [isOpen, unreadCount, markAllAsSeen, handleApiError]);
+  }, [isOpen, unreadCount, markAllAsSeen]);
 
   return (
     <AnimatePresence>
@@ -58,7 +55,7 @@ const NotificationContainer = ({
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: 300, opacity: 0 }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="fixed right-0 top-0 h-full w-80 bg-[#001122] border-l border-neonBlueBorder z-50 flex flex-col"
+            className="fixed right-0 top-0 h-full w-80 bg-[#001122] border-l border-[var(--neon-border)] z-50 flex flex-col"
             onClick={(e) => {
               e.stopPropagation();
               e.preventDefault();

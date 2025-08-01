@@ -110,8 +110,11 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
           setUser(userResponse.body.user);
         }
       }
-    } catch (error) {
-      handleApiError(toApiError(error));
+    } catch {
+      const error = toApiError({
+        body: { message: "Failed to initialize auth" },
+      });
+      handleApiError(error);
       setUser(null);
     } finally {
       setIsLoading(false);

@@ -3,24 +3,95 @@
 
 @theme {
   --color-neonBlue: #00eaff;
-  --color-neonPink: #ff00f7;
+  --color-neonWhite: #ff00f7;
+  --color-neonWhiteBorder: rgba(255, 255, 255, 0.2);
   --color-neonBlueBorder: rgba(0, 234, 255, 0.2);
   --color-profileBg: #010f16b0;
 }
 
+/* Day Mode */
 :root {
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
-
   color-scheme: light dark;
   color: rgba(255, 255, 255, 0.87);
   background-color: #242424;
-
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  --flicker-1: rgba(255, 255, 255, 0.8);
+  --flicker-2: rgba(255, 255, 255, 0.5);
+  --flicker-3: rgba(255, 255, 255, 0.65);
+  --from-fog: #8fcaf1;
+  --via-fog: #1c85c2;
+  --from: #719aed;
+  --via: #97bdfc;
+  --to: #b6e4ff;
+  --from-home: #3b485f;
+  --via-home: #6c93c6;
+  --to-home: #92b5fb;
+  --neon-color: white;
+  --neon-border: rgba(255, 255, 255, 0.2);
+  --text: #475569;
+  --text2: #475569;
+  --placeholder-500: #717171;
+  --placeholder-600: #737373;
+  --border-100: #1f2937;
+  --gray-300: #9ca3af;
+  --gray-900: #e5e7eb;
+  --gray-700: #d1d5db;
+  --from-post: #b0d6f8;
+  --to-post: #5078bc;
+  --comment-area: #202021;
+  --from-profile: #b8dcec;
+  --create-button-norm: rgba(100, 100, 100, 0.3);
+  --create-button-hover: #4755699d;
+  --create-button-text: #5b5c5d;
+  --browse: #1f2937;
+  --nav: #475569;
+  --msg-text: #b7daf9;
+}
+
+/* Night Mode */
+.dark {
+  --textOuter: #4a5565;
+  --flicker-1: #0088aa;
+  --flicker-2: #006677;
+  --flicker-3: #007799;
+  --text: #d1d5dc;
+  --text2: white;
+  --border-100: #f3f4f6;
+  --gray-300: #d1d5db;
+  --gray-700: #364153;
+  --gray-900: #101828;
+  --placeholder-500: #6b7280;
+  --placeholder-600: #4a5565;
+  --from-fog: #001a2e;
+  --via-fog: #003048;
+  --from: #00060a;
+  --via: #001523;
+  --to: #002535;
+  --from-home: #00060a;
+  --via-home: #000406;
+  --to-home: #00131c;
+  --comment-area: black;
+  --neon-color: #00eaff;
+  --neon-border: rgba(0, 234, 255, 0.2);
+  --from-post: #001f2d;
+  --to-post: #000f1a;
+  --from-profile: #003852;
+  --create-button-norm: rgba(255, 255, 255, 0.1);
+  --create-button-hover: rgba(255, 255, 255, 0.25);
+  --create-button-text: #4a5565;
+  --browse: #001f2d;
+  --nav: black;
+  --msg-text: #002a3d;
+}
+
+.input-container:has(input:not(:placeholder-shown)) label {
+  @apply top-2 text-sm text-[var(--neon-color)];
 }
 
 html,
@@ -69,9 +140,12 @@ h3 {
 }
 
 .scrollBar-Style2 {
-  scrollbar-width: thin; /* Firefox */
-  scrollbar-color: #3b3a3a transparent; /* Thumb color & track color */
-  -ms-overflow-style: none; /* Hide scrollbar arrows on IE/Edge */
+  scrollbar-width: thin;
+  /* Firefox */
+  scrollbar-color: #3b3a3a transparent;
+  /* Thumb color & track color */
+  -ms-overflow-style: none;
+  /* Hide scrollbar arrows on IE/Edge */
 }
 
 .scrollBar-Style2::-webkit-scrollbar {
@@ -81,7 +155,8 @@ h3 {
 
 .scrollBar-Style2::-webkit-scrollbar-track {
   background: transparent;
-  margin: 6px 0; /* hide scrollbar arrows space by pushing track */
+  margin: 6px 0;
+  /* hide scrollbar arrows space by pushing track */
 }
 
 .scrollBar-Style2::-webkit-scrollbar-thumb {
@@ -99,10 +174,12 @@ h3 {
 .custom-scroll::-webkit-scrollbar {
   width: 2px;
 }
+
 .custom-scroll::-webkit-scrollbar-thumb {
   background-color: rgba(211, 210, 210, 0.8);
   border-radius: 10px;
 }
+
 .custom-scroll::-webkit-scrollbar-thumb:hover {
   background-color: rgba(211, 210, 210, 0.8);
 }
@@ -131,22 +208,22 @@ h3 {
 @keyframes neonFlicker {
   0% {
     opacity: 0.9;
-    text-shadow: 0 0 2px #0088aa, 0 0 6px #0088aa;
+    text-shadow: 0 0 2px var(--flicker-1), 0 0 6px var(--flicker-1);
   }
 
   5% {
     opacity: 0.7;
-    text-shadow: 0 0 1px #006677;
+    text-shadow: 0 0 1px var(--flicker-2);
   }
 
   20% {
     opacity: 0.85;
-    text-shadow: 0 0 3px #007799, 0 0 6px #007799;
+    text-shadow: 0 0 3px var(--flicker-3), 0 0 6px var(--flicker-3);
   }
 
   100% {
     opacity: 0.9;
-    text-shadow: 0 0 2px #0088aa, 0 0 5px #0088aa;
+    text-shadow: 0 0 2px var(--flicker-1), 0 0 5px var(--flicker-1);
   }
 }
 

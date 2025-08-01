@@ -103,7 +103,7 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
             exit="exit"
           >
             <button
-              className="absolute top-2 right-2 text-gray-400 hover:text-red-500 text-xl cursor-pointer"
+              className="absolute top-2 right-2 text-[var(--text)] hover:text-white text-xl"
               onClick={onClose}
               aria-label="Close"
             >
@@ -191,18 +191,42 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
                     <Button
                       className="mt-5 text-xs p-2 px-4"
                       onClick={async () => {
-                        await leaveGroup(group.id)
-                        navigate("/")
+                        await leaveGroup(group.id);
+                        navigate("/");
                       }}
                     >
                       Leave Group
                     </Button>
                   )}
-
                 </div>
               </>
             ) : (
-              <>
+              <div className="w-16 h-16 rounded-full bg-gray-600 flex items-center justify-center text-white font-bold text-2xl mb-3">
+                {group.name.charAt(0).toUpperCase()}
+              </div>
+            )}
+            <h2 className="text-xl font-semibold text-[var(--neon-color)] mb-2">
+              {group.name}
+            </h2>
+            {group.description && (
+              <p className="text-sm text-gray-300 mb-2 text-center">
+                {group.description}
+              </p>
+            )}
+            {/* Show full members list under description */}
+            <div className="w-full flex justify-center mb-2">
+              <GroupMembers members={members} user={user} inHeader={false} />
+            </div>
+            {!isMember && (
+              <button
+                className="mt-4 px-4 py-2 bg-[var(--neon-color)] text-white rounded-lg hover:bg-blue-600 transition"
+                onClick={() => onRequestJoin && onRequestJoin(group.id)}
+              >
+                Request to Join
+              </button>
+            )}
+            {isLeader && (
+              <div className="flex gap-3 mt-4">
                 <button
                   onClick={() => setView("info")} // or whatever state controls going back
                   className="hover:text-neonBlue text-gray-400 transition-all cursor-pointer absolute top-3 left-2"
@@ -264,7 +288,7 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
                       </Link>
                     ))}
                 </div>
-              </>
+              </div>
             )}
           </motion.div>
         </motion.div>

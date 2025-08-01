@@ -59,101 +59,95 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
     [setSearchValue, setIsSearching, setSearchResults, searchUsers]
   );
 
+  // --- Thematic and logic upgrades start here ---
   if (isMobile) {
     return (
-      <div
-        className={`w-full flex justify-center items-center`}
-        style={{
-          position: "static",
-          zIndex: 40,
-        }}
-      >
-        <div
-          className={`transition-all duration-300 ${
-            showSearch
-              ? "opacity-100 scale-100 pointer-events-auto"
-              : "opacity-0 scale-95 pointer-events-none"
-          } flex justify-center`}
-          style={{
-            width: "100%",
-            marginTop: "0.5rem",
-          }}
-        >
-          {showSearch && (
-            <div className="relative w-full max-w-xs">
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={searchValue}
-                onChange={handleDebouncedChange}
-                placeholder="Search users..."
-                className="mx-auto px-3 py-2 rounded-lg border border-neonBlue outline-none bg-[#001a2e] text-whitesmoke transition-all duration-300 w-full"
-                onBlur={() => handleSearchClose(setShowSearch, setSearchValue)}
-                autoFocus
-                style={{ minWidth: "180px" }}
-              />
-              {searchValue && !isSearching && (
-                <div className="absolute left-0 w-full bg-[#001a2e] border border-neonBlue rounded-xl mt-2 shadow-2xl z-50">
-                  {searchResults?.length === 0 ? (
-                    <div className="p-4 text-center text-whitesmoke text-sm">
-                      No users found.
-                    </div>
-                  ) : (
-                    <ul>
-                      {searchResults?.map((user: SearchedUser, idx) => (
-                        <li key={user.id}>
-                          <button
-                            type="button"
-                            className={`flex items-center w-full px-4 py-3 gap-3 hover:bg-neonBlue/80 hover:text-white transition-colors rounded-lg cursor-pointer ${
-                              idx !== searchResults.length - 1
-                                ? "border-b border-neonBlueBorder"
-                                : ""
-                            }`}
-                            onMouseDown={() =>
-                              handleUserSelect(
-                                user.username,
-                                setShowSearch,
-                                setSearchValue,
-                                navigate
-                              )
-                            }
-                            onTouchStart={() =>
-                              handleUserSelect(
-                                user.username,
-                                setShowSearch,
-                                setSearchValue,
-                                navigate
-                              )
-                            }
-                          >
-                            {user.avatar ? (
-                              <img
-                                src={`https://localhost:8080${user.avatar}`}
-                                alt={user.username}
-                                className="w-7 h-7 rounded-full object-cover"
-                              />
-                            ) : (
-                              <span className="text-white w-7 h-7 rounded-full flex items-center justify-center bg-gradient-to-b from-[#003852] to-[#000F1A] text-xs font-semibold">
-                                {user.username.charAt(0).toUpperCase()}
-                              </span>
-                            )}
-                            <span className="font-medium text-base">
-                              {user.username}
-                            </span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
+      <>
+        {!showSearch && (
+          <button
+            className="cursor-pointer p-3 transition-all duration-300 text-whitesmoke hover:text-[var(--neon-color)] hover:scale-110"
+            onClick={() => handleSearchClick(setShowSearch, searchInputRef)}
+            aria-label="Search users"
+          >
+            <Search size={24} />
+          </button>
+        )}
+        {showSearch && (
+          <div className="relative w-full max-w-xs mx-auto">
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={searchValue}
+              onChange={handleDebouncedChange}
+              placeholder="Search users..."
+              className="mx-auto px-3 py-2 rounded-lg border border-[var(--neon-color)] outline-none bg-[#001a2e] text-whitesmoke transition-all duration-300 w-full"
+              onBlur={() => handleSearchClose(setShowSearch, setSearchValue)}
+              autoFocus
+              style={{ minWidth: "180px" }}
+            />
+            {searchValue && (
+              <div className="absolute left-0 w-full bg-[#001a2e] border border-[var(--neon-color)] rounded-xl mt-2 shadow-2xl z-50">
+                {isSearching ? null : searchResults?.length === 0 ? (
+                  <div className="p-4 text-center text-whitesmoke text-sm">
+                    No users found.
+                  </div>
+                ) : (
+                  <ul>
+                    {searchResults?.map((user: SearchedUser, idx) => (
+                      <li key={user.id}>
+                        <button
+                          type="button"
+                          className={`flex items-center w-full px-4 py-3 gap-3 hover:bg-[var(--neon-color)]/80 hover:text-white transition-colors rounded-lg cursor-pointer ${
+                            idx !== searchResults.length - 1
+                              ? "border-b border-[var(--neon-border)]"
+                              : ""
+                          }`}
+                          onMouseDown={() =>
+                            handleUserSelect(
+                              user.username,
+                              setShowSearch,
+                              setSearchValue,
+                              navigate
+                            )
+                          }
+                          onTouchStart={() =>
+                            handleUserSelect(
+                              user.username,
+                              setShowSearch,
+                              setSearchValue,
+                              navigate
+                            )
+                          }
+                        >
+                          {user.avatar ? (
+                            <img
+                              src={`https://localhost:8080${user.avatar}`}
+                              alt={user.username}
+                              className="w-8 h-8 rounded-full object-cover border border-[var(--neon-color)]"
+                            />
+                          ) : (
+                            <CircleUserRound
+                              size={32}
+                              className="text-[var(--neon-color)]"
+                            />
+                          )}
+                          <span className="font-medium text-base">
+                            {user.username}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </>
     );
   }
 
+  // Desktop
   return (
     <>
       {showSearch ? (
@@ -164,14 +158,14 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
             value={searchValue}
             onChange={handleDebouncedChange}
             placeholder="Search users..."
-            className="mx-auto px-3 py-2 rounded-lg border border-neonBlue outline-none bg-[#001a2e] text-whitesmoke transition-all duration-300 w-full"
+            className="mx-auto px-3 py-2 rounded-lg border border-[var(--neon-color)] outline-none bg-[#001a2e] text-whitesmoke transition-all duration-300 w-full"
             onBlur={() => handleSearchClose(setShowSearch, setSearchValue)}
             autoFocus
             style={{ minWidth: "180px" }}
           />
-          {searchValue && !isSearching && (
-            <div className="absolute left-0 w-full bg-[#001a2e] border border-neonBlue rounded-xl mt-2 shadow-2xl z-50">
-              {searchResults?.length === 0 ? (
+          {searchValue && (
+            <div className="absolute left-0 w-full bg-[#001a2e] border border-[var(--neon-color)] rounded-xl mt-2 shadow-2xl z-50">
+              {isSearching ? null : searchResults?.length === 0 ? (
                 <div className="p-4 text-center text-whitesmoke text-sm">
                   No users found.
                 </div>
@@ -181,9 +175,9 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
                     <li key={user.id}>
                       <button
                         type="button"
-                        className={`flex items-center w-full px-4 py-3 gap-3 hover:bg-neonBlue/80 hover:text-white transition-colors rounded-lg cursor-pointer ${
+                        className={`flex items-center w-full px-4 py-3 gap-3 hover:bg-[var(--neon-color)]/80 hover:text-white transition-colors rounded-lg cursor-pointer ${
                           idx !== searchResults.length - 1
-                            ? "border-b border-neonBlueBorder"
+                            ? "border-b border-[var(--neon-border)]"
                             : ""
                         }`}
                         onMouseDown={() =>
@@ -207,12 +201,12 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
                           <img
                             src={`https://localhost:8080${user.avatar}`}
                             alt={user.username}
-                            className="w-8 h-8 rounded-full object-cover border border-neonBlue"
+                            className="w-8 h-8 rounded-full object-cover border border-[var(--neon-color)]"
                           />
                         ) : (
                           <CircleUserRound
                             size={32}
-                            className="text-neonBlue"
+                            className="text-[var(--neon-color)]"
                           />
                         )}
                         <span className="font-medium text-base">
@@ -228,7 +222,7 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
         </div>
       ) : (
         <button
-          className="cursor-pointer p-3 transition-all duration-300 text-whitesmoke hover:text-neonBlue hover:scale-110"
+          className="cursor-pointer p-3 transition-all duration-300 text-whitesmoke hover:text-[var(--neon-color)] hover:scale-110"
           onClick={() => handleSearchClick(setShowSearch, searchInputRef)}
           aria-label="Search users"
         >

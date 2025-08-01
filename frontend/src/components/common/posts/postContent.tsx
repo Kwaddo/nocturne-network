@@ -51,7 +51,7 @@ const PostContent = ({
 
     if (isVideo(media)) {
       return (
-        <div className="relative w-full overflow-hidden rounded-lg bg-gray-900 max-h-[80vh]">
+        <div className="relative w-full overflow-hidden rounded-lg bg-[var(--gray-900)] max-h-[80vh]">
           <video
             src={mediaUrl}
             controls
@@ -100,12 +100,12 @@ const PostContent = ({
             <div
               className={`max-h-[100px] px-1 ${media ? "overflow-y-auto custom-scroll" : "overflow-y-visible"}`}
             >
-              <p className="text-white text-base whitespace-pre-line break-words">
+              <p className="text-[var(--text)] text-base whitespace-pre-line break-words">
                 {content}
               </p>
             </div>
           ) : (
-            <p className="text-white text-[0.7em] px-1 h-[15px] truncate">
+            <p className="text-[var(--text)] text-[0.7em] px-1 h-[15px] truncate">
               {content}
             </p>
           )
@@ -114,7 +114,7 @@ const PostContent = ({
       </div>
 
       {reactions && reactionType && isInProfile ? (
-        <div className="flex gap-3 justify-center w-full mb-[2.55rem] text-white text-sm font-semibold">
+        <div className="flex gap-3 justify-center w-full mb-[2.55rem] text-[var(--text)] text-sm font-semibold">
           {(() => {
             const upperType = reactionType.toUpperCase();
             const emoji = reactionEmojis[upperType] || "❓";
@@ -134,7 +134,7 @@ const PostContent = ({
           })()}
         </div>
       ) : reactions && !isInProfile ? (
-        <div className="flex gap-3 justify-center w-full mb-[4.3rem] text-white text-sm font-semibold">
+        <div className="flex gap-3 z-10 justify-start ml-2 w-full mb-[4rem] text-[var(--border-100)] text-sm font-semibold">
           {reactions.map(([reaction, count]) => {
             const emoji = reactionEmojis[reaction.toUpperCase()] || "❓";
             const rotateDeg = emojiRotations[reaction.toUpperCase()] ?? 0;
@@ -147,7 +147,7 @@ const PostContent = ({
                 >
                   {emoji}
                 </span>
-                <span>{count}</span>
+                <span className="pt-2 text-[var(--text)]">{count}</span>
               </div>
             );
           })}

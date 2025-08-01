@@ -30,8 +30,8 @@ const PostDisplay = ({
 
   if (!post) {
     return (
-      <div className="w-full bg-[#00527A] rounded-md p-4 h-full flex items-center justify-center">
-        <span className="text-[#BFBFBF]">Post not available</span>
+      <div className="w-full rounded-md p-4 h-full flex items-center justify-center">
+        <span className="text-[var(--text)]">Post not available</span>
       </div>
     );
   }
@@ -42,7 +42,7 @@ const PostDisplay = ({
     <div
       className={`relative flex flex-col ${
         !isInProfile ? "max-w-[360px] w-full h-full" : "w-[158px] h-48"
-      } border border-white/3 rounded-xl shadow-lg p-1 bg-gradient-to-b from-[#001F2D] to-[#000F1A]`}
+      } rounded-xl shadow-lg p-1 bg-gradient-to-b from-[var(--from-post)] to-[var(--to-post)]`}
     >
       <PostHeader
         username={post.username}

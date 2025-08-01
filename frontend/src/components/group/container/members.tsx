@@ -58,7 +58,7 @@ const GroupMembers: FC<GroupMembersProps> = ({ members, user, inHeader }) => {
         const isCurrentUser =
           user && member.username && member.username === user.username;
         const borderClass = isCurrentUser
-          ? "border-neonBlue"
+          ? "border-[var(--neon-color)]"
           : "border-gray-600";
         const sizeClass = inHeader ? "w-6 h-6 text-[0.6em]" : "w-7 h-7 text-[0.7em]";
         const crownSize = inHeader ? 10 : 11;
@@ -105,7 +105,7 @@ const GroupMembers: FC<GroupMembersProps> = ({ members, user, inHeader }) => {
         );
       })}
       {truncated && (
-        <span className="ml-1 text-xs text-gray-400 font-semibold">
+        <span className="ml-1 text-xs text-[var(--text)] font-semibold">
           +{memberInfos.length - 5}
         </span>
       )}

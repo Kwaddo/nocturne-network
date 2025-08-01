@@ -116,7 +116,7 @@ const RegisterForm = ({
         {/* Inputs */}
         {renderStepInputs()}
 
-        <span className="h-px bg-gradient-to-r from-transparent via-gray-400/40 to-transparent" />
+        <span className="h-px bg-gradient-to-r from-transparent via-[var(--text)]/40 to-transparent" />
         <div className="flex justify-between mt-4">
           {step > 0 && (
             <Button type="button" onClick={handleBack}>
@@ -132,7 +132,7 @@ const RegisterForm = ({
             <Button
               type="submit"
               disabled={isLoading}
-              className="border-gray-400 hover:border-gray-300 focus:border-gray-300 focus:font-bold transition-all"
+              className="border-[var(--text)] hover:border-[var(gray-300)] focus:border-[var(gray-300)] focus:font-bold transition-all"
             >
               {isLoading ? "Creating..." : "Create"}
             </Button>

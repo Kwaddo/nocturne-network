@@ -47,13 +47,13 @@ const ProfileOptions = ({ visibleOption, handleOptionClick, username }: ProfileO
     <div className="flex flex-col gap-7 items-center justify-center absolute max-sm:left-[50%] max-sm:-bottom-20 max-sm:-translate-x-1/2 max-sm:flex-row -right-20">
       {options.map(({ id, label, icon }) => (
         <div key={id} className="flex items-center w-20 justify-center flex-col max-sm:flex-col-reverse gap-1.5 text-[0.7em] max-sm:text-[0.6em] group">
-          <p className={`transition-all ${visibleOption === id ? "text-neonBlue" : "group-hover:text-neonBlue"}`}>
+          <p className={`transition-all ${visibleOption === id ? "text-[var(--neon-color)]" : "group-hover:text-[var(--neon-color)]"}`}>
             {label}
           </p>
           <div
             onClick={() => handleOptionClick(id)}
             className={`max-lg:w-11.5 max-lg:h-11.5 w-13 h-13 bg-profileBg backdrop-blur-md rounded-full border transition-all flex items-center justify-center cursor-pointer
-        ${visibleOption === id ? "border-neonBlueBorder text-neonBlue" : "border-gray-500 text-gray-400 group-hover:border-neonBlueBorder group-hover:text-neonBlue"}`}
+        ${visibleOption === id ? "border-[var(--neon-border)] text-[var(--neon-color)]" : "border-gray-500 text-[var(--text)] group-hover:border-[var(--neon-border)] group-hover:text-[var(--neon-color)]"}`}
           >
             {icon}
           </div>

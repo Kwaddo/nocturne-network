@@ -20,7 +20,7 @@ const Categories = ({
 }: CategoriesProps) => {
   return (
     <div className="mb-6">
-      <p className="block text-sm font-medium text-white mb-3">Categories</p>
+      <p className="block text-sm font-medium text-[var(--text)] mb-3">Categories</p>
       <div className="flex flex-wrap gap-2 justify-center">
         {VALID_CATEGORIES.map(({ label, icon }) => {
           const isSelected = selectedCategories.includes(label);
@@ -34,8 +34,8 @@ const Categories = ({
                 hover:scale-110 cursor-pointer
                 ${
                   isSelected
-                    ? `bg-gray-700 hover:bg-gray-600 text-gray-300 border-gray-600 hover:border-gray-500 scale-110`
-                    : `text-white border-white/20 hover:border-white/40`
+                    ? `bg-[var(--gray-700)] hover:bg-[var(--placeholder-600)] text-[var(--gray-300)] border-[var(--placeholder-600)] hover:border-[var(--placeholder-500)] scale-110`
+                    : `text-[var(--text)] border-[var(--text)]/20 hover:border-[var(--text)]/40`
                 }
               `}
             >

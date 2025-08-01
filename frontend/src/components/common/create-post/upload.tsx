@@ -56,16 +56,16 @@ const MediaUpload: FC<MediaUploadProps> = ({
     <div className="mb-4">
       <label
         htmlFor="media"
-        className="block text-sm font-medium text-white mb-2"
+        className="block text-sm font-medium text-[var(--text)] mb-2"
       >
         Upload Media
       </label>
 
-      <div className="relative border-2 border-dashed border-gray-300 rounded-lg p-4 text-center">
+      <div className="relative border-2 border-dashed border-[var(--gray-300)] rounded-lg p-4 text-center">
         {previewUrl && media && (
           <button
             onClick={handleRemoveMedia}
-            className="absolute top-2 right-2 z-20 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm hover:bg-red-600 transition-colors"
+            className="absolute top-2 right-2 z-20 bg-red-500 text-[var(--text)] rounded-full w-6 h-6 flex items-center justify-center text-sm hover:bg-red-600 transition-colors"
           >
             ×
           </button>
@@ -94,7 +94,7 @@ const MediaUpload: FC<MediaUploadProps> = ({
           ) : (
             <div className="py-4">
               <svg
-                className="mx-auto h-12 w-12 text-gray-400"
+                className="mx-auto h-12 w-12 text-[var(--text)]"
                 stroke="currentColor"
                 fill="none"
                 viewBox="0 0 48 48"
@@ -106,10 +106,10 @@ const MediaUpload: FC<MediaUploadProps> = ({
                   strokeLinejoin="round"
                 />
               </svg>
-              <p className="mt-2 text-sm text-gray-400">
+              <p className="mt-2 text-sm text-[var(--text)]">
                 Click to upload or drag and drop
               </p>
-              <p className="text-xs text-gray-500 max-w-56 mx-auto mt-1">
+              <p className="text-xs text-[var(--placeholder-500)] max-w-56 mx-auto mt-1">
                 Images: JPG, PNG, GIF, SVG, WebP | Videos: MP4, MOV, AVI
               </p>
             </div>

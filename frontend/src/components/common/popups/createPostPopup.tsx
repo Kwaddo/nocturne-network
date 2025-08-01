@@ -109,7 +109,7 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
           }}
         >
           <motion.div
-            className="bg-gradient-to-b from-[#001F2D] to-[#000F1A] w-96 p-6 rounded-lg shadow-lg border border-neonBlueBorder relative"
+            className="bg-gradient-to-b from-[var(--from-post)] to-[var(--to-post)] w-96 p-6 rounded-lg shadow-lg relative"
             variants={popupVariants}
             initial="hidden"
             animate="visible"
@@ -118,12 +118,12 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
             {/* Close (X) Button */}
             <button
               onClick={onClose}
-              className="absolute top-3 right-3 text-gray-400 hover:text-white text-xl font-bold focus:outline-none"
+              className="absolute top-3 right-3 text-[var(--text)] hover:text-[var(--text)] text-xl font-bold focus:outline-none"
               aria-label="Close"
             >
               &times;
             </button>
-            <h2 className="text-3xl font-bold mb-4 text-white text-center">
+            <h2 className="text-3xl font-bold mb-4 text-[var(--neon-color)] text-center">
               Create a Post
             </h2>
 
@@ -193,7 +193,7 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
               <Button
                 onClick={handleSubmit}
                 disabled={isDisabled}
-                className="px-8 flex justify-center items-center gap-2 py-3 rounded-xl text-sm font-semibold bg-transparent text-white border border-neonBlue hover:border-[#00eaff] transition-all duration-300 shadow-lg transform hover:scale-105 hover:shadow-[0_0_20px_rgba(0,234,255,0.3)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none disabled:hover:shadow-none disabled:hover:scale-100"
+                className="px-8 flex justify-center items-center gap-2 py-3 rounded-xl text-sm font-semibold bg-transparent text-white border border-[var(--neon-color)] hover:border-[#00eaff] transition-all duration-300 shadow-lg transform hover:scale-105 hover:shadow-[0_0_20px_rgba(0,234,255,0.3)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none disabled:hover:shadow-none disabled:hover:scale-100"
               >
                 Submit
               </Button>

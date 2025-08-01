@@ -35,7 +35,6 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group }) => {
 
   console.log(groupEvents);
 
-
   const handleDelete = async (eventId: number) => {
     try {
       await deleteGroupEvent(eventId);
@@ -62,7 +61,7 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group }) => {
       />
       <div className="flex-1 overflow-y-auto scrollBar-Style2 p-4">
         {groupEvents.length === 0 ? (
-          <div className="text-gray-400 text-center py-8">
+          <div className="text-[var(--text)] text-center py-8">
             No events scheduled.
           </div>
         ) : (
@@ -77,7 +76,7 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group }) => {
                     <div className="font-semibold break-all w-[85%] text-white">
                       {event.title}
                     </div>
-                    <div className="text-[0.7em] text-gray-400">
+                    <div className="text-xs text-[var(--text)]">
                       Event At{" "}
                       {event.time ? formatFullDateTime(event.time) : ""}
                     </div>
@@ -119,24 +118,24 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group }) => {
                 )}
                 <div className="flex gap-4 mt-3">
                   {(["YES", "NO", "IDK"] as const).map((reaction) => {
-                    const isActive = event.viewer_reaction === reaction;
+                    // const isActive = event.viewer_reaction === reaction;
 
                     return (
                       <Button
                         key={reaction}
-                        className={`flex items-center gap-1 px-2 py-1 rounded text-white transition ${isActive ? "bg-white/10 border-white" : ""
-                          }`}
+                        className="flex items-center gap-1 px-2 py-1 rounded bg-[#00304a] text-white hover:bg-[var(--neon-color)]/70 transition"
                         title={reactionLabels[reaction]}
                         onClick={() => handleReaction(event.id, reaction)}
                       >
-                        <span className="text-xs">{reactionIcons[reaction]}</span>
+                        <span className="text-xs">
+                          {reactionIcons[reaction]}
+                        </span>
                         <span className="text-xs font-normal">
                           {event.reactions?.[reaction] || 0}
                         </span>
                       </Button>
                     );
                   })}
-
                 </div>
               </li>
             ))}

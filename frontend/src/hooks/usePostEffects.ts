@@ -1,4 +1,4 @@
-import { useEffect, RefObject } from "react";
+import { useEffect, RefObject, useState } from "react";
 import { Post } from "@/types/entities/posts.entity";
 
 interface UseHomePageEffectsProps {
@@ -21,6 +21,32 @@ export const usePostEffects = ({
   posts,
   setIsProfileOpen,
 }: UseHomePageEffectsProps) => {
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    const stored = localStorage.getItem("theme");
+    return stored === "dark" ? "dark" : "light";
+  });
+
+  // ✅ React to theme changes in localStorage instantly
+  useEffect(() => {
+    const updateTheme = () => {
+      const stored = localStorage.getItem("theme");
+      setTheme(stored === "dark" ? "dark" : "light");
+    };
+
+    window.addEventListener("storage", updateTheme);
+
+    const observer = new MutationObserver(updateTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    return () => {
+      window.removeEventListener("storage", updateTheme);
+      observer.disconnect();
+    };
+  }, []);
+
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as Node;
@@ -58,20 +84,20 @@ export const usePostEffects = ({
         const absDistance = Math.abs(distance);
 
         let transform = "";
-        let brightness = 0.3;
+        let brightness = theme === "dark" ? 0.3 : 0.6;
 
         if (absDistance < 100) {
           transform = "perspective(1000px) rotateY(0deg) translateZ(150px)";
           brightness = 1;
         } else if (distance < 0 && absDistance < 400) {
           transform = "perspective(1000px) rotateY(-30deg) translateZ(50px)";
-          brightness = 0.4;
+          brightness = theme === "dark" ? 0.4 : 0.8;
         } else if (distance > 0 && absDistance < 400) {
           transform = "perspective(1000px) rotateY(30deg) translateZ(50px)";
-          brightness = 0.4;
+          brightness = theme === "dark" ? 0.4 : 0.8;
         } else {
           transform = "perspective(1000px) rotateY(0deg) translateZ(-50px)";
-          brightness = 0.1;
+          brightness = theme === "dark" ? 0.2 : 0.7;
         }
 
         card.style.transform = transform;
@@ -84,7 +110,7 @@ export const usePostEffects = ({
     updateEffects();
 
     return () => container.removeEventListener("scroll", updateEffects);
-  }, [posts, scrollRef]);
+  }, [posts, scrollRef, theme]);
 
   useEffect(() => {
     const container = scrollRef.current;
@@ -109,9 +135,8 @@ export const usePostEffects = ({
         tagName === "textarea" ||
         target.isContentEditable;
 
-      if (isEditable) {
-        return;
-      }
+      if (isEditable) return;
+
       const direction =
         e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
       if (direction === 0) return;

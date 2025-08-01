@@ -71,14 +71,14 @@ const CreateEventPopup: FC<{
             exit="exit"
           >
             <button
+              className="absolute top-2 right-3 text-[var(--text)] hover:text-white text-2xl"
               onClick={onClose}
-              className="text-2xl text-white/70 hover:text-neonBlue cursor-pointer transition mb-2"
               aria-label="Close"
             >
               <ChevronLeft />
             </button>
             <div className="flex flex-col h-full justify-center gap-5">
-              <h3 className="text-2xl font-bold text-neonBlue mb-2 text-center">
+              <h3 className="text-xl font-bold text-[var(--neon-color)] mb-2 text-center">
                 Create Group Event
               </h3>
               <form onSubmit={handleSubmit} className="flex flex-col gap-3">
@@ -113,13 +113,15 @@ const CreateEventPopup: FC<{
                   required
                 />
                 <div className="flex justify-center items-center mt-4">
-                  <Button type="submit" className="text-xs p-2 px-3 w-fit flex">
+                  <Button
+                    type="submit"
+                    className="bg-[var(--neon-color)] text-white px-4 py-2 rounded font-semibold hover:bg-[var(--neon-color)]/80 transition"
+                  >
                     Create Event
                   </Button>
                 </div>
               </form>
             </div>
-
           </motion.div>
         </motion.div>
       )}

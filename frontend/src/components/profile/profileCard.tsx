@@ -136,7 +136,7 @@ const ProfileCard = ({
       className="relative flex flex-col justify-center items-center z-10"
       layout={!isMobile}
     >
-      <div className="max-xl:w-80 max-xl:h-110 w-130 h-130 rounded-2xl flex flex-col bg-profileBg backdrop-blur-md border-t border-t-neonBlueBorder backdrop-opacity-100">
+      <div className="max-xl:w-80 max-xl:h-110 w-130 h-130 rounded-2xl flex flex-col bg-profileBg backdrop-blur-md border-t border-t-[var(--neon-border)] backdrop-opacity-100">
         <div className="flex justify-center-safe">
           <div
             className={`flex justify-center items-center ${
@@ -193,14 +193,14 @@ const ProfileCard = ({
             <div className="flex relative w-full items-center justify-center">
               <div className="text-sm max-xl:text-xs text-white/60 relative flex justify-center-safe items-center gap-2 mt-4 w-full">
                 <p
-                  className="hover:text-neonBlue transition-all cursor-pointer hover:underline"
+                  className="hover:text-[var(--neon-color)] transition-all cursor-pointer hover:underline"
                   onClick={handleFollowerListClick}
                 >
                   Followers <span>{followersCount}</span>
                 </p>
                 <span>|</span>
                 <p
-                  className="hover:text-neonBlue transition-all cursor-pointer hover:underline"
+                  className="hover:text-[var(--neon-color)] transition-all cursor-pointer hover:underline"
                   onClick={handleFollowingListClick}
                 >
                   Following <span>{followingCount}</span>
@@ -297,10 +297,7 @@ const ProfileCard = ({
             )}
           </div>
         </div>
-        <div className="w-full h-px bg-gradient-to-r from-transparent sm:mt-10 max-md:mt-10 via-gray-400/40 to-transparent" />
-        <span className="h-px bg-gradient-to-r from-transparent mt-0 xl:mt-1 via-gray-400/40 to-transparent">
-          {" "}
-        </span>
+        <span className="h-px bg-gradient-to-r from-transparent mt-8 via-[var(--text)]/40 to-transparent"></span>
         <div className="flex flex-col items-center justify-center h-full">
           {user_info?.type !== "PRIVATE" ? (
             <>

@@ -1,26 +1,43 @@
 import { useAuth } from "@/contexts/AuthContext";
-import { LogOut, Settings, User, HomeIcon } from "lucide-react";
+import { LogOut, SunIcon, Moon, User, HomeIcon } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-
-
-
+import { useState, useEffect } from "react";
 
 const ProfileSlider = () => {
   const { user, logout } = useAuth();
+  const [theme, setTheme] = useState<"light" | "dark" | string>("light");
+
+  // Load theme from localStorage on mount
+  useEffect(() => {
+    const stored = localStorage.getItem("theme");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const defaultTheme = stored || (prefersDark ? "dark" : "light");
+
+    setTheme(defaultTheme);
+    document.documentElement.classList.toggle("dark", defaultTheme === "dark");
+  }, []);
+
+  const toggleTheme = () => {
+    const newTheme = theme === "light" ? "dark" : "light";
+    setTheme(newTheme);
+    localStorage.setItem("theme", newTheme);
+    document.documentElement.classList.toggle("dark", newTheme === "dark");
+  };
 
   const actions = [
     { icon: <HomeIcon size={22} />, label: "Home", path: "/" },
-    { icon: <User size={22} />, label: "Profile", path: `/profile/${user?.username}` }, //change this after implementing profile backend
-    { icon: <Settings size={22} />, label: "Theme" },
+    { icon: <User size={22} />, label: "Profile", path: `/profile/${user?.username}` },
+    {
+      icon: theme === "light" ?  <SunIcon size={22} /> : <Moon size={22} />,
+      label: theme === "light" ? "Day" : "Night",
+    },
     {
       icon: <LogOut size={22} />,
       label: "Logout",
       color: "text-red-400 hover:text-red-500",
     },
-  ]; 
-
-  const handleSettings = () => { };
+  ];
 
   return (
     <aside className="fixed right-0 top-25 z-40 flex flex-col gap-4">
@@ -37,16 +54,16 @@ const ProfileSlider = () => {
           }}
           className="group relative overflow-hidden"
         >
-          {item.label === "Home" ? (
+          {item.path ? (
             <Link
-              to={item.path!}
+              to={item.path}
               className={`
                 flex items-center justify-start pl-3 pr-4 py-3 w-full
                 bg-white/10 hover:bg-white/20
                 rounded-l-full font-medium text-whitesmoke
                 transition-all duration-300 ease-in-out cursor-pointer
                 transform translate-x-[3rem] group-hover:translate-x-0
-                ${item.color || "hover:text-neonBlue"}
+                ${item.color || "hover:text-[var(--neon-color)]"}
               `}
             >
               {item.icon}
@@ -54,44 +71,30 @@ const ProfileSlider = () => {
                 {item.label}
               </span>
             </Link>
-          ) : item.label === "Profile" ?
-            <Link
-              to={item.path!}
+          ) : (
+            <button
+              onClick={
+                item.label === "Logout"
+                  ? logout
+                  : item.label === "Day" || item.label === "Night"
+                  ? toggleTheme
+                  : undefined
+              }
               className={`
                 flex items-center justify-start pl-3 pr-4 py-3 w-full
                 bg-white/10 hover:bg-white/20
                 rounded-l-full font-medium text-whitesmoke
                 transition-all duration-300 ease-in-out cursor-pointer
                 transform translate-x-[3rem] group-hover:translate-x-0
-                ${item.color || "hover:text-neonBlue"}
+                ${item.color || "hover:text-[var(--neon-color)]"}
               `}
             >
               {item.icon}
               <span className="ml-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-sm whitespace-nowrap">
                 {item.label}
               </span>
-            </Link> : (
-              <button
-                className={`
-              flex items-center justify-start pl-3 pr-4 py-3 w-full
-              bg-white/10 hover:bg-white/20
-              rounded-l-full font-medium text-whitesmoke
-              transition-all duration-300 ease-in-out cursor-pointer
-              transform translate-x-[3rem] group-hover:translate-x-0
-              ${item.color || "hover:text-neonBlue"}
-            `}
-                onClick={
-                  item.label === "Logout"
-                    ? logout
-                    : handleSettings
-                }
-              >
-                {item.icon}
-                <span className="ml-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-sm whitespace-nowrap">
-                  {item.label}
-                </span>
-              </button>
-            )}
+            </button>
+          )}
         </motion.div>
       ))}
     </aside>

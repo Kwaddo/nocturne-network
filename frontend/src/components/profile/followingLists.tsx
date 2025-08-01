@@ -88,7 +88,7 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
             animate={{ opacity: 1, height: 280, scale: 1 }}
             exit={{ opacity: 0, height: 0, scale: 0.95 }}
             transition={{ duration: 0.25, stiffness: 100 }}
-            className={`absolute left-1/2 max-xl:max-w-45 max-w-60 max-h-70 h-65 ${showFollowOption ? "top-22" : "top-12"}  -translate-x-1/2 mt-2 w-72 bg-profileBg backdrop-blur-md border-t border-t-neonBlueBorder rounded-xl shadow-lg z-5 p-3`}
+            className={`absolute left-1/2 max-xl:max-w-45 max-w-60 max-h-70 h-65 ${showFollowOption ? "top-22" : "top-12"}  -translate-x-1/2 mt-2 w-72 bg-profileBg backdrop-blur-md border-t border-t-[var(--neon-border)] rounded-xl shadow-lg z-5 p-3`}
         >
             <div className="flex justify-between items-center mb-2 ml-2">
                 <span className="font-semibold text-white/80 text-sm">
@@ -105,7 +105,7 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className={`peer w-full bg-transparent outline-none placeholder-whitesmoke text-slate-300 text-xs
-                            border-b border-neonBlueBorder focus:border-neonBlue rounded-md px-3 py-2 mb-1 transition duration-300 ease
+                            border-b border-[var(--neon-border)] focus:border-[var(--neon-color)] rounded-md px-3 py-2 mb-1 transition duration-300 ease
                             shadow-sm focus:shadow`}
                     autoFocus
                 />
@@ -143,7 +143,7 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
                                 {
                                     username === user?.username &&
                                     <UserRoundX
-                                        className="hover:text-neonBlue"
+                                        className="hover:text-[var(--neon-color)]"
                                         size={18}
                                         onClick={(e) => {
                                             e.preventDefault();
@@ -191,7 +191,7 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
                                 {
                                     username === user?.username &&
                                     <UserRoundX
-                                        className="hover:text-neonBlue"
+                                        className="hover:text-[var(--neon-color)]"
                                         size={18}
                                         onClick={(e) => {
                                             e.preventDefault();

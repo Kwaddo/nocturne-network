@@ -117,12 +117,12 @@ export function InviteUserPopup({
             <div className="flex items-center justify-between mb-6">
               <button
                 onClick={onClose}
-                className="text-2xl text-white/70 hover:text-neonBlue cursor-pointer transition mb-2"
+                className="absolute top-2 right-2 text-[var(--text)] hover:text-white text-xl"
                 aria-label="Close"
               >
                 <ChevronLeft />
               </button>
-              <h3 className="text-xl font-semibold text-neonBlue text-center w-full mb-2">
+              <h3 className="text-xl font-semibold text-[var(--neon-color)] mb-4">
                 Invite Users
               </h3>
             </div>
@@ -136,10 +136,12 @@ export function InviteUserPopup({
                   setSearchInput(e.target.value)
                 }
                 label="Search..."
-                className={`peer ${searchInput ? "border-neonBlue" : "border-gray-600"
-                  } focus:border-neonBlue text-sm`}
-                labelClassName={`${searchInput ? "text-neonBlue" : "text-gray-400"
-                  } peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`}
+                className={`peer ${
+                  searchInput ? "border-neonBlue" : "border-gray-600"
+                } focus:border-neonBlue text-sm`}
+                labelClassName={`${
+                  searchInput ? "text-neonBlue" : "text-gray-400"
+                } peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`}
                 required
               />
             </div>
@@ -158,9 +160,10 @@ export function InviteUserPopup({
                   >
                     <div className="flex items-center gap-3">
                       <div
-                        className={`w-8 h-8 rounded-full ${!user.avatar &&
+                        className={`w-8 h-8 rounded-full ${
+                          !user.avatar &&
                           "bg-gradient-to-b from-[#003852] to-[#000F1A]"
-                          }  flex items-center justify-center`}
+                        }  flex items-center justify-center`}
                       >
                         {user.avatar ? (
                           <img
