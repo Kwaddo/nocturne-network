@@ -14,7 +14,6 @@ export const ErrorProvider: FC<ErrorProviderProps> = ({ children }) => {
     (error: boolean) => {
       setIsServerError(error);
       if (error) {
-        // Navigate to 500 error page
         navigate("/500", { replace: true });
       }
     },

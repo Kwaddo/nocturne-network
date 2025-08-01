@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNotifications } from "@/contexts/NotificationContext";
-import { useApiErrorHandler } from "@/hooks/useApiErrorHandler";
 import NotificationHeader from "./notifications/header";
 import NotificationContent from "./notifications/content";
 
@@ -24,16 +23,14 @@ const NotificationContainer = ({
     refreshNotifications,
     markAllAsSeen,
   } = useNotifications();
-  const { handleApiError } = useApiErrorHandler();
 
   useEffect(() => {
     if (isOpen && unreadCount > 0) {
       markAllAsSeen().catch((error) => {
-        handleApiError(error);
         console.error("Error marking all notifications as seen:", error);
       });
     }
-  }, [isOpen, unreadCount, markAllAsSeen, handleApiError]);
+  }, [isOpen, unreadCount, markAllAsSeen]);
 
   return (
     <AnimatePresence>
