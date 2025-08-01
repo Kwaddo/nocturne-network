@@ -47,6 +47,8 @@ func GetGroupEvents(userID, groupID int) ([]models.GroupEvent, error) {
 	for rows.Next() {
 		var e models.GroupEvent
 		var yesCount, noCount, fuCount int
+		var viewerReaction sql.NullString
+
 		if err := rows.Scan(
 			&e.ID,
 			&e.UserID,
@@ -61,6 +63,10 @@ func GetGroupEvents(userID, groupID int) ([]models.GroupEvent, error) {
 			&viewerReaction,
 		); err != nil {
 			return nil, err
+		}
+		e.ViewerReaction = ""
+		if viewerReaction.Valid {
+			e.ViewerReaction = viewerReaction.String
 		}
 		e.Reactions = map[string]int{
 			"YES": yesCount,

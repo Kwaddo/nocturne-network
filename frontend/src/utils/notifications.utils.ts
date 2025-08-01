@@ -94,7 +94,13 @@ export const handleNotificationClick = (
     notification.post_id
   ) {
     if (onClose) onClose();
-    navigate(`/?post=${notification.post_id}`);
+    if (notification.group_id) {
+      navigate(
+        `/channel/${notification.group_id}/?post=${notification.post_id}`
+      );
+    } else {
+      navigate(`/?post=${notification.post_id}`);
+    }
     return;
   }
 

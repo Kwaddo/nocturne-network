@@ -1,19 +1,36 @@
-import { useError } from '@/contexts/ErrorContext';
-import { useCallback } from 'react';
+import { useError } from "@/contexts/ErrorContext";
+import { useCallback } from "react";
+import { ApiError } from "@/types/entities/error.entity";
 
 export const useApiErrorHandler = () => {
   const { setServerError } = useError();
 
-  const handleApiError = useCallback((error: any) => {
-    // Check if it's a 500 error from the backend
-    if (error?.status === 500 || error?.body?.code === 500) {
-      setServerError(true);
-      return;
+  const toApiError = (error: unknown): ApiError => {
+    if (typeof error === "object" && error !== null) {
+      if ("status" in error || "body" in error || "message" in error) {
+        return error as ApiError;
+      }
     }
+    return { message: String(error) };
+  };
 
-    // For other errors, you can handle them differently
-    console.error('API Error:', error);
-  }, [setServerError]);
+  const handleApiError = useCallback(
+    (error: ApiError) => {
+      if (
+        error?.status === 500 ||
+        (typeof error.body === "object" &&
+          error.body !== null &&
+          "code" in error.body &&
+          (error.body as { code?: number }).code === 500)
+      ) {
+        setServerError(true);
+        return;
+      }
 
-  return { handleApiError };
-}; 
+      console.error("API Error:", error);
+    },
+    [setServerError]
+  );
+
+  return { handleApiError, toApiError };
+};

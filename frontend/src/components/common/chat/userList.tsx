@@ -8,11 +8,22 @@ interface UserListProps {
 }
 
 const UserList = ({ users, currentUserId, onUserSelect }: UserListProps) => {
+  const filteredUsers = users.filter((u) => u.user_id !== currentUserId);
+
   return (
     <div className="h-full overflow-y-auto p-2 scrollBar-Style2">
-      {users
-        .filter((u) => u.user_id !== currentUserId)
-        .map((chatUser) => (
+      {filteredUsers.length === 0 ? (
+        <div className="text-center text-gray-400 mt-8 text-lg">
+          <img
+            src="/moataz.svg"
+            alt="Upload"
+            title="Moataz"
+            className="w-16 h-16 mx-auto mb-4"
+          />
+          Go message someone!
+        </div>
+      ) : (
+        filteredUsers.map((chatUser) => (
           <button
             key={chatUser.user_id}
             onClick={() => onUserSelect(chatUser)}
@@ -31,7 +42,7 @@ const UserList = ({ users, currentUserId, onUserSelect }: UserListProps) => {
                     className="w-9 h-9 rounded-full object-cover"
                   />
                 ) : (
-                  <span className="text-white text-xs font-semibold">
+                  <span className="text-white text-xs font-semibold w-9 h-9 flex items-center justify-center">
                     {chatUser.username.charAt(0).toUpperCase()}
                   </span>
                 )}
@@ -56,7 +67,8 @@ const UserList = ({ users, currentUserId, onUserSelect }: UserListProps) => {
               </div>
             </div>
           </button>
-        ))}
+        ))
+      )}
     </div>
   );
 };

@@ -13,7 +13,9 @@ type CommentListProps = {
   isLoading: boolean;
   isError: boolean;
   backend_url: string;
-  addReaction: ((reactionData: ReactionRequest) => void) | ((reactionData: GroupReactionRequest) => void);
+  addReaction:
+    | ((reactionData: ReactionRequest) => void)
+    | ((reactionData: GroupReactionRequest) => void);
   group_id?: number;
   post_id: number;
   user: User | null;
@@ -65,11 +67,13 @@ const CommentList = ({
   user,
   bottomRef,
 }: CommentListProps) => {
-  const [activeReactionCommentId, setActiveReactionCommentId] = useState<number | null>(null);
+  const [activeReactionCommentId, setActiveReactionCommentId] = useState<
+    number | null
+  >(null);
   const [hoveredCommentId, setHoveredCommentId] = useState<number | null>(null);
   const reactionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isMobile = useIsMobile();
-  const { handleApiError } = useApiErrorHandler();
+  const { handleApiError, toApiError } = useApiErrorHandler();
 
   const handleReactionButtonClick = (commentId: number) => {
     setActiveReactionCommentId(
@@ -175,10 +179,10 @@ const CommentList = ({
             <button
               type="button"
               onClick={() => handleReactionButtonClick(comment.id)}
-              className={`absolute right-3 top-4 z-20 cursor-pointer ${isMobile ? 'opacity-100' : 'opacity-0'} group-hover:opacity-100 transition-opacity ${
-                activeReactionCommentId === comment.id
-                  ? "text-neonBlue"
-                  : ""
+              className={`absolute right-3 top-4 z-20 cursor-pointer ${
+                isMobile ? "opacity-100" : "opacity-0"
+              } group-hover:opacity-100 transition-opacity ${
+                activeReactionCommentId === comment.id ? "text-neonBlue" : ""
               }`}
               disabled={!user}
             >
@@ -209,7 +213,7 @@ const CommentList = ({
                         });
                         setActiveReactionCommentId(null);
                       } catch (error) {
-                        handleApiError(error);
+                        handleApiError(toApiError(error));
                         console.error("Failed to react to comment:", error);
                       }
                     }}

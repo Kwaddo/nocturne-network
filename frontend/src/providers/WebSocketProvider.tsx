@@ -42,7 +42,6 @@ const WebSocketProvider: FC<WebSocketProviderProps> = ({ children }) => {
     ws,
     setMessages,
     setUserChatHistories,
-    setGroupChatHistories,
     sendNotification
   );
 

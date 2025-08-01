@@ -73,6 +73,22 @@ const GroupContainer: FC<GroupContainerProps> = ({
     }
   }, []);
 
+  const smoothScrollTo = (element: HTMLElement, to: number, duration = 200) => {
+    const start = element.scrollTop;
+    const change = to - start;
+    const startTime = performance.now();
+
+    function animateScroll(currentTime: number) {
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      element.scrollTop = start + change * progress;
+      if (progress < 1) {
+        requestAnimationFrame(animateScroll);
+      }
+    }
+    requestAnimationFrame(animateScroll);
+  };
+
   useEffect(() => {
     loadGroupMessagesForChat(group.id, 1, false);
   }, [group.id, loadGroupMessagesForChat]);
@@ -85,7 +101,7 @@ const GroupContainer: FC<GroupContainerProps> = ({
 
     if (isLoadingMoreRef.current && prevScrollHeightRef.current > 0) {
       const newScrollTop = container.scrollHeight - prevScrollHeightRef.current;
-      container.scrollTop = newScrollTop;
+      smoothScrollTo(container, newScrollTop, 180);
       prevScrollHeightRef.current = 0;
       isLoadingMoreRef.current = false;
     } else if (

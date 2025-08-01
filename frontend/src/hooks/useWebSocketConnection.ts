@@ -62,20 +62,15 @@ export const useWebSocketConnection = () => {
         const currentHistory = newHistories.get(otherUserId);
 
         if (currentHistory) {
-          const exists = currentHistory.messages.some((msg) =>
-            isDuplicateMessage(msg, message)
-          );
-          if (!exists) {
-            const updatedHistory = {
-              ...currentHistory,
-              messages: [...currentHistory.messages, message].sort(
-                (a, b) =>
-                  new Date(a.timestamp).getTime() -
-                  new Date(b.timestamp).getTime()
-              ),
-            };
-            newHistories.set(otherUserId, updatedHistory);
-          }
+          const updatedHistory = {
+            ...currentHistory,
+            messages: [...currentHistory.messages, message].sort(
+              (a, b) =>
+                new Date(a.timestamp).getTime() -
+                new Date(b.timestamp).getTime()
+            ),
+          };
+          newHistories.set(otherUserId, updatedHistory);
         }
 
         return newHistories;
@@ -109,19 +104,15 @@ export const useWebSocketConnection = () => {
         hasInitialLoad: false,
       };
 
-      const exists = currentHistory.messages.some((msg) =>
-        isDuplicateMessage(msg, message)
-      );
-      if (!exists) {
-        const updatedHistory = {
-          ...currentHistory,
-          messages: [...currentHistory.messages, message].sort(
-            (a, b) =>
-              new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-          ),
-        };
-        newHistories.set(message.to, updatedHistory);
-      }
+      const updatedHistory = {
+        ...currentHistory,
+        messages: [...currentHistory.messages, message].sort(
+          (a, b) =>
+            new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+        ),
+      };
+      newHistories.set(message.to, updatedHistory);
+
       return newHistories;
     });
   }, []);

@@ -23,7 +23,7 @@ interface UseGroupEventsReturn {
 export const useGroupEvents = (groupId?: number): UseGroupEventsReturn => {
   const queryClient = useQueryClient();
   const { sendNotification } = useWebSocket();
-  const { handleApiError } = useApiErrorHandler();
+  const { handleApiError, toApiError } = useApiErrorHandler();
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["groupEvents", groupId],
@@ -33,7 +33,9 @@ export const useGroupEvents = (groupId?: number): UseGroupEventsReturn => {
         query: { group_id: groupId.toString() },
       });
       if (response.status !== 200) {
-        throw new Error(getErrorMessage(error) || "Failed to fetch events");
+        throw new Error(
+          getErrorMessage(response.body) || "Failed to fetch events"
+        );
       }
       return response.body.events || [];
     },
@@ -54,8 +56,7 @@ export const useGroupEvents = (groupId?: number): UseGroupEventsReturn => {
       toast.success("Event created successfully!");
     },
     onError: (error) => {
-      handleApiError(error);
-      console.log(error);
+      handleApiError(toApiError(error));
       toast.error(getErrorMessage(error.body) || "Failed to create event");
     },
   });
@@ -66,8 +67,8 @@ export const useGroupEvents = (groupId?: number): UseGroupEventsReturn => {
       toast.success("Event deleted successfully!");
     },
     onError: (error) => {
-      handleApiError(error);
-      toast.error(getErrorMessage(error) || "Failed to delete event");
+      handleApiError(toApiError(error));
+      toast.error(getErrorMessage(error.body) || "Failed to delete event");
     },
   });
 
@@ -76,8 +77,8 @@ export const useGroupEvents = (groupId?: number): UseGroupEventsReturn => {
       queryClient.invalidateQueries({ queryKey: ["groupEvents", groupId] });
     },
     onError: (error) => {
-      handleApiError(error);
-      toast.error(getErrorMessage(error) || "Failed to send reaction");
+      handleApiError(toApiError(error));
+      toast.error(getErrorMessage(error.body) || "Failed to send reaction");
     },
   });
 

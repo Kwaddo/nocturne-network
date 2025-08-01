@@ -10,6 +10,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
+import { ChevronDown } from "lucide-react"; // Add this import for the chevron icon
 
 const Step3Inputs = ({
   formData,
@@ -118,24 +119,34 @@ const Step3Inputs = ({
             <PopoverTrigger asChild>
               <Button
                 variant="outline"
-                className={`w-full justify-start text-left font-normal ${
+                className={`w-full justify-between text-left font-normal flex items-center ${
                   !dobValue ? "text-muted-foreground" : ""
                 }`}
-                onClick={() => setCalendarOpen(true)}
+                onClick={() => setCalendarOpen((open) => !open)}
                 type="button"
+                aria-haspopup="dialog"
+                aria-expanded={calendarOpen}
               >
-                {dobValue ? format(dobValue, "yyyy-MM-dd") : "Pick a date"}
+                <span>
+                  {dobValue ? format(dobValue, "yyyy-MM-dd") : "Pick a date"}
+                </span>
+                <ChevronDown className="ml-2 w-4 h-4 text-gray-400" />
               </Button>
             </PopoverTrigger>
             <PopoverContent
-              className="w-[11rem] max-w-[90vw] p-0 bg-[#001a2e] border border-gray-700 shadow-lg rounded-xl"
+              className="w-[14rem] max-w-[90vw] p-0 bg-[#001a2e] border border-gray-700 shadow-lg rounded-xl"
               align="center"
+              sideOffset={8}
             >
               <Calendar
                 mode="single"
                 selected={dobValue}
                 onSelect={handleDateSelect}
-                className="rounded-md border bg-[#001a2e] text-white w-full"
+                className="rounded-md border bg-[#001a2e] text-white w-full
+    [&_select]:bg-[#001a2e] [&_select]:text-white [&_option]:bg-[#001a2e] [&_option]:text-white"
+                captionLayout="dropdown"
+                fromYear={1900}
+                toYear={new Date().getFullYear()}
               />
             </PopoverContent>
           </Popover>

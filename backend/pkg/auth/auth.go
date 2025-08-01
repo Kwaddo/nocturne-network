@@ -128,6 +128,19 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 			utils.WriteJSONError(w, "Invalid date format. Use YYYY-MM-DD", http.StatusBadRequest)
 			return
 		}
+		if birthdate.After(time.Now()) {
+			utils.WriteJSONError(w, "Birthdate cannot be in the future", http.StatusBadRequest)
+			return
+		}
+		today := time.Now()
+		age := today.Year() - birthdate.Year()
+		if today.Month() < birthdate.Month() || (today.Month() == birthdate.Month() && today.Day() < birthdate.Day()) {
+			age--
+		}
+		if age < 13 {
+			utils.WriteJSONError(w, "You must be at least 13 years old to register", http.StatusBadRequest)
+			return
+		}
 	}
 
 	gender = strings.ToLower(strings.TrimSpace(gender))

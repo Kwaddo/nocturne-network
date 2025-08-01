@@ -36,7 +36,7 @@ export const useConnection = (
 ): UseConnectionReturn => {
   const queryClient = useQueryClient();
   const { sendNotification } = useWebSocket();
-  const { handleApiError } = useApiErrorHandler();
+  const { handleApiError, toApiError } = useApiErrorHandler();
   const { data, isLoading, isError, error } =
     connectionClient.getFollowings.useQuery(["followingList", username], {
       query: { username: username || "" },
@@ -65,8 +65,10 @@ export const useConnection = (
         }
       },
       onError: (error) => {
-        handleApiError(error);
-        toast.error(getErrorMessage(error.body) || "Failed to send follow request");
+        handleApiError(toApiError(error));
+        toast.error(
+          getErrorMessage(error.body) || "Failed to send follow request"
+        );
       },
     });
 
@@ -81,8 +83,10 @@ export const useConnection = (
         toast.success("Follow request accepted");
       },
       onError: (error) => {
-        handleApiError(error);
-        toast.error(getErrorMessage(error.body) || "Failed to accept follow request");
+        handleApiError(toApiError(error));
+        toast.error(
+          getErrorMessage(error.body) || "Failed to accept follow request"
+        );
       },
     });
 
@@ -97,8 +101,10 @@ export const useConnection = (
         toast.success("Follow request rejected");
       },
       onError: (error) => {
-        handleApiError(error);
-        toast.error(getErrorMessage(error.body) || "Failed to reject follow request");
+        handleApiError(toApiError(error));
+        toast.error(
+          getErrorMessage(error.body) || "Failed to reject follow request"
+        );
       },
     });
 
@@ -111,7 +117,7 @@ export const useConnection = (
       toast.success("You have unfollowed this user");
     },
     onError: (error) => {
-      handleApiError(error);
+      handleApiError(toApiError(error));
       toast.error(getErrorMessage(error.body) || "Failed to unfollow user");
     },
   });
@@ -125,7 +131,7 @@ export const useConnection = (
       toast.success("Follower removed successfully");
     },
     onError: (error) => {
-      handleApiError(error);
+      handleApiError(toApiError(error));
       toast.error(getErrorMessage(error.body) || "Failed to unfollow user");
     },
   });
@@ -140,21 +146,28 @@ export const useConnection = (
       toast.success("Follow request cancelled");
     },
     onError: (error) => {
-      handleApiError(error);
-      toast.error(getErrorMessage(error.body) || "Failed to cancel follow request");
+      handleApiError(toApiError(error));
+      toast.error(
+        getErrorMessage(error.body) || "Failed to cancel follow request"
+      );
     },
   });
 
-  const toggleCloseFriendMutation = connectionClient.toggleCloseFriend.useMutation({
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["followersList", username] });
-      toast.success("Close friend status updated");
-    },
-    onError: (error) => {
-      handleApiError(error);
-      toast.error(getErrorMessage(error.body) || "Failed to update close friend status");
-    },
-  });
+  const toggleCloseFriendMutation =
+    connectionClient.toggleCloseFriend.useMutation({
+      onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: ["followersList", username],
+        });
+        toast.success("Close friend status updated");
+      },
+      onError: (error) => {
+        handleApiError(toApiError(error));
+        toast.error(
+          getErrorMessage(error.body) || "Failed to update close friend status"
+        );
+      },
+    });
 
   const toggleCloseFriend = useCallback(
     async (userId: number) => {

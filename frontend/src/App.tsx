@@ -2,7 +2,7 @@ import { QueryProvider } from "./providers/QueryProvider";
 import { BrowserRouter } from "react-router-dom";
 import AuthProvider from "./providers/AuthProvider";
 import { StarsProvider } from "./providers/StarsProvider";
-import { ErrorProvider } from "./contexts/ErrorContext";
+import { ErrorProvider } from "./providers/ErrorProvider";
 import AuthGate from "@/components/AuthGate";
 import { Toaster } from "./components/ui/sonner";
 

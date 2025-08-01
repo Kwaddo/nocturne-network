@@ -238,13 +238,3 @@ h3 {
 .topShadow {
   box-shadow: 0px 0px 20px rgb(33, 33, 33);
 }
-
-.rdp-caption_dropdowns select {
-  background-color: #001a2e !important;
-  color: #fff !important;
-  border: 1px solid #334155 !important;
-}
-.rdp-caption_dropdowns option {
-  background-color: #001a2e !important;
-  color: #fff !important;
-}

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { profileClient } from "@/lib/api/clients";
+import { useQueryClient } from "@tanstack/react-query";
 import { Post } from "@/types/entities/posts.entity";
 import {
   GetProfileResponse,
@@ -19,7 +20,7 @@ interface UseProfileReturn {
   type: string | undefined;
   isLoading: boolean;
   refreshProfileData: () => void;
-  error: Error | null;
+  error: string | null;
   is_following: "FOLLOWING" | "PENDING" | "BLOCKED" | "REJECTED" | undefined;
   user_info: UserProfileInfo | undefined;
   message: string | undefined;
@@ -29,15 +30,11 @@ interface UseProfileReturn {
 
 export const useProfile = (username?: string): UseProfileReturn => {
   const finalData = {} as GetProfileResponse;
+  const queryClient = useQueryClient();
   const { refreshUser } = useAuth();
-  const { handleApiError } = useApiErrorHandler();
+  const { handleApiError, toApiError } = useApiErrorHandler();
 
-  const {
-    data,
-    isLoading,
-    error,
-    refetch: refreshProfileData,
-  } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["profile", username],
     queryFn: async () => {
       if (!username) return finalData;
@@ -60,9 +57,8 @@ export const useProfile = (username?: string): UseProfileReturn => {
       toast.success("Profile edited successfully!");
     },
     onError: (error) => {
-      handleApiError(error);
-      console.error("Edit profile error:", error);
-      toast.error("Failed to edit profile");
+      handleApiError(toApiError(error));
+      toast.error(getErrorMessage(error.body) || "Failed to edit profile");
     },
   });
 
@@ -79,10 +75,18 @@ export const useProfile = (username?: string): UseProfileReturn => {
       }
       return response.body || { success: false, users: [] };
     } catch (err) {
-      handleApiError(err);
-      toast.error(getErrorMessage(err) || "Failed to search users");
+      const error = err as { body: { message: string } };
+      handleApiError({ ...error, headers: new Headers() });
+      toast.error(getErrorMessage(error.body) || "Failed to search users");
       return { success: false, users: [] };
     }
+  };
+
+  const refreshProfileData = async () => {
+    await refetch();
+    queryClient.invalidateQueries({ queryKey: ["profile"] });
+    queryClient.invalidateQueries({ queryKey: ["followingList"] });
+    queryClient.invalidateQueries({ queryKey: ["followersList"] });
   };
 
   return {
