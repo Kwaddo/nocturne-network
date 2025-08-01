@@ -41,8 +41,6 @@ func GetGroupEvents(userID, groupID int) ([]models.GroupEvent, error) {
 	}
 	defer rows.Close()
 
-	var viewerReaction sql.NullString
-
 	var events []models.GroupEvent
 	for rows.Next() {
 		var e models.GroupEvent
@@ -64,7 +62,7 @@ func GetGroupEvents(userID, groupID int) ([]models.GroupEvent, error) {
 		); err != nil {
 			return nil, err
 		}
-		e.ViewerReaction = ""
+
 		if viewerReaction.Valid {
 			e.ViewerReaction = viewerReaction.String
 		}
