@@ -88,6 +88,7 @@ func GetGroupEventsHandler(w http.ResponseWriter, r *http.Request) {
 	groupID, _ := strconv.Atoi(r.URL.Query().Get("group_id"))
 	events, err := GROUP.GetGroupEvents(userID, groupID)
 	if err != nil {
+		fmt.Println(err)
 		utils.WriteJSONError(w, "Failed to get events", http.StatusInternalServerError)
 		return
 	}

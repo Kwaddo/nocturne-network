@@ -34,6 +34,9 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group }) => {
     null
   );
 
+  console.log(groupEvents);
+
+
   const handleDelete = async (eventId: number) => {
     try {
       await deleteGroupEvent(eventId);
@@ -71,8 +74,8 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group }) => {
                 className="bg-[#002535] rounded-xl p-4 flex flex-col relative shadow m-2"
               >
                 <div className="flex justify-between items-center">
-                  <div className="flex flex-col gap-1">
-                    <div className="font-semibold text-white">
+                  <div className="flex flex-col w-full gap-1">
+                    <div className="font-semibold break-all w-[85%] text-white">
                       {event.title}
                     </div>
                     <div className="text-[0.7em] text-gray-400">
@@ -116,19 +119,25 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group }) => {
                   </div>
                 )}
                 <div className="flex gap-4 mt-3">
-                  {(["YES", "NO", "IDK"] as const).map((reaction) => (
-                    <Button
-                      key={reaction}
-                      className="flex items-center gap-1 px-2 py-1 rounded text-white transition"
-                      title={reactionLabels[reaction]}
-                      onClick={() => handleReaction(event.id, reaction)}
-                    >
-                      <span className="text-xs">{reactionIcons[reaction]}</span>
-                      <span className="text-xs font-normal">
-                        {event.reactions?.[reaction] || 0}
-                      </span>
-                    </Button>
-                  ))}
+                  {(["YES", "NO", "IDK"] as const).map((reaction) => {
+                    const isActive = event.viewer_reaction === reaction;
+
+                    return (
+                      <Button
+                        key={reaction}
+                        className={`flex items-center gap-1 px-2 py-1 rounded text-white transition ${isActive ? "bg-white/10 border-white" : ""
+                          }`}
+                        title={reactionLabels[reaction]}
+                        onClick={() => handleReaction(event.id, reaction)}
+                      >
+                        <span className="text-xs">{reactionIcons[reaction]}</span>
+                        <span className="text-xs font-normal">
+                          {event.reactions?.[reaction] || 0}
+                        </span>
+                      </Button>
+                    );
+                  })}
+
                 </div>
               </li>
             ))}

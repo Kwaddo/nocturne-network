@@ -1,6 +1,7 @@
 package GROUP
 
 import (
+	"database/sql"
 	"fmt"
 	"socialnetwork/internal/database"
 	"socialnetwork/internal/models"
@@ -40,6 +41,8 @@ func GetGroupEvents(userID, groupID int) ([]models.GroupEvent, error) {
 	}
 	defer rows.Close()
 
+	var viewerReaction sql.NullString
+
 	var events []models.GroupEvent
 	for rows.Next() {
 		var e models.GroupEvent
@@ -55,7 +58,7 @@ func GetGroupEvents(userID, groupID int) ([]models.GroupEvent, error) {
 			&yesCount,
 			&noCount,
 			&fuCount,
-			&e.ViewerReaction,
+			&viewerReaction,
 		); err != nil {
 			return nil, err
 		}
@@ -64,6 +67,11 @@ func GetGroupEvents(userID, groupID int) ([]models.GroupEvent, error) {
 			"NO":  noCount,
 			"IDK": fuCount,
 		}
+
+		if viewerReaction.Valid {
+			e.ViewerReaction = viewerReaction.String
+		}
+
 		events = append(events, e)
 	}
 	return events, nil
