@@ -17,6 +17,7 @@ export interface GroupsContextType {
   refreshGroups: () => void;
   isCreatingGroup: boolean;
   getGroupMembers: (groupId: number) => Promise<GroupMember[]>;
+  leaveGroup: (groupId: number) => void;
 }
 
 export const GroupsContext = createContext<GroupsContextType | undefined>(

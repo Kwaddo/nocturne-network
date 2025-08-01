@@ -1,5 +1,6 @@
 import { UserListEntry } from "@/types/entities/websocket.entity";
 import { ChevronLeft } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 interface ChatHeaderProps {
   selectedUser: UserListEntry | null;
@@ -13,6 +14,8 @@ const ChatHeader = ({
   onBackClick,
   onClose,
 }: ChatHeaderProps) => {
+  const navigate = useNavigate();
+
   return (
     <div className="flex items-center justify-between p-3">
       {selectedUser && (
@@ -24,36 +27,57 @@ const ChatHeader = ({
         </button>
       )}
       <div className="flex flex-row gap-2 mr-2">
-      {selectedUser && <div className={`w-8 h-8 ${selectedUser.avatar ? 'bg-none' : 'bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)]'} rounded-full flex items-center justify-center`}>
-        {selectedUser.avatar ?
-          <img src={"https://localhost:8080" + selectedUser.avatar} className="w-8 h-8 rounded-full object-cover" /> :
-          <span className="text-white font-semibold">
-            {selectedUser.username.charAt(0).toUpperCase()}
-          </span>}
-      </div>}
-      <div className="flex-1">
-        <div className="text-white/80 font-semibold text-lg">
-          {selectedUser ?
-            <div className="flex gap-2">
-              <div className="truncate max-w-35">{selectedUser?.username}</div>
-              <div className="text-[var(--text)] text-sm flex justify-center items-center w-2">
-                {selectedUser?.online ? (
-                  <div className="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_8px_2px_#22c55e]" />
-                ) : (
-                  <div className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
-                )}
+        {selectedUser && (
+          <div
+            className={`w-8 h-8 ${
+              selectedUser.avatar
+                ? "bg-none"
+                : "bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)]"
+            } rounded-full flex items-center justify-center`}
+            onClick={() => navigate(`/profile/${selectedUser.username}`)}
+          >
+            {selectedUser.avatar ? (
+              <img
+                src={"https://localhost:8080" + selectedUser.avatar}
+                className="w-8 h-8 rounded-full object-cover"
+              />
+            ) : (
+              <span className="text-white font-semibold">
+                {selectedUser.username.charAt(0).toUpperCase()}
+              </span>
+            )}
+          </div>
+        )}
+        <div className="flex-1">
+          <div className="text-white/80 font-semibold text-lg">
+            {selectedUser ? (
+              <div className="flex gap-2">
+                <div className="truncate max-w-35">
+                  {selectedUser?.username}
+                </div>
+                <div className="text-gray-400 text-sm flex justify-center items-center w-2">
+                  {selectedUser?.online ? (
+                    <div className="w-1.5 h-1.5 border rounded-full bg-green-500 shadow-[0_0_8px_2px_#22c55e]" />
+                  ) : (
+                    <div className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
+                  )}
+                </div>
               </div>
-            </div> : "Chat"}
+            ) : (
+              "Chat"
+            )}
+          </div>
         </div>
       </div>
-      </div>
       <div className="flex space-x-2">
-
-        <button onClick={onClose} className="text-white/90 hover:text-red-500 cursor-pointer">
+        <button
+          onClick={onClose}
+          className="text-white/90 hover:text-red-500 cursor-pointer"
+        >
           ✕
         </button>
       </div>
-    </div >
+    </div>
   );
 };
 

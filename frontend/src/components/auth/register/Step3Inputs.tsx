@@ -10,6 +10,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
+import { ChevronDown } from "lucide-react"; // Add this import for the chevron icon
 
 const Step3Inputs = ({
   formData,
@@ -68,7 +69,9 @@ const Step3Inputs = ({
           <label
             htmlFor="gender"
             className={`${
-              formData.gender ? "text-[var(--neon-color)]" : "text-[var(--text)]"
+              formData.gender
+                ? "text-[var(--neon-color)]"
+                : "text-[var(--text)]"
             } peer-placeholder-shown:text-[var(--placeholder-500)] peer-focus:text-[var(--neon-color)]`}
           >
             Gender
@@ -86,13 +89,23 @@ const Step3Inputs = ({
               backgroundColor: "transparent",
             }}
           >
-            <option value="" disabled className="bg-[var(--gray-900)] text-[var(--text)]">
+            <option
+              value=""
+              disabled
+              className="bg-[var(--gray-900)] text-[var(--text)]"
+            >
               Select Gender
             </option>
-            <option value="Male" className="bg-[var(--gray-900)] text-[var(--text)]">
+            <option
+              value="Male"
+              className="bg-[var(--gray-900)] text-[var(--text)]"
+            >
               Male
             </option>
-            <option value="Female" className="bg-[var(--gray-900)] text-[var(--text)]">
+            <option
+              value="Female"
+              className="bg-[var(--gray-900)] text-[var(--text)]"
+            >
               Female
             </option>
           </select>
@@ -108,7 +121,9 @@ const Step3Inputs = ({
           <label
             htmlFor="date_of_birth"
             className={`${
-              formData.date_of_birth ? "text-[var(--neon-color)]" : "text-[var(--text)]"
+              formData.date_of_birth
+                ? "text-[var(--neon-color)]"
+                : "text-[var(--text)]"
             } peer-placeholder-shown:text-[var(--placeholder-500)] peer-focus:text-[var(--neon-color)]`}
           >
             Date of Birth
@@ -117,23 +132,35 @@ const Step3Inputs = ({
             <PopoverTrigger asChild>
               <Button
                 className={`w-full border text-md cursor-pointer border-[var(--placeholder-600)] justify-start text-left font-normal ${
-                  !dobValue ? "text-[var(--text)]" : "border-[var(--neon-color)] text-[var(--text)]"
+                  !dobValue
+                    ? "text-[var(--text)]"
+                    : "border-[var(--neon-color)] text-[var(--text)]"
                 }`}
-                onClick={() => setCalendarOpen(true)}
+                onClick={() => setCalendarOpen((open) => !open)}
                 type="button"
+                aria-haspopup="dialog"
+                aria-expanded={calendarOpen}
               >
-                {dobValue ? format(dobValue, "yyyy-MM-dd") : "Pick a date"}
+                <span>
+                  {dobValue ? format(dobValue, "yyyy-MM-dd") : "Pick a date"}
+                </span>
+                <ChevronDown className="ml-2 w-4 h-4 text-gray-400" />
               </Button>
             </PopoverTrigger>
             <PopoverContent
               className="w-[11rem] max-w-[90vw] p-0 bg-[var(--from-fog)] border border-[var(--gray-700)] shadow-lg rounded-xl"
               align="center"
+              sideOffset={8}
             >
               <Calendar
                 mode="single"
                 selected={dobValue}
                 onSelect={handleDateSelect}
-                className="rounded-md border bg-[var(--from-fog)] text-[var(--text)] w-full"
+                className="rounded-md border bg-[var(--from-fog)] text-[var(--text)] w-full
+    [&_select]:bg-[#001a2e] [&_select]:text-white [&_option]:bg-[#001a2e] [&_option]:text-white"
+                captionLayout="dropdown"
+                fromYear={1900}
+                toYear={new Date().getFullYear()}
               />
             </PopoverContent>
           </Popover>
@@ -142,7 +169,11 @@ const Step3Inputs = ({
 
       {/* Upload Avatar */}
       <div className="flex flex-col mt-7 mb-2 ml-0">
-        <label className={avatar ? "text-[var(--neon-color)] mb-2" : "text-[var(--text)] mb-2"}>
+        <label
+          className={
+            avatar ? "text-[var(--neon-color)] mb-2" : "text-[var(--text)] mb-2"
+          }
+        >
           Upload Avatar (optional)
         </label>
         <div className="flex justify-center items-center gap-4">

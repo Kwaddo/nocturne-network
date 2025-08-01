@@ -60,8 +60,8 @@ const GroupMembers: FC<GroupMembersProps> = ({ members, user, inHeader }) => {
         const borderClass = isCurrentUser
           ? "border-[var(--neon-color)]"
           : "border-gray-600";
-        const sizeClass = inHeader ? "w-6 h-6 text-sm" : "w-8 h-8 text-lg";
-        const crownSize = inHeader ? 10 : 12;
+        const sizeClass = inHeader ? "w-6 h-6 text-[0.6em]" : "w-7 h-7 text-[0.7em]";
+        const crownSize = inHeader ? 10 : 11;
         const onlineSize = inHeader ? 6 : 8;
         return (
           <div key={idx} className="relative">
@@ -75,7 +75,7 @@ const GroupMembers: FC<GroupMembersProps> = ({ members, user, inHeader }) => {
               />
             ) : (
               <div
-                className={`${sizeClass} rounded-full bg-gray-600 flex items-center justify-center text-white font-semibold border-2 shadow ${borderClass}`}
+                className={`${sizeClass} rounded-full bg-gradient-to-b from-[#003852] to-[#000F1A] text-xs flex items-center justify-center text-white font-semibold border-2 shadow ${borderClass}`}
                 title={member.isLeader ? "Leader" : "Member"}
               >
                 {(member.username || "U").charAt(0).toUpperCase()}

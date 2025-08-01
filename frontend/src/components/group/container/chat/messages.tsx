@@ -10,7 +10,7 @@ const GroupMessages: FC<{
   handleScroll: (e: UIEvent<HTMLDivElement>) => void;
 }> = ({ chatHistory, user, messagesContainerRef, handleScroll }) => (
   <div
-    className="flex-1 overflow-y-auto p-3"
+    className="flex-1 overflow-y-auto p-3 scrollBar-Style2"
     ref={messagesContainerRef}
     onScroll={handleScroll}
     style={{ minHeight: 0 }}
@@ -24,7 +24,11 @@ const GroupMessages: FC<{
 
       return (
         <div
-          key={msg.id ?? idx}
+          key={
+            msg.id
+              ? `${msg.id}-${msg.timestamp}-${idx}`
+              : `${msg.username}-${msg.timestamp}-${idx}`
+          }
           className={`flex mb-2 ${
             isOwnMessage ? "justify-end" : "justify-start"
           }`}
@@ -38,16 +42,16 @@ const GroupMessages: FC<{
                     : "/default-avatar.png"
                 }
                 alt={msg.username}
-                className="w-8 h-8 rounded-full object-cover mr-2"
+                className="w-7 h-7 rounded-full object-cover mr-2"
               />
             ) : (
-              <span className="text-white font-semibold w-8 h-8 rounded-full object-cover flex items-center justify-center bg-gray-600 mr-2">
+              <span className="text-white font-semibold w-7 h-7 rounded-full object-cover flex items-center justify-center bg-gradient-to-b from-[#003852] to-[#000F1A] text-xs mr-2">
                 {msg.username ? msg.username.charAt(0).toUpperCase() : ""}
               </span>
             ))}
           <div className="relative flex flex-col max-w-9/12">
             <div
-              className={`w-2 h-4 absolute top-3 ${
+              className={`w-2 h-4 absolute top-2 ${
                 isOwnMessage ? "right-[-6px]" : "left-[-6px]"
               }`}
               style={{
@@ -65,10 +69,16 @@ const GroupMessages: FC<{
               }`}
             >
               {!isOwnMessage && (
-                <div className="text-xs font-semibold">{msg.username}</div>
+                <div className="text-[0.65em] font-semibold text-neonBlue">
+                  {msg.username}
+                </div>
               )}
               <div>{msg.text}</div>
-              <div className="text-[10px] text-right">
+              <div
+                className={`text-[0.5em] text-right ${
+                  isOwnMessage ? "text-white" : "text-gray-400"
+                }`}
+              >
                 {formatTime(msg.timestamp)}
               </div>
             </div>

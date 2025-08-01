@@ -66,6 +66,7 @@ const PostCard = ({
         <div className="absolute right-[-.5rem] z-10 h-full top-101">
           <PostSidebar
             reactionEmojis={reactionEmojis}
+            viewerReaction={post.viewer_reaction}
             showReactions={!!reactionsOpenMap[post.id]}
             isAddingReaction={false}
             onReactionClick={(type) => handleReactionClick(post.id, type)}

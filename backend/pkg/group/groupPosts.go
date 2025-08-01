@@ -191,7 +191,7 @@ func GetAllPostsForGroupHandler(w http.ResponseWriter, r *http.Request) {
 
 	var pagination models.Pagination
 
-	posts, totalPosts, err := GROUP.GetAllGroupPosts(groupID, limit, offset)
+	posts, totalPosts, err := GROUP.GetAllGroupPosts(groupID, userID,limit, offset)
 	if err != nil {
 		if err.Error() == "Invalid page number" && page == 1 {
 			utils.RespondWithJSON(w, 200, map[string]any{

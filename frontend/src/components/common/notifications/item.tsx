@@ -8,7 +8,10 @@ import { useWebSocket } from "@/contexts/WebSocketContext";
 import { useConnection } from "@/hooks/useConnection";
 import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { getNotificationText, handleNotificationClick } from "@/utils/notifications.utils";
+import {
+  getNotificationText,
+  handleNotificationClick,
+} from "@/utils/notifications.utils";
 
 interface NotificationItemProps {
   notification: NotificationObject;
@@ -22,15 +25,15 @@ const NotificationItem = ({
   onOpenChat,
 }: NotificationItemProps) => {
   const { allGroups, joinGroup, declineGroup } = useGroups();
+  const { refreshNotifications } = useNotifications();
   const { acceptFollowRequest, rejectFollowRequest } = useConnection(
     notification.from_username,
     notification.from_user_id
   );
-  const { notifications } = useNotifications();
   const { setNotifications } = useWebSocket();
   const navigate = useNavigate();
 
-  const handleAccept = useCallback(() => {
+  const handleAccept = useCallback(async () => {
     if (notification.type === "GROUP_JOIN_REQUEST") {
       if (notification.group_id) {
         joinGroup(notification.group_id, notification.from_user_id);
@@ -57,9 +60,16 @@ const NotificationItem = ({
         )
       );
     }
-  }, [notification, joinGroup, setNotifications, acceptFollowRequest]);
+    await refreshNotifications();
+  }, [
+    notification,
+    joinGroup,
+    setNotifications,
+    acceptFollowRequest,
+    refreshNotifications,
+  ]);
 
-  const handleDecline = useCallback(() => {
+  const handleDecline = useCallback(async () => {
     if (notification.type === "GROUP_JOIN_REQUEST") {
       if (notification.group_id) {
         declineGroup(notification.group_id, notification.from_user_id);
@@ -86,21 +96,19 @@ const NotificationItem = ({
         )
       );
     }
-  }, [notification, declineGroup, setNotifications, rejectFollowRequest]);
+    await refreshNotifications();
+  }, [
+    notification,
+    declineGroup,
+    setNotifications,
+    rejectFollowRequest,
+    refreshNotifications,
+  ]);
 
   const isGroupJoinHandled =
     (notification.type === "GROUP_JOIN_REQUEST" ||
       notification.type === "GROUP_JOIN_INVITE") &&
-    (notification.accepted === true ||
-      notification.accepted === false ||
-      notifications.some(
-        (n) =>
-          (n.type === "GROUP_INVITE_ACCEPTED" ||
-            n.type === "GROUP_REQUEST_REJECTED" ||
-            n.type === "GROUP_JOIN_REJECTED" ||
-            n.type === "GROUP_INVITE_REJECTED") &&
-          n.group_id === notification.group_id
-      ));
+    (notification.accepted === true || notification.accepted === false);
 
   const isFollowRequestHandled =
     notification.type === "FOLLOW_REQUEST" &&
@@ -137,10 +145,11 @@ const NotificationItem = ({
       </div>
 
       <div className="flex items-center justify-between mt-2 gap-2">
-        {notification.type === "GROUP_JOIN_REQUEST" ||
-        notification.type === "GROUP_JOIN_INVITE" ||
-        notification.type === "FOLLOW_REQUEST" ? (
-          !isGroupJoinHandled && !isFollowRequestHandled ? (
+        {(notification.type === "GROUP_JOIN_REQUEST" ||
+          notification.type === "GROUP_JOIN_INVITE" ||
+          notification.type === "FOLLOW_REQUEST") &&
+          !isGroupJoinHandled &&
+          !isFollowRequestHandled && (
             <div className="flex gap-2">
               <button
                 type="button"
@@ -157,8 +166,7 @@ const NotificationItem = ({
                 Decline
               </button>
             </div>
-          ) : null
-        ) : null}
+          )}
       </div>
 
       {!notification.seen && (

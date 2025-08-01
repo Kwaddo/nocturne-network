@@ -33,7 +33,7 @@ export interface GroupReactionRequest {
 export interface GroupEventReactionRequest {
   group_id: number;
   event_id: number;
-  reaction: "YES" | "NO" | "FU";
+  reaction: "YES" | "NO" | "IDK";
 }
 
 export interface GroupReactionResponse {

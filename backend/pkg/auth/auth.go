@@ -111,11 +111,11 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "Username must be between 2 and 20 characters", http.StatusBadRequest)
 		return
 	}
-	if len(nickname) < 2 || len(nickname) > 20 {
+	if len(nickname) > 0 && (len(nickname) < 2 || len(nickname) > 20) {
 		utils.WriteJSONError(w, "Nickname must be between 2 and 20 characters", http.StatusBadRequest)
 		return
 	}
-	if len(aboutme) > 500 {
+	if len(aboutme) > 0 && len(aboutme) > 500 {
 		utils.WriteJSONError(w, "About me must be 500 characters or less", http.StatusBadRequest)
 		return
 	}
@@ -126,6 +126,19 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		birthdate, err = time.Parse("2006-01-02", birthdateStr)
 		if err != nil {
 			utils.WriteJSONError(w, "Invalid date format. Use YYYY-MM-DD", http.StatusBadRequest)
+			return
+		}
+		if birthdate.After(time.Now()) {
+			utils.WriteJSONError(w, "Birthdate cannot be in the future", http.StatusBadRequest)
+			return
+		}
+		today := time.Now()
+		age := today.Year() - birthdate.Year()
+		if today.Month() < birthdate.Month() || (today.Month() == birthdate.Month() && today.Day() < birthdate.Day()) {
+			age--
+		}
+		if age < 13 {
+			utils.WriteJSONError(w, "You must be at least 13 years old to register", http.StatusBadRequest)
 			return
 		}
 	}

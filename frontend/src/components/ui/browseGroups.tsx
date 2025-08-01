@@ -9,6 +9,7 @@ interface BrowseGroupsProps {
   onGroupClick: (group: {
     id: number;
     name: string;
+    leader_id: number;
     icon: string;
     description?: string;
   }) => void;
@@ -34,6 +35,7 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
     icon: group.avatar
       ? `https://localhost:8080${group.avatar}`
       : "/default-group-avatar.png",
+    leader_id: group.leader_id,
     description: group.description || "",
   }));
 
@@ -45,7 +47,11 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
 
-      if (target.closest("#browseIcon")) {
+      if (
+        target.closest("#browseIcon") ||
+        target.closest(".group-popup") ||
+        containerRef.current?.contains(target)
+      ) {
         return;
       }
 

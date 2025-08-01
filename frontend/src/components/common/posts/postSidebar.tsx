@@ -1,12 +1,20 @@
 import { useAuth } from "@/contexts/AuthContext";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
-import { MessageSquare, SmilePlus, Trash, Share2, Check, MoreVertical } from "lucide-react";
+import {
+  MessageSquare,
+  SmilePlus,
+  Trash,
+  Share2,
+  Check,
+  MoreVertical,
+} from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useIsMobile } from "@/hooks/useMobile";
 
 type PostSidebarProps = {
   reactionEmojis: Record<string, string>;
+  viewerReaction?: string;
   showReactions: boolean;
   isAddingReaction: boolean;
   onReactionClick: (type: string) => void;
@@ -25,6 +33,7 @@ type PostSidebarProps = {
 
 const PostSidebar = ({
   reactionEmojis,
+  viewerReaction,
   showReactions,
   isAddingReaction,
   onReactionClick,
@@ -52,13 +61,23 @@ const PostSidebar = ({
     };
 
     if (showMenu) {
-      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener("mousedown", handleClickOutside);
     }
 
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [showMenu]);
+
+  const reactionEmojiVariants = {
+    initial: { scale: 0.7, opacity: 0 },
+    animate: {
+      scale: 1,
+      opacity: 1,
+      transition: { type: "spring" as const, stiffness: 300, damping: 20 },
+    },
+    exit: { scale: 0.7, opacity: 0, transition: { duration: 0.1 } },
+  };
 
   const handleShare = async () => {
     if (!postId) return;
@@ -88,11 +107,19 @@ const PostSidebar = ({
   };
 
   return (
-    <div className={`relative z-10 flex items-center w-[7.5rem] px-2 mr-[1rem] pt-1 ${showComments && !isMobile ? 'border border-b-transparent border-r-transparent border-l-[var(--neon-color)] border-t-[var(--neon-color)] rounded-br-xl rounded-tl-4xl' : ''}`}>
+    <div
+      className={`relative z-10 flex items-center w-[7.5rem] px-2 mr-[1rem] pt-1 ${
+        showComments && !isMobile
+          ? "border border-b-transparent border-r-transparent border-l-[var(--neon-color)] border-t-[var(--neon-color)] rounded-br-xl rounded-tl-4xl"
+          : ""
+      }`}
+    >
       <div className="relative">
         <button
           className={`p-2 rounded-full outline-none transition-all cursor-pointer hover:text-[var(--neon-color)] duration-200 ${
-            showReactions || reacted ? "text-[var(--neon-color)]" : "text-[var(--border-100)]"
+            showReactions || reacted
+              ? "text-[var(--neon-color)]"
+              : "text-[var(--border-100)]"
           }`}
           onClick={toggleReactions}
           disabled={isAddingReaction || !user}
@@ -100,13 +127,61 @@ const PostSidebar = ({
           {isAddingReaction ? (
             <div className="size-4.5 flex items-center justify-center">...</div>
           ) : (
-            <SmilePlus className="size-4.5" />
+            <AnimatePresence mode="wait">
+              {user && viewerReaction ? (
+                <motion.button
+                  key={viewerReaction}
+                  className="p-2 w-11 h-11 flex items-center justify-center rounded-full outline-none transition-all cursor-pointer text-neonBlue duration-200 hover:scale-110"
+                  onClick={() => {
+                    onReactionClick(viewerReaction);
+                    setReacted(false);
+                  }}
+                  disabled={isAddingReaction}
+                  title={`Remove reaction`}
+                  style={{ minWidth: "44px", minHeight: "44px" }}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                  variants={reactionEmojiVariants}
+                >
+                  {reactionEmojis[viewerReaction] ?? (
+                    <SmilePlus className="size-4.5" />
+                  )}
+                </motion.button>
+              ) : (
+                <motion.button
+                  key="reaction-trigger"
+                  className={`p-2 w-11 h-11 flex items-center justify-center rounded-full outline-none transition-all cursor-pointer hover:scale-105 hover:text-neonBlue duration-200 ${
+                    showReactions || reacted ? "text-neonBlue" : "text-white"
+                  }`}
+                  onClick={toggleReactions}
+                  disabled={isAddingReaction || !user}
+                  style={{ minWidth: "44px", minHeight: "44px" }}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                  variants={reactionEmojiVariants}
+                  whileHover={{ scale: 1.05 }}
+                >
+                  {isAddingReaction ? (
+                    <div className="size-4.5 flex items-center justify-center">
+                      ...
+                    </div>
+                  ) : (
+                    <SmilePlus className="size-4.5" />
+                  )}
+                </motion.button>
+              )}
+            </AnimatePresence>
           )}
         </button>
 
+        {/* Reactions popup */}
         {showReactions && user && (
           <motion.div
-            className={`absolute bottom-full left-1/2 -translate-x-1/2 rounded-full p-2 ${showComments ? 'pb-1' : 'pb-0'} pl-[3px] flex z-10`}
+            className={`absolute bottom-full left-1/2 -translate-x-1/2 rounded-full p-2 ${
+              showComments ? "pb-1" : "pb-0"
+            } pl-[3px] flex z-10`}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
           >
@@ -136,12 +211,20 @@ const PostSidebar = ({
       >
         <MessageSquare
           className={`size-4.5 group-hover:text-[var(--neon-color)] ${
-            showComments ? "text-[var(--neon-color)] fill-[var(--neon-color)]" : "fill-none text-[var(--border-100)]"
+            showComments
+              ? "text-[var(--neon-color)] fill-[var(--neon-color)]"
+              : "fill-none text-[var(--border-100)]"
           }`}
         />
-        <span className={`text-sm group-hover:text-[var(--neon-color)] ${
-          showComments ? "text-[var(--neon-color)]" : "text-[var(--border-100)]"
-        } min-w-[1rem] text-left`}>{commentCount > 0 ? commentCount : 0}</span>
+        <span
+          className={`text-sm group-hover:text-[var(--neon-color)] ${
+            showComments
+              ? "text-[var(--neon-color)]"
+              : "text-[var(--border-100)]"
+          } min-w-[1rem] text-left`}
+        >
+          {commentCount > 0 ? commentCount : 0}
+        </span>
       </button>
 
       <div className="absolute right-2 top-1" ref={menuRef}>
@@ -151,7 +234,7 @@ const PostSidebar = ({
         >
           <MoreVertical className="size-4.5" />
         </button>
-        
+
         {showMenu && (
           <div className="absolute top-full right-0 bg-[var(--comment-area)] rounded shadow-lg py-1 z-20 flex flex-col min-w-[100px]">
             <button
@@ -163,11 +246,9 @@ const PostSidebar = ({
               ) : (
                 <Share2 className="size-4" />
               )}
-              <span className="text-sm">
-                {copied ? "Copied!" : "Share"}
-              </span>
+              <span className="text-sm">{copied ? "Copied!" : "Share"}</span>
             </button>
-            
+
             {canDeletePost && postId && (
               <button
                 onClick={handleConfirmDelete}

@@ -88,39 +88,54 @@ const PostContainer = ({
   });
 
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      const params = new URLSearchParams(location.search);
-      const postIdParam = params.get("post");
-      if (postIdParam) {
-        const postIdNum = Number(postIdParam);
-        if (!isNaN(postIdNum)) {
-          setFocusedPostId(postIdNum);
-          setTimeout(() => {
-            const el = scrollRef.current;
-            if (!el) return;
-            const card = el.querySelector(`[data-post-id="${postIdNum}"]`);
-            if (card && "scrollIntoView" in card) {
-              (card as HTMLElement).scrollIntoView({
-                behavior: "smooth",
-                inline: "center",
-                block: "nearest",
-              });
-            }
-            params.delete("post");
-            navigate(
-              {
-                pathname: location.pathname,
-                search: params.toString(),
-              },
-              { replace: true }
-            );
-          }, 300);
-        }
-      }
-    }, 500);
+    let cancelled = false;
+    const params = new URLSearchParams(location.search);
+    const postIdParam = params.get("post");
+    if (!postIdParam) return;
 
-    return () => clearTimeout(timeout);
-  }, [location.search, posts.length, navigate, location.pathname]);
+    const postIdNum = Number(postIdParam);
+    if (isNaN(postIdNum)) return;
+
+    const postExists = posts.some((p) => p.id === postIdNum);
+
+    if (postExists) {
+      setFocusedPostId(postIdNum);
+      setTimeout(() => {
+        if (cancelled) return;
+        const el = scrollRef.current;
+        if (!el) return;
+        const card = el.querySelector(`[data-post-id="${postIdNum}"]`);
+        if (card && "scrollIntoView" in card) {
+          (card as HTMLElement).scrollIntoView({
+            behavior: "smooth",
+            inline: "center",
+            block: "nearest",
+          });
+        }
+        params.delete("post");
+        navigate(
+          {
+            pathname: location.pathname,
+            search: params.toString(),
+          },
+          { replace: true }
+        );
+      }, 300);
+    } else if (hasNextPage && fetchNextPage) {
+      fetchNextPage();
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    location.search,
+    posts,
+    hasNextPage,
+    fetchNextPage,
+    navigate,
+    location.pathname,
+  ]);
 
   useEffect(() => {
     if (newPost !== undefined && newPost !== null) {

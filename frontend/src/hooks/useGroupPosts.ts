@@ -14,6 +14,7 @@ import {
 import { getErrorMessage } from "@/lib/utils";
 import { useMemo } from "react";
 import { Comment } from "@/types/entities/posts.entity";
+import { useApiErrorHandler } from "@/hooks/useApiErrorHandler";
 
 interface UseGroupPostsReturn {
   groupPosts: Post[];
@@ -40,6 +41,7 @@ interface UseGroupPostsReturn {
 export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
   const queryClient = useQueryClient();
   const { sendNotification } = useWebSocket();
+  const { handleApiError, toApiError } = useApiErrorHandler();
 
   const {
     data: infiniteData,
@@ -118,7 +120,8 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
       refetch();
     },
     onError: (error) => {
-      toast.error(getErrorMessage(error.body));
+      handleApiError(toApiError(error));
+      toast.error(getErrorMessage(error.body) || "Failed to create post");
     },
   });
 
@@ -129,8 +132,8 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
       refetch();
     },
     onError: (error) => {
-      console.error("Delete post error:", error);
-      toast.error("Failed to delete post");
+      handleApiError(toApiError(error));
+      toast.error(getErrorMessage(error.body) || "Failed to delete post");
     },
   });
 
@@ -140,7 +143,7 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
 
       if (variables.body.type === "comment" && variables.body.post_id) {
         queryClient.invalidateQueries({
-          queryKey: ["comments", variables.body.post_id],
+          queryKey: ["groupComments", variables.body.post_id],
         });
       }
       if (
@@ -151,33 +154,56 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
       ) {
         const post = groupPosts.find((p) => p.id === variables.body.id);
         if (post) {
-          sendNotification("REACTION", post.user_id, undefined, post.id);
+          sendNotification(
+            "REACTION",
+            post.user_id,
+            undefined,
+            post.id,
+            undefined,
+            groupId
+          );
         }
       }
     },
     onError: (error) => {
-      console.error("Add reaction error:", error);
-      toast.error("Failed to add reaction");
+      handleApiError(toApiError(error));
+      toast.error(getErrorMessage(error.body) || "Failed to add reaction");
     },
   });
 
   const createCommentMutation = groupsClient.createComment.useMutation({
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["groupPosts", groupId] });
       const formData = variables.body as FormData;
-      const postId = formData.get("post_id");
+      const postIdEntry = formData.get("post_id");
+      const postId = postIdEntry !== null ? Number(postIdEntry) : undefined;
+      const commentIdEntry = variables.body.get("comment_id");
+      const commentId =
+        commentIdEntry !== null ? Number(commentIdEntry) : undefined;
 
-      if (postId) {
+      let postCreatorId: number | undefined = undefined;
+      if (postId !== undefined) {
         queryClient.invalidateQueries({
-          queryKey: ["comments", parseInt(postId as string)],
+          queryKey: ["groupComments", groupId, postId],
         });
+        const post = groupPosts.find((p) => p.id === postId);
+        if (post) {
+          postCreatorId = post.user_id;
+        }
       }
+
+      sendNotification(
+        "COMMENT",
+        postCreatorId,
+        undefined,
+        postId,
+        commentId,
+        groupId
+      );
     },
     onError: (error) => {
-      toast.error(
-        (error as { body: { message: string } }).body.message ||
-          "Failed to create comment"
-      );
+      handleApiError(toApiError(error));
+      toast.error(getErrorMessage(error.body) || "Failed to create comment");
     },
   });
 
@@ -207,7 +233,7 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
     },
     useGetComments: (postId: number) => {
       const { data, isLoading, isError } = useQuery<{ comments: Comment[] }>({
-        queryKey: ["comments", postId],
+        queryKey: ["groupComments", groupId, postId],
         queryFn: async () => {
           const response = await groupsClient.getComments.query({
             query: { group_id: groupId ?? 0, post_id: postId },
@@ -215,7 +241,7 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
           if (response.status === 200) return { comments: response.body };
           throw new Error(`Failed to fetch comments: ${response.status}`);
         },
-        enabled: !!postId,
+        enabled: !!postId && !!groupId,
       });
       const commentsArray = Object.entries(data?.comments || []);
       return {

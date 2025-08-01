@@ -19,7 +19,8 @@ CREATE TABLE notifications (
             'GROUP_INVITE_ACCEPTED',
             'GROUP_INVITE_REJECTED',
             'GROUP_MESSAGE_REACTION',
-            'GROUP_EVENT'
+            'GROUP_EVENT',
+            'GROUP_LEAVE'
         )
     ) NOT NULL,
     post_id INTEGER DEFAULT NULL,

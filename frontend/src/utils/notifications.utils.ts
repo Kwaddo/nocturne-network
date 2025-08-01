@@ -58,6 +58,10 @@ export const getNotificationText = (
       return groupName
         ? `${from_username} posted a new event in "${groupName}"`
         : `${from_username} posted a new group event`;
+    case "GROUP_LEAVE":
+      return groupName
+        ? `${from_username} has left the group "${groupName}"`
+        : `${from_username} has left the group`;
     default:
       return `New notification from ${from_username}`;
   }
@@ -90,7 +94,13 @@ export const handleNotificationClick = (
     notification.post_id
   ) {
     if (onClose) onClose();
-    navigate(`/?post=${notification.post_id}`);
+    if (notification.group_id) {
+      navigate(
+        `/channel/${notification.group_id}/?post=${notification.post_id}`
+      );
+    } else {
+      navigate(`/?post=${notification.post_id}`);
+    }
     return;
   }
 

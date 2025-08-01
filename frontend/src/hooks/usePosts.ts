@@ -9,6 +9,8 @@ import { Post, Comment } from "@/types/entities/posts.entity";
 import { ReactionRequest, ReactionResponse } from "@/types/dto/posts.dto";
 import { useWebSocket } from "@/contexts/WebSocketContext";
 import { useMemo, useCallback } from "react";
+import { useApiErrorHandler } from "@/hooks/useApiErrorHandler";
+import { getErrorMessage } from "@/lib/utils";
 
 interface UsePostsReturn {
   posts: Post[];
@@ -35,6 +37,7 @@ interface UsePostsReturn {
 export const usePosts = (): UsePostsReturn => {
   const queryClient = useQueryClient();
   const { sendNotification } = useWebSocket();
+  const { handleApiError, toApiError } = useApiErrorHandler();
 
   const {
     data: infiniteData,
@@ -97,7 +100,7 @@ export const usePosts = (): UsePostsReturn => {
       toast.success("Post created successfully!");
     },
     onError: (error) => {
-      console.error("Create post error:", error);
+      handleApiError(toApiError(error));
       toast.error("Failed to create post");
     },
   });
@@ -105,17 +108,19 @@ export const usePosts = (): UsePostsReturn => {
   const deletePostMutation = postsClient.deletePost.useMutation({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["profile"] });
       toast.success("Post deleted successfully!");
     },
     onError: (error) => {
-      console.error("Delete post error:", error);
-      toast.error("Failed to delete post");
+      handleApiError(toApiError(error));
+      toast.error(getErrorMessage(error.body) || "Failed to delete post");
     },
   });
 
   const addReactionMutation = postsClient.addReaction.useMutation({
     onSuccess: (response, variables) => {
       queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["profile"] });
 
       if (variables.body.type === "comment" && variables.body.post_id) {
         queryClient.invalidateQueries({
@@ -135,7 +140,7 @@ export const usePosts = (): UsePostsReturn => {
       }
     },
     onError: (error) => {
-      console.error("Add reaction error:", error);
+      handleApiError(toApiError(error));
       toast.error("Failed to add reaction");
     },
   });
@@ -144,15 +149,34 @@ export const usePosts = (): UsePostsReturn => {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["posts"] });
       const formData = variables.body as FormData;
-      const postId = formData.get("post_id");
+      const postIdEntry = formData.get("post_id");
+      const postId = postIdEntry !== null ? Number(postIdEntry) : undefined;
+      const commentIdEntry = variables.body.get("comment_id");
+      const commentId =
+        commentIdEntry !== null ? Number(commentIdEntry) : undefined;
 
-      if (postId) {
+      let postCreatorId: number | undefined = undefined;
+      if (postId !== undefined) {
         queryClient.invalidateQueries({
-          queryKey: ["comments", parseInt(postId as string)],
+          queryKey: ["comments", postId],
         });
+        const post = posts.find((p) => p.id === postId);
+        if (post) {
+          postCreatorId = post.user_id;
+        }
       }
+
+      sendNotification(
+        "COMMENT",
+        postCreatorId,
+        undefined,
+        postId,
+        commentId,
+        undefined
+      );
     },
     onError: (error) => {
+      handleApiError(toApiError(error));
       toast.error(
         (error as { body: { message: string } }).body.message ||
           "Failed to create comment"

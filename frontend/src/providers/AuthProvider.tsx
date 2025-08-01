@@ -17,6 +17,7 @@ import {
 import { User } from "@/types/entities/auth.entity";
 import { getErrorMessage } from "@/lib/utils";
 import { toast } from "sonner";
+import { useApiErrorHandler } from "@/hooks/useApiErrorHandler";
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -26,6 +27,7 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const queryClient = useQueryClient();
+  const { handleApiError, toApiError } = useApiErrorHandler();
 
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [isRegistering, setIsRegistering] = useState(false);
@@ -45,6 +47,7 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
       }
     },
     onError: (error) => {
+      handleApiError(toApiError(error));
       toast.error(getErrorMessage(error.body));
     },
     onSettled: () => {
@@ -65,6 +68,7 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
       toast.success("Registration successful!");
     },
     onError: (error) => {
+      handleApiError(toApiError(error));
       toast.error(getErrorMessage(error.body));
     },
     onSettled: () => {
@@ -82,6 +86,7 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
       toast.success("Logged out successfully");
     },
     onError: (error) => {
+      handleApiError(toApiError(error));
       toast.error(getErrorMessage(error.body));
       setUser(null);
       queryClient.clear();
@@ -106,12 +111,12 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
         }
       }
     } catch (error) {
-      console.error("Auth initialization error:", error);
+      handleApiError(toApiError(error));
       setUser(null);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [handleApiError, toApiError]);
 
   useEffect(() => {
     if (!user) return;
@@ -128,8 +133,8 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
           setUser(null);
           toast.error("Session expired. You have been signed out.");
         }
-        console.log("Session is valid");
-      } catch {
+      } catch (error) {
+        handleApiError(toApiError(error));
         setUser(null);
       } finally {
         isValidating = false;
@@ -139,7 +144,7 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
     const interval = setInterval(validateSession, 60000);
 
     return () => clearInterval(interval);
-  }, [user]);
+  }, [user, handleApiError, toApiError]);
 
   const login = useCallback(
     async (credentials: LoginRequest): Promise<AuthResponse> => {

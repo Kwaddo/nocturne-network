@@ -4,7 +4,7 @@ CREATE TABLE group_events_reactions (
     group_id INTEGER NOT NULL,
     event_id INTEGER NOT NULL,
     user_id INTEGER NOT NULL,
-    reaction TEXT CHECK(reaction IN ('YES', 'NO', 'FU')) NOT NULL,
+    reaction TEXT CHECK(reaction IN ('YES', 'NO', 'IDK')) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE,
     FOREIGN KEY (event_id) REFERENCES group_events(id) ON DELETE CASCADE,

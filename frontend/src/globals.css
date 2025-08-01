@@ -26,8 +26,8 @@
   --flicker-3: rgba(255, 255, 255, 0.65);
   --from-fog: #8fcaf1;
   --via-fog: #1c85c2;
-  --from: #719AED;
-  --via: #97BDFC;
+  --from: #719aed;
+  --via: #97bdfc;
   --to: #b6e4ff;
   --from-home: #3b485f;
   --via-home: #6c93c6;
@@ -79,13 +79,13 @@
   --comment-area: black;
   --neon-color: #00eaff;
   --neon-border: rgba(0, 234, 255, 0.2);
-  --from-post: #001F2D;
-  --to-post: #000F1A;
+  --from-post: #001f2d;
+  --to-post: #000f1a;
   --from-profile: #003852;
   --create-button-norm: rgba(255, 255, 255, 0.1);
   --create-button-hover: rgba(255, 255, 255, 0.25);
   --create-button-text: #4a5565;
-  --browse: #001F2D;
+  --browse: #001f2d;
   --nav: black;
   --msg-text: #002a3d;
 }
@@ -93,7 +93,6 @@
 .input-container:has(input:not(:placeholder-shown)) label {
   @apply top-2 text-sm text-[var(--neon-color)];
 }
-
 
 html,
 body,
@@ -236,7 +235,6 @@ h3 {
 }
 
 @keyframes twinkle {
-
   0%,
   100% {
     opacity: 0.4;
@@ -316,15 +314,4 @@ h3 {
 
 .topShadow {
   box-shadow: 0px 0px 20px rgb(33, 33, 33);
-}
-
-.rdp-caption_dropdowns select {
-  background-color: #001a2e !important;
-  color: #fff !important;
-  border: 1px solid #334155 !important;
-}
-
-.rdp-caption_dropdowns option {
-  background-color: #001a2e !important;
-  color: #fff !important;
 }

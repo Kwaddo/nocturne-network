@@ -1,10 +1,12 @@
 import { Edit, RotateCcw, SendHorizonal, Unlock, Lock } from "lucide-react";
 import Input from "../ui/input";
 import { useState } from "react";
-import { useProfile } from "@/hooks/useProfile"; // Assumes mutation is inside
+import { useProfile } from "@/hooks/useProfile";
 import { EditProfileRequest } from "@/types/dto/profile.dto";
 import { useAuth } from "@/contexts/AuthContext";
 import { AnimatePresence, motion } from "framer-motion";
+import { toast } from "sonner";
+
 interface EditComponentProps {
   isMobile: boolean;
 }
@@ -74,6 +76,12 @@ export function EditComponent({ isMobile }: EditComponentProps) {
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (!formData.email || formData.email.trim() === "") {
+      toast.error("Email cannot be empty.");
+      return;
+    }
+
     const formerData = new FormData();
 
     if (formData.nickname) formerData.append("nickname", formData.nickname);
@@ -94,7 +102,7 @@ export function EditComponent({ isMobile }: EditComponentProps) {
     <form onSubmit={handleSubmit} onReset={handleReset}>
       <div className="p-4 bg-profileBg max-md:bg-transparent backdrop-blur-md rounded-2xl shadow w-135 h-115 border-t border-t-[var(--neon-border)] max-lg:w-100 max-md:w-full max-md:h-full max-md:border-none">
         <h3 className="text-xl font-semibold mb-2">Edit Your Profile</h3>
-        <div className="flex flex-col h-full justify-center max-sm:overflow-y-auto">
+        <div className="flex flex-col h-full justify-center max-md:overflow-y-auto ">
           <div className="flex max-sm:flex-col items-center justify-around ml-5 max-sm:ml-0 max-sm:gap-4">
             <div className="flex flex-col items-center justify-center gap-2">
               <div
@@ -159,8 +167,8 @@ export function EditComponent({ isMobile }: EditComponentProps) {
             <textarea
               id="about_me"
               name="about_me"
-              maxLength={500}
               value={formData.about_me}
+              maxLength={500}
               onChange={handleChange}
               placeholder="About Me"
               className={`input border ${
@@ -174,8 +182,6 @@ export function EditComponent({ isMobile }: EditComponentProps) {
                 id="nickname"
                 type="text"
                 name="nickname"
-                minLength={2}
-                maxLength={20}
                 value={formData.nickname}
                 onChange={handleChange}
                 label="Nickname"
@@ -210,8 +216,6 @@ export function EditComponent({ isMobile }: EditComponentProps) {
                 value={formData.current_password}
                 onChange={handleChange}
                 label="Current Password"
-                minLength={8}
-                maxLength={64}
                 className={`${
                   formData.current_password
                     ? "border-[var(--neon-color)]"
@@ -226,8 +230,6 @@ export function EditComponent({ isMobile }: EditComponentProps) {
                 id="new_password"
                 type="password"
                 name="new_password"
-                minLength={8}
-                maxLength={64}
                 value={formData.new_password}
                 onChange={handleChange}
                 label="New Password"

@@ -192,4 +192,15 @@ export const groupsContract = c.router({
       200: c.type<void>(),
     },
   },
+  leave: {
+    method: "DELETE",
+    path: "/api/group/leave",
+    query: z.object({
+      group_id: z.number(),
+    }),
+    body: c.type<void>(),
+    responses: {
+      200: c.type<{ success: boolean; message: string }>(),
+    },
+  },
 });

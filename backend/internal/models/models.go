@@ -36,17 +36,18 @@ type ProfileUserInfo struct {
 }
 
 type Post struct {
-	PostID       int            `json:"id"`
-	UserID       int            `json:"user_id"`
-	Username     string         `json:"username"`
-	Avatar       string         `json:"avatar"`
-	Content      string         `json:"content"`
-	CommentCount int            `json:"comment_count"`
-	Categories   []string       `json:"categories"`
-	Media        string         `json:"media"`
-	Reactions    map[string]int `json:"reactions"`
-	CreatedAt    time.Time      `json:"created_at"`
-	PostType     string         `json:"post_type"`
+	PostID         int            `json:"id"`
+	UserID         int            `json:"user_id"`
+	Username       string         `json:"username"`
+	Avatar         string         `json:"avatar"`
+	Content        string         `json:"content"`
+	CommentCount   int            `json:"comment_count"`
+	Categories     []string       `json:"categories"`
+	Media          string         `json:"media"`
+	Reactions      map[string]int `json:"reactions"`
+	CreatedAt      time.Time      `json:"created_at"`
+	PostType       string         `json:"post_type"`
+	ViewerReaction string         `json:"viewer_reaction,omitempty"`
 }
 
 type ReactedPost struct {
@@ -65,17 +66,18 @@ type ReactedPost struct {
 }
 
 type GroupPost struct {
-	PostID       int            `json:"id"`
-	GroupID      int            `json:"group_id"`
-	UserID       int            `json:"user_id"`
-	Username     string         `json:"username"`
-	Avatar       string         `json:"avatar"`
-	Content      string         `json:"content"`
-	CreatedAt    time.Time      `json:"created_at"`
-	CommentCount int            `json:"comment_count"`
-	Categories   []string       `json:"categories"`
-	Media        string         `json:"media,omitempty"`
-	Reactions    map[string]int `json:"reactions"`
+	PostID         int            `json:"id"`
+	GroupID        int            `json:"group_id"`
+	UserID         int            `json:"user_id"`
+	Username       string         `json:"username"`
+	Avatar         string         `json:"avatar"`
+	Content        string         `json:"content"`
+	CreatedAt      time.Time      `json:"created_at"`
+	CommentCount   int            `json:"comment_count"`
+	Categories     []string       `json:"categories"`
+	Media          string         `json:"media,omitempty"`
+	Reactions      map[string]int `json:"reactions"`
+	ViewerReaction string         `json:"viewer_reaction,omitempty"`
 }
 
 type ReactionRequest struct {
@@ -244,12 +246,13 @@ type FollowersList struct {
 }
 
 type GroupEvent struct {
-	ID          int            `json:"id"`
-	UserID      int            `json:"user_id"`
-	GroupID     int            `json:"group_id"`
-	Title       string         `json:"title"`
-	Description string         `json:"description"`
-	Time        time.Time      `json:"time"`
-	CreatedAt   time.Time      `json:"created_at"`
-	Reactions   map[string]int `json:"reactions"`
+	ID             int            `json:"id"`
+	UserID         int            `json:"user_id"`
+	GroupID        int            `json:"group_id"`
+	Title          string         `json:"title"`
+	Description    string         `json:"description"`
+	Time           time.Time      `json:"time"`
+	CreatedAt      time.Time      `json:"created_at"`
+	Reactions      map[string]int `json:"reactions"`
+	ViewerReaction string         `json:"viewer_reaction,omitempty"`
 }

@@ -1,93 +1,211 @@
-import { FC, useState, MouseEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useMemo, useState } from "react";
+import { useConnection } from "@/hooks/useConnection";
+import Input from "@/components/ui/input";
+import Button from "@/components/ui/defaultbutton";
+import { motion, AnimatePresence } from "framer-motion";
+import { useAuth } from "@/contexts/AuthContext";
+import { GroupMember } from "@/types/entities/group.entity";
+import { ChevronLeft, ClockFading, UserRoundPlus } from "lucide-react";
 import { backdropVariants, popupVariants } from "@/lib/popups";
-import { UserListEntry } from "@/types/entities/websocket.entity";
-import { useWebSocket } from "@/contexts/WebSocketContext";
-import { createPortal } from "react-dom";
+import { FollowerList, FollowingList } from "@/types/dto/connection.dto";
 
 interface InviteUserPopupProps {
-  isOpen: boolean;
+  open: boolean;
   onClose: () => void;
   onInvite: (userId: number) => void;
+  members: Promise<GroupMember[]>;
 }
 
-const InviteUserPopup: FC<InviteUserPopupProps> = ({
-  isOpen,
+interface SimpleUser {
+  user_id: number;
+  username: string;
+  avatar: string;
+}
+
+export function InviteUserPopup({
+  open,
   onClose,
   onInvite,
-}) => {
-  const [selectedUser, setSelectedUser] = useState<number>();
-  const { users } = useWebSocket();
+  members,
+}: InviteUserPopupProps) {
+  const { user } = useAuth();
+  const { followersList, followingList } = useConnection(user?.username);
+  const [searchInput, setSearchInput] = useState("");
+  const [membersList, setMembersList] = useState<GroupMember[]>([]);
+  const [invited, setInvited] = useState<{ [userId: number]: boolean }>({});
 
-  const handleBackdropClick = (e: MouseEvent<HTMLDivElement>) => {
-    if (e.target === e.currentTarget) onClose();
-  };
-
-  const handleInvite = () => {
-    if (selectedUser) {
-      onInvite(selectedUser);
-      setSelectedUser(undefined);
-      onClose();
+  // Resolve the members Promise and store in state
+  useEffect(() => {
+    if (members) {
+      members.then(setMembersList).catch(console.error);
     }
+  }, [members]);
+
+  // Merge followers and following without duplicates, excluding existing members
+  const combinedUsers: SimpleUser[] = useMemo(() => {
+    const usersMap = new Map<number, SimpleUser>();
+    const memberIds = new Set(membersList.map((member) => member.id));
+
+    // Process followers - these are users who follow the current user
+    followersList.forEach((connection: FollowerList) => {
+      if (connection.from_user_id && !memberIds.has(connection.from_user_id)) {
+        usersMap.set(connection.from_user_id, {
+          user_id: connection.from_user_id,
+          username:
+            connection.from_username || `User ${connection.from_user_id}`,
+          avatar: connection.from_user_avatar,
+        });
+      }
+    });
+
+    // Process following - these are users the current user follows
+    followingList.forEach((connection: FollowingList) => {
+      if (connection.to_user_id && !memberIds.has(connection.to_user_id)) {
+        usersMap.set(connection.to_user_id, {
+          user_id: connection.to_user_id,
+          username: connection.to_username || `User ${connection.to_user_id}`,
+          avatar: connection.to_user_avatar,
+        });
+      }
+    });
+
+    return Array.from(usersMap.values());
+  }, [followersList, followingList, membersList]);
+
+  // Filter users based on search input - computed directly instead of using state
+  const filteredUsers = useMemo(() => {
+    if (searchInput.trim() === "") {
+      return combinedUsers;
+    } else {
+      const searchTerm = searchInput.toLowerCase();
+      return combinedUsers.filter((user) =>
+        user.username.toLowerCase().includes(searchTerm)
+      );
+    }
+  }, [searchInput, combinedUsers]);
+
+  // Reset search input when popup opens
+  useEffect(() => {
+    if (open) {
+      setSearchInput("");
+    }
+  }, [open, combinedUsers]);
+
+  const handleInvite = (userId: number) => {
+    onInvite(userId);
+    setInvited((prev) => ({ ...prev, [userId]: true }));
   };
 
-  return createPortal(
+  return (
     <AnimatePresence>
-      {isOpen && (
+      {open && (
         <motion.div
-          className="fixed inset-0 backdrop-blur-sm flex items-center justify-center z-50"
-          onClick={handleBackdropClick}
+          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-md rounded-2xl bg-black/60"
           variants={backdropVariants}
           initial="hidden"
           animate="visible"
           exit="exit"
-          style={{ backgroundColor: "rgba(0,0,0,0.2)" }}
+          onClick={(e) => e.target === e.currentTarget && onClose()}
         >
           <motion.div
-            className="bg-[#00131c] rounded-2xl p-6 w-[320px] shadow-lg flex flex-col items-center relative"
+            className={`bg-profileBg backdrop-blur-xl w-full h-full rounded-2xl p-6 relative flex flex-col`}
             variants={popupVariants}
             initial="hidden"
             animate="visible"
             exit="exit"
           >
-            <button
-              className="absolute top-2 right-2 text-[var(--text)] hover:text-white text-xl"
-              onClick={onClose}
-              aria-label="Close"
-            >
-              ×
-            </button>
-            <h2 className="text-xl font-semibold text-[var(--neon-color)] mb-4">
-              Invite User to Group
-            </h2>
-            <select
-              value={selectedUser}
-              onChange={(e) => {
-                const value = e.target.value;
-                setSelectedUser(value ? Number(value) : undefined);
-              }}
-              className="w-full px-3 py-2 rounded-lg bg-gray-800 text-white mb-4 border border-gray-600"
-            >
-              <option value="">Select a user</option>
-              {users?.map((user: UserListEntry) => (
-                <option key={user.username} value={user.user_id}>
-                  {user.username}
-                </option>
-              ))}
-            </select>
-            <button
-              className="px-4 py-2 bg-[var(--neon-color)] text-white rounded-lg hover:bg-blue-600 transition"
-              onClick={handleInvite}
-              disabled={!selectedUser}
-            >
-              Invite
-            </button>
+            <div className="flex items-center justify-between mb-6">
+              <button
+                onClick={onClose}
+                className="absolute top-2 right-2 text-[var(--text)] hover:text-white text-xl"
+                aria-label="Close"
+              >
+                <ChevronLeft />
+              </button>
+              <h3 className="text-xl font-semibold text-[var(--neon-color)] mb-4">
+                Invite Users
+              </h3>
+            </div>
+            <div className="mb-1">
+              <Input
+                id="search"
+                type="text"
+                name="search"
+                value={searchInput}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  setSearchInput(e.target.value)
+                }
+                label="Search..."
+                className={`peer ${
+                  searchInput ? "border-neonBlue" : "border-gray-600"
+                } focus:border-neonBlue text-sm`}
+                labelClassName={`${
+                  searchInput ? "text-neonBlue" : "text-gray-400"
+                } peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`}
+                required
+              />
+            </div>
+            <div className="space-y-2 overflow-y-auto scrollBar-Style2 flex-1">
+              {filteredUsers.length === 0 ? (
+                <p className="text-sm text-gray-400 text-center py-4">
+                  {combinedUsers.length === 0
+                    ? "No users available"
+                    : "No matching users found"}
+                </p>
+              ) : (
+                filteredUsers.map((user) => (
+                  <div
+                    key={user.user_id}
+                    className="flex items-center justify-between gap-3 bg-muted/30 px-4 py-3 bg-white/5 rounded-md hover:bg-muted/50 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`w-8 h-8 rounded-full ${
+                          !user.avatar &&
+                          "bg-gradient-to-b from-[#003852] to-[#000F1A]"
+                        }  flex items-center justify-center`}
+                      >
+                        {user.avatar ? (
+                          <img
+                            src={"https://localhost:8080" + user.avatar}
+                            className="w-8 h-8 rounded-full object-cover"
+                          />
+                        ) : (
+                          <span className="text-white text-xs font-semibold">
+                            {user.username.charAt(0).toUpperCase()}
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-sm font-medium text-white">
+                        {user.username}
+                      </span>
+                    </div>
+                    <Button
+                      onClick={() => handleInvite(user.user_id)}
+                      className="text-xs px-3 py-1 flex"
+                      disabled={invited[user.user_id]}
+                    >
+                      {invited[user.user_id] ? (
+                        <div className="flex items-center gap-1">
+                          <ClockFading size={13} />
+                          Pending
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-1">
+                          <UserRoundPlus size={13} />
+                          Invite
+                        </div>
+                      )}
+                    </Button>
+                  </div>
+                ))
+              )}
+            </div>
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>,
-    document.body
+    </AnimatePresence>
   );
-};
+}
 
 export default InviteUserPopup;
