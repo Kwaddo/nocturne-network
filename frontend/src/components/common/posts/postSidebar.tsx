@@ -47,7 +47,6 @@ const PostSidebar = ({
   isDeleting,
 }: PostSidebarProps) => {
   const { user } = useAuth();
-  const [reacted, setReacted] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const isMobile = useIsMobile();
@@ -59,11 +58,9 @@ const PostSidebar = ({
         setShowMenu(false);
       }
     };
-
     if (showMenu) {
       document.addEventListener("mousedown", handleClickOutside);
     }
-
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
@@ -114,70 +111,54 @@ const PostSidebar = ({
           : ""
       }`}
     >
+      {/* Reaction Button */}
       <div className="relative">
-        <button
-          className={`p-2 rounded-full outline-none transition-all cursor-pointer hover:text-[var(--neon-color)] duration-200 ${
-            showReactions || reacted
-              ? "text-[var(--neon-color)]"
-              : "text-[var(--border-100)]"
-          }`}
-          onClick={toggleReactions}
-          disabled={isAddingReaction || !user}
-        >
-          {isAddingReaction ? (
-            <div className="size-4.5 flex items-center justify-center">...</div>
-          ) : (
-            <AnimatePresence mode="wait">
-              {user && viewerReaction ? (
-                <motion.button
-                  key={viewerReaction}
-                  className="p-2 w-11 h-11 flex items-center justify-center rounded-full outline-none transition-all cursor-pointer text-neonBlue duration-200 hover:scale-110"
-                  onClick={() => {
-                    onReactionClick(viewerReaction);
-                    setReacted(false);
-                  }}
-                  disabled={isAddingReaction}
-                  title={`Remove reaction`}
-                  style={{ minWidth: "44px", minHeight: "44px" }}
-                  initial="initial"
-                  animate="animate"
-                  exit="exit"
-                  variants={reactionEmojiVariants}
-                >
-                  {reactionEmojis[viewerReaction] ?? (
-                    <SmilePlus className="size-4.5" />
-                  )}
-                </motion.button>
-              ) : (
-                <motion.button
-                  key="reaction-trigger"
-                  className={`p-2 w-11 h-11 flex items-center justify-center rounded-full outline-none transition-all cursor-pointer hover:scale-105 hover:text-neonBlue duration-200 ${
-                    showReactions || reacted ? "text-neonBlue" : "text-white"
-                  }`}
-                  onClick={toggleReactions}
-                  disabled={isAddingReaction || !user}
-                  style={{ minWidth: "44px", minHeight: "44px" }}
-                  initial="initial"
-                  animate="animate"
-                  exit="exit"
-                  variants={reactionEmojiVariants}
-                  whileHover={{ scale: 1.05 }}
-                >
-                  {isAddingReaction ? (
-                    <div className="size-4.5 flex items-center justify-center">
-                      ...
-                    </div>
-                  ) : (
-                    <SmilePlus className="size-4.5" />
-                  )}
-                </motion.button>
+        <AnimatePresence mode="wait">
+          {user && viewerReaction ? (
+            <motion.button
+              key={viewerReaction}
+              className="p-2 w-11 h-11 flex items-center justify-center rounded-full outline-none transition-all cursor-pointer text-neonBlue duration-200 hover:scale-110"
+              onClick={() => onReactionClick(viewerReaction)}
+              disabled={isAddingReaction}
+              title={`Remove reaction`}
+              style={{ minWidth: "44px", minHeight: "44px" }}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              variants={reactionEmojiVariants}
+            >
+              {reactionEmojis[viewerReaction] ?? (
+                <SmilePlus className="size-4.5" />
               )}
-            </AnimatePresence>
+            </motion.button>
+          ) : (
+            <motion.button
+              key="reaction-trigger"
+              className={`p-2 w-11 h-11 flex items-center justify-center rounded-full outline-none transition-all cursor-pointer hover:scale-105 hover:text-neonBlue duration-200 ${
+                showReactions ? "text-neonBlue" : "text-white"
+              }`}
+              onClick={toggleReactions}
+              disabled={isAddingReaction || !user}
+              style={{ minWidth: "44px", minHeight: "44px" }}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              variants={reactionEmojiVariants}
+              whileHover={{ scale: 1.05 }}
+            >
+              {isAddingReaction ? (
+                <div className="size-4.5 flex items-center justify-center">
+                  ...
+                </div>
+              ) : (
+                <SmilePlus className="size-4.5" />
+              )}
+            </motion.button>
           )}
-        </button>
+        </AnimatePresence>
 
         {/* Reactions popup */}
-        {showReactions && user && (
+        {showReactions && user && !viewerReaction && (
           <motion.div
             className={`absolute bottom-full left-1/2 -translate-x-1/2 rounded-full p-2 ${
               showComments ? "pb-1" : "pb-0"
@@ -188,10 +169,7 @@ const PostSidebar = ({
             {Object.entries(reactionEmojis).map(([type, emoji]) => (
               <motion.button
                 key={type}
-                onClick={() => {
-                  onReactionClick(type);
-                  setReacted(true);
-                }}
+                onClick={() => onReactionClick(type)}
                 className={`text-md cursor-pointer scale-90 hover:scale-110 duration-200`}
                 disabled={isAddingReaction}
                 title={type}
@@ -203,6 +181,7 @@ const PostSidebar = ({
         )}
       </div>
 
+      {/* Comments Button */}
       <button
         className={`${
           showComments ? "text-[var(--neon-color)]" : "text-[var(--border-100)]"
@@ -227,6 +206,7 @@ const PostSidebar = ({
         </span>
       </button>
 
+      {/* Menu Button */}
       <div className="absolute right-2 top-1" ref={menuRef}>
         <button
           className="text-[var(--border-100)] pt-[0.45rem] outline-none hover:text-[var(--neon-color)] cursor-pointer transition-colors duration-200"
