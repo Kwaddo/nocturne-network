@@ -43,7 +43,6 @@ export const useChat = (
       if (!user || !userId) return;
 
       if (loadingUsers.current.has(userId)) {
-        console.log(`Already loading messages for user ${userId}`);
         return;
       }
 
@@ -54,7 +53,6 @@ export const useChat = (
         currentHistory.lastLoadAttempt &&
         now - currentHistory.lastLoadAttempt < 1000
       ) {
-        console.log(`Debouncing load request for user ${userId}`);
         return;
       }
 
@@ -65,7 +63,6 @@ export const useChat = (
         page === 1 &&
         !loadMore
       ) {
-        console.log(`No messages available for user ${userId}, skipping load`);
         return;
       }
 

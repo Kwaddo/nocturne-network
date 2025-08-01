@@ -93,7 +93,6 @@ export const handleNotificationClick = (
     (notification.type === "COMMENT" || notification.type === "REACTION") &&
     notification.post_id
   ) {
-    console.log(notification);
     if (onClose) onClose();
     if (notification.group_id) {
       navigate(

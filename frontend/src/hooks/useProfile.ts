@@ -32,7 +32,7 @@ export const useProfile = (username?: string): UseProfileReturn => {
   const finalData = {} as GetProfileResponse;
   const queryClient = useQueryClient();
   const { refreshUser } = useAuth();
-  const { handleApiError } = useApiErrorHandler();
+  const { handleApiError, toApiError } = useApiErrorHandler();
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["profile", username],
@@ -57,9 +57,8 @@ export const useProfile = (username?: string): UseProfileReturn => {
       toast.success("Profile edited successfully!");
     },
     onError: (error) => {
-      handleApiError(error);
-      console.error("Edit profile error:", error);
-      toast.error("Failed to edit profile");
+      handleApiError(toApiError(error));
+      toast.error(getErrorMessage(error.body) || "Failed to edit profile");
     },
   });
 

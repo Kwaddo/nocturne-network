@@ -37,7 +37,7 @@ interface UsePostsReturn {
 export const usePosts = (): UsePostsReturn => {
   const queryClient = useQueryClient();
   const { sendNotification } = useWebSocket();
-  const { handleApiError } = useApiErrorHandler();
+  const { handleApiError, toApiError } = useApiErrorHandler();
 
   const {
     data: infiniteData,
@@ -100,8 +100,7 @@ export const usePosts = (): UsePostsReturn => {
       toast.success("Post created successfully!");
     },
     onError: (error) => {
-      handleApiError(error);
-      console.error("Create post error:", error);
+      handleApiError(toApiError(error));
       toast.error("Failed to create post");
     },
   });
@@ -113,7 +112,7 @@ export const usePosts = (): UsePostsReturn => {
       toast.success("Post deleted successfully!");
     },
     onError: (error) => {
-      handleApiError(error);
+      handleApiError(toApiError(error));
       toast.error(getErrorMessage(error.body) || "Failed to delete post");
     },
   });
@@ -121,6 +120,7 @@ export const usePosts = (): UsePostsReturn => {
   const addReactionMutation = postsClient.addReaction.useMutation({
     onSuccess: (response, variables) => {
       queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["profile"] });
 
       if (variables.body.type === "comment" && variables.body.post_id) {
         queryClient.invalidateQueries({
@@ -140,7 +140,7 @@ export const usePosts = (): UsePostsReturn => {
       }
     },
     onError: (error) => {
-      handleApiError(error);
+      handleApiError(toApiError(error));
       toast.error("Failed to add reaction");
     },
   });
@@ -176,7 +176,7 @@ export const usePosts = (): UsePostsReturn => {
       );
     },
     onError: (error) => {
-      handleApiError(error);
+      handleApiError(toApiError(error));
       toast.error(
         (error as { body: { message: string } }).body.message ||
           "Failed to create comment"

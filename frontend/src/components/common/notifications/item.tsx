@@ -26,7 +26,6 @@ const NotificationItem = ({
 }: NotificationItemProps) => {
   const { allGroups, joinGroup, declineGroup } = useGroups();
   const { refreshNotifications } = useNotifications();
-  console.log("NotificationItem rendered", notification);
   const { acceptFollowRequest, rejectFollowRequest } = useConnection(
     notification.from_username,
     notification.from_user_id

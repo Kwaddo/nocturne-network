@@ -42,6 +42,7 @@ const ChatContainer = ({
 
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isInitialLoadRef = useRef(false);
+  const chatRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (selectedUserId) {
@@ -156,6 +157,19 @@ const ChatContainer = ({
     }
   }, [isOpen, startChatUserId]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    function handleClickOutside(event: MouseEvent) {
+      if (chatRef.current && !chatRef.current.contains(event.target as Node)) {
+        onClose();
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isOpen, onClose]);
+
   const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
 
   return (
@@ -207,6 +221,7 @@ const ChatContainer = ({
           </Drawer>
         ) : (
           <motion.div
+            ref={chatRef}
             initial={{ opacity: 0, x: 300 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 300 }}

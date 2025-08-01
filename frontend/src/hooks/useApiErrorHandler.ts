@@ -1,17 +1,21 @@
 import { useError } from "@/contexts/ErrorContext";
-import { ErrorHttpStatusCode } from "@ts-rest/core";
 import { useCallback } from "react";
+import { ApiError } from "@/types/entities/error.entity";
 
 export const useApiErrorHandler = () => {
   const { setServerError } = useError();
 
+  const toApiError = (error: unknown): ApiError => {
+    if (typeof error === "object" && error !== null) {
+      if ("status" in error || "body" in error || "message" in error) {
+        return error as ApiError;
+      }
+    }
+    return { message: String(error) };
+  };
+
   const handleApiError = useCallback(
-    (error: {
-      status?: ErrorHttpStatusCode;
-      body?: unknown;
-      headers: Headers;
-    }) => {
-      // Check if it's a 500 error from the backend
+    (error: ApiError) => {
       if (
         error?.status === 500 ||
         (typeof error.body === "object" &&
@@ -23,11 +27,10 @@ export const useApiErrorHandler = () => {
         return;
       }
 
-      // For other errors, you can handle them differently
       console.error("API Error:", error);
     },
     [setServerError]
   );
 
-  return { handleApiError };
+  return { handleApiError, toApiError };
 };

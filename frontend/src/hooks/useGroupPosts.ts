@@ -41,7 +41,7 @@ interface UseGroupPostsReturn {
 export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
   const queryClient = useQueryClient();
   const { sendNotification } = useWebSocket();
-  const { handleApiError } = useApiErrorHandler();
+  const { handleApiError, toApiError } = useApiErrorHandler();
 
   const {
     data: infiniteData,
@@ -120,7 +120,7 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
       refetch();
     },
     onError: (error) => {
-      handleApiError(error);
+      handleApiError(toApiError(error));
       toast.error(getErrorMessage(error.body) || "Failed to create post");
     },
   });
@@ -132,7 +132,7 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
       refetch();
     },
     onError: (error) => {
-      handleApiError(error);
+      handleApiError(toApiError(error));
       toast.error(getErrorMessage(error.body) || "Failed to delete post");
     },
   });
@@ -153,7 +153,6 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
         (response.body as GroupReactionResponse).isRemoved === false
       ) {
         const post = groupPosts.find((p) => p.id === variables.body.id);
-        console.log(groupId);
         if (post) {
           sendNotification(
             "REACTION",
@@ -167,7 +166,7 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
       }
     },
     onError: (error) => {
-      handleApiError(error);
+      handleApiError(toApiError(error));
       toast.error(getErrorMessage(error.body) || "Failed to add reaction");
     },
   });
@@ -203,11 +202,8 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
       );
     },
     onError: (error) => {
-      handleApiError(error);
-      toast.error(
-        (error as { body: { message: string } }).body.message ||
-          "Failed to create comment"
-      );
+      handleApiError(toApiError(error));
+      toast.error(getErrorMessage(error.body) || "Failed to create comment");
     },
   });
 
