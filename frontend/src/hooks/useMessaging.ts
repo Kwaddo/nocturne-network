@@ -6,7 +6,6 @@ export const useMessaging = (
   ws: RefObject<WebSocket | null>,
   setMessages: Dispatch<SetStateAction<WSMessage[]>>,
   setUserChatHistories: Dispatch<SetStateAction<Map<number, UserChatHistory>>>,
-  setGroupChatHistories: Dispatch<SetStateAction<Map<number, UserChatHistory>>>,
   sendNotification: (
     notificationType: string,
     to?: number,
