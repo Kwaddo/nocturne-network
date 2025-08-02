@@ -7,6 +7,7 @@ import BrowseGroups from "./browseGroups";
 import CreateGroupPopup from "../common/popups/createGroupPopup";
 import { useGroups } from "@/contexts/GroupsContext";
 import GroupInfo from "../common/popups/groupInfoPopup";
+import { Group } from "@/types/entities/group.entity";
 
 interface BottomNavProps {
   groupId?: number;
@@ -20,12 +21,7 @@ const utils = [
 const BottomNav: FC<BottomNavProps> = ({ groupId }) => {
   const [showBrowser, setShowBrowser] = useState(false);
   const [showCreateGroup, setShowCreateGroup] = useState(false);
-  const [selectedGroup, setSelectedGroup] = useState<null | {
-    id: number;
-    name: string;
-    icon: string;
-    description?: string;
-  }>(null);
+  const [selectedGroup, setSelectedGroup] = useState<null | Group>(null);
 
   const {
     userGroups,
@@ -42,12 +38,7 @@ const BottomNav: FC<BottomNavProps> = ({ groupId }) => {
     createGroup(formData);
   };
 
-  const handleGroupClick = (group: {
-    id: number;
-    name: string;
-    icon: string;
-    description?: string;
-  }) => {
+  const handleGroupClick = (group: Group) => {
     setSelectedGroup(group);
   };
 
@@ -121,7 +112,7 @@ const BottomNav: FC<BottomNavProps> = ({ groupId }) => {
                     />
                   ) : null}
                   <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center text-[var(--border-100)] font-semibold text-sm ${
+                    className={`w-8 h-8 rounded-full flex items-center justify-center text-[var(--text)] font-semibold text-sm ${
                       group.avatar ? "hidden" : "flex"
                     } ${
                       groupId === group.id

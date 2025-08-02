@@ -36,6 +36,7 @@
   --neon-border: rgba(255, 255, 255, 0.2);
   --text: #475569;
   --text2: #475569;
+  --text3: white;
   --placeholder-500: #717171;
   --placeholder-600: #737373;
   --border-100: #1f2937;
@@ -52,6 +53,9 @@
   --browse: #1f2937;
   --nav: #475569;
   --msg-text: #b7daf9;
+  --profile-bg: #eef6fb;
+  --about: #3c4450;
+  --header-noti: #1f2937;
 }
 
 /* Night Mode */
@@ -62,6 +66,7 @@
   --flicker-3: #007799;
   --text: #d1d5dc;
   --text2: white;
+  --text3: white;
   --border-100: #f3f4f6;
   --gray-300: #d1d5db;
   --gray-700: #364153;
@@ -88,6 +93,9 @@
   --browse: #001f2d;
   --nav: black;
   --msg-text: #002a3d;
+  --profile-bg: #010f16b0;
+  --about: #6b7280;
+  --header-noti: black;
 }
 
 .input-container:has(input:not(:placeholder-shown)) label {

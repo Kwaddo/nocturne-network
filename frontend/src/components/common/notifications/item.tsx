@@ -118,10 +118,10 @@ const NotificationItem = ({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`p-3 mb-2 rounded-lg border transition-colors group relative ${
+      className={`p-3 mb-2 rounded-lg transition-colors group relative ${
         notification.seen
-          ? "bg-[#001a2e] border-gray-600"
-          : "bg-[#002040] border-[var(--neon-border)]"
+          ? "text-[var(--text3)]"
+          : "text-[var(--text)]"
       }`}
       onClick={(e) => {
         e.stopPropagation();
@@ -137,7 +137,7 @@ const NotificationItem = ({
             <p className="text-sm text-whitesmoke mb-1">
               {getNotificationText(notification, allGroups)}
             </p>
-            <p className="text-xs text-[var(--text)]">
+            <p className="text-xs text-[var(--placeholder-500)] cursor-default">
               {formatTimestamp(notification.created_at)}
             </p>
           </div>
@@ -154,14 +154,14 @@ const NotificationItem = ({
               <button
                 type="button"
                 onClick={handleAccept}
-                className="text-xs bg-gray-700 text-white px-3 py-1 rounded hover:bg-blue-600 transition"
+                className="text-xs bg-gray-700 text-white px-3 py-1 rounded hover:bg-[var(--neon-color)] hover:text-[var(--text)] cursor-pointer transition"
               >
                 Accept
               </button>
               <button
                 type="button"
                 onClick={handleDecline}
-                className="text-xs bg-gray-700 text-white px-3 py-1 rounded hover:bg-red-600 transition"
+                className="text-xs cursor-pointer bg-gray-700 text-white px-3 py-1 rounded hover:bg-red-600 transition"
               >
                 Decline
               </button>

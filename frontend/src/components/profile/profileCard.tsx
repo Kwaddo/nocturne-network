@@ -136,22 +136,22 @@ const ProfileCard = ({
       className="relative flex flex-col justify-center items-center z-10"
       layout={!isMobile}
     >
-      <div className="max-xl:w-80 max-xl:h-110 w-130 h-130 rounded-2xl flex flex-col bg-profileBg backdrop-blur-md border-t border-t-[var(--neon-border)] backdrop-opacity-100">
+      <div className="max-xl:w-80 max-xl:h-110 w-130 h-130 rounded-2xl flex flex-col backdrop-blur-md border border-[var(--neon-border)] backdrop-opacity-100">
         <div className="flex justify-center-safe">
           <div
             className={`flex justify-center items-center ${
               userProfileInfo?.avatar
                 ? "bg-none"
-                : "bg-gradient-to-b from-[#003852] to-[#000F1A]"
+                : "bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)]"
             } max-xl:w-25 max-xl:h-25 w-40 h-40 rounded-full ml-10 mt-10 max-xl:ml-6 max-xl:mt-15 gap-1`}
           >
             {userProfileInfo?.avatar ? (
               <img
                 src={"https://localhost:8080" + userProfileInfo?.avatar}
-                className="max-xl:w-25 max-xl:h-25 w-40 h-40 bg-black object-cover rounded-full"
+                className="max-xl:w-25 max-xl:h-25 w-40 h-40 object-cover rounded-full"
               />
             ) : (
-              <span className="text-white text-5xl max-xl:text-3xl font-semibold">
+              <span className="text-[var(--text)] text-5xl max-xl:text-3xl font-semibold">
                 {userProfileInfo?.username.charAt(0).toUpperCase()}
               </span>
             )}

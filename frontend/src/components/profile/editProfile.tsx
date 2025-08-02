@@ -100,7 +100,7 @@ export function EditComponent({ isMobile }: EditComponentProps) {
 
   return (
     <form onSubmit={handleSubmit} onReset={handleReset}>
-      <div className="p-4 bg-profileBg max-md:bg-transparent backdrop-blur-md rounded-2xl shadow w-135 h-115 border-t border-t-[var(--neon-border)] max-lg:w-100 max-md:w-full max-md:h-full max-md:border-none">
+      <div className="p-4 border border-[var(--neon-border)] max-md:bg-transparent backdrop-blur-md rounded-2xl shadow w-135 h-115 border-t border-t-[var(--neon-border)] max-lg:w-100 max-md:w-full max-md:h-full max-md:border-none">
         <h3 className="text-xl font-semibold mb-2">Edit Your Profile</h3>
         <div className="flex flex-col h-full justify-center max-md:overflow-y-auto ">
           <div className="flex max-sm:flex-col items-center justify-around ml-5 max-sm:ml-0 max-sm:gap-4">
@@ -128,18 +128,18 @@ export function EditComponent({ isMobile }: EditComponentProps) {
                 className={`relative group w-30 h-30 max-sm:w-32 max-sm:h-32 shrink-0 cursor-pointer flex rounded-full ${
                   user?.avatar || previewUrl
                     ? "bg-none"
-                    : "bg-gradient-to-b from-[#003852] to-[#000F1A]"
+                    : "bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)]"
                 } flex-col items-center justify-center`}
               >
                 {previewUrl || user?.avatar ? (
                   <img
                     src={previewUrl || `https://localhost:8080${user?.avatar}`}
-                    className="w-30 h-30 bg-black object-cover rounded-full"
+                    className="w-30 h-30 object-cover rounded-full"
                     alt="Avatar Preview"
                     style={{ position: "relative", zIndex: 10 }}
                   />
                 ) : (
-                  <span className="text-white text-3xl font-semibold">
+                  <span className="text-[var(--text)] text-3xl font-semibold">
                     {user?.username?.charAt(0).toUpperCase() || "?"}
                   </span>
                 )}
@@ -172,8 +172,8 @@ export function EditComponent({ isMobile }: EditComponentProps) {
               onChange={handleChange}
               placeholder="About Me"
               className={`input border ${
-                formData.about_me ? "border-[var(--neon-color)]" : "border-gray-600"
-              } focus:border-[var(--neon-color)] scrollBar-Style2 h-38 resize-none w-[210px] max-sm:w-full ml-8 max-sm:ml-0 rounded-xl p-2 text-sm bg-transparent text-white outline-0`}
+                formData.about_me ? "border-[var(--neon-color)]" : "border-[var(--about)]"
+              } focus:border-[var(--neon-color)] scrollBar-Style2 h-38 resize-none w-[210px] max-sm:w-full ml-8 max-sm:ml-0 rounded-xl p-2 text-sm bg-transparent text-[var(--border-100)] outline-0 placeholder-shown:text-[var(--text)]`}
             />
           </div>
           <div className="flex max-sm:flex-col justify-around mt-7">
@@ -188,10 +188,10 @@ export function EditComponent({ isMobile }: EditComponentProps) {
                 className={`${
                   formData.nickname ? "border-[var(--neon-color)]" : "border-gray-600"
                 } focus:border-[var(--neon-color)]
-                                    md:pt-5.5 md:pb-2 md:w-[95%]`}
+                                    md:pb-2 md:w-[95%]`}
                 labelClassName={`${
-                  formData.nickname ? "text-[var(--neon-color)]" : "text-[var(--text)]"
-                } peer-placeholder-shown:text-gray-500 peer-focus:text-[var(--neon-color)] `}
+                  formData.nickname ? "text-[var(--neon-color)]" : "text-[var(--border-100)]"
+                } peer-placeholder-shown:text-[var(--text)] peer-focus:text-[var(--neon-color)] `}
               />
               <Input
                 id="email"
@@ -202,10 +202,10 @@ export function EditComponent({ isMobile }: EditComponentProps) {
                 label="Email"
                 className={`${
                   formData.email ? "border-[var(--neon-color)]" : "border-gray-600"
-                } focus:border-[var(--neon-color)] md:pt-5.5 md:pb-2 md:w-[95%]`}
+                } focus:border-[var(--neon-color)] md:pb-2 md:w-[95%]`}
                 labelClassName={`${
                   formData.email ? "text-[var(--neon-color)]" : "text-[var(--text)]"
-                } peer-placeholder-shown:text-gray-500 peer-focus:text-[var(--neon-color)]`}
+                } peer-placeholder-shown:text-[var(--text)] peer-focus:text-[var(--neon-color)]`}
               />
             </div>
             <div>
@@ -221,10 +221,10 @@ export function EditComponent({ isMobile }: EditComponentProps) {
                     ? "border-[var(--neon-color)]"
                     : "border-gray-600"
                 } focus:border-[var(--neon-color)]
-                                    md:pt-5.5 md:pb-2 md:w-[95%]`}
+                                     md:pb-2 md:w-[95%]`}
                 labelClassName={`${
                   formData.current_password ? "text-[var(--neon-color)]" : "text-[var(--text)]"
-                } peer-placeholder-shown:text-gray-500 peer-focus:text-[var(--neon-color)]`}
+                } peer-placeholder-shown:text-[var(--text)] peer-focus:text-[var(--neon-color)]`}
               />
               <Input
                 id="new_password"
@@ -236,24 +236,24 @@ export function EditComponent({ isMobile }: EditComponentProps) {
                 className={`${
                   formData.new_password ? "border-[var(--neon-color)]" : "border-gray-600"
                 } focus:border-[var(--neon-color)]
-                                    md:pt-5.5 md:pb-2 md:w-[95%]`}
+                                     md:pb-2 md:w-[95%]`}
                 labelClassName={`${
                   formData.new_password ? "text-[var(--neon-color)]" : "text-[var(--text)]"
-                } peer-placeholder-shown:text-gray-500 peer-focus:text-[var(--neon-color)]`}
+                } peer-placeholder-shown:text-[var(--text)] peer-focus:text-[var(--neon-color)]`}
               />
             </div>
           </div>
           <div className="flex gap-3 justify-end mr-2 mb-10 max-sm:justify-center max-sm:mt-6 max-sm:mr-0">
             <button
               type="reset"
-              className="flex items-center cursor-pointer justify-center gap-2 px-4 py-2 rounded-full w-27 text-xs font-semibold bg-black text-white"
+              className="flex items-center cursor-pointer justify-center gap-2 px-4 py-2 rounded-full w-27 text-xs font-semibold border hover:text-[var(--neon-color)] focus:text-[var(--neon-color)] text-[var(--text)] transition-all"
             >
               <RotateCcw width={15} />
               Reset
             </button>
             <button
               type="submit"
-              className="flex justify-center cursor-pointer items-center gap-2 px-4 py-2 rounded-full w-27 text-xs font-semibold bg-black text-white"
+              className="flex justify-center cursor-pointer items-center gap-2 px-4 py-2 rounded-full w-27 text-xs font-semibold border hover:text-[var(--neon-color)] focus:text-[var(--neon-color)] text-[var(--text)] transition-all"
             >
               <SendHorizonal width={15} />
               Submit

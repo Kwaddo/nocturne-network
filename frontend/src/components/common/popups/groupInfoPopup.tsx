@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useGroups } from "@/contexts/GroupsContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
-import { GroupMember } from "@/types/entities/group.entity";
+import { Group, GroupMember } from "@/types/entities/group.entity";
 import { createPortal } from "react-dom";
 import { backdropVariants, popupVariants } from "@/lib/popups";
 import GroupMembers from "../../group/container/members";
@@ -13,13 +13,7 @@ import { FaCrown } from "react-icons/fa";
 import { Link } from "react-router-dom";
 
 interface GroupInfoProps {
-  group: {
-    id: number;
-    name: string;
-    icon: string;
-    leader_id?: number;
-    description?: string;
-  } | null;
+  group: Group | null;
   onClose: () => void;
   onRequestJoin?: (groupId: number) => void;
 }
@@ -57,8 +51,8 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
     };
   }, [members]);
 
-  if (group?.icon === "/default-group-avatar.png") {
-    group.icon = "";
+  if (group?.avatar === "/default-group-avatar.png") {
+    group.avatar = "";
   }
   const isMember = group ? userGroups.some((g) => g.id === group.id) : false;
   const isLeader =
@@ -96,14 +90,14 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
           style={{ backgroundColor: "rgba(0, 0, 0, 0.2)" }}
         >
           <motion.div
-            className="bg-[#00131c] rounded-2xl p-6 w-[320px] shadow-lg flex flex-col items-center relative"
+            className="bg-black/20 border border-[var(--gray-700)] rounded-2xl p-6 w-[320px] shadow-lg flex flex-col items-center relative"
             variants={popupVariants}
             initial="hidden"
             animate="visible"
             exit="exit"
           >
             <button
-              className="absolute top-2 right-2 text-[var(--text)] hover:text-white text-xl"
+              className="absolute top-2 right-3.5 transition-all text-[var(--gray-700)] hover:scale-110 hover:text-red-500 text-xl cursor-pointer"
               onClick={onClose}
               aria-label="Close"
             >
@@ -113,10 +107,10 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
             {view === "info" ? (
               <>
                 <div className="flex flex-col w-full items-center gap-1">
-                  {group.icon ? (
+                  {group.avatar ? (
                     <img
-                      src={group.icon}
-                      alt={group.name}
+                      src={group.avatar}
+                      alt={group.title}
                       className="w-16 h-16 rounded-full object-cover mb-3"
                       onError={(e) => {
                         e.currentTarget.style.display = "none";
@@ -128,20 +122,19 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
                       }}
                     />
                   ) : (
-                    <div className="w-16 h-16 rounded-full bg-gradient-to-b from-[#003852] to-[#000F1A] flex items-center justify-center text-white font-bold text-xl mb-3">
-                      {group.name.charAt(0).toUpperCase()}
+                    <div className="w-16 h-16 rounded-full bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-profile)] flex items-center justify-center text-[var(--text)] font-bold text-2xl mb-3">
+                      {group.title.charAt(0).toUpperCase()}
                     </div>
                   )}
-                  <h3 className="text-xl font-semibold text-[var(--neon-color)] mb-2">
-                    {group.name}
+                  <h3 className="text-2xl font-semibold text-[var(--neon-color)] mb-2">
+                    {group.title}
                   </h3>
                 </div>
 
                 <div className="my-2 w-full">
                   <div className="flex w-full gap-2 items-center">
                     {" "}
-                    <div className="w-1 h-1 bg-white rounded-full" />{" "}
-                    <h3>Group Description</h3>{" "}
+                    <p>Group Description</p>{" "}
                   </div>
                   {group.description ? (
                     <p className="text-[0.78em] my-3 break-all text-gray-300">
@@ -165,7 +158,7 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
 
                 <div className="flex w-full gap-3 justify-center">
                   <Button
-                    className="mt-5 text-xs p-2 px-4"
+                    className="mt-5 text-xs border-[var(--border-100)] text-[var(--border-100)] hover:text-[var(--neon-color)] hover:border-[var(--neon-color)] p-2 px-4"
                     onClick={() => {
                       setView("members");
                       setSearch("");
@@ -175,58 +168,34 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
                   </Button>
                   {isLeader ? (
                     <Button
-                      className="mt-5 text-xs p-2 px-4"
+                      className="mt-5 text-xs border-[var(--border-100)] p-2 px-4 text-[var(--border-100)] hover:text-[var(--neon-color)] hover:border-[var(--neon-color)] "
                       onClick={handleDeleteGroup}
                     >
                       Delete Group
                     </Button>
                   ) : !isMember ? (
                     <Button
-                      className="mt-5 text-xs p-2 px-4"
+                      className="mt-5 text-xs p-2 px-4 border-[var(--border-100)] text-[var(--border-100)] hover:text-[var(--neon-color)] hover:border-[var(--neon-color)]"
                       onClick={() => onRequestJoin && onRequestJoin(group.id)}
                     >
                       Request to Join
                     </Button>
                   ) : (
                     <Button
-                      className="mt-5 text-xs p-2 px-4"
+                      className="mt-5 text-xs p-2 px-4 border-[var(--border-100)] text-[var(--border-100)] hover:text-[var(--neon-color)] hover:border-[var(--neon-color)]"
                       onClick={async () => {
-                        await leaveGroup(group.id);
-                        navigate("/");
+                        await leaveGroup(group.id)
+                        navigate("/")
                       }}
                     >
                       Leave Group
                     </Button>
                   )}
+
                 </div>
               </>
             ) : (
-              <div className="w-16 h-16 rounded-full bg-gray-600 flex items-center justify-center text-white font-bold text-2xl mb-3">
-                {group.name.charAt(0).toUpperCase()}
-              </div>
-            )}
-            <h2 className="text-xl font-semibold text-[var(--neon-color)] mb-2">
-              {group.name}
-            </h2>
-            {group.description && (
-              <p className="text-sm text-gray-300 mb-2 text-center">
-                {group.description}
-              </p>
-            )}
-            {/* Show full members list under description */}
-            <div className="w-full flex justify-center mb-2">
-              <GroupMembers members={members} user={user} inHeader={false} />
-            </div>
-            {!isMember && (
-              <button
-                className="mt-4 px-4 py-2 bg-[var(--neon-color)] text-white rounded-lg hover:bg-blue-600 transition"
-                onClick={() => onRequestJoin && onRequestJoin(group.id)}
-              >
-                Request to Join
-              </button>
-            )}
-            {isLeader && (
-              <div className="flex gap-3 mt-4">
+              <>
                 <button
                   onClick={() => setView("info")} // or whatever state controls going back
                   className="hover:text-[var(--neon-color)] text-gray-400 transition-all cursor-pointer absolute top-3 left-2"
@@ -240,7 +209,7 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     className={`peer w-[85%] bg-transparent outline-none placeholder-whitesmoke text-slate-300 text-xs
-                            border-b border-[var(--neon-color)]Border focus:border-[var(--neon-color)] rounded-md px-3 py-2 mb-3 transition duration-300 ease
+                            border-b border-[var(--neon-border)] focus:border-[var(--neon-color)] rounded-md px-3 py-2 mb-3 transition duration-300 ease
                             shadow-sm focus:shadow`}
                     autoFocus
                   />
@@ -255,7 +224,7 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
                       <Link to={"/profile/" + user.username}>
                         <div
                           key={user.id}
-                          className="flex w-full items-center gap-3 p-2 bg-white/5 hover:bg-white/10 transition rounded-lg"
+                          className="flex w-full items-center gap-3 p-2 hover:bg-white/10 transition rounded-lg"
                         >
                           <div className="flex items-center relative">
                             {user.avatar ? (
@@ -265,13 +234,13 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
                                 className="w-8 h-8 rounded-full"
                               />
                             ) : (
-                              <div className="w-8 h-8 rounded-full bg-gradient-to-b from-[#003852] to-[#000F1A] flex items-center justify-center text-white font-bold text-xs">
-                                {group.name.charAt(0).toUpperCase()}
+                              <div className="w-8 h-8 rounded-full bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-profile)] flex items-center justify-center text-[var(--text)] font-bold text-sm">
+                                {group.title.charAt(0).toUpperCase()}
                               </div>
                             )}
                             {user.id === group.leader_id && (
                               <span
-                                className={`absolute -top-1 -right-1 bg-[#000F1A] rounded-full p-[2px]`}
+                                className={`absolute -top-1 -right-1 bg-black/20 rounded-full p-[2px]`}
                               >
                                 <FaCrown
                                   className="text-yellow-400"
@@ -281,14 +250,14 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
                               </span>
                             )}
                           </div>
-                          <span className="text-white text-sm">
+                          <span className="text-[var(--border-100)] text-sm">
                             {user.username}
                           </span>
                         </div>
                       </Link>
                     ))}
                 </div>
-              </div>
+              </>
             )}
           </motion.div>
         </motion.div>

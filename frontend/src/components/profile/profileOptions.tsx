@@ -25,11 +25,21 @@ const ProfileOptions = ({ visibleOption, handleOptionClick, username }: ProfileO
         label: "Reacted Posts",
         icon: (
           <>
-            <Grid3x2 className="absolute" />
-            <Smile className="absolute w-4 h-4 top-[10px] right-[8px] bg-profileBg rounded-full" />
+            <Grid3x2
+              className={`absolute ${visibleOption === "reacted"
+                  ? "text-[var(--neon-color)]"
+                  : "text-[var(--text)] group-hover:text-[var(--neon-color)]"
+                }`}
+            />
+            <Smile
+              className={`absolute w-4 h-4 top-[10px] right-[8px] bg-[var(--profile-bg)]/50 rounded-full ${visibleOption === "reacted"
+                  ? "text-[var(--neon-color)]"
+                  : "text-[var(--text)] group-hover:text-[var(--neon-color)]"
+                }`}
+            />
           </>
         )
-      },
+      }
     ];
 
   const OtherUsersOptions: {
@@ -52,8 +62,8 @@ const ProfileOptions = ({ visibleOption, handleOptionClick, username }: ProfileO
           </p>
           <div
             onClick={() => handleOptionClick(id)}
-            className={`max-lg:w-11.5 max-lg:h-11.5 w-13 h-13 bg-profileBg backdrop-blur-md rounded-full border transition-all flex items-center justify-center cursor-pointer
-        ${visibleOption === id ? "border-[var(--neon-border)] text-[var(--neon-color)]" : "border-gray-500 text-[var(--text)] group-hover:border-[var(--neon-border)] group-hover:text-[var(--neon-color)]"}`}
+            className={`max-lg:w-11.5 max-lg:h-11.5 w-13 h-13 backdrop-blur-md rounded-full border transition-all flex items-center justify-center cursor-pointer 
+        ${visibleOption === id ? "border-[var(--neon-color)] text-[var(--neon-color)]" : "border-[var(--text)] text-[var(--text)] group-hover:border-[var(--neon-color)] group-hover:text-[var(--neon-color)]"}`}
           >
             {icon}
           </div>

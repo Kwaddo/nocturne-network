@@ -10,7 +10,7 @@ const NotificationHeader = ({
   onClose,
 }: NotificationHeaderProps) => {
   return (
-    <div className="flex bg-[var(--browse)] items-center justify-between p-4 border-[var(--neon-border)]">
+    <div className="flex bg-[var(--header-noti)] items-center justify-between p-4 border-[var(--neon-border)]">
       <div className="flex items-center gap-2">
         <h2 className="text-xl font-semibold text-whitesmoke">Notifications</h2>
         {unreadCount > 0 && (

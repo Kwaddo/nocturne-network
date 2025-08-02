@@ -54,7 +54,7 @@ const UserList = ({ users, currentUserId, onUserSelect }: UserListProps) => {
                   </span>
                   <div className="text-[var(--text)] text-sm flex justify-center items-center w-2">
                     {chatUser.online ? (
-                      <div className="w-1.5 h-1.5 border rounded-full bg-green-500 shadow-[0_0_8px_2px_#22c55e]" />
+                      <div className="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_8px_2px_#22c55e]" />
                     ) : (
                       <div className="w-1.5 h-1.5 bg-[var(--placeholder-500)] rounded-full" />
                     )}

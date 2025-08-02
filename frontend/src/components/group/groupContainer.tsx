@@ -54,13 +54,7 @@ const GroupContainer: FC<GroupContainerProps> = ({
   const chatHistory = getGroupChatHistory(group.id);
 
   const [activeTab, setActiveTab] = useState<"chat" | "events">("chat");
-  const [selectedGroup, setSelectedGroup] = useState<null | {
-    id: number;
-    leader_id: number;
-    name: string;
-    icon: string;
-    description?: string;
-  }>(null);
+  const [selectedGroup, setSelectedGroup] = useState<null | Group>(null);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const [scrollPositions, setScrollPositions] = useState<{
     [tab: string]: number;

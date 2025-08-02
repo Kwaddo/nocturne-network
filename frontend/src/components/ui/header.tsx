@@ -68,7 +68,7 @@ const Header = ({
             className={`cursor-pointer p-3 transition-all duration-300 ${
               isChatOpen
                 ? "text-[var(--neon-color)] scale-110"
-                : "text-whitesmoke"
+                : "text-[var(--border-100)]"
             } hover:text-[var(--neon-color)] hover:scale-110`}
             onClick={onChatToggle}
           >
@@ -76,7 +76,7 @@ const Header = ({
           </button>
           <button
             ref={notificationBtnRef}
-            className={`cursor-pointer p-3 hover:text-[var(--neon-color)] hover:scale-110 transition-all duration-300 relative ${
+            className={`cursor-pointer p-3 text-[var(--border-100)] hover:text-[var(--neon-color)] hover:scale-110 transition-all duration-300 relative ${
               isNotificationOpen
                 ? "text-[var(--neon-color)] scale-110"
                 : "text-whitesmoke"
@@ -85,7 +85,7 @@ const Header = ({
           >
             <Bell size={24} />
             {unreadCount > 0 && (
-              <span className="absolute p-3 -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+              <span className="absolute p-[0.65rem] -top-1 -right-0 text-[var(--neon-color)] bg-white/10 text-sm rounded-full h-2 w-2 flex items-center justify-center">
                 {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}
@@ -102,7 +102,7 @@ const Header = ({
             <div
               className={`w-6.5 rounded-full h-6.5 ${
                 !useravatar &&
-                "bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-profile)] flex items-center justify-center"
+                "bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)] flex items-center justify-center"
               }`}
             >
               {useravatar ? (

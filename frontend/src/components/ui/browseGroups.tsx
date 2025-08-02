@@ -2,17 +2,12 @@ import { useState, useEffect, useRef, FC } from "react";
 import { useGroups } from "@/contexts/GroupsContext";
 import { motion } from "framer-motion";
 import { FaUserPlus } from "react-icons/fa";
+import { Group } from "@/types/entities/group.entity";
 
 interface BrowseGroupsProps {
   show: boolean;
   setShowBrowser: (value: boolean) => void;
-  onGroupClick: (group: {
-    id: number;
-    name: string;
-    leader_id: number;
-    icon: string;
-    description?: string;
-  }) => void;
+  onGroupClick: (group: Group) => void;
 }
 
 const BrowseGroups: FC<BrowseGroupsProps> = ({
@@ -31,16 +26,17 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
 
   const formattedChannels = safeChannels.map((group) => ({
     id: group.id,
-    name: group.title || "Unnamed Group",
-    icon: group.avatar
+    title: group.title || "Unnamed Group",
+    avatar: group.avatar
       ? `https://localhost:8080${group.avatar}`
       : "/default-group-avatar.png",
     leader_id: group.leader_id,
     description: group.description || "",
+    created_at: group.created_at
   }));
 
   const filteredChannels = formattedChannels.filter((channel) =>
-    channel.name.toLowerCase().includes(searchTerm.toLowerCase())
+    channel.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   useEffect(() => {
@@ -123,13 +119,13 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
                   <div
                     key={channel.id}
                     className="h-[2.9rem] flex items-center gap-2 p-2 rounded-md transition-all duration-300 scale-90 hover:scale-100 hover:bg-white/10 cursor-pointer text-[--text]"
-                    title={channel.name}
+                    title={channel.title}
                     onClick={() => onGroupClick(channel)}
                   >
-                    {channel.icon !== "/default-group-avatar.png" ? (
+                    {channel.avatar !== "/default-group-avatar.png" ? (
                       <img
-                        src={channel.icon}
-                        alt={channel.name}
+                        src={channel.avatar}
+                        alt={channel.title}
                         className="w-8 h-8 rounded-full object-cover"
                         onError={(e) => {
                           e.currentTarget.style.display = "none";
@@ -143,15 +139,15 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
                     ) : null}
                     <div
                       className={`w-8 h-8 rounded-full bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)] flex items-center justify-center text-[var(--text)] font-semibold text-sm ${
-                        channel.icon !== "/default-group-avatar.png"
+                        channel.avatar !== "/default-group-avatar.png"
                           ? "hidden"
                           : "flex"
                       }`}
                     >
-                      {channel.name.charAt(0).toUpperCase()}
+                      {channel.title.charAt(0).toUpperCase()}
                     </div>
                     <span className="text-[0.8em] truncate flex-1">
-                      {channel.name}
+                      {channel.title}
                     </span>
                     {/* Show join icon if not already a member */}
                     {!isMember && (

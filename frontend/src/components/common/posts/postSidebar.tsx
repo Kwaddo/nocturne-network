@@ -215,7 +215,7 @@ const PostSidebar = ({
         </button>
 
         {showMenu && (
-          <div className="absolute top-full right-0 bg-[var(--comment-area)] rounded shadow-lg py-1 z-20 flex flex-col min-w-[100px]">
+          <div className="absolute top-[110%] right-0 bg-[var(--comment-area)] rounded shadow-lg py-1 z-20 flex flex-col min-w-[100px]">
             <button
               onClick={handleCopy}
               className="flex items-center gap-2 px-2 py-1.5 hover:bg-[var(--placeholder-600)] transition-colors text-left"
@@ -225,7 +225,7 @@ const PostSidebar = ({
               ) : (
                 <Copy className="size-4" />
               )}
-              <span className="text-sm">{copied ? "Copied!" : "Copy"}</span>
+              <span className="text-xs">{copied ? "Copied!" : "Copy URL"}</span>
             </button>
 
             {canDeletePost && postId && (
@@ -235,7 +235,7 @@ const PostSidebar = ({
                 className="flex items-center gap-2 px-2 py-1.5 hover:bg-red-500/10 transition-colors text-left w-full text-red-500 hover:text-red-400 disabled:opacity-50"
               >
                 <Trash className="size-4" />
-                <span className="text-sm">
+                <span className="text-xs">
                   {isDeleting ? "Deleting..." : "Delete"}
                 </span>
               </button>

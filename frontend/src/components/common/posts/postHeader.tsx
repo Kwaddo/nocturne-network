@@ -65,7 +65,7 @@ export default function PostHeader({
               />
             ) : (
               <span
-                className={`text-[var(--text)] font-semibold ${
+                className={`text-[var(--text)] cursor-default font-semibold ${
                   isInProfile ? "text-sm" : "text-2xl"
                 }`}
               >
@@ -94,7 +94,7 @@ export default function PostHeader({
           <span
             className={`${
               isInProfile ? "text-[0.6em]" : "text-sm"
-            } text-[var(--text)]/50 whitespace-nowrap`}
+            } text-[var(--text)]/50 whitespace-nowrap cursor-default`}
           >
             {formatTimestamp(createdAt)}
           </span>
