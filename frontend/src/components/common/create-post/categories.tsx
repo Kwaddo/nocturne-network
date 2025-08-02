@@ -19,8 +19,9 @@ const Categories = ({
   onCategoryChange,
 }: CategoriesProps) => {
   return (
-    <div className="mb-6">
-      <p className="block text-sm font-medium text-[var(--text)] mb-3">Categories</p>
+    <div className="relative mb-6">
+      <p className="block text-sm font-medium text-[var(--text)]">Categories</p>
+      <span className="flex h-px bg-gradient-to-r from-transparent my-2 via-[var(--text)]/40 to-transparent" />
       <div className="flex flex-wrap gap-2 justify-center">
         {VALID_CATEGORIES.map(({ label, icon }) => {
           const isSelected = selectedCategories.includes(label);
@@ -29,13 +30,12 @@ const Categories = ({
               key={label}
               onClick={() => onCategoryChange(label)}
               className={`
-                px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 
-                border-2 capitalize flex items-center gap-2
+                px-3 py-1.5 text-sm font-medium transition-all duration-200 
+                capitalize flex items-center gap-2
                 hover:scale-110 cursor-pointer
-                ${
-                  isSelected
-                    ? `bg-[var(--gray-700)] hover:bg-[var(--placeholder-600)] text-[var(--gray-300)] border-[var(--placeholder-600)] hover:border-[var(--placeholder-500)] scale-110`
-                    : `text-[var(--text)] border-[var(--text)]/20 hover:border-[var(--text)]/40`
+                ${isSelected
+                  ? `scale-110 text-[var(--neon-color)]`
+                  : `text-[var(--text)]`
                 }
               `}
             >

@@ -17,7 +17,7 @@ interface GroupInfoProps {
     id: number;
     name: string;
     icon: string;
-    leader_id: number;
+    leader_id?: number;
     description?: string;
   } | null;
   onClose: () => void;
@@ -132,7 +132,7 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
                       {group.name.charAt(0).toUpperCase()}
                     </div>
                   )}
-                  <h3 className="text-xl font-semibold text-neonBlue mb-2">
+                  <h3 className="text-xl font-semibold text-[var(--neon-color)] mb-2">
                     {group.name}
                   </h3>
                 </div>
@@ -229,7 +229,7 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
               <div className="flex gap-3 mt-4">
                 <button
                   onClick={() => setView("info")} // or whatever state controls going back
-                  className="hover:text-neonBlue text-gray-400 transition-all cursor-pointer absolute top-3 left-2"
+                  className="hover:text-[var(--neon-color)] text-gray-400 transition-all cursor-pointer absolute top-3 left-2"
                 >
                   <ChevronLeft size={18} />
                 </button>
@@ -240,7 +240,7 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     className={`peer w-[85%] bg-transparent outline-none placeholder-whitesmoke text-slate-300 text-xs
-                            border-b border-neonBlueBorder focus:border-neonBlue rounded-md px-3 py-2 mb-3 transition duration-300 ease
+                            border-b border-[var(--neon-color)]Border focus:border-[var(--neon-color)] rounded-md px-3 py-2 mb-3 transition duration-300 ease
                             shadow-sm focus:shadow`}
                     autoFocus
                   />

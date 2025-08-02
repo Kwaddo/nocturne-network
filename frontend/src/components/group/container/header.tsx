@@ -5,7 +5,7 @@ const GroupHeader: FC<{ group: Group; }> = ({
   group,
 }) => (
   <div
-    className="flex items-center rounded-xl px-3 py-2 shadow transition-colors relative"
+    className="flex items-center rounded-xl px-3 py-2 transition-colors relative"
     tabIndex={0}
     role="button"
     aria-label="Show group info"
@@ -25,7 +25,7 @@ const GroupHeader: FC<{ group: Group; }> = ({
       />
     ) : null}
     <div
-      className={`w-14 h-14 rounded-full bg-gradient-to-b from-[#003852] to-[#000F1A] flex items-center justify-center text-white font-semibold text-lg ${group.avatar ? "hidden" : "flex"
+      className={`w-14 h-14 rounded-full bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-profile)] flex items-center justify-center text-[var(--text)] font-semibold text-xl ${group.avatar ? "hidden" : "flex"
         }`}
     >
       {(group.title || "G").charAt(0).toUpperCase()}

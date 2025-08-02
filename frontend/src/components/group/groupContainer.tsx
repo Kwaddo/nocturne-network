@@ -168,11 +168,11 @@ const GroupContainer: FC<GroupContainerProps> = ({
       w-[95vw]
       max-w-xs
       h-[70vh]
-      bg-[#000F1A]
+      bg-transparent
       rounded-2xl
       shadow-xl
       border
-      border-gray-600
+      border-[var(--gray-700)]
       z-40
       flex
       flex-col
@@ -200,7 +200,7 @@ const GroupContainer: FC<GroupContainerProps> = ({
         <div className="flex-1 flex items-center">
           <GroupHeader group={group} />
           <div className="px-2 py-2 mt-1 flex flex-col items-left justify-center gap-1">
-            <span className="text-lg max-md:text-sm font-bold text-white text-left max-md:w-35 truncate mb-0.5">
+            <span className="text-lg max-md:text-sm font-bold text-[var(--border-100)] text-left max-md:w-35 truncate mb-0.5">
               {group.title}
             </span>
             <GroupMembers members={members} user={user} inHeader={true} />
@@ -209,23 +209,23 @@ const GroupContainer: FC<GroupContainerProps> = ({
         <div className="absolute items-center justify-center top-3 right-2 flex">
           {user?.id === group.leader_id && (
             <button
-              className="p-1.5 rounded-full hover:bg-[#002535] transition"
+              className="p-1.5 rounded-full transition"
               title="Invite Users"
               onClick={() => handleOpenInvitePopup(setIsInviteOpen)}
             >
               <UserRoundPlus
-                className="text-neonBlue cursor-pointer"
+                className="text-[var(--border-100)] hover:text-[var(--neon-color)] cursor-pointer"
                 size={20}
               />
             </button>
           )}
           <button
-            className="p-1.5 rounded-full hover:bg-[#002535] transition flex"
+            className="p-1.5 rounded-full transition flex"
             title="Group Info"
             onClick={() => handleOpenGroupInfo(group, setSelectedGroup)}
           >
             <HiOutlineInformationCircle
-              className="text-neonBlue cursor-pointer"
+              className="text-[var(--border-100)] hover:text-[var(--neon-color)] cursor-pointer"
               size={20}
             />
           </button>
@@ -249,11 +249,11 @@ const GroupContainer: FC<GroupContainerProps> = ({
         onRequestJoin={() => {}}
       />
 
-      <div className="relative border-b border-gray-700 mb-2">
+      <div className="relative border-b border-[var(--gray-700)] mb-2">
         <div className="flex">
           <button
             className={`flex-1 flex justify-center py-2 text-sm font-semibold transition-colors duration-200 ${
-              activeTab === "chat" ? "text-neonBlue" : "text-gray-400"
+              activeTab === "chat" ? "text-[var(--neon-color)]" : "text-gray-400"
             }`}
             onClick={() =>
               handleTabSwitch(
@@ -269,7 +269,7 @@ const GroupContainer: FC<GroupContainerProps> = ({
           </button>
           <button
             className={`flex-1 flex justify-center py-2 text-sm font-semibold transition-colors duration-200 ${
-              activeTab === "events" ? "text-neonBlue" : "text-gray-400"
+              activeTab === "events" ? "text-[var(--neon-color)]" : "text-gray-400"
             }`}
             onClick={() =>
               handleTabSwitch(
@@ -287,7 +287,7 @@ const GroupContainer: FC<GroupContainerProps> = ({
 
         {/* Sliding indicator bar */}
         <div
-          className="absolute bottom-0 h-0.5 bg-neonBlue transition-all duration-300 ease-in-out"
+          className="absolute bottom-0 h-0.5 bg-[var(--neon-color)] transition-all duration-300 ease-in-out"
           style={{
             width: "50%",
             left: activeTab === "chat" ? "0%" : "50%",

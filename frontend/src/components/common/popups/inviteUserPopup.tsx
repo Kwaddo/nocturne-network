@@ -137,11 +137,11 @@ export function InviteUserPopup({
                 }
                 label="Search..."
                 className={`peer ${
-                  searchInput ? "border-neonBlue" : "border-gray-600"
-                } focus:border-neonBlue text-sm`}
+                  searchInput ? "border-[var(--neon-color)]" : "border-gray-600"
+                } focus:border-[var(--neon-color)] text-sm`}
                 labelClassName={`${
-                  searchInput ? "text-neonBlue" : "text-gray-400"
-                } peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`}
+                  searchInput ? "text-[var(--neon-color)]" : "text-gray-400"
+                } peer-placeholder-shown:text-gray-500 peer-focus:text-[var(--neon-color)]`}
                 required
               />
             </div>

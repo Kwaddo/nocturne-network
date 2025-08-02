@@ -61,11 +61,11 @@ const MediaUpload: FC<MediaUploadProps> = ({
         Upload Media
       </label>
 
-      <div className="relative border-2 border-dashed border-[var(--gray-300)] rounded-lg p-4 text-center">
+      <div className="relative border-2 border-dashed border-[var(--border-100)] rounded-lg p-4 text-center">
         {previewUrl && media && (
           <button
             onClick={handleRemoveMedia}
-            className="absolute top-2 right-2 z-20 bg-red-500 text-[var(--text)] rounded-full w-6 h-6 flex items-center justify-center text-sm hover:bg-red-600 transition-colors"
+            className="absolute top-2 right-2 z-20 text-red-500 w-6 h-6 flex items-center justify-center text-lg hover:text-red-600 scale-110 hover:scale-120 cursor-pointer transition-all"
           >
             ×
           </button>
@@ -73,7 +73,7 @@ const MediaUpload: FC<MediaUploadProps> = ({
 
         <button
           onClick={() => document.getElementById("media")?.click()}
-          className="w-full"
+          className="w-full outline-none"
         >
           {previewUrl && media ? (
             <div className="w-full">
@@ -106,10 +106,10 @@ const MediaUpload: FC<MediaUploadProps> = ({
                   strokeLinejoin="round"
                 />
               </svg>
-              <p className="mt-2 text-sm text-[var(--text)]">
+              <p className="mt-2 text-sm text-[var(--border-100)]">
                 Click to upload or drag and drop
               </p>
-              <p className="text-xs text-[var(--placeholder-500)] max-w-56 mx-auto mt-1">
+              <p className="text-xs text-[var(--text)] max-w-56 mx-auto mt-1">
                 Images: JPG, PNG, GIF, SVG, WebP | Videos: MP4, MOV, AVI
               </p>
             </div>

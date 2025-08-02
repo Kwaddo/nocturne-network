@@ -75,7 +75,7 @@ const GroupMembers: FC<GroupMembersProps> = ({ members, user, inHeader }) => {
               />
             ) : (
               <div
-                className={`${sizeClass} rounded-full bg-gradient-to-b from-[#003852] to-[#000F1A] text-xs flex items-center justify-center text-white font-semibold border-2 shadow ${borderClass}`}
+                className={`${sizeClass} rounded-full bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-profile)] text-xs flex items-center justify-center text-[var(--border-100)] font-semibold border-2 shadow ${borderClass}`}
                 title={member.isLeader ? "Leader" : "Member"}
               >
                 {(member.username || "U").charAt(0).toUpperCase()}
@@ -83,7 +83,7 @@ const GroupMembers: FC<GroupMembersProps> = ({ members, user, inHeader }) => {
             )}
             {member.isLeader && (
               <span
-                className={`absolute -top-1 -right-1 bg-[#000F1A] rounded-full p-[2px]`}
+                className={`absolute -top-1 -right-1 bg-black/40 rounded-full p-[2px]`}
               >
                 <FaCrown
                   className="text-yellow-400"

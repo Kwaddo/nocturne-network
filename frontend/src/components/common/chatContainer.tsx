@@ -226,7 +226,7 @@ const ChatContainer = ({
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 300 }}
             transition={{ duration: 0.3 }}
-            className="fixed right-4 bottom-20 w-80 h-96 z-40 border border-[var(--border-100)] rounded-2xl shadow-xl flex flex-col"
+            className="fixed right-4 bottom-20 w-80 h-96 z-40 border border-[var(--gray-700)] rounded-2xl shadow-xl flex flex-col"
           >
             <ChatHeader
               selectedUser={selectedUser}

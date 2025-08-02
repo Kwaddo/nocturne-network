@@ -80,7 +80,7 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
           }}
         >
           <motion.div
-            className="bg-gradient-to-b from-[#001F2D] to-[#000F1A] w-96 p-6 rounded-lg shadow-lg max-h-[90vh] overflow-y-auto border border-[var(--neon-border)] relative"
+            className="bg-gradient-to-b from-[var(--from-post)] to-[var(--to-post)] w-96 p-6 rounded-lg shadow-lg max-h-[90vh] overflow-y-auto relative"
             variants={popupVariants}
             initial="hidden"
             animate="visible"
@@ -89,24 +89,24 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
             {/* Close (X) Button */}
             <button
               onClick={onClose}
-              className="absolute top-3 right-3 text-[var(--text)] hover:text-white text-xl font-bold focus:outline-none"
+              className="absolute top-3 right-3 text-[var(--text)] hover:text-red-500 cursor-pointer hover:scale-110 transition-all text-xl font-bold focus:outline-none"
               aria-label="Close"
             >
               &times;
             </button>
-            <h2 className="text-3xl font-bold mb-4 text-white text-center">
+            <h2 className="text-3xl font-bold mb-4 text-[var(--neon-color)] text-center">
               Create a Group
             </h2>
 
             {/* Avatar Upload  */}
             <div className="flex flex-col mt-7 mb-6 ml-0">
-              <label className="block text-white text-sm font-medium mb-3">
+              <label className="block text-[var(--text)] text-sm font-medium mb-3">
                 Group Avatar
               </label>
               <div className="flex flex-col items-center gap-4">
                 <label htmlFor="avatar" className="cursor-pointer group">
                   {groupData.avatar ? (
-                    <div className="relative w-24 h-24 rounded-lg overflow-hidden transition-all duration-300 border-2 border-gray-600 hover:border-[var(--neon-color)] group-hover:scale-105 group-hover:shadow-[0_0_20px_rgba(0,234,255,0.3)]">
+                    <div className="relative w-26 h-26 rounded-full overflow-hidden transition-all duration-300 border-2 border-[var(--placeholder-600)] hover:border-[var(--neon-color)] group-hover:scale-105 group-hover:shadow-[0_0_20px_rgba(0,234,255,0.3)]">
                       <img
                         src={URL.createObjectURL(groupData.avatar)}
                         alt="avatar preview"
@@ -140,7 +140,7 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
 
             {/* Title Input */}
             <div className="mb-4">
-              <label className="block text-white text-sm font-medium mb-2">
+              <label className="block text-[var(--text)] text-sm font-medium mb-2">
                 Group Title *
               </label>
               <input
@@ -149,14 +149,14 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
                 value={groupData.title}
                 onChange={handleInputChange}
                 placeholder="Enter group title..."
-                className="w-full p-3 border border-gray-600 rounded-md bg-[#002535] text-white placeholder-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--neon-color)] focus:border-[var(--neon-color)] transition-all duration-200"
+                className={`w-full ${groupData.title ? 'border-[var(--neon-color)]' : 'border-[var(--border-100)]'} p-3 border rounded-md bg-transparent text-[var(--text)] placeholder-[var(--text)] outline-none focus:ring-[var(--neon-color)] focus:border-[var(--neon-color)] transition-all duration-200`}
                 maxLength={20}
               />
             </div>
 
             {/* Description Input */}
             <div className="mb-6">
-              <label className="block text-white text-sm font-medium mb-2">
+              <label className="block text-[var(--text)] text-sm font-medium mb-2">
                 Description
               </label>
               <textarea
@@ -165,7 +165,7 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
                 onChange={handleInputChange}
                 placeholder="Describe your group..."
                 rows={4}
-                className="w-full p-3 border border-gray-600 rounded-md bg-[#002535] text-white placeholder-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--neon-color)] focus:border-[var(--neon-color)] transition-all duration-200 resize-none"
+                className={`w-full ${groupData.description ? 'border-[var(--neon-color)]' : 'border-[var(--border-100)]'} p-3 border rounded-md bg-transparent text-[var(--text)] placeholder-[var(--text)] outline-none focus:border-[var(--neon-color)] transition-all duration-200 resize-none`}
                 maxLength={200}
               />
               <div className="text-right text-xs text-[var(--text)] mt-1">
@@ -178,7 +178,16 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
               <button
                 onClick={handleSubmit}
                 disabled={!groupData.title.trim()}
-                className="px-8 flex justify-center items-center gap-2 py-3 rounded-xl text-sm font-semibold bg-transparent text-white border border-[var(--neon-color)] hover:border-[#00eaff] transition-all duration-300 shadow-lg transform hover:scale-105 hover:shadow-[0_0_20px_rgba(0,234,255,0.3)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none disabled:hover:shadow-none disabled:hover:scale-100"
+                className="px-8 flex justify-center items-center gap-2 py-3 rounded-xl text-sm font-semibold bg-transparent text-[var(--border-100)] border border-[var(--border-100)]
+  hover:text-[var(--neon-color)] hover:border-[var(--neon-color)]
+  focus:text-[var(--neon-color)] focus:border-[var(--neon-color)]
+  transition-all duration-300 transform
+  hover:scale-105 focus:scale-105
+  hover:shadow-[0_0_20px_var(--neon-border)] focus:shadow-[0_0_20px_var(--neon-border)]
+  cursor-pointer outline-none
+  disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none
+  disabled:hover:text-[var(--border-100)] disabled:hover:border-[var(--border-100)]
+  disabled:shadow-none disabled:hover:shadow-none disabled:hover:scale-100"
               >
                 Create Group
               </button>

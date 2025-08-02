@@ -100,9 +100,9 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
             placeholder="Search..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className={`peer w-full bg-transparent outline-none placeholder-whitesmoke text-[var(--text)] text-xs
+            className={`peer w-full bg-transparent outline-none placeholder-whitesmoke text-[var(--border-100)] text-xs
                             border-b border-[var(--neon-border)] focus:border-[var(--neon-color)] rounded-md px-3 py-2 mb-3 transition duration-300 ease
-                            shadow-sm focus:shadow`}
+                            `}
             autoFocus
           />
         </div>
@@ -122,7 +122,7 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
                 return (
                   <div
                     key={channel.id}
-                    className="h-[2.9rem] flex items-center gap-2 p-2 rounded-md transition-all duration-300 scale-90 hover:scale-100 hover:bg-white/10 cursor-pointer text-white"
+                    className="h-[2.9rem] flex items-center gap-2 p-2 rounded-md transition-all duration-300 scale-90 hover:scale-100 hover:bg-white/10 cursor-pointer text-[--text]"
                     title={channel.name}
                     onClick={() => onGroupClick(channel)}
                   >
@@ -142,7 +142,7 @@ const BrowseGroups: FC<BrowseGroupsProps> = ({
                       />
                     ) : null}
                     <div
-                      className={`w-8 h-8 rounded-full bg-[var(--placeholder-600)] flex items-center justify-center text-[var(--border-100)] font-semibold text-sm ${
+                      className={`w-8 h-8 rounded-full bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)] flex items-center justify-center text-[var(--text)] font-semibold text-sm ${
                         channel.icon !== "/default-group-avatar.png"
                           ? "hidden"
                           : "flex"

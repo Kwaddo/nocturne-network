@@ -69,14 +69,14 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group }) => {
             {groupEvents.map((event) => (
               <li
                 key={event.id}
-                className="bg-[#002535] rounded-xl p-4 flex flex-col relative shadow m-2"
+                className="border border-[var(--gray-700)] rounded-xl p-4 flex flex-col relative shadow m-2"
               >
                 <div className="flex justify-between items-center">
                   <div className="flex flex-col w-full gap-1">
-                    <div className="font-semibold break-all w-[85%] text-white">
+                    <div className="font-semibold break-all w-[85%] text-[var(--border-100)]">
                       {event.title}
                     </div>
-                    <div className="text-xs text-[var(--text)]">
+                    <div className="text-xs text-[var(--border-100)]">
                       Event At{" "}
                       {event.time ? formatFullDateTime(event.time) : ""}
                     </div>
@@ -112,7 +112,7 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group }) => {
                   )}
                 </div>
                 {event.description && (
-                  <div className="text-sm text-gray-300 break-all mt-2">
+                  <div className="text-sm text-[var(--gray-300)] break-all mt-2">
                     {event.description}
                   </div>
                 )}
@@ -123,14 +123,14 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group }) => {
                     return (
                       <Button
                         key={reaction}
-                        className="flex items-center gap-1 px-2 py-1 rounded bg-[#00304a] text-white hover:bg-[var(--neon-color)]/70 transition"
+                        className="flex border-none items-center gap-1 px-2 py-1 rounded text-[var(--text2)] transition"
                         title={reactionLabels[reaction]}
                         onClick={() => handleReaction(event.id, reaction)}
                       >
-                        <span className="text-xs">
+                        <span className="text-md">
                           {reactionIcons[reaction]}
                         </span>
-                        <span className="text-xs font-normal">
+                        <span className="text-md font-normal">
                           {event.reactions?.[reaction] || 0}
                         </span>
                       </Button>
@@ -144,7 +144,7 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group }) => {
       </div>
       <div className="flex justify-center items-center absolute bottom-6 right-6">
         <button
-          className="text-gray-400 border flex items-center p-3 justify-center bg-gray-900 border-gray-400 cursor-pointer rounded-full text-sm font-semibold transition-all hover:border-white hover:text-white"
+          className="text-[var(--border-100)] flex items-center p-3 justify-center bg-[var(--msg-text)] cursor-pointer rounded-full text-sm font-semibold transition-all hover:text-[var(--neon-color)]"
           onClick={() => setShowForm(true)}
         >
           <CalendarPlus className="inline" size={20} />

@@ -45,7 +45,7 @@ const GroupMessages: FC<{
                 className="w-7 h-7 rounded-full object-cover mr-2"
               />
             ) : (
-              <span className="text-white font-semibold w-7 h-7 rounded-full object-cover flex items-center justify-center bg-gradient-to-b from-[#003852] to-[#000F1A] text-xs mr-2">
+              <span className="text-[var(--text)] font-semibold w-7 h-7 rounded-full object-cover flex items-center justify-center bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)] text-xs mr-2">
                 {msg.username ? msg.username.charAt(0).toUpperCase() : ""}
               </span>
             ))}
@@ -58,26 +58,24 @@ const GroupMessages: FC<{
                 clipPath: isOwnMessage
                   ? "polygon(0 0, 100% 50%, 0 100%)"
                   : "polygon(100% 0, 0 50%, 100% 100%)",
-                background: isOwnMessage ? "#08bada" : "#002a3d",
+                background: isOwnMessage ? "var(--neon-color)" : "var(--msg-text)",
               }}
             ></div>
             <div
               className={`px-3 py-2 rounded-lg max-w-xs break-words ${
                 isOwnMessage
-                  ? "bg-[#08bada] text-white"
-                  : "bg-[#002a3d] text-white"
+                  ? "bg-[var(--neon-color)] text-[var(--text2)]"
+                  : "bg-[var(--msg-text)] text-[var(--text)]"
               }`}
             >
               {!isOwnMessage && (
-                <div className="text-[0.65em] font-semibold text-neonBlue">
+                <div className="text-[0.65em] font-semibold text-[var(--neon-color)]">
                   {msg.username}
                 </div>
               )}
               <div>{msg.text}</div>
               <div
-                className={`text-[0.5em] text-right ${
-                  isOwnMessage ? "text-white" : "text-gray-400"
-                }`}
+                className="text-[0.5em] text-right"
               >
                 {formatTime(msg.timestamp)}
               </div>
