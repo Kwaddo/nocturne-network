@@ -102,7 +102,7 @@ const Header = ({
             <div
               className={`w-6.5 rounded-full h-6.5 ${
                 !useravatar &&
-                "bg-gradient-to-b from-[#003852] to-[#000F1A] flex items-center justify-center"
+                "bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-profile)] flex items-center justify-center"
               }`}
             >
               {useravatar ? (
@@ -116,7 +116,7 @@ const Header = ({
                   }}
                 />
               ) : (
-                <span className="text-white rounded-full text-[0.6em] font-semibold">
+                <span className="text-[var(--border-100)] rounded-full text-[0.7em] font-semibold">
                   {user?.username.charAt(0).toUpperCase()}
                 </span>
               )}

@@ -31,6 +31,7 @@ const ProfileSlider = () => {
     {
       icon: theme === "light" ?  <SunIcon size={22} /> : <Moon size={22} />,
       label: theme === "light" ? "Day" : "Night",
+      color: "text-[var(--border-100)] hover:text-[var(--neon-color)]",
     },
     {
       icon: <LogOut size={22} />,
@@ -63,7 +64,7 @@ const ProfileSlider = () => {
                 rounded-l-full font-medium text-whitesmoke
                 transition-all duration-300 ease-in-out cursor-pointer
                 transform translate-x-[3rem] group-hover:translate-x-0
-                ${item.color || "hover:text-[var(--neon-color)]"}
+                ${item.color || "hover:text-[var(--neon-color)] text-[var(--border-100)]"}
               `}
             >
               {item.icon}

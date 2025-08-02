@@ -55,7 +55,7 @@ const NotificationContainer = ({
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: 300, opacity: 0 }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="fixed right-0 top-0 h-full w-80 bg-[#001122] border-l border-[var(--neon-border)] z-50 flex flex-col"
+            className="fixed right-0 top-0 h-full w-80 border-l border-[var(--neon-border)] z-50 flex flex-col"
             onClick={(e) => {
               e.stopPropagation();
               e.preventDefault();

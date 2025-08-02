@@ -13,7 +13,7 @@ const UserList = ({ users, currentUserId, onUserSelect }: UserListProps) => {
   return (
     <div className="h-full overflow-y-auto p-2 scrollBar-Style2">
       {filteredUsers.length === 0 ? (
-        <div className="text-center text-gray-400 mt-8 text-lg">
+        <div className="text-center text-[var(--text)] mt-8 text-lg">
           <img
             src="/moataz.svg"
             alt="Upload"
@@ -31,7 +31,7 @@ const UserList = ({ users, currentUserId, onUserSelect }: UserListProps) => {
           >
             <div className="flex items-center space-x-3 w-full">
               <div
-                className={`w-9 h-9 rounded-full ${
+                className={`w-6.5 rounded-full h-6.5 p-5 ${
                   !chatUser.avatar &&
                   "bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)]"
                 }  flex items-center justify-center`}

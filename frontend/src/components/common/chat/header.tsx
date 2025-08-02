@@ -17,7 +17,7 @@ const ChatHeader = ({
   const navigate = useNavigate();
 
   return (
-    <div className="flex items-center justify-between p-3">
+    <div className="relative flex items-center justify-between p-3">
       {selectedUser && (
         <button
           onClick={onBackClick}
@@ -29,11 +29,10 @@ const ChatHeader = ({
       <div className="flex flex-row gap-2 mr-2">
         {selectedUser && (
           <div
-            className={`w-8 h-8 ${
-              selectedUser.avatar
+            className={`w-8 h-8 ${selectedUser.avatar
                 ? "bg-none"
                 : "bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)]"
-            } rounded-full flex items-center justify-center`}
+              } rounded-full flex items-center justify-center`}
             onClick={() => navigate(`/profile/${selectedUser.username}`)}
           >
             {selectedUser.avatar ? (
@@ -49,7 +48,7 @@ const ChatHeader = ({
           </div>
         )}
         <div className="flex-1">
-          <div className="text-white/80 font-semibold text-lg">
+          <div className="text-[var(--text)]/80 font-semibold text-lg">
             {selectedUser ? (
               <div className="flex gap-2">
                 <div className="truncate max-w-35">
@@ -59,7 +58,7 @@ const ChatHeader = ({
                   {selectedUser?.online ? (
                     <div className="w-1.5 h-1.5 border rounded-full bg-green-500 shadow-[0_0_8px_2px_#22c55e]" />
                   ) : (
-                    <div className="w-1.5 h-1.5 bg-gray-500 rounded-full" />
+                    <div className="w-1.5 h-1.5 bg-[var(--placeholder-500)] rounded-full" />
                   )}
                 </div>
               </div>
@@ -72,11 +71,12 @@ const ChatHeader = ({
       <div className="flex space-x-2">
         <button
           onClick={onClose}
-          className="text-white/90 hover:text-red-500 cursor-pointer"
+          className="text-[var(--text)]/90 hover:text-red-500 cursor-pointer"
         >
           ✕
         </button>
       </div>
+      <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-px bg-gradient-to-r from-transparent via-[var(--text)] to-transparent rounded-full" />
     </div>
   );
 };

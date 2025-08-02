@@ -6,7 +6,7 @@ import ContentInput from "../create-post/content";
 import Categories from "../create-post/categories";
 import MediaUpload from "../create-post/upload";
 import { Button } from "@/components/ui/button";
-import { Eye, Lock } from "lucide-react";
+import { Globe, Shield, Users } from "lucide-react";
 
 interface CreatePostPopupProps {
   isOpen: boolean;
@@ -25,7 +25,7 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
     content: "",
     categories: [],
     media: undefined,
-    type: "PRIVATE",
+    type: "PUBLIC",
   });
 
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -78,7 +78,7 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
       content: "",
       categories: [],
       media: undefined,
-      type: "PRIVATE",
+      type: "PUBLIC",
     });
     setPreviewUrl(null);
   };
@@ -170,18 +170,18 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
                 >
                   {postData.type === "PUBLIC" ? (
                     <>
-                      <Eye className="w-4 h-4" />
+                      <Globe className="w-4 h-4" />
                       Public
                     </>
                   ) : postData.type === "PRIVATE" ? (
                     <>
-                      <Eye className="w-4 h-4" />
+                      <Users className="w-4 h-4" />
                       Close Friends Only
                     </>
                   ) : (
                     <>
-                      <Lock className="w-4 h-4" />
-                      Almost Private
+                      <Shield className="w-4 h-4" />
+                      Private
                     </>
                   )}
                 </button>

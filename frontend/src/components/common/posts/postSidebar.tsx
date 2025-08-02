@@ -5,9 +5,9 @@ import {
   MessageSquare,
   SmilePlus,
   Trash,
-  Share2,
   Check,
   MoreVertical,
+  Copy,
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useIsMobile } from "@/hooks/useMobile";
@@ -76,7 +76,7 @@ const PostSidebar = ({
     exit: { scale: 0.7, opacity: 0, transition: { duration: 0.1 } },
   };
 
-  const handleShare = async () => {
+  const handleCopy = async () => {
     if (!postId) return;
     const url = `${window.location.origin}/?post=${postId}`;
     try {
@@ -105,7 +105,7 @@ const PostSidebar = ({
 
   return (
     <div
-      className={`relative z-10 flex items-center w-[7.5rem] px-2 mr-[1rem] pt-1 ${
+      className={`relative z-10 h-10 flex items-center w-[7.5rem] px-2 mr-[1rem] ${
         showComments && !isMobile
           ? "border border-b-transparent border-r-transparent border-l-[var(--neon-color)] border-t-[var(--neon-color)] rounded-br-xl rounded-tl-4xl"
           : ""
@@ -117,7 +117,7 @@ const PostSidebar = ({
           {user && viewerReaction ? (
             <motion.button
               key={viewerReaction}
-              className="p-2 w-11 h-11 flex items-center justify-center rounded-full outline-none transition-all cursor-pointer text-neonBlue duration-200 hover:scale-110"
+              className="pt-[0.25rem] w-11 h-11 flex items-center justify-center rounded-full outline-none transition-all cursor-pointer text-[var(--neon-color)] duration-200"
               onClick={() => onReactionClick(viewerReaction)}
               disabled={isAddingReaction}
               title={`Remove reaction`}
@@ -134,8 +134,8 @@ const PostSidebar = ({
           ) : (
             <motion.button
               key="reaction-trigger"
-              className={`p-2 w-11 h-11 flex items-center justify-center rounded-full outline-none transition-all cursor-pointer hover:scale-105 hover:text-neonBlue duration-200 ${
-                showReactions ? "text-neonBlue" : "text-white"
+              className={`w-11 h-11 pt-[0.25rem] flex items-center justify-center rounded-full outline-none transition-all cursor-pointer hover:text-[var(--neon-color)] ${
+                showReactions ? "text-[var(--neon-color)]" : "text-[var(--border-100)]"
               }`}
               onClick={toggleReactions}
               disabled={isAddingReaction || !user}
@@ -144,7 +144,6 @@ const PostSidebar = ({
               animate="animate"
               exit="exit"
               variants={reactionEmojiVariants}
-              whileHover={{ scale: 1.05 }}
             >
               {isAddingReaction ? (
                 <div className="size-4.5 flex items-center justify-center">
@@ -160,7 +159,7 @@ const PostSidebar = ({
         {/* Reactions popup */}
         {showReactions && user && !viewerReaction && (
           <motion.div
-            className={`absolute bottom-full left-1/2 -translate-x-1/2 rounded-full p-2 ${
+            className={`absolute bottom-[80%] left-1/2 -translate-x-1/2 rounded-full p-2 ${
               showComments ? "pb-1" : "pb-0"
             } pl-[3px] flex z-10`}
             initial={{ opacity: 0, y: 10 }}
@@ -185,7 +184,7 @@ const PostSidebar = ({
       <button
         className={`${
           showComments ? "text-[var(--neon-color)]" : "text-[var(--border-100)]"
-        } p-1 pt-1.5 cursor-pointer gap-[0.1rem] group flex transition-colors duration-200 outline-none`}
+        } pt-1 cursor-pointer gap-[0.1rem] group flex transition-colors duration-200 outline-none`}
         onClick={onToggleComments}
       >
         <MessageSquare
@@ -207,7 +206,7 @@ const PostSidebar = ({
       </button>
 
       {/* Menu Button */}
-      <div className="absolute right-2 top-1" ref={menuRef}>
+      <div className="absolute right-1 top-1" ref={menuRef}>
         <button
           className="text-[var(--border-100)] pt-[0.45rem] outline-none hover:text-[var(--neon-color)] cursor-pointer transition-colors duration-200"
           onClick={handleMenuClick}
@@ -218,15 +217,15 @@ const PostSidebar = ({
         {showMenu && (
           <div className="absolute top-full right-0 bg-[var(--comment-area)] rounded shadow-lg py-1 z-20 flex flex-col min-w-[100px]">
             <button
-              onClick={handleShare}
+              onClick={handleCopy}
               className="flex items-center gap-2 px-2 py-1.5 hover:bg-[var(--placeholder-600)] transition-colors text-left"
             >
               {copied ? (
                 <Check className="size-4 text-green-500" />
               ) : (
-                <Share2 className="size-4" />
+                <Copy className="size-4" />
               )}
-              <span className="text-sm">{copied ? "Copied!" : "Share"}</span>
+              <span className="text-sm">{copied ? "Copied!" : "Copy"}</span>
             </button>
 
             {canDeletePost && postId && (
