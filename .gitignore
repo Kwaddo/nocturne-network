@@ -23,6 +23,8 @@ bun.lock
 *.sqlite3
 backend/internal/database/db/*.db
 backend/**/*.db
+*.db-shm
+*.db-wal
 
 backend/**/*.png
 backend/**/*.jpg

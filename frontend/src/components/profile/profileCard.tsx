@@ -157,7 +157,7 @@ const ProfileCard = ({
             )}
           </div>
           <div className="flex flex-col items-center flex-1 mt-4 gap-2">
-            <div className="flex flex-col items-center">
+            <div className="flex flex-col gap-2 items-center">
               <div className="flex items-center gap-4 mt-7">
                 <h3 className="max-xl:text-[2.5em] text-5xl">
                   {userProfileInfo?.username}
@@ -224,7 +224,7 @@ const ProfileCard = ({
             </div>
 
             {showFollowOption && (
-              <div className="mt-3 max-xl:mt-2 w-full flex justify-center-safe gap-5 relative mr-2 max-xl:gap-2 max-xl:mr-1">
+              <div className="mt-2 max-xl:mt-2 w-full flex justify-center-safe gap-5 relative mr-2 max-xl:gap-2 max-xl:mr-1">
                 <motion.button
                   whileTap={{ scale: 0.95 }}
                   onClick={handleFollowClick}
@@ -297,22 +297,23 @@ const ProfileCard = ({
             )}
           </div>
         </div>
-        <span className="h-px bg-gradient-to-r from-transparent mt-8 via-[var(--text)]/40 to-transparent"></span>
-        <div className="flex flex-col items-center justify-center h-full">
+        <div className={`w-full h-px bg-gradient-to-r from-transparent ${showFollowOption ? " mt-4" : "mt-6 max-xl:mt-9"} via-[var(--text)] to-transparent`} />
+        <span className={`h-px bg-gradient-to-r from-transparent ${showFollowOption ? "xl:mt-7" : "xl:mt-1"} via-[var(--text)] to-transparent`} />
+        <div className="flex flex-col items-center justify-between h-full">
           {user_info?.type !== "PRIVATE" ? (
-            <>
-              <div className="w-full h-20 p-8 flex-1">
+            <div className="flex flex-col gap-5 items-center justify-between h-full">
+              <div className={`w-full ${showFollowOption ? "max-xl:h-40" : "max-xl:h-45"} h-50 p-7 pt-6`}>
                 <h3 className="text-xl mb-1">ABOUT ME</h3>
-                <p className="text-[0.75em] max-xl:text-[0.65em] max-md:text-[0.62em] text-white/70 break-all overflow-wrap-anywhere word-break-break-all">
+                <p className="text-[0.75em] overflow-auto scrollBar-Style2 h-full max-xl:text-[0.65em] max-md:text-[0.62em] text-white/70 break-all overflow-wrap-anywhere word-break-break-all">
                   {userProfileInfo?.about_me
                     ? userProfileInfo.about_me
                     : "User does not have an about me yet!"}
                 </p>
               </div>
-              <div className="self-center mb-3 text-white/70 text-xs">
+              <div className="self-center mb-3 text-white/70 text-[0.65em]">
                 Member From {formatDate(userProfileInfo?.created_at as string)}
               </div>
-            </>
+            </div>
           ) : (
             <div className="flex gap-2 text-xl text-white">
               <Lock width={26} height={26} />
