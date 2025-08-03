@@ -5,7 +5,7 @@ import GroupsProvider from "@/providers/GroupsProvider";
 import WebSocketProvider from "@/providers/WebSocketProvider";
 import NotificationProvider from "@/providers/NotificationProvider";
 import AuthPage from "@/pages/Auth";
-import AppRoutes from "@/components/AppRoutes";
+import AppRoutes from "./appRoutes";
 
 const AuthGate = () => {
   const { isAuthenticated, isLoading, initializeAuth } = useAuth();

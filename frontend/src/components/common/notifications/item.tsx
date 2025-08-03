@@ -3,10 +3,9 @@ import { NotificationObject } from "@/types/entities/notification.entity";
 import { formatTimestamp } from "@/lib/date";
 import NotificationIcon from "./icon";
 import { useGroups } from "@/contexts/GroupsContext";
-import { useNotifications } from "@/contexts/NotificationContext";
 import { useWebSocket } from "@/contexts/WebSocketContext";
 import { useConnection } from "@/hooks/useConnection";
-import { useCallback } from "react";
+import { useCallback, MouseEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   getNotificationText,
@@ -25,7 +24,6 @@ const NotificationItem = ({
   onOpenChat,
 }: NotificationItemProps) => {
   const { allGroups, joinGroup, declineGroup } = useGroups();
-  const { refreshNotifications } = useNotifications();
   const { acceptFollowRequest, rejectFollowRequest } = useConnection(
     notification.from_username,
     notification.from_user_id
@@ -33,77 +31,73 @@ const NotificationItem = ({
   const { setNotifications } = useWebSocket();
   const navigate = useNavigate();
 
-  const handleAccept = useCallback(async () => {
-    if (notification.type === "GROUP_JOIN_REQUEST") {
-      if (notification.group_id) {
-        joinGroup(notification.group_id, notification.from_user_id);
-        setNotifications((prev) =>
-          prev.map((n) =>
-            n.id === notification.id ? { ...n, accepted: true } : n
-          )
-        );
-      }
-    } else if (notification.type === "GROUP_JOIN_INVITE") {
-      if (notification.group_id) {
-        joinGroup(notification.group_id);
-        setNotifications((prev) =>
-          prev.map((n) =>
-            n.id === notification.id ? { ...n, accepted: true } : n
-          )
-        );
-      }
-    } else if (notification.type === "FOLLOW_REQUEST") {
-      acceptFollowRequest(notification.from_user_id);
-      setNotifications((prev) =>
-        prev.map((n) =>
-          n.id === notification.id ? { ...n, accepted: true } : n
-        )
-      );
-    }
-    await refreshNotifications();
-  }, [
-    notification,
-    joinGroup,
-    setNotifications,
-    acceptFollowRequest,
-    refreshNotifications,
-  ]);
+  const handleAccept = useCallback(
+    async (e: MouseEvent) => {
+      e.stopPropagation();
 
-  const handleDecline = useCallback(async () => {
-    if (notification.type === "GROUP_JOIN_REQUEST") {
-      if (notification.group_id) {
-        declineGroup(notification.group_id, notification.from_user_id);
+      if (notification.type === "GROUP_JOIN_REQUEST") {
+        if (notification.group_id) {
+          joinGroup(notification.group_id, notification.from_user_id);
+          setNotifications((prev) =>
+            prev.map((n) =>
+              n.id === notification.id ? { ...n, accepted: true } : n
+            )
+          );
+        }
+      } else if (notification.type === "GROUP_JOIN_INVITE") {
+        if (notification.group_id) {
+          joinGroup(notification.group_id);
+          setNotifications((prev) =>
+            prev.map((n) =>
+              n.id === notification.id ? { ...n, accepted: true } : n
+            )
+          );
+        }
+      } else if (notification.type === "FOLLOW_REQUEST") {
+        acceptFollowRequest(notification.from_user_id);
+        setNotifications((prev) =>
+          prev.map((n) =>
+            n.id === notification.id ? { ...n, accepted: true } : n
+          )
+        );
+      }
+    },
+    [notification, joinGroup, setNotifications, acceptFollowRequest]
+  );
+
+  const handleDecline = useCallback(
+    async (e: MouseEvent) => {
+      e.stopPropagation();
+
+      if (notification.type === "GROUP_JOIN_REQUEST") {
+        if (notification.group_id) {
+          declineGroup(notification.group_id, notification.from_user_id);
+          setNotifications((prev) =>
+            prev.map((n) =>
+              n.id === notification.id ? { ...n, accepted: false } : n
+            )
+          );
+        }
+      } else if (notification.type === "GROUP_JOIN_INVITE") {
+        if (notification.group_id) {
+          declineGroup(notification.group_id);
+          setNotifications((prev) =>
+            prev.map((n) =>
+              n.id === notification.id ? { ...n, accepted: false } : n
+            )
+          );
+        }
+      } else if (notification.type === "FOLLOW_REQUEST") {
+        rejectFollowRequest(notification.from_user_id);
         setNotifications((prev) =>
           prev.map((n) =>
             n.id === notification.id ? { ...n, accepted: false } : n
           )
         );
       }
-    } else if (notification.type === "GROUP_JOIN_INVITE") {
-      if (notification.group_id) {
-        declineGroup(notification.group_id);
-        setNotifications((prev) =>
-          prev.map((n) =>
-            n.id === notification.id ? { ...n, accepted: false } : n
-          )
-        );
-      }
-    } else if (notification.type === "FOLLOW_REQUEST") {
-      rejectFollowRequest(notification.from_user_id);
-      setNotifications((prev) =>
-        prev.map((n) =>
-          n.id === notification.id ? { ...n, accepted: false } : n
-        )
-      );
-    }
-    await refreshNotifications();
-  }, [
-    notification,
-    declineGroup,
-    setNotifications,
-    rejectFollowRequest,
-    refreshNotifications,
-  ]);
+    },
+    [notification, declineGroup, setNotifications, rejectFollowRequest]
+  );
 
   const isGroupJoinHandled =
     (notification.type === "GROUP_JOIN_REQUEST" ||
@@ -114,19 +108,31 @@ const NotificationItem = ({
     notification.type === "FOLLOW_REQUEST" &&
     (notification.accepted === true || notification.accepted === false);
 
+  const hasActionButtons =
+    (notification.type === "GROUP_JOIN_REQUEST" ||
+      notification.type === "GROUP_JOIN_INVITE" ||
+      notification.type === "FOLLOW_REQUEST") &&
+    !isGroupJoinHandled &&
+    !isFollowRequestHandled;
+
+  const handleNotificationClickWrapper = (e: React.MouseEvent) => {
+    e.stopPropagation();
+
+    if (hasActionButtons) {
+      return;
+    }
+
+    handleNotificationClick(notification, navigate, onClose, onOpenChat);
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className={`p-3 mb-2 rounded-lg transition-colors group relative ${
-        notification.seen
-          ? "text-[var(--text3)]"
-          : "text-[var(--text)]"
-      }`}
-      onClick={(e) => {
-        e.stopPropagation();
-        handleNotificationClick(notification, navigate, onClose, onOpenChat);
-      }}
+        notification.seen ? "text-[var(--text3)]" : "text-[var(--text)]"
+      } ${hasActionButtons ? "cursor-default" : "cursor-pointer"}`}
+      onClick={handleNotificationClickWrapper}
     >
       <div>
         <div className="flex items-start gap-3">
@@ -145,28 +151,24 @@ const NotificationItem = ({
       </div>
 
       <div className="flex items-center justify-between mt-2 gap-2">
-        {(notification.type === "GROUP_JOIN_REQUEST" ||
-          notification.type === "GROUP_JOIN_INVITE" ||
-          notification.type === "FOLLOW_REQUEST") &&
-          !isGroupJoinHandled &&
-          !isFollowRequestHandled && (
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={handleAccept}
-                className="text-xs bg-gray-700 text-white px-3 py-1 rounded hover:bg-[var(--neon-color)] hover:text-[var(--text)] cursor-pointer transition"
-              >
-                Accept
-              </button>
-              <button
-                type="button"
-                onClick={handleDecline}
-                className="text-xs cursor-pointer bg-gray-700 text-white px-3 py-1 rounded hover:bg-red-600 transition"
-              >
-                Decline
-              </button>
-            </div>
-          )}
+        {hasActionButtons && (
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={handleAccept}
+              className="text-xs bg-gray-700 text-white px-3 py-1 rounded hover:bg-[var(--neon-color)] hover:text-[var(--text)] cursor-pointer transition"
+            >
+              Accept
+            </button>
+            <button
+              type="button"
+              onClick={handleDecline}
+              className="text-xs cursor-pointer bg-gray-700 text-white px-3 py-1 rounded hover:bg-red-600 transition"
+            >
+              Decline
+            </button>
+          </div>
+        )}
       </div>
 
       {!notification.seen && (

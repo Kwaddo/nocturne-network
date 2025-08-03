@@ -1,11 +1,11 @@
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
-import { useAuth } from "../contexts/AuthContext";
-import { useError } from "../contexts/ErrorContext";
-import HomePage from "../pages/Home";
-import ProfilePage from "../pages/Profile";
-import AuthPage from "../pages/Auth";
-import GroupPage from "../pages/Group";
-import ErrorPage from "../pages/Error";
+import { useAuth } from "@/contexts/AuthContext";
+import { useError } from "@/contexts/ErrorContext";
+import HomePage from "@/pages/Home";
+import ProfilePage from "@/pages/Profile";
+import AuthPage from "@/pages/Auth";
+import GroupPage from "@/pages/Group";
+import ErrorPage from "@/pages/Error";
 
 const AppRoutes = () => {
   const { isAuthenticated, isLoading } = useAuth();

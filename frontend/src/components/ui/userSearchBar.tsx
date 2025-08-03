@@ -1,5 +1,5 @@
 import { useRef, FC, useCallback, ChangeEvent } from "react";
-import { Search, CircleUserRound, X } from "lucide-react";
+import { Search, CircleUserRound, X, MessageSquareText } from "lucide-react";
 import { SearchedUser } from "@/types/entities/profile.entity";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -21,6 +21,7 @@ interface UserSearchBarProps {
   setIsSearching: (v: boolean) => void;
   searchUsers: (query: string) => Promise<{ users: SearchedUser[] }>;
   isMobile: boolean;
+  onChatToggle?: (userId?: number, username?: string, avatar?: string) => void;
 }
 
 const UserSearchBar: FC<UserSearchBarProps> = ({
@@ -34,6 +35,7 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
   setIsSearching,
   searchUsers,
   isMobile,
+  onChatToggle,
 }) => {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
@@ -64,6 +66,13 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
     setShowSearch(false);
     setSearchValue("");
     setSearchResults([]);
+  };
+
+  const handleChatClick = (user: SearchedUser) => {
+    if (onChatToggle) {
+      onChatToggle(user.id, user.username, user.avatar || undefined);
+    }
+    handleCloseSearch();
   };
 
   if (isMobile) {
@@ -160,46 +169,65 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
                               animate={{ opacity: 1, x: 0 }}
                               transition={{ delay: idx * 0.05, duration: 0.2 }}
                             >
-                              <button
-                                type="button"
-                                className={`flex items-center w-full px-4 py-3 gap-3 hover:bg-[var(--neon-color)]/20 hover:text-[var(--neon-color)] transition-all duration-200 cursor-pointer ${
+                              <div
+                                className={`flex items-center w-full px-4 py-3 gap-3 hover:bg-[var(--neon-color)]/20 transition-all duration-200 ${
                                   idx !== (searchResults?.length || 0) - 1
                                     ? "border-b border-[var(--border-100)]/30"
                                     : ""
                                 }`}
-                                onMouseDown={() =>
-                                  handleUserSelect(
-                                    user.username,
-                                    setShowSearch,
-                                    setSearchValue,
-                                    navigate
-                                  )
-                                }
-                                onTouchStart={() =>
-                                  handleUserSelect(
-                                    user.username,
-                                    setShowSearch,
-                                    setSearchValue,
-                                    navigate
-                                  )
-                                }
                               >
-                                {user.avatar ? (
-                                  <img
-                                    src={`https://localhost:8080${user.avatar}`}
-                                    alt={user.username}
-                                    className="w-8 h-8 rounded-full object-cover"
-                                  />
-                                ) : (
-                                  <CircleUserRound
-                                    size={32}
-                                    className="text-[var(--border-100)]"
-                                  />
+                                <button
+                                  type="button"
+                                  className="flex items-center flex-1 gap-3 hover:text-[var(--neon-color)] transition-colors cursor-pointer"
+                                  onMouseDown={() =>
+                                    handleUserSelect(
+                                      user.username,
+                                      setShowSearch,
+                                      setSearchValue,
+                                      navigate
+                                    )
+                                  }
+                                  onTouchStart={() =>
+                                    handleUserSelect(
+                                      user.username,
+                                      setShowSearch,
+                                      setSearchValue,
+                                      navigate
+                                    )
+                                  }
+                                >
+                                  {user.avatar ? (
+                                    <img
+                                      src={`https://localhost:8080${user.avatar}`}
+                                      alt={user.username}
+                                      className="w-8 h-8 rounded-full object-cover"
+                                    />
+                                  ) : (
+                                    <CircleUserRound
+                                      size={32}
+                                      className="text-[var(--border-100)]"
+                                    />
+                                  )}
+                                  <span className="font-medium text-base text-whitesmoke">
+                                    {user.username}
+                                  </span>
+                                </button>
+                                {onChatToggle && (
+                                  <button
+                                    type="button"
+                                    onMouseDown={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      handleChatClick(user);
+                                    }}
+                                    className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-[var(--neon-color)]/20 hover:text-[var(--neon-color)] transition-all duration-200 cursor-pointer border-2 border-red-500" // Added red border for visibility
+                                    title={`Message ${user.username}`}
+                                    style={{ zIndex: 9999 }}
+                                  >
+                                    <MessageSquareText size={16} />
+                                  </button>
                                 )}
-                                <span className="font-medium text-base text-whitesmoke">
-                                  {user.username}
-                                </span>
-                              </button>
+                              </div>
                             </motion.li>
                           ))}
                         </ul>
@@ -215,7 +243,7 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
     );
   }
 
-  // Desktop version remains the same
+  // Desktop version
   return (
     <div className="relative w-full max-w-xs">
       <Search
@@ -228,13 +256,26 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
         value={searchValue}
         onChange={handleDebouncedChange}
         placeholder="Search users..."
-        className="pl-10 py-2 rounded-lg border border-[var(--border-100)] outline-none text-whitesmoke transition-all duration-300 w-full"
+        className="pl-10 py-2 rounded-lg border border-[var(--border-100)] bg-[var(--bg-primary)] outline-none text-whitesmoke transition-all duration-300 w-full focus:border-[var(--neon-color)] focus:shadow-[0_0_10px_rgba(0,255,255,0.3)]"
         onBlur={() => handleSearchClose(setShowSearch, setSearchValue)}
         style={{ minWidth: "180px" }}
       />
       {searchValue && (
-        <div className="absolute top-[2.5rem] left-0 w-full border border-[var(--border-100)] border-t-0 rounded-b-xl shadow-2xl z-50">
-          {isSearching ? null : searchResults?.length === 0 ? (
+        <div className="absolute top-[2.5rem] left-0 w-full bg-[var(--bg-secondary)] border border-[var(--border-100)] border-t-0 rounded-b-xl shadow-2xl z-50">
+          {isSearching ? (
+            <div className="p-4 text-center text-whitesmoke text-sm">
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{
+                  duration: 1,
+                  repeat: Infinity,
+                  ease: "linear",
+                }}
+                className="inline-block w-4 h-4 border-2 border-[var(--neon-color)] border-t-transparent rounded-full"
+              />
+              <span className="ml-2">Searching...</span>
+            </div>
+          ) : searchResults?.length === 0 ? (
             <div className="p-4 text-center text-whitesmoke text-sm rounded-xl">
               No users found.
             </div>
@@ -242,42 +283,60 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
             <ul>
               {searchResults?.map((user: SearchedUser) => (
                 <li key={user.id}>
-                  <button
-                    type="button"
-                    className={`flex items-center w-full px-4 py-3 gap-3 hover:scale-95 scale-90 hover:text-[var(--neon-color)] transition-all rounded-lg cursor-pointer`}
-                    onMouseDown={() =>
-                      handleUserSelect(
-                        user.username,
-                        setShowSearch,
-                        setSearchValue,
-                        navigate
-                      )
-                    }
-                    onTouchStart={() =>
-                      handleUserSelect(
-                        user.username,
-                        setShowSearch,
-                        setSearchValue,
-                        navigate
-                      )
-                    }
-                  >
-                    {user.avatar ? (
-                      <img
-                        src={`https://localhost:8080${user.avatar}`}
-                        alt={user.username}
-                        className="w-8 h-8 rounded-full object-cover"
-                      />
-                    ) : (
-                      <CircleUserRound
-                        size={32}
-                        className="text-[var(--border-100)]"
-                      />
+                  <div className="flex items-center w-full px-4 py-3 gap-3 hover:bg-[var(--neon-color)]/20 transition-all duration-200">
+                    <button
+                      type="button"
+                      className="flex items-center flex-1 gap-3 hover:text-[var(--neon-color)] transition-colors cursor-pointer"
+                      onMouseDown={() =>
+                        handleUserSelect(
+                          user.username,
+                          setShowSearch,
+                          setSearchValue,
+                          navigate
+                        )
+                      }
+                      onTouchStart={() =>
+                        handleUserSelect(
+                          user.username,
+                          setShowSearch,
+                          setSearchValue,
+                          navigate
+                        )
+                      }
+                    >
+                      {user.avatar ? (
+                        <img
+                          src={`https://localhost:8080${user.avatar}`}
+                          alt={user.username}
+                          className="w-8 h-8 rounded-full object-cover"
+                        />
+                      ) : (
+                        <CircleUserRound
+                          size={32}
+                          className="text-[var(--border-100)]"
+                        />
+                      )}
+                      <span className="font-medium text-base text-whitesmoke">
+                        {user.username}
+                      </span>
+                    </button>
+                    {onChatToggle && (
+                      <button
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleChatClick(user);
+                        }}
+                        onMouseUp={() => console.log("BUTTON MOUSE UP")}
+                        className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-[var(--neon-color)]/20 hover:text-[var(--neon-color)] transition-all duration-200 cursor-pointer border-2"
+                        title={`Message ${user.username}`}
+                        style={{ zIndex: 9999 }} // Force high z-index
+                      >
+                        <MessageSquareText size={16} />
+                      </button>
                     )}
-                    <span className="font-medium text-base text-[var(--border-100)]">
-                      {user.username}
-                    </span>
-                  </button>
+                  </div>
                 </li>
               ))}
             </ul>

@@ -1,19 +1,10 @@
+import { useState, useRef } from "react";
+import { useParams } from "react-router-dom";
 import { usePosts } from "@/hooks/usePosts";
 import { useModals } from "@/hooks/useModals";
-import Stars from "@/components/ui/stars";
-import { AnimatePresence, motion } from "framer-motion";
-import { useStars } from "@/contexts/StarsContext";
-import CreatePostButton from "@/components/common/createPostButton";
-import CreatePostPopup from "@/components/common/popups/createPostPopup";
-import Header from "@/components/ui/header";
-import BottomNav from "@/components/ui/bottomNav";
-import ProfileSlider from "@/components/ui/profileSlider";
-import ChatContainer from "@/components/common/chatContainer";
-import NotificationContainer from "@/components/common/notificationContainer";
-import { useState, useRef } from "react";
 import { useIsMobile } from "@/hooks/useMobile";
 import ProfileLayout from "@/components/profile/profileLayout";
-import { useParams } from "react-router-dom";
+import UniversalLayout from "@/components/layout/universalLayout";
 
 const ProfilePage = () => {
   const { username } = useParams<{ username: string }>();
@@ -26,14 +17,13 @@ const ProfilePage = () => {
   >(null);
   const isMobile = useIsMobile();
   const optionRef = useRef<HTMLDivElement | null>(null);
-
   const [isCardShifted, setIsCardShifted] = useState(false);
 
   const handleOptionClick = (option: null | "edit" | "reacted" | "posts") => {
     if (visibleOption === option) {
-      setVisibleOption(null); // Deselect
+      setVisibleOption(null);
     } else if (visibleOption) {
-      setPendingOption(option); // Wait for exit before switching
+      setPendingOption(option);
       setVisibleOption(null);
     } else {
       setIsCardShifted(true);
@@ -43,130 +33,29 @@ const ProfilePage = () => {
 
   const { createPost } = usePosts();
 
-  const {
-    isPopupOpen,
-    isChatOpen,
-    isProfileOpen,
-    isNotificationOpen,
-    sliderRef,
-    profileBtnRef,
-    chatBtnRef,
-    notificationBtnRef,
-    toggleProfile,
-    toggleChat,
-    toggleNotification,
-    openPopup,
-    closePopup,
-    closeChat,
-    closeNotification,
-  } = useModals();
-
-  const { stars600, stars1100 } = useStars();
+  const { chatBtnRef } = useModals();
 
   const handleCreatePost = (formData: FormData) => {
     createPost(formData);
   };
 
-  const [startChatUserId, setStartChatUserId] = useState<number | null>(null);
-  const [startChatUsername, setStartChatUsername] = useState<string | null>(
-    null
-  );
-  const [startChatAvatar, setStartChatAvatar] = useState<string | null>(null);
-
-  const handleChatToggle = (
-    userId?: number,
-    username?: string,
-    avatar?: string
-  ) => {
-    setStartChatUserId(userId ?? null);
-    setStartChatUsername(username ?? null);
-    setStartChatAvatar(avatar ?? null);
-    toggleChat();
-  };
-
   return (
-    <div className="relative flex flex-col w-full min-h-screen bg-gradient-to-b from-[var(--from-home)] via-[var(--via-home)] to-[var(--to-home)] overflow-hidden">
-      <Stars topValue={600} stars={stars600} />
-      <Stars topValue={1100} stars={stars1100} />
-
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{
-          type: "spring",
-          damping: 30,
-          mass: 0.7,
-          duration: 1,
-          delay: 0.5,
-        }}
-        className="flex flex-col flex-1 w-full h-full"
-      >
-        <Header
-          onProfileToggle={toggleProfile}
-          onNotificationToggle={toggleNotification}
-          profileBtnRef={profileBtnRef}
-          notificationBtnRef={notificationBtnRef}
-          isProfileOpen={isProfileOpen}
-          onChatToggle={toggleChat}
-          chatBtnRef={chatBtnRef}
-          isChatOpen={isChatOpen}
-          isNotificationOpen={isNotificationOpen}
-        />
-
-        <AnimatePresence>
-          {isProfileOpen && (
-            <motion.div
-              key="profileSlider"
-              initial={{ x: 100, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: 100, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="absolute right-0 z-100"
-            >
-              <div ref={sliderRef}>
-                <ProfileSlider />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <ProfileLayout
-          isMobile={isMobile}
-          isCardShifted={isCardShifted}
-          visibleOption={visibleOption}
-          pendingOption={pendingOption}
-          setIsCardShifted={setIsCardShifted}
-          setVisibleOption={setVisibleOption}
-          setPendingOption={setPendingOption}
-          handleOptionClick={handleOptionClick}
-          optionRef={optionRef}
-          username={username}
-          onChatToggle={handleChatToggle}
-          chatBtnRef={chatBtnRef}
-        />
-
-        <CreatePostButton onClick={openPopup} />
-        <CreatePostPopup
-          isOpen={isPopupOpen}
-          onSubmit={handleCreatePost}
-          onClose={closePopup}
-        />
-
-        <BottomNav />
-
-        <ChatContainer
-          isOpen={isChatOpen}
-          onClose={closeChat}
-          startChatUserId={startChatUserId}
-          newUsername={startChatUsername}
-          newAvatar={startChatAvatar}
-        />
-        <NotificationContainer
-          isOpen={isNotificationOpen}
-          onClose={closeNotification}
-        />
-      </motion.div>
-    </div>
+    <UniversalLayout onCreatePost={handleCreatePost} className="h-full">
+      <ProfileLayout
+        isMobile={isMobile}
+        isCardShifted={isCardShifted}
+        visibleOption={visibleOption}
+        pendingOption={pendingOption}
+        setIsCardShifted={setIsCardShifted}
+        setVisibleOption={setVisibleOption}
+        setPendingOption={setPendingOption}
+        handleOptionClick={handleOptionClick}
+        optionRef={optionRef}
+        username={username}
+        onChatToggle={() => {}}
+        chatBtnRef={chatBtnRef}
+      />
+    </UniversalLayout>
   );
 };
 

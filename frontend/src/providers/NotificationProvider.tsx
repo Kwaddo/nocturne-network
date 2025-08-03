@@ -34,6 +34,7 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
   const [initialNotifications, setInitialNotifications] = useState<
     NotificationObject[]
   >([]);
+  const [shouldRefetch, setShouldRefetch] = useState(false);
 
   const {
     data: apiData,
@@ -56,7 +57,7 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
     refetchInterval: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
-    enabled: !hasInitialLoad,
+    enabled: !hasInitialLoad || shouldRefetch,
   });
 
   useEffect(() => {
@@ -142,13 +143,21 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
   }, [initialNotifications, realtimeUnreadCount]);
 
   const refreshNotifications = useCallback(() => {
+    setHasInitialLoad(false);
+    setInitialNotifications([]);
+    setShouldRefetch(true);
+
     queryClient.invalidateQueries({
       queryKey: ["notifications"],
     });
-    setHasInitialLoad(false);
-    setInitialNotifications([]);
-    refetch();
-  }, [refetch, queryClient]);
+  }, [queryClient]);
+
+  // Reset shouldRefetch after successful load
+  useEffect(() => {
+    if (apiData && shouldRefetch) {
+      setShouldRefetch(false);
+    }
+  }, [apiData, shouldRefetch]);
 
   const value = useMemo<NotificationContextType>(
     () => ({
