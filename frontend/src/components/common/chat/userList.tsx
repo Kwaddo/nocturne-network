@@ -49,21 +49,21 @@ const UserList = ({ users, currentUserId, onUserSelect }: UserListProps) => {
               </div>
               <div className="w-full">
                 <div className="text-[var(--text)] font-medium flex gap-2 items-center justify-between w-full">
-                  <span className="text-[var(--text3)]/80">
+                  <span className="text-[var(--text)]/80">
                     {chatUser.username}
                   </span>
-                  <div className="text-[var(--text3)] text-sm flex justify-center items-center w-2">
+                  <div className="text-[var(--text)] text-sm flex justify-center items-center w-2">
                     {chatUser.online ? (
                       <div className="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_8px_2px_#22c55e]" />
                     ) : (
                       <div className="w-1.5 h-1.5 bg-[var(--placeholder-500)] rounded-full" />
                     )}
                   </div>
-                  <span className="text-[var(--text3)] ml-auto text-sm">
+                  <span className="text-[var(--text)] ml-auto text-sm">
                     {formatTime(chatUser.lastMessageTime || new Date())}
                   </span>
                 </div>
-                <div className="text-[var(--text3)] truncate text-sm">
+                <div className="text-[var(--text)] truncate text-sm">
                   {chatUser.lastMessage ? chatUser.lastMessage : ""}
                 </div>
               </div>

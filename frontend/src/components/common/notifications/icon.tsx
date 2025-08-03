@@ -1,9 +1,7 @@
-import { MessageCircle, Heart, UserPlus, Users, Bell } from "lucide-react";
+import { Heart, UserPlus, Users, Bell } from "lucide-react";
 
 const NotificationIcon = ({ type }: { type: string }) => {
   switch (type) {
-    case "MESSAGE":
-      return <MessageCircle size={16} className="text-blue-400" />;
     case "LIKE":
     case "REACTION":
       return <Heart size={16} className="text-red-400" />;

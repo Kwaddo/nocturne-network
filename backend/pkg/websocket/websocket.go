@@ -84,17 +84,10 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 				continue
 			}
 
-			messageID, err := MESSAGE.SaveMessage(msg.From, msg.To, msg.Text)
+			err := MESSAGE.SaveMessage(msg.From, msg.To, msg.Text)
 			if err != nil {
 				fmt.Printf("Error storing message: %v\n", err)
 				continue
-			}
-
-			notificationID, err := NOTIFS.CreateNotification(msg.To, msg.From, "MESSAGE", nil, nil, &messageID, nil)
-			if err != nil {
-				fmt.Printf("Error creating message notification: %v\n", err)
-			} else {
-				SendNotificationToUser(msg.To, "MESSAGE", msg.From, notificationID, &messageID, nil, nil, nil)
 			}
 
 			usersMutex.RLock()
@@ -259,9 +252,6 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 					groupNotification = false
 				}
 			default:
-				if notifData.NotificationType == "MESSAGE" {
-					continue
-				}
 				fmt.Printf("Unknown notification type: %s\n", notifData.NotificationType)
 				continue
 			}

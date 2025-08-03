@@ -281,7 +281,6 @@ const UniversalLayout = ({
         <NotificationContainer
           isOpen={isNotificationOpen}
           onClose={closeNotification}
-          onOpenChat={handleChatToggle}
         />
       </motion.div>
     </div>

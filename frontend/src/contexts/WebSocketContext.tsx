@@ -15,6 +15,9 @@ export interface WebSocketContextType {
   setNotifications: Dispatch<SetStateAction<NotificationObject[]>>;
   setUnreadNotificationCount: Dispatch<SetStateAction<number>>;
   unreadNotificationCount: number;
+  unreadMessageCount: number;
+  activeChatUserId: number | null;
+  activeGroupChatId: number | null;
   sendMessage: (to: number, text: string, isGroup: boolean) => void;
   sendNotification: (
     notificationType: string,
@@ -52,6 +55,9 @@ export interface WebSocketContextType {
     loadMore?: boolean
   ) => Promise<void>;
   loadMoreGroupMessages: (groupId: number) => Promise<void>;
+  markMessagesAsRead: (userId?: number, groupId?: number) => void;
+  setActiveChatUserId: (userId: number | null) => void;
+  setActiveGroupChatId: (groupId: number | null) => void;
   markNotificationAsSeen: (notificationId: number) => void;
   markAllNotificationsAsSeen: () => void;
   reconnect: () => void;

@@ -2,6 +2,7 @@ import { RefObject, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProfile } from "@/hooks/useProfile";
 import { useNotifications } from "@/contexts/NotificationContext";
+import { useWebSocket } from "@/contexts/WebSocketContext";
 import { Bell, MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { SearchedUser } from "@/types/entities/profile.entity";
@@ -39,6 +40,7 @@ const Header = ({
     ? `https://localhost:8080${user.avatar}`
     : null;
   const { unreadCount } = useNotifications();
+  const { unreadMessageCount } = useWebSocket();
   const { searchUsers } = useProfile();
 
   const [showSearch, setShowSearch] = useState(false);
@@ -72,7 +74,7 @@ const Header = ({
           />
           <button
             ref={chatBtnRef}
-            className={`cursor-pointer p-3 transition-all duration-300 ${
+            className={`cursor-pointer p-3 transition-all duration-300 relative ${
               isChatOpen
                 ? "text-[var(--neon-color)] scale-110"
                 : "text-[var(--border-100)]"
@@ -80,6 +82,11 @@ const Header = ({
             onClick={onChatToggle}
           >
             <MessageCircle size={24} />
+            {unreadMessageCount > 0 && (
+              <span className="absolute p-[0.65rem] -top-1 -right-0 text-[var(--neon-color)] bg-white/10 text-sm rounded-full h-2 w-2 flex items-center justify-center">
+                {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
+              </span>
+            )}
           </button>
           <button
             ref={notificationBtnRef}

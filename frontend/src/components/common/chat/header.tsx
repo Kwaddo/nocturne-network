@@ -7,12 +7,15 @@ interface ChatHeaderProps {
   selectedUserIsTyping: boolean;
   onBackClick: () => void;
   onClose: () => void;
+  unreadMessageCount?: number;
 }
 
 const ChatHeader = ({
   selectedUser,
+  selectedUserIsTyping,
   onBackClick,
   onClose,
+  unreadMessageCount = 0,
 }: ChatHeaderProps) => {
   const navigate = useNavigate();
 
@@ -26,6 +29,7 @@ const ChatHeader = ({
           <ChevronLeft />
         </button>
       )}
+
       <div className="flex flex-row gap-2 mr-2">
         {selectedUser && (
           <div
@@ -33,7 +37,7 @@ const ChatHeader = ({
               selectedUser.avatar
                 ? "bg-none"
                 : "bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)]"
-            } rounded-full flex items-center justify-center`}
+            } rounded-full flex items-center justify-center cursor-pointer`}
             onClick={() => navigate(`/profile/${selectedUser.username}`)}
           >
             {selectedUser.avatar ? (
@@ -48,10 +52,11 @@ const ChatHeader = ({
             )}
           </div>
         )}
+
         <div className="flex-1">
           <div className="text-[var(--text3)]/80 font-semibold text-lg">
             {selectedUser ? (
-              <div className="flex gap-2">
+              <div className="flex gap-2 items-center">
                 <div className="truncate max-w-35">
                   {selectedUser?.username}
                 </div>
@@ -62,13 +67,26 @@ const ChatHeader = ({
                     <div className="w-1.5 h-1.5 bg-[var(--placeholder-500)] rounded-full" />
                   )}
                 </div>
+                {selectedUserIsTyping && (
+                  <span className="text-xs text-[var(--neon-color)] italic">
+                    typing...
+                  </span>
+                )}
               </div>
             ) : (
-              "Chat"
+              <div className="flex items-center gap-2">
+                <span>Chat</span>
+                {unreadMessageCount > 0 && (
+                  <div className="bg-red-500 text-white text-xs rounded-full min-w-[20px] h-5 flex items-center justify-center px-1">
+                    {unreadMessageCount > 99 ? "99+" : unreadMessageCount}
+                  </div>
+                )}
+              </div>
             )}
           </div>
         </div>
       </div>
+
       <div className="flex space-x-2">
         <button
           onClick={onClose}
@@ -77,6 +95,7 @@ const ChatHeader = ({
           ✕
         </button>
       </div>
+
       <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-px bg-gradient-to-r from-transparent via-[var(--text)] to-transparent rounded-full" />
     </div>
   );

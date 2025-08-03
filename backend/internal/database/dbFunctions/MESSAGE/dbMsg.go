@@ -8,22 +8,17 @@ import (
 	"time"
 )
 
-func SaveMessage(fromUserID, toUserID int, content string) (int, error) {
-	result, err := database.DB.Exec(
+func SaveMessage(fromUserID, toUserID int, content string) error {
+	_, err := database.DB.Exec(
 		`INSERT INTO messages (from_user_id, to_user_id, content, sent_at) 
          VALUES (?, ?, ?, ?)`,
 		fromUserID, toUserID, content, time.Now(),
 	)
 	if err != nil {
-		return 0, err
+		return err
 	}
 
-	messageID, err := result.LastInsertId()
-	if err != nil {
-		return 0, err
-	}
-
-	return int(messageID), nil
+	return nil
 }
 
 func GetMessagesByUserID(receiverID, senderID int, limit, offset int) ([]models.WSMessage, int, error) {

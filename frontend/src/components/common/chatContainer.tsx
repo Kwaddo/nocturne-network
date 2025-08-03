@@ -33,6 +33,9 @@ const ChatContainer = ({
     getUserChatHistory,
     loadMessagesForUser,
     loadMoreMessages,
+    markMessagesAsRead,
+    setActiveChatUserId,
+    unreadMessageCount,
   } = useWebSocket();
 
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
@@ -60,6 +63,21 @@ const ChatContainer = ({
       setSelectedUser(null);
     }
   }, [selectedUserId, users, user?.id, newUsername, newAvatar]);
+
+  // Set active chat user and mark messages as read when selecting a user
+  useEffect(() => {
+    setActiveChatUserId(selectedUserId);
+    if (selectedUserId) {
+      markMessagesAsRead(selectedUserId);
+    }
+  }, [selectedUserId, setActiveChatUserId, markMessagesAsRead]);
+
+  // Clear active chat when closing
+  useEffect(() => {
+    if (!isOpen) {
+      setActiveChatUserId(null);
+    }
+  }, [isOpen, setActiveChatUserId]);
 
   const chatHistory = selectedUserId
     ? getUserChatHistory(selectedUserId)
@@ -130,6 +148,7 @@ const ChatContainer = ({
       sendTyping(selectedUserId, false);
     }
 
+    setActiveChatUserId(null);
     setSelectedUserId(null);
     setMessageText("");
   };
@@ -137,6 +156,13 @@ const ChatContainer = ({
   const selectedUserIsTyping = selectedUserId
     ? isTyping(selectedUserId)
     : false;
+
+  // Handle user selection and mark messages as read
+  const handleUserSelect = (user: UserListEntry) => {
+    setSelectedUserId(user.user_id);
+    // Mark messages as read when user is selected
+    markMessagesAsRead(user.user_id);
+  };
 
   useEffect(() => {
     return () => {
@@ -149,13 +175,16 @@ const ChatContainer = ({
   useEffect(() => {
     if (isOpen && startChatUserId !== undefined && startChatUserId !== null) {
       setSelectedUserId(startChatUserId);
+      // Mark messages as read when opening specific chat
+      markMessagesAsRead(startChatUserId);
     }
     if (!isOpen) {
       setSelectedUserId(null);
       setSelectedUser(null);
       setMessageText("");
+      setActiveChatUserId(null);
     }
-  }, [isOpen, startChatUserId]);
+  }, [isOpen, startChatUserId, setActiveChatUserId, markMessagesAsRead]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -193,13 +222,14 @@ const ChatContainer = ({
                     selectedUserIsTyping={selectedUserIsTyping}
                     onBackClick={handleBackClick}
                     onClose={onClose}
+                    unreadMessageCount={unreadMessageCount}
                   />
                   <div className="flex-1 overflow-hidden w-full h-full">
                     {!selectedUser ? (
                       <UserList
                         users={users}
                         currentUserId={user?.id}
-                        onUserSelect={(u) => setSelectedUserId(u.user_id)}
+                        onUserSelect={handleUserSelect}
                       />
                     ) : (
                       <ChatView
@@ -233,13 +263,14 @@ const ChatContainer = ({
               selectedUserIsTyping={selectedUserIsTyping}
               onBackClick={handleBackClick}
               onClose={onClose}
+              unreadMessageCount={unreadMessageCount}
             />
             <div className="flex-1 overflow-hidden w-full h-full">
               {!selectedUser ? (
                 <UserList
                   users={users}
                   currentUserId={user?.id}
-                  onUserSelect={(u) => setSelectedUserId(u.user_id)}
+                  onUserSelect={handleUserSelect}
                 />
               ) : (
                 <ChatView

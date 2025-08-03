@@ -16,8 +16,6 @@ export const getNotificationText = (
     }
   }
   switch (type) {
-    case "MESSAGE":
-      return `${from_username} sent you a message`;
     case "COMMENT":
       return `${from_username} commented on your post`;
     case "REACTION":
@@ -70,8 +68,7 @@ export const getNotificationText = (
 export const handleNotificationClick = (
   notification: NotificationObject,
   navigate: (url: string) => void,
-  onClose?: () => void,
-  onOpenChat?: (userId: number, username: string, avatar: string) => void
+  onClose?: () => void
 ) => {
   const groupTypes = [
     "GROUP_JOIN_INVITE",
@@ -101,17 +98,6 @@ export const handleNotificationClick = (
     } else {
       navigate(`/?post=${notification.post_id}`);
     }
-    return;
-  }
-
-  if (
-    notification.type === "MESSAGE" &&
-    onOpenChat &&
-    notification.from_user_id &&
-    notification.from_username
-  ) {
-    onOpenChat(notification.from_user_id, notification.from_username, "");
-    if (onClose) onClose();
     return;
   }
 

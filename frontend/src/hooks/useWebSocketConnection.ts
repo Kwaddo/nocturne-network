@@ -1,4 +1,4 @@
-import { useRef, useState, useCallback, useEffect } from "react";
+import { useRef, useState, useCallback, useEffect, useMemo } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   WSMessage,
@@ -36,6 +36,80 @@ export const useWebSocketConnection = () => {
   const [groupChatHistories, setGroupChatHistories] = useState<
     Map<number, UserChatHistory>
   >(new Map());
+
+  const [readMessages, setReadMessages] = useState<Set<string>>(new Set());
+  const [activeChatUserId, setActiveChatUserId] = useState<number | null>(null);
+  const [activeGroupChatId, setActiveGroupChatId] = useState<number | null>(
+    null
+  );
+
+  const unreadMessageCount = useMemo(() => {
+    let count = 0;
+
+    userChatHistories.forEach((chatHistory, userId) => {
+      if (userId !== activeChatUserId) {
+        const unreadCount = chatHistory.messages.filter((message) => {
+          const messageId = `${message.from}-${message.to}-${message.timestamp}`;
+          return message.from !== user?.id && !readMessages.has(messageId);
+        }).length;
+        count += unreadCount;
+      }
+    });
+
+    groupChatHistories.forEach((chatHistory, groupId) => {
+      if (groupId !== activeGroupChatId) {
+        const unreadCount = chatHistory.messages.filter((message) => {
+          const messageId = `${message.from}-${message.to}-${message.timestamp}`;
+          return message.from !== user?.id && !readMessages.has(messageId);
+        }).length;
+        count += unreadCount;
+      }
+    });
+
+    return count;
+  }, [
+    userChatHistories,
+    groupChatHistories,
+    readMessages,
+    user?.id,
+    activeChatUserId,
+    activeGroupChatId,
+  ]);
+
+  const markMessagesAsRead = useCallback(
+    (userId?: number, groupId?: number) => {
+      setReadMessages((prev) => {
+        const newReadMessages = new Set(prev);
+
+        if (userId) {
+          const chatHistory = userChatHistories.get(userId);
+          if (chatHistory) {
+            chatHistory.messages.forEach((message) => {
+              if (message.from !== user?.id) {
+                const messageId = `${message.from}-${message.to}-${message.timestamp}`;
+                newReadMessages.add(messageId);
+              }
+            });
+          }
+        }
+
+        if (groupId) {
+          const chatHistory = groupChatHistories.get(groupId);
+          if (chatHistory) {
+            chatHistory.messages.forEach((message) => {
+              if (message.from !== user?.id) {
+                const messageId = `${message.from}-${message.to}-${message.timestamp}`;
+                newReadMessages.add(messageId);
+              }
+            });
+          }
+        }
+
+        return newReadMessages;
+      });
+    },
+    [userChatHistories, groupChatHistories, user?.id]
+  );
 
   const handleChatMessage = useCallback(
     (data: ChatMessageDto) => {
@@ -75,47 +149,60 @@ export const useWebSocketConnection = () => {
 
         return newHistories;
       });
+
+      if (message.from !== user?.id && activeChatUserId === message.from) {
+        const messageId = `${message.from}-${message.to}-${message.timestamp}`;
+        setReadMessages((prev) => new Set(prev).add(messageId));
+      }
     },
-    [user]
+    [user, activeChatUserId]
   );
 
-  const handleGroupChatMessage = useCallback((data: GroupChatMessageDto) => {
-    const message: WSMessage = {
-      type: "group_chat",
-      from: data.from,
-      to: data.to,
-      text: data.text,
-      timestamp: new Date(data.timestamp),
-      username: data.username,
-      avatar: data.avatar,
-    };
+  const handleGroupChatMessage = useCallback(
+    (data: GroupChatMessageDto) => {
+      const message: WSMessage = {
+        type: "group_chat",
+        from: data.from,
+        to: data.to,
+        text: data.text,
+        timestamp: new Date(data.timestamp),
+        username: data.username,
+        avatar: data.avatar,
+      };
 
-    setGroupChatHistories((prev) => {
-      if (typeof message.to !== "number") {
-        return prev;
+      setGroupChatHistories((prev) => {
+        if (typeof message.to !== "number") {
+          return prev;
+        }
+        const newHistories = new Map(prev);
+        const currentHistory = newHistories.get(message.to) || {
+          messages: [],
+          currentPage: 1,
+          totalPages: 1,
+          hasMore: false,
+          isLoading: false,
+          hasInitialLoad: false,
+        };
+
+        const updatedHistory = {
+          ...currentHistory,
+          messages: [...currentHistory.messages, message].sort(
+            (a, b) =>
+              new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+          ),
+        };
+        newHistories.set(message.to, updatedHistory);
+
+        return newHistories;
+      });
+
+      if (message.from !== user?.id && activeGroupChatId === message.to) {
+        const messageId = `${message.from}-${message.to}-${message.timestamp}`;
+        setReadMessages((prev) => new Set(prev).add(messageId));
       }
-      const newHistories = new Map(prev);
-      const currentHistory = newHistories.get(message.to) || {
-        messages: [],
-        currentPage: 1,
-        totalPages: 1,
-        hasMore: false,
-        isLoading: false,
-        hasInitialLoad: false,
-      };
-
-      const updatedHistory = {
-        ...currentHistory,
-        messages: [...currentHistory.messages, message].sort(
-          (a, b) =>
-            new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-        ),
-      };
-      newHistories.set(message.to, updatedHistory);
-
-      return newHistories;
-    });
-  }, []);
+    },
+    [user?.id, activeGroupChatId]
+  );
 
   const handleTypingMessage = useCallback(
     (data: TypingDto) => {
@@ -261,6 +348,7 @@ export const useWebSocketConnection = () => {
       setUnreadNotificationCount(0);
       setUserChatHistories(new Map());
       setGroupChatHistories(new Map());
+      setReadMessages(new Set());
     }
 
     return cleanup;
@@ -274,6 +362,7 @@ export const useWebSocketConnection = () => {
     typingUsers,
     notifications,
     unreadNotificationCount,
+    unreadMessageCount,
     userChatHistories,
     groupChatHistories,
     setMessages,
@@ -282,6 +371,11 @@ export const useWebSocketConnection = () => {
     setUserChatHistories,
     setGroupChatHistories,
     setTypingUsers,
+    markMessagesAsRead,
+    setActiveChatUserId,
+    setActiveGroupChatId,
+    activeChatUserId,
+    activeGroupChatId,
     reconnect,
   };
 };

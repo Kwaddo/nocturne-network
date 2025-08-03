@@ -11,7 +11,6 @@ CREATE TABLE notifications (
             'FOLLOW',
             'COMMENT',
             'REACTION',
-            'MESSAGE',
             'GROUP_JOIN_REQUEST',
             'GROUP_JOIN_INVITE',
             'GROUP_REQUEST_ACCEPTED',

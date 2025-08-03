@@ -22,6 +22,7 @@ const WebSocketProvider: FC<WebSocketProviderProps> = ({ children }) => {
     typingUsers,
     notifications,
     unreadNotificationCount,
+    unreadMessageCount,
     userChatHistories,
     groupChatHistories,
     setMessages,
@@ -29,6 +30,11 @@ const WebSocketProvider: FC<WebSocketProviderProps> = ({ children }) => {
     setUnreadNotificationCount,
     setUserChatHistories,
     setGroupChatHistories,
+    markMessagesAsRead,
+    setActiveChatUserId,
+    setActiveGroupChatId,
+    activeChatUserId,
+    activeGroupChatId,
     reconnect,
   } = useWebSocketConnection();
 
@@ -41,8 +47,7 @@ const WebSocketProvider: FC<WebSocketProviderProps> = ({ children }) => {
   const { sendMessage, sendTyping } = useMessaging(
     ws,
     setMessages,
-    setUserChatHistories,
-    sendNotification
+    setUserChatHistories
   );
 
   const {
@@ -67,6 +72,9 @@ const WebSocketProvider: FC<WebSocketProviderProps> = ({ children }) => {
       typingUsers,
       notifications,
       unreadNotificationCount,
+      unreadMessageCount,
+      activeChatUserId,
+      activeGroupChatId,
       sendMessage,
       sendNotification,
       sendTyping,
@@ -80,6 +88,9 @@ const WebSocketProvider: FC<WebSocketProviderProps> = ({ children }) => {
       getGroupChatHistory,
       loadGroupMessagesForChat,
       loadMoreGroupMessages,
+      markMessagesAsRead,
+      setActiveChatUserId,
+      setActiveGroupChatId,
       reconnect,
       markNotificationAsSeen,
       markAllNotificationsAsSeen,
@@ -91,6 +102,9 @@ const WebSocketProvider: FC<WebSocketProviderProps> = ({ children }) => {
       typingUsers,
       notifications,
       unreadNotificationCount,
+      unreadMessageCount,
+      activeChatUserId,
+      activeGroupChatId,
       sendMessage,
       sendNotification,
       sendTyping,
@@ -104,6 +118,9 @@ const WebSocketProvider: FC<WebSocketProviderProps> = ({ children }) => {
       getGroupChatHistory,
       loadGroupMessagesForChat,
       loadMoreGroupMessages,
+      markMessagesAsRead,
+      setActiveChatUserId,
+      setActiveGroupChatId,
       reconnect,
       markNotificationAsSeen,
       markAllNotificationsAsSeen,

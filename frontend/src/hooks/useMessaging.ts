@@ -5,15 +5,7 @@ import { WSMessage, UserChatHistory } from "@/types/entities/websocket.entity";
 export const useMessaging = (
   ws: RefObject<WebSocket | null>,
   setMessages: Dispatch<SetStateAction<WSMessage[]>>,
-  setUserChatHistories: Dispatch<SetStateAction<Map<number, UserChatHistory>>>,
-  sendNotification: (
-    notificationType: string,
-    to?: number,
-    messageId?: number,
-    postId?: number,
-    commentId?: number,
-    groupId?: number
-  ) => void
+  setUserChatHistories: Dispatch<SetStateAction<Map<number, UserChatHistory>>>
 ) => {
   const { user } = useAuth();
 
@@ -80,13 +72,12 @@ export const useMessaging = (
 
         try {
           ws.current.send(JSON.stringify(message));
-          sendNotification("MESSAGE", to);
         } catch (error) {
           console.error("Failed to send message:", error);
         }
       }
     },
-    [user, ws, setMessages, setUserChatHistories, sendNotification]
+    [user, ws, setMessages, setUserChatHistories]
   );
 
   const sendTyping = useCallback(

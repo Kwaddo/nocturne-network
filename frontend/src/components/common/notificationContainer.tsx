@@ -7,13 +7,11 @@ import NotificationContent from "./notifications/content";
 interface NotificationContainerProps {
   isOpen: boolean;
   onClose: () => void;
-  onOpenChat?: (userId: number, username: string, avatar: string) => void;
 }
 
 const NotificationContainer = ({
   isOpen,
   onClose,
-  onOpenChat,
 }: NotificationContainerProps) => {
   const {
     notifications,
@@ -72,7 +70,6 @@ const NotificationContainer = ({
               error={error}
               onRefresh={refreshNotifications}
               onClose={onClose}
-              onOpenChat={onOpenChat}
             />
           </motion.div>
         </>

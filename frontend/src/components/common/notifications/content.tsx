@@ -12,7 +12,6 @@ interface NotificationContentProps {
   error: string | null;
   onRefresh: () => void;
   onClose?: () => void;
-  onOpenChat?: (userId: number, username: string, avatar: string) => void;
 }
 
 const NotificationContent = ({
@@ -21,7 +20,6 @@ const NotificationContent = ({
   error,
   onRefresh,
   onClose,
-  onOpenChat,
 }: NotificationContentProps) => {
   const stackedNotifications = useMemo(() => {
     const grouped = new Map<string, NotificationObject[]>();
@@ -116,7 +114,6 @@ const NotificationContent = ({
             <NotificationItem
               notification={stackedNotification.latestNotification}
               onClose={onClose}
-              onOpenChat={onOpenChat}
             />
             {stackedNotification.count > 1 && (
               <div className="absolute -top-2 -right-2 text-white text-xs font-semibold px-2 py-1 rounded-full min-w-[20px] text-center">

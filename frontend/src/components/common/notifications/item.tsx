@@ -15,14 +15,9 @@ import {
 interface NotificationItemProps {
   notification: NotificationObject;
   onClose?: () => void;
-  onOpenChat?: (userId: number, username: string, avatar: string) => void;
 }
 
-const NotificationItem = ({
-  notification,
-  onClose,
-  onOpenChat,
-}: NotificationItemProps) => {
+const NotificationItem = ({ notification, onClose }: NotificationItemProps) => {
   const { allGroups, joinGroup, declineGroup } = useGroups();
   const { acceptFollowRequest, rejectFollowRequest } = useConnection(
     notification.from_username,
@@ -122,7 +117,7 @@ const NotificationItem = ({
       return;
     }
 
-    handleNotificationClick(notification, navigate, onClose, onOpenChat);
+    handleNotificationClick(notification, navigate, onClose);
   };
 
   return (
