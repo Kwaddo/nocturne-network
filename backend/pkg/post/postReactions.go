@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net/http"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
-	"socialnetwork/internal/database/dbFunctions/MESSAGE"
 	"socialnetwork/internal/database/dbFunctions/POST"
 	"socialnetwork/internal/models"
 	"socialnetwork/internal/utils"
@@ -58,8 +57,6 @@ func AddReactionHandler(w http.ResponseWriter, r *http.Request) {
 		} else {
 			err = POST.AddReactionToComment(req.ID, userID, req.Reaction)
 		}
-	case "chat":
-		err = MESSAGE.AddReactionToMessage(req.ID, userID, req.Reaction)
 	default:
 		utils.WriteJSONError(w, "Invalid type: must be 'post' or 'comment'", http.StatusBadRequest)
 		return
