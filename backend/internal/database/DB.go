@@ -24,6 +24,10 @@ func ConnectDB(path string) (*sql.DB, error) {
 	if err != nil {
 		log.Fatal("Failed to enable foreign keys:", err)
 	}
+	_, err = db.Exec("PRAGMA journal_mode = WAL;")
+	if err != nil {
+		log.Fatal("Failed to enable foreign keys:", err)
+	}
 	return db, nil
 }
 
