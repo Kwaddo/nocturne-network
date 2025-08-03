@@ -22,30 +22,15 @@ bun.lock
 *.sqlite
 *.sqlite3
 backend/internal/database/db/*.db
+backend/**/*.db
 
-backend/internal/database/uploads/avatarMedia/*.png
-backend/internal/database/uploads/avatarMedia/*.jpg
-backend/internal/database/uploads/avatarMedia/*.jpeg
-backend/internal/database/uploads/avatarMedia/*.gif
-backend/internal/database/uploads/avatarMedia/*.bmp
-backend/internal/database/uploads/avatarMedia/*.webp
-backend/internal/database/uploads/avatarMedia/*.tiff
-
-backend/internal/database/uploads/postsMedia/*.png
-backend/internal/database/uploads/postsMedia/*.jpg
-backend/internal/database/uploads/postsMedia/*.jpeg
-backend/internal/database/uploads/postsMedia/*.gif
-backend/internal/database/uploads/postsMedia/*.bmp
-backend/internal/database/uploads/postsMedia/*.webp
-backend/internal/database/uploads/postsMedia/*.tiff
-
-backend/internal/database/uploads/commentsMedia/*.png
-backend/internal/database/uploads/commentsMedia/*.jpg
-backend/internal/database/uploads/commentsMedia/*.jpeg
-backend/internal/database/uploads/commentsMedia/*.gif
-backend/internal/database/uploads/commentsMedia/*.bmp
-backend/internal/database/uploads/commentsMedia/*.webp
-backend/internal/database/uploads/commentsMedia/*.tiff
+backend/**/*.png
+backend/**/*.jpg
+backend/**/*.jpeg
+backend/**/*.gif
+backend/**/*.bmp
+backend/**/*.webp
+backend/**/*.tiff
 
 # Editor files
 .vscode/
