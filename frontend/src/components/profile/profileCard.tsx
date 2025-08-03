@@ -136,21 +136,22 @@ const ProfileCard = ({
       className="relative flex flex-col justify-center items-center z-10"
       layout={!isMobile}
     >
-      <div className="max-xl:w-80 max-xl:h-110 w-130 h-130 rounded-2xl flex flex-col bg-profileBg backdrop-blur-md border-t border-t-neonBlueBorder backdrop-opacity-100">
+      <div className="max-xl:w-80 max-xl:h-110 w-130 h-130 rounded-2xl flex flex-col backdrop-blur-md border border-[var(--neon-border)] backdrop-opacity-100">
         <div className="flex justify-center-safe">
           <div
-            className={`flex justify-center items-center ${userProfileInfo?.avatar
-              ? "bg-none"
-              : "bg-gradient-to-b from-[#003852] to-[#000F1A]"
-              } max-xl:w-25 max-xl:h-25 w-40 h-40 rounded-full ml-10 mt-10 gap-1`}
+            className={`flex justify-center items-center ${
+              userProfileInfo?.avatar
+                ? "bg-none"
+                : "bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)]"
+            } max-xl:w-25 max-xl:h-25 w-40 h-40 rounded-full ml-10 mt-10 max-xl:ml-6 max-xl:mt-15 gap-1`}
           >
             {userProfileInfo?.avatar ? (
               <img
                 src={"https://localhost:8080" + userProfileInfo?.avatar}
-                className="max-xl:w-25 max-xl:h-25 w-40 h-40 bg-black object-cover rounded-full"
+                className="max-xl:w-25 max-xl:h-25 w-40 h-40 object-cover rounded-full"
               />
             ) : (
-              <span className="text-white text-5xl font-semibold">
+              <span className="text-[var(--text)] text-5xl max-xl:text-3xl font-semibold">
                 {userProfileInfo?.username.charAt(0).toUpperCase()}
               </span>
             )}
@@ -184,22 +185,22 @@ const ProfileCard = ({
                 {userProfileInfo?.nickname
                   ? userProfileInfo?.nickname
                   : userProfileInfo?.first_name +
-                  " " +
-                  userProfileInfo?.last_name}
+                    " " +
+                    userProfileInfo?.last_name}
               </p>
             </div>
 
             <div className="flex relative w-full items-center justify-center">
               <div className="text-sm max-xl:text-xs text-white/60 relative flex justify-center-safe items-center gap-2 mt-4 w-full">
                 <p
-                  className="hover:text-neonBlue transition-all cursor-pointer hover:underline"
+                  className="hover:text-[var(--neon-color)] transition-all cursor-pointer hover:underline"
                   onClick={handleFollowerListClick}
                 >
                   Followers <span>{followersCount}</span>
                 </p>
                 <span>|</span>
                 <p
-                  className="hover:text-neonBlue transition-all cursor-pointer hover:underline"
+                  className="hover:text-[var(--neon-color)] transition-all cursor-pointer hover:underline"
                   onClick={handleFollowingListClick}
                 >
                   Following <span>{followingCount}</span>
@@ -223,7 +224,7 @@ const ProfileCard = ({
             </div>
 
             {showFollowOption && (
-              <div className="mt-3 w-full flex justify-center-safe gap-5 relative mr-2 max-xl:gap-2 max-xl:mr-1">
+              <div className="mt-3 max-xl:mt-2 w-full flex justify-center-safe gap-5 relative mr-2 max-xl:gap-2 max-xl:mr-1">
                 <motion.button
                   whileTap={{ scale: 0.95 }}
                   onClick={handleFollowClick}
@@ -232,8 +233,8 @@ const ProfileCard = ({
                     followed
                       ? "Click to unfollow"
                       : pending
-                        ? "Click to cancel request"
-                        : ""
+                      ? "Click to cancel request"
+                      : ""
                   }
                 >
                   <AnimatePresence mode="wait">
@@ -247,9 +248,7 @@ const ProfileCard = ({
                         className="flex items-center cursor-pointer gap-[4px] group"
                       >
                         <Check className="w-4 h-4" />
-                        <span className="relative">
-                          Followed
-                        </span>
+                        <span className="relative">Followed</span>
                       </motion.div>
                     ) : pending ? (
                       <motion.div
@@ -298,20 +297,20 @@ const ProfileCard = ({
             )}
           </div>
         </div>
-        <span className="h-px bg-gradient-to-r from-transparent mt-8 via-gray-400/40 to-transparent"></span>
+        <span className="h-px bg-gradient-to-r from-transparent mt-8 via-[var(--text)]/40 to-transparent"></span>
         <div className="flex flex-col items-center justify-center h-full">
-          {user_info?.type !== 'PRIVATE' ? (
+          {user_info?.type !== "PRIVATE" ? (
             <>
               <div className="w-full h-20 p-8 flex-1">
                 <h3 className="text-xl mb-1">ABOUT ME</h3>
-                <p className="text-[0.75em] text-white/70 break-all overflow-wrap-anywhere word-break-break-all">
+                <p className="text-[0.75em] max-xl:text-[0.65em] max-md:text-[0.62em] text-white/70 break-all overflow-wrap-anywhere word-break-break-all">
                   {userProfileInfo?.about_me
                     ? userProfileInfo.about_me
                     : "User does not have an about me yet!"}
                 </p>
               </div>
               <div className="self-center mb-3 text-white/70 text-xs">
-                Member From {formatDate(userProfileInfo?.created_at)}
+                Member From {formatDate(userProfileInfo?.created_at as string)}
               </div>
             </>
           ) : (
@@ -323,7 +322,7 @@ const ProfileCard = ({
         </div>
       </div>
 
-      {user_info?.type !== 'PRIVATE' && (
+      {user_info?.type !== "PRIVATE" && (
         <ProfileOptions
           visibleOption={visibleOption}
           handleOptionClick={handleOptionClick}

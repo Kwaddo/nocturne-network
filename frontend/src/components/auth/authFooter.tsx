@@ -9,7 +9,7 @@ const AuthFooter = ({
 }) => {
   return (
     <div className="flex flex-col items-center gap-4">
-      <div className="flex items-center text-base text-gray-300">
+      <div className="flex items-center text-base text-[var(--text)]">
         {isLogin ? "Don't have an account?" : "Already have an account?"}
         <Button
           type="button"
@@ -17,7 +17,7 @@ const AuthFooter = ({
             setIsLogin(!isLogin);
             (e.target as HTMLButtonElement).blur();
           }}
-          className="text-neonBlue border-none px-1.5 outline-none font-semibold focus:underline focus:font-bold transition-colors hover:underline cursor-pointer hover:font-bold"
+          className="text-[var(--neon-color)] border-none px-1.5 outline-none font-semibold focus:underline focus:font-bold transition-colors hover:underline cursor-pointer hover:font-bold"
         >
           {isLogin ? "Sign up" : "Log in"}
         </Button>

@@ -8,7 +8,10 @@ import { useWebSocket } from "@/contexts/WebSocketContext";
 import { useConnection } from "@/hooks/useConnection";
 import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { getNotificationText, handleNotificationClick } from "@/utils/notifications.utils";
+import {
+  getNotificationText,
+  handleNotificationClick,
+} from "@/utils/notifications.utils";
 
 interface NotificationItemProps {
   notification: NotificationObject;
@@ -22,15 +25,15 @@ const NotificationItem = ({
   onOpenChat,
 }: NotificationItemProps) => {
   const { allGroups, joinGroup, declineGroup } = useGroups();
+  const { refreshNotifications } = useNotifications();
   const { acceptFollowRequest, rejectFollowRequest } = useConnection(
     notification.from_username,
     notification.from_user_id
   );
-  const { notifications } = useNotifications();
   const { setNotifications } = useWebSocket();
   const navigate = useNavigate();
 
-  const handleAccept = useCallback(() => {
+  const handleAccept = useCallback(async () => {
     if (notification.type === "GROUP_JOIN_REQUEST") {
       if (notification.group_id) {
         joinGroup(notification.group_id, notification.from_user_id);
@@ -57,9 +60,16 @@ const NotificationItem = ({
         )
       );
     }
-  }, [notification, joinGroup, setNotifications, acceptFollowRequest]);
+    await refreshNotifications();
+  }, [
+    notification,
+    joinGroup,
+    setNotifications,
+    acceptFollowRequest,
+    refreshNotifications,
+  ]);
 
-  const handleDecline = useCallback(() => {
+  const handleDecline = useCallback(async () => {
     if (notification.type === "GROUP_JOIN_REQUEST") {
       if (notification.group_id) {
         declineGroup(notification.group_id, notification.from_user_id);
@@ -86,21 +96,19 @@ const NotificationItem = ({
         )
       );
     }
-  }, [notification, declineGroup, setNotifications, rejectFollowRequest]);
+    await refreshNotifications();
+  }, [
+    notification,
+    declineGroup,
+    setNotifications,
+    rejectFollowRequest,
+    refreshNotifications,
+  ]);
 
   const isGroupJoinHandled =
     (notification.type === "GROUP_JOIN_REQUEST" ||
       notification.type === "GROUP_JOIN_INVITE") &&
-    (notification.accepted === true ||
-      notification.accepted === false ||
-      notifications.some(
-        (n) =>
-          (n.type === "GROUP_INVITE_ACCEPTED" ||
-            n.type === "GROUP_REQUEST_REJECTED" ||
-            n.type === "GROUP_JOIN_REJECTED" ||
-            n.type === "GROUP_INVITE_REJECTED") &&
-          n.group_id === notification.group_id
-      ));
+    (notification.accepted === true || notification.accepted === false);
 
   const isFollowRequestHandled =
     notification.type === "FOLLOW_REQUEST" &&
@@ -110,10 +118,10 @@ const NotificationItem = ({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`p-3 mb-2 rounded-lg border transition-colors group relative ${
+      className={`p-3 mb-2 rounded-lg transition-colors group relative ${
         notification.seen
-          ? "bg-[#001a2e] border-gray-600"
-          : "bg-[#002040] border-neonBlueBorder"
+          ? "text-[var(--text3)]"
+          : "text-[var(--text)]"
       }`}
       onClick={(e) => {
         e.stopPropagation();
@@ -129,7 +137,7 @@ const NotificationItem = ({
             <p className="text-sm text-whitesmoke mb-1">
               {getNotificationText(notification, allGroups)}
             </p>
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-[var(--placeholder-500)] cursor-default">
               {formatTimestamp(notification.created_at)}
             </p>
           </div>
@@ -137,32 +145,32 @@ const NotificationItem = ({
       </div>
 
       <div className="flex items-center justify-between mt-2 gap-2">
-        {notification.type === "GROUP_JOIN_REQUEST" ||
-        notification.type === "GROUP_JOIN_INVITE" ||
-        notification.type === "FOLLOW_REQUEST" ? (
-          !isGroupJoinHandled && !isFollowRequestHandled ? (
+        {(notification.type === "GROUP_JOIN_REQUEST" ||
+          notification.type === "GROUP_JOIN_INVITE" ||
+          notification.type === "FOLLOW_REQUEST") &&
+          !isGroupJoinHandled &&
+          !isFollowRequestHandled && (
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={handleAccept}
-                className="text-xs bg-gray-700 text-white px-3 py-1 rounded hover:bg-blue-600 transition"
+                className="text-xs bg-gray-700 text-white px-3 py-1 rounded hover:bg-[var(--neon-color)] hover:text-[var(--text)] cursor-pointer transition"
               >
                 Accept
               </button>
               <button
                 type="button"
                 onClick={handleDecline}
-                className="text-xs bg-gray-700 text-white px-3 py-1 rounded hover:bg-red-600 transition"
+                className="text-xs cursor-pointer bg-gray-700 text-white px-3 py-1 rounded hover:bg-red-600 transition"
               >
                 Decline
               </button>
             </div>
-          ) : null
-        ) : null}
+          )}
       </div>
 
       {!notification.seen && (
-        <div className="absolute right-2 top-3 w-2 h-2 bg-neonBlue rounded-full" />
+        <div className="absolute right-2 top-3 w-2 h-2 bg-[var(--neon-color)] rounded-full" />
       )}
       {notification.id === 0 && (
         <div className="absolute left-1 top-1 w-1 h-1 bg-green-400 rounded-full animate-pulse" />

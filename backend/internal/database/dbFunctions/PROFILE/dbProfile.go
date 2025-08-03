@@ -297,15 +297,11 @@ func UpdateUserProfile(userID int, newPasswordHash, nickname, email, aboutMe, av
 		return err
 	}
 
-	// Use new values if provided, otherwise keep current
 	if nickname == "" {
 		nickname = currentNickname
 	}
 	if email == "" {
 		email = currentEmail
-	}
-	if aboutMe == "" {
-		aboutMe = currentAboutMe
 	}
 	if avatar == "" {
 		avatar = currentAvatar
@@ -328,13 +324,13 @@ func UpdateUserProfile(userID int, newPasswordHash, nickname, email, aboutMe, av
 	return err
 }
 
-func SearchUsersByQuery(query string) ([]models.ProfileUserInfo, error) {
+func SearchUsersByQuery(query string, excludeUserID int) ([]models.ProfileUserInfo, error) {
 	rows, err := database.DB.Query(`
         SELECT id, username, avatar
         FROM users
-        WHERE username LIKE ?
+        WHERE username LIKE ? AND id != ?
         LIMIT 5
-    `, "%"+query+"%", "%"+query+"%")
+    `, "%"+query+"%", excludeUserID)
 	if err != nil {
 		return nil, err
 	}

@@ -35,18 +35,20 @@ export const handleCloseInvitePopup = (
 export const handleOpenGroupInfo = (
   group: Group,
   setSelectedGroup: (
-    val: { id: number; name: string; icon: string; description?: string } | null
+    val: Group | null
   ) => void
 ) => {
   setSelectedGroup({
     id: group.id,
-    name: group.title,
-    icon: group.avatar
+    title: group.title,
+    avatar: group.avatar
       ? group.avatar.startsWith("https")
         ? group.avatar
         : `https://localhost:8080${group.avatar}`
       : "",
+    leader_id: group.leader_id,
     description: group.description,
+    created_at: group.created_at
   });
 };
 
@@ -70,4 +72,13 @@ export const handleTabSwitch = (
     }));
   }
   setActiveTab(tab);
+};
+
+export const leaveGroupHandler = async (
+  groupId: number,
+  leaveGroup: (groupId: number) => void,
+  navigate: (to: string) => void | Promise<void>
+) => {
+  leaveGroup(groupId);
+  navigate("/");
 };

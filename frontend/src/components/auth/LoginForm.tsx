@@ -43,11 +43,11 @@ const LoginForm = ({
           onChange={handleChange}
           label="Enter email or username"
           className={`${
-            formData.email ? "border-neonBlue" : "border-gray-600"
-          } focus:border-neonBlue`}
+            formData.email ? "border-[var(--neon-color)]" : "border-[var(--placeholder-500)]"
+          } focus:border-[var(--neon-color)]`}
           labelClassName={`${
-            formData.email ? "text-neonBlue" : "text-gray-400"
-          } peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`}
+            formData.email ? "text-[var(--neon-color)]" : "text-[var(--text)]"
+          } peer-placeholder-shown:text-[var(--placeholder-500)] peer-focus:text-[var(--neon-color)]`}
           required
         />
 
@@ -59,18 +59,18 @@ const LoginForm = ({
           onChange={handleChange}
           label="Enter password"
           className={`${
-            formData.password ? "border-neonBlue" : "border-gray-600"
-          } focus:border-neonBlue`}
+            formData.password ? "border-[var(--neon-color)]" : "border-[var(--placeholder-500)]"
+          } focus:border-[var(--neon-color)]`}
           labelClassName={`${
-            formData.password ? "text-neonBlue" : "text-gray-400"
-          } peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`}
+            formData.password ? "text-[var(--neon-color)]" : "text-[var(--text)]"
+          } peer-placeholder-shown:text-[var(--placeholder-500)] peer-focus:text-[var(--neon-color)]`}
           required
         />
 
         <Button
           type="submit"
           disabled={isLoading}
-          className="bg-transparent my-2 scale-99 hover:scale-100 focus:scale-100 border focus:font-bold border-gray-400 w-1/2 text-white py-2 self-center rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+          className="bg-transparent my-2 scale-99 hover:scale-100 focus:scale-100 border focus:font-bold border-[var(--text)] w-1/2 text-[var(--text)] py-2 self-center rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all"
         >
           {isLoading ? "Logging in..." : "Submit"}
         </Button>

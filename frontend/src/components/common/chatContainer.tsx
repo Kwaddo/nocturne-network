@@ -42,6 +42,7 @@ const ChatContainer = ({
 
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isInitialLoadRef = useRef(false);
+  const chatRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (selectedUserId) {
@@ -156,6 +157,19 @@ const ChatContainer = ({
     }
   }, [isOpen, startChatUserId]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    function handleClickOutside(event: MouseEvent) {
+      if (chatRef.current && !chatRef.current.contains(event.target as Node)) {
+        onClose();
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isOpen, onClose]);
+
   const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
 
   return (
@@ -172,7 +186,7 @@ const ChatContainer = ({
           >
             <DrawerContent className="h-[60vh] max-h-[90vh]">
               <div className="absolute inset-1 flex flex-col">
-                <div className="mx-auto mt-2 h-1 w-1/3 rounded-full bg-gray-400" />
+                <div className="mx-auto mt-2 h-1 w-1/3 rounded-full bg-[var(--text)]" />
                 <div className="flex flex-col flex-1 overflow-y-auto pt-2 text-center">
                   <ChatHeader
                     selectedUser={selectedUser}
@@ -207,11 +221,12 @@ const ChatContainer = ({
           </Drawer>
         ) : (
           <motion.div
+            ref={chatRef}
             initial={{ opacity: 0, x: 300 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 300 }}
             transition={{ duration: 0.3 }}
-            className="fixed right-4 bottom-20 w-80 h-96 z-40 bg-[#000F1A] rounded-2xl shadow-xl border border-gray-600 flex flex-col"
+            className="fixed right-4 bottom-20 w-80 h-96 z-40 border border-[var(--gray-700)] rounded-2xl shadow-xl flex flex-col"
           >
             <ChatHeader
               selectedUser={selectedUser}

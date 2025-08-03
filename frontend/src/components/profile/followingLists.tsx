@@ -88,7 +88,7 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
             animate={{ opacity: 1, height: 280, scale: 1 }}
             exit={{ opacity: 0, height: 0, scale: 0.95 }}
             transition={{ duration: 0.25, stiffness: 100 }}
-            className={`absolute left-1/2 max-xl:max-w-45 max-w-60 max-h-70 h-65 ${showFollowOption ? "top-22" : "top-12"}  -translate-x-1/2 mt-2 w-72 bg-profileBg backdrop-blur-md border-t border-t-neonBlueBorder rounded-xl shadow-lg z-5 p-3`}
+            className={`absolute left-1/2 max-xl:max-w-45 max-w-60 max-h-70 h-65 ${showFollowOption ? "top-22" : "top-12"}  -translate-x-1/2 mt-2 w-72 backdrop-blur-2xl bg-[rgba(0,25,50,0.6)] border-b  border-b-[var(--neon-border)] rounded-xl shadow-lg z-5 p-3`}
         >
             <div className="flex justify-between items-center mb-2 ml-2">
                 <span className="font-semibold text-white/80 text-sm">
@@ -104,8 +104,8 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
                     placeholder="Search..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className={`peer w-full bg-transparent outline-none placeholder-whitesmoke text-slate-300 text-xs
-                            border-b border-neonBlueBorder focus:border-neonBlue rounded-md px-3 py-2 mb-1 transition duration-300 ease
+                    className={`peer w-full bg-transparent outline-none placeholder-whitesmoke mt-3 text-slate-300 text-xs
+                            border-b border-[var(--neon-border)] focus:border-[var(--neon-color)] rounded-md px-3 py-2 mb-1 transition duration-300 ease
                             shadow-sm focus:shadow`}
                     autoFocus
                 />
@@ -117,17 +117,22 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
                         follower.from_username?.toLowerCase().includes(searchTerm.toLowerCase())
                     )
                     .map(follower => (
-                        <Link to={`/profile/${follower.from_username}`} key={follower.id} className="w-full">
-                            <div className="w-full px-2 flex items-center justify-between gap-2 cursor-pointer hover:bg-white/5 p-1 rounded-md">
+                        <Link
+                            to={`/profile/${follower.from_username}`}
+                            key={follower.id}
+                            className="w-full"
+                            onClick={() => setListType(null)}
+                        >
+                            <div className="w-full p-2 flex items-center justify-between gap-2 cursor-pointer bg-[var(--nav)]/90 hover:bg-[var(--nav)] rounded-md">
                                 <div className="w-full flex items-center gap-2">
-                                    <div className="w-8 h-8 rounded-full bg-gradient-to-b from-[#003852] to-[#000F1A] flex items-center justify-center overflow-hidden">
+                                    <div className="w-8 h-8 rounded-full bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)] flex items-center justify-center overflow-hidden">
                                         {follower.from_user_avatar ? (
                                             <img
                                                 src={"https://localhost:8080" + follower.from_user_avatar}
                                                 className="w-8 h-8 rounded-full object-cover"
                                             />
                                         ) : (
-                                            <span className="text-white font-semibold">
+                                            <span className="text-[var(--border-100)] max-xl:text-xs font-semibold">
                                                 {follower.from_username?.charAt(0).toUpperCase()}
                                             </span>
                                         )}
@@ -138,7 +143,7 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
                                 {
                                     username === user?.username &&
                                     <UserRoundX
-                                        className="hover:text-neonBlue"
+                                        className="hover:text-[var(--neon-color)]"
                                         size={18}
                                         onClick={(e) => {
                                             e.preventDefault();
@@ -160,10 +165,15 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
                         following.to_username.toLowerCase().includes(searchTerm.toLowerCase())
                     )
                     .map(following => (
-                        <Link to={`/profile/${following.to_username}`} key={following.id} className="w-full">
-                            <div className="w-full px-2 flex items-center justify-between gap-2 cursor-pointer hover:bg-white/5 p-1 rounded-md">
+                        <Link
+                            to={`/profile/${following.to_username}`}
+                            key={following.id}
+                            className="w-full"
+                            onClick={() => setListType(null)}
+                        >
+                            <div className="w-full px-2 flex items-center justify-between gap-2 cursor-pointer bg-[var(--nav)]/90 hover:bg-[var(--nav)] p-1 rounded-md">
                                 <div className="w-full flex items-center gap-2">
-                                    <div className="w-8 h-8 rounded-full bg-gradient-to-b from-[#003852] to-[#000F1A] flex items-center justify-center overflow-hidden">
+                                    <div className="w-8 h-8 rounded-full bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)] flex items-center justify-center overflow-hidden">
                                         {following.to_user_avatar ? (
                                             <img
                                                 src={"https://localhost:8080" + following.to_user_avatar}
@@ -181,7 +191,7 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
                                 {
                                     username === user?.username &&
                                     <UserRoundX
-                                        className="hover:text-neonBlue"
+                                        className="hover:text-[var(--neon-color)]"
                                         size={18}
                                         onClick={(e) => {
                                             e.preventDefault();
@@ -197,7 +207,7 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
 
                 {listType === "star" && (
                     <>
-                        <div className="mb-1 text-xs text-white/60">Close Friends</div>
+                        <div className="mb-1 text-xs text-white font-bold">Close Friends</div>
                         {followersList
                             .filter(
                                 (user) =>
@@ -207,17 +217,17 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
                             .map((user) => (
                                 <div
                                     key={user.id}
-                                    className="w-full pl-3 flex items-center justify-between gap-2 cursor-pointer hover:bg-gray-700 p-1 rounded-md"
+                                    className="w-full pl-3 flex items-center justify-between gap-2 cursor-pointer bg-[var(--nav)]/90 hover:bg-[var(--nav)] p-2 rounded-md"
                                 >
                                     <div className="w-full flex items-center gap-2">
-                                        <div className="w-8 h-8 rounded-full bg-gradient-to-b from-[#003852] to-[#000F1A] flex items-center justify-center overflow-hidden">
+                                        <div className="w-8 h-8 rounded-full bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)] flex items-center justify-center overflow-hidden">
                                             {user.from_user_avatar ? (
                                                 <img
                                                     src={"https://localhost:8080" + user.from_user_avatar}
                                                     className="w-8 h-8 rounded-full object-cover"
                                                 />
                                             ) : (
-                                                <span className="text-white font-semibold">
+                                                <span className="text-[var(--text)] font-semibold">
                                                     {user.from_username?.charAt(0).toUpperCase()}
                                                 </span>
                                             )}
@@ -225,17 +235,17 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
                                         <div className="text-white py-1 text-sm font-semibold">{user.from_username}</div>
                                     </div>
                                     <div className="flex items-center justify-between w-15">
-                                        <MessageCircle size={16} />
+                                        <MessageCircle size={16} className="text-white hover:scale-110 transition-all" />
                                         <UserRoundX
                                             size={16}
-                                            className="cursor-pointer"
+                                            className="cursor-pointer text-white hover:scale-110 transition-all"
                                             onClick={() => handleToggleCloseFriend(user.from_user_id!)}
                                         />
                                     </div>
                                 </div>
                             ))}
 
-                        <div className="mt-3 mb-1 text-xs text-white/60">All Followers</div>
+                        <div className="mt-3 mb-1 text-xs text-white font-bold">All Followers</div>
                         {followersList
                             .filter(
                                 (user) =>
@@ -245,17 +255,17 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
                             .map((user) => (
                                 <div
                                     key={user.id}
-                                    className="w-full pl-3 flex items-center justify-between gap-2 cursor-pointer hover:bg-gray-700 p-1 rounded-md"
+                                    className="w-full pl-3 flex items-center justify-between gap-2 cursor-pointer bg-[var(--nav)]/90 hover:bg-[var(--nav)] p-2 rounded-md"
                                 >
                                     <div className="w-full flex items-center gap-2">
-                                        <div className="w-8 h-8 rounded-full bg-gradient-to-b from-[#003852] to-[#000F1A] flex items-center justify-center overflow-hidden">
+                                        <div className="w-8 h-8 rounded-full bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)] flex items-center justify-center overflow-hidden">
                                             {user.from_user_avatar ? (
                                                 <img
                                                     src={"https://localhost:8080" + user.from_user_avatar}
                                                     className="w-8 h-8 rounded-full object-cover"
                                                 />
                                             ) : (
-                                                <span className="text-white font-semibold">
+                                                <span className="text-[var(--text)] font-semibold">
                                                     {user.from_username?.charAt(0).toUpperCase()}
                                                 </span>
                                             )}
@@ -263,10 +273,10 @@ const FollowingLists = ({ listType, setListType, username, showFollowOption }: F
                                         <div className="text-white py-1 text-sm font-semibold">{user.from_username}</div>
                                     </div>
                                     <div className="flex items-center justify-between w-15">
-                                        <MessageCircle size={16} />
+                                        <MessageCircle size={16} className="text-white hover:scale-110 transition-all"/>
                                         <UserRoundPlus
                                             size={16}
-                                            className="cursor-pointer"
+                                            className="cursor-pointer text-white hover:scale-110 transition-all"
                                             onClick={() => handleToggleCloseFriend(user.from_user_id!)}
                                         />
                                     </div>

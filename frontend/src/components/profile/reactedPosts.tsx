@@ -1,5 +1,8 @@
 import PostDisplay from "../common/posts/postDisplay";
+import ViewPostPopup from "@/components/common/popups/viewPostPopup";
+import { Post } from "@/types/entities/posts.entity";
 import { useProfile } from "@/hooks/useProfile";
+import { useState } from "react";
 
 interface PostsProps {
   username: string | undefined;
@@ -7,10 +10,24 @@ interface PostsProps {
 
 export function ReactedComponent({ username }: PostsProps) {
   const { reactedPosts } = useProfile(username);
+  const [selectedPost, setSelectedPost] = useState<Post | null>(null);
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+
+  const handlePostClick = (post: Post) => {
+    setSelectedPost(post);
+    setIsPopupOpen(true);
+  };
+
+  const handleClosePopup = () => {
+    setIsPopupOpen(false);
+    setTimeout(() => {
+      setSelectedPost(null);
+    }, 400);
+  };
 
   return (
     <div
-      className="p-2 bg-profileBg max-md:bg-transparent shadow rounded-2xl flex flex-col 
+      className="p-2 border border-[var(--neon-border)] max-md:bg-transparent shadow rounded-2xl flex flex-col 
       w-130 h-115 
       max-md:w-full
       max-lg:w-85 max-sm:h-full max-sm:overflow-y-auto max-sm:border-none"
@@ -26,7 +43,17 @@ export function ReactedComponent({ username }: PostsProps) {
       >
         {reactedPosts ? (
           reactedPosts?.map((post) => (
-            <PostDisplay key={post.id} {...post} isInProfile={true} />
+            <div
+              key={post.id}
+              onClick={() => handlePostClick(post)}
+              className="cursor-pointer"
+            >
+              <PostDisplay
+                {...post}
+                isInProfile={true}
+                reaction_type={post.reaction_type}
+              />
+            </div>
           ))
         ) : (
           <div className="text-center text-gray-500 w-full h-full flex items-center justify-center">
@@ -34,6 +61,14 @@ export function ReactedComponent({ username }: PostsProps) {
           </div>
         )}
       </div>
+
+      {selectedPost && (
+        <ViewPostPopup
+          isOpen={isPopupOpen}
+          onClose={handleClosePopup}
+          post={selectedPost}
+        />
+      )}
     </div>
   );
 }

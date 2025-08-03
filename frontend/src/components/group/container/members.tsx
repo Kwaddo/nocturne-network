@@ -53,15 +53,15 @@ const GroupMembers: FC<GroupMembersProps> = ({ members, user, inHeader }) => {
   const truncated = inHeader && memberInfos.length > 5;
 
   return (
-    <div className="flex flex-wrap gap-1 justify-left items-center">
+    <div className="flex flex-wrap gap-1 justify-left p-1 items-center">
       {displayMembers.map((member, idx) => {
         const isCurrentUser =
           user && member.username && member.username === user.username;
         const borderClass = isCurrentUser
-          ? "border-neonBlue"
-          : "border-gray-600";
-        const sizeClass = inHeader ? "w-6 h-6 text-sm" : "w-8 h-8 text-lg";
-        const crownSize = inHeader ? 10 : 12;
+          ? "border-[var(--neon-color)]"
+          : "border-[var(--placeholder-600)]";
+        const sizeClass = inHeader ? "w-6 h-6 text-[0.6em]" : "w-7 h-7 text-[0.7em]";
+        const crownSize = inHeader ? 10 : 11;
         const onlineSize = inHeader ? 6 : 8;
         return (
           <div key={idx} className="relative">
@@ -75,7 +75,7 @@ const GroupMembers: FC<GroupMembersProps> = ({ members, user, inHeader }) => {
               />
             ) : (
               <div
-                className={`${sizeClass} rounded-full bg-gray-600 flex items-center justify-center text-white font-semibold border-2 shadow ${borderClass}`}
+                className={`${sizeClass} rounded-full bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-profile)] text-xs flex items-center justify-center text-[var(--border-100)] font-semibold border-2 shadow ${borderClass}`}
                 title={member.isLeader ? "Leader" : "Member"}
               >
                 {(member.username || "U").charAt(0).toUpperCase()}
@@ -83,7 +83,7 @@ const GroupMembers: FC<GroupMembersProps> = ({ members, user, inHeader }) => {
             )}
             {member.isLeader && (
               <span
-                className={`absolute -top-1 -right-1 bg-[#000F1A] rounded-full p-[2px]`}
+                className={`absolute -top-1 -right-1 bg-black/40 rounded-full p-[2px]`}
               >
                 <FaCrown
                   className="text-yellow-400"
@@ -93,7 +93,7 @@ const GroupMembers: FC<GroupMembersProps> = ({ members, user, inHeader }) => {
               </span>
             )}
             {isOnline(member.username) && (
-              <span className="absolute -bottom-0 -right-0">
+              <span className="absolute -bottom-1 right-[0.6rem]">
                 <BsCircleFill
                   className="text-green-400"
                   size={onlineSize}
@@ -105,7 +105,7 @@ const GroupMembers: FC<GroupMembersProps> = ({ members, user, inHeader }) => {
         );
       })}
       {truncated && (
-        <span className="ml-1 text-xs text-gray-400 font-semibold">
+        <span className="ml-1 text-xs text-[var(--text)] font-semibold">
           +{memberInfos.length - 5}
         </span>
       )}

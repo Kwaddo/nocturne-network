@@ -6,11 +6,11 @@ export function cn(...inputs: (string | undefined | false)[]) {
 }
 
 export const inputColor = (val: string) =>
-  `${val ? "border-neonBlue" : "border-gray-600"} focus:border-neonBlue`;
+  `${val ? "border-[var(--neon-color)]" : "border-[var(--placeholder-600)]"} focus:border-[var(--neon-color)]`;
 export const labelColor = (val: string) =>
   `${
-    val ? "text-neonBlue" : "text-gray-400"
-  } peer-placeholder-shown:text-gray-500 peer-focus:text-neonBlue`;
+    val ? "text-[var(--neon-color)]" : "text-[var(--text)]"
+  } peer-placeholder-shown:text-[var(--placeholder-500)] peer-focus:text-[var(--neon-color)]`;
 
 export const getWavePath = (
   index: number,
@@ -55,6 +55,7 @@ export const flattenZodErrors = (errorObj: Record<string, unknown>) =>
 
 export const getErrorMessage = (body: unknown) => {
   const errorMessage = body as { message: string };
+
   return errorMessage.message;
 };
 

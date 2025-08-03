@@ -5,8 +5,8 @@ import { backdropVariants, popupVariants } from "@/lib/popups";
 import ContentInput from "../create-post/content";
 import Categories from "../create-post/categories";
 import MediaUpload from "../create-post/upload";
-import Button from "@/components/ui/defaultbutton";
-import { Eye, Lock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Globe, Shield, Users } from "lucide-react";
 
 interface CreatePostPopupProps {
   isOpen: boolean;
@@ -25,7 +25,7 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
     content: "",
     categories: [],
     media: undefined,
-    type: "PRIVATE",
+    type: "PUBLIC",
   });
 
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -78,7 +78,7 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
       content: "",
       categories: [],
       media: undefined,
-      type: "PRIVATE",
+      type: "PUBLIC",
     });
     setPreviewUrl(null);
   };
@@ -109,7 +109,7 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
           }}
         >
           <motion.div
-            className="bg-gradient-to-b from-[#001F2D] to-[#000F1A] w-96 p-6 rounded-lg shadow-lg border border-neonBlueBorder relative"
+            className="bg-gradient-to-b from-[var(--from-post)] to-[var(--to-post)] w-96 p-6 rounded-lg shadow-lg relative"
             variants={popupVariants}
             initial="hidden"
             animate="visible"
@@ -118,12 +118,12 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
             {/* Close (X) Button */}
             <button
               onClick={onClose}
-              className="absolute top-3 right-3 text-gray-400 hover:text-white text-xl font-bold focus:outline-none"
+              className="absolute top-3 cursor-pointer hover:text-red-500 right-3 text-[var(--text)] hover:scale-110 transition-all text-xl font-bold focus:outline-none"
               aria-label="Close"
             >
               &times;
             </button>
-            <h2 className="text-3xl font-bold mb-4 text-white text-center">
+            <h2 className="text-3xl font-bold mb-4 text-[var(--neon-color)] text-center">
               Create a Post
             </h2>
 
@@ -145,53 +145,55 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
             />
 
             {/* Visibility Toggle */}
-            <div className="flex justify-center my-4">
-              <button
-                onClick={() => {
-                  setPostData((prev) => {
-                    const nextType =
-                      prev.type === "PUBLIC"
-                        ? "PRIVATE"
-                        : prev.type === "PRIVATE"
-                        ? "ALMOST PRIVATE"
-                        : "PUBLIC";
-                    return { ...prev, type: nextType };
-                  });
-                }}
-                className={`flex items-center gap-2 px-4 py-1.5 rounded-full transition-colors text-sm
-      ${
-        postData.type === "PUBLIC"
-          ? "bg-green-200 text-green-800"
-          : postData.type === "PRIVATE"
-          ? "bg-yellow-100 text-yellow-800"
-          : "bg-red-200 text-red-800"
-      }`}
-              >
-                {postData.type === "PUBLIC" ? (
-                  <>
-                    <Eye className="w-4 h-4" />
-                    Public
-                  </>
-                ) : postData.type === "PRIVATE" ? (
-                  <>
-                    <Eye className="w-4 h-4" />
-                    Close Friends Only
-                  </>
-                ) : (
-                  <>
-                    <Lock className="w-4 h-4" />
-                    Almost Private
-                  </>
-                )}
-              </button>
-            </div>
+            {!groupId && (
+              <div className="flex justify-center my-4">
+                <button
+                  onClick={() => {
+                    setPostData((prev) => {
+                      const nextType =
+                        prev.type === "PUBLIC"
+                          ? "PRIVATE"
+                          : prev.type === "PRIVATE"
+                          ? "ALMOST PRIVATE"
+                          : "PUBLIC";
+                      return { ...prev, type: nextType };
+                    });
+                  }}
+                  className={`flex items-center gap-2 px-4 py-1.5 rounded-full transition-colors text-sm
+          ${
+            postData.type === "PUBLIC"
+              ? "bg-green-200 text-green-800"
+              : postData.type === "PRIVATE"
+              ? "bg-yellow-100 text-yellow-800"
+              : "bg-red-200 text-red-800"
+          }`}
+                >
+                  {postData.type === "PUBLIC" ? (
+                    <>
+                      <Globe className="w-4 h-4" />
+                      Public
+                    </>
+                  ) : postData.type === "PRIVATE" ? (
+                    <>
+                      <Users className="w-4 h-4" />
+                      Close Friends Only
+                    </>
+                  ) : (
+                    <>
+                      <Shield className="w-4 h-4" />
+                      Private
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
 
             {/* Action Buttons */}
             <div className="flex justify-center mt-6">
               <Button
                 onClick={handleSubmit}
                 disabled={isDisabled}
-                className="px-8 flex justify-center items-center gap-2 py-3 rounded-xl text-sm font-semibold bg-transparent text-white border border-neonBlue hover:border-[#00eaff] transition-all duration-300 shadow-lg transform hover:scale-105 hover:shadow-[0_0_20px_rgba(0,234,255,0.3)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none disabled:hover:shadow-none disabled:hover:scale-100"
+                className="px-8 flex justify-center items-center gap-2 py-3 rounded-xl text-sm font-semibold bg-transparent text-white border border-[var(--neon-color)] hover:border-[var(--neon-color)] transition-all duration-300 shadow-lg transform hover:scale-105 hover:shadow-[0_0_20px_var(--neon-border)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none disabled:hover:shadow-none disabled:hover:scale-100"
               >
                 Submit
               </Button>

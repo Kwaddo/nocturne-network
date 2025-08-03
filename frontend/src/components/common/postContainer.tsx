@@ -22,6 +22,7 @@ import {
   toggleCommentsForPost,
   trackFocusedPost,
 } from "@/utils/posts.utils";
+import { Globe } from "@/components/magicui/globe";
 
 interface PostContainerProps {
   posts: Post[];
@@ -87,39 +88,54 @@ const PostContainer = ({
   });
 
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      const params = new URLSearchParams(location.search);
-      const postIdParam = params.get("post");
-      if (postIdParam) {
-        const postIdNum = Number(postIdParam);
-        if (!isNaN(postIdNum)) {
-          setFocusedPostId(postIdNum);
-          setTimeout(() => {
-            const el = scrollRef.current;
-            if (!el) return;
-            const card = el.querySelector(`[data-post-id="${postIdNum}"]`);
-            if (card && "scrollIntoView" in card) {
-              (card as HTMLElement).scrollIntoView({
-                behavior: "smooth",
-                inline: "center",
-                block: "nearest",
-              });
-            }
-            params.delete("post");
-            navigate(
-              {
-                pathname: location.pathname,
-                search: params.toString(),
-              },
-              { replace: true }
-            );
-          }, 300);
-        }
-      }
-    }, 500);
+    let cancelled = false;
+    const params = new URLSearchParams(location.search);
+    const postIdParam = params.get("post");
+    if (!postIdParam) return;
 
-    return () => clearTimeout(timeout);
-  }, [location.search, posts.length, navigate, location.pathname]);
+    const postIdNum = Number(postIdParam);
+    if (isNaN(postIdNum)) return;
+
+    const postExists = posts.some((p) => p.id === postIdNum);
+
+    if (postExists) {
+      setFocusedPostId(postIdNum);
+      setTimeout(() => {
+        if (cancelled) return;
+        const el = scrollRef.current;
+        if (!el) return;
+        const card = el.querySelector(`[data-post-id="${postIdNum}"]`);
+        if (card && "scrollIntoView" in card) {
+          (card as HTMLElement).scrollIntoView({
+            behavior: "smooth",
+            inline: "center",
+            block: "nearest",
+          });
+        }
+        params.delete("post");
+        navigate(
+          {
+            pathname: location.pathname,
+            search: params.toString(),
+          },
+          { replace: true }
+        );
+      }, 300);
+    } else if (hasNextPage && fetchNextPage) {
+      fetchNextPage();
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    location.search,
+    posts,
+    hasNextPage,
+    fetchNextPage,
+    navigate,
+    location.pathname,
+  ]);
 
   useEffect(() => {
     if (newPost !== undefined && newPost !== null) {
@@ -203,7 +219,8 @@ const PostContainer = ({
     >
       {posts.length === 0 ? (
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-3xl text-gray-400">
+          <Globe />
+          <span className="text-3xl text-[var(--text)] z-10">
             no posts available... sorgy :(
           </span>
         </div>
@@ -229,7 +246,7 @@ const PostContainer = ({
                 className="
                 flex items-center justify-center
                 w-10 h-10 md:w-12 md:h-12
-                text-whitesmoke hover:text-neonBlue
+                text-[var(--text)] hover:text-[var(--neon-color)]
                 hover:scale-110 cursor-pointer
               "
               >
@@ -237,7 +254,6 @@ const PostContainer = ({
               </button>
             </div>
           )}
-
           <div
             className="pb-[10rem] absolute h-full flex items-center gap-6 px-[calc((100vw-280px)/2)] min-w-max"
             style={{
@@ -271,14 +287,14 @@ const PostContainer = ({
                   handleReactionClick={(postId, reactionType) =>
                     user
                       ? handleReactionClick(
-                          postId,
-                          reactionType,
-                          user,
-                          addReaction,
-                          addGroupPostReaction,
-                          groupId,
-                          setReactionsOpenMap
-                        )
+                        postId,
+                        reactionType,
+                        user,
+                        addReaction,
+                        addGroupPostReaction,
+                        groupId,
+                        setReactionsOpenMap
+                      )
                       : undefined
                   }
                   commentsOpenMap={commentsOpenMap}

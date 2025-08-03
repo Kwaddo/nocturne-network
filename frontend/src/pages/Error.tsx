@@ -4,6 +4,7 @@ import { useStars } from "@/contexts/StarsContext";
 import { getWavePath } from "@/lib/utils";
 import { waves } from "@/lib/constants";
 import { useState, useRef, useEffect } from "react";
+import { useError } from "@/contexts/ErrorContext";
 
 // Helper: get Y position of the main wave at a given X (px)
 function getMainWaveY(x: number, width: number) {
@@ -40,6 +41,7 @@ const ErrorPage = ({
   status?: number;
 }) => {
   const { stars600 } = useStars();
+  const { clearServerError } = useError();
   const [hideWaves] = useState(false);
   const [startTransition] = useState(false);
 
@@ -106,7 +108,7 @@ const ErrorPage = ({
   const boatBottom = 28 + (120 - boatY); // 28 = wave SVG height - main wave baseY
 
   return (
-    <div className="min-h-screen flex flex-col relative overflow-hidden bg-gradient-to-b from-[#00060a] via-[#001523] to-[#002535] text-center">
+    <div className="min-h-screen flex flex-col relative overflow-hidden bg-gradient-to-b from-[var(--from)] via-[var(--via)] to-[var(--to)] text-center">
       <Stars stars={stars600} topValue={600} />
       {/* Animated Boat with Cat swimming on the wave */}
       <div
@@ -387,26 +389,31 @@ const ErrorPage = ({
           style={{ perspective: "1500px" }}
         >
           <div className="rounded-2xl bg-white/5 backdrop-blur-md p-10 overflow-hidden shadow-xl flex flex-col items-center">
-            <h1 className="text-7xl font-bold text-neonBlue drop-shadow-[0_0_8px_#00eaff,0_0_20px_#00eaff] mb-4">
+            <h1 className="text-7xl font-bold text-[var(--neon-color)] drop-shadow-[0_0_8px_var(--neon-color),0_0_20px_var(--neon-color)]">
               {status}
             </h1>
-            <h2 className="text-2xl font-semibold text-white mb-2">
+            <h2 className="text-2xl font-semibold text-[var(--neon-color)] mb-4">
               {message}
             </h2>
             {status === 500 ? (
-              <p className="text-gray-300 mb-6">
+              <p className="text-[var(--text)] mb-6">
                 Our server encountered an unexpected problem. Please try again
                 later or contact support if the issue persists.
               </p>
             ) : (
-              <p className="text-gray-300 mb-6">
+              <p className="text-[var(--text)] mb-6">
                 The page you are looking for might have been removed or is
                 temporarily unavailable.
               </p>
             )}
             <a
               href="/"
-              className="text-neonBlue font-bold underline hover:text-white transition-colors"
+              onClick={() => {
+                if (status === 500) {
+                  clearServerError();
+                }
+              }}
+              className="text-[var(--text)] font-bold underline hover:text-[var(--neon-color)] transition-colors"
             >
               Go Home
             </a>
@@ -426,7 +433,7 @@ const ErrorPage = ({
               transition: { duration: 0.6, ease: "easeInOut" },
             }}
           >
-            <div className="w-full h-full bg-gradient-to-t from-[#001a2e] via-[#003048] to-transparent opacity-80 blur-sm" />
+            <div className="w-full h-full bg-gradient-to-t from-[var(--from-fog)] via-[var(--via-fog)] to-transparent opacity-80 blur-sm" />
           </motion.div>
         )}
       </AnimatePresence>

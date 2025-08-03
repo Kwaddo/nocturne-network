@@ -1,13 +1,11 @@
 import { FC } from "react";
 import { Group } from "@/types/entities/group.entity";
 
-const GroupHeader: FC<{ group: Group; onClick: () => void }> = ({
+const GroupHeader: FC<{ group: Group; }> = ({
   group,
-  onClick,
 }) => (
   <div
-    className="flex items-center rounded-xl px-3 py-2 shadow cursor-pointer hover:bg-[#002535] transition-colors relative"
-    onClick={onClick}
+    className="flex items-center rounded-xl px-3 py-2 transition-colors relative"
     tabIndex={0}
     role="button"
     aria-label="Show group info"
@@ -27,9 +25,8 @@ const GroupHeader: FC<{ group: Group; onClick: () => void }> = ({
       />
     ) : null}
     <div
-      className={`w-14 h-14 rounded-full bg-gray-600 flex items-center justify-center text-white font-semibold text-sm ${
-        group.avatar ? "hidden" : "flex"
-      }`}
+      className={`w-14 h-14 rounded-full bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-profile)] flex items-center justify-center text-[var(--text)] font-semibold text-xl ${group.avatar ? "hidden" : "flex"
+        }`}
     >
       {(group.title || "G").charAt(0).toUpperCase()}
     </div>

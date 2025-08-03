@@ -106,7 +106,6 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 			}
 			usersMutex.RUnlock()
 
-			err = conn.WriteJSON(msg)
 			if err != nil {
 				fmt.Printf("Error sending confirmation to sender: %v\n", err)
 			}
@@ -147,11 +146,6 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 					}
 				}
 				usersMutex.RUnlock()
-			}
-
-			err = conn.WriteJSON(msg)
-			if err != nil {
-				fmt.Printf("Error sending confirmation to sender: %v\n", err)
 			}
 
 			BroadCastUserStatus()
@@ -216,6 +210,10 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 			case "GROUP_REQUEST_REJECTED":
 				if notifData.GroupID != nil {
 					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "GROUP_REQUEST_REJECTED", nil, nil, nil, notifData.GroupID)
+				}
+			case "GROUP_LEAVE":
+				if notifData.GroupID != nil {
+					notificationID, err = NOTIFS.CreateNotification(notifData.To, msg.From, "GROUP_LEAVE", nil, nil, nil, notifData.GroupID)
 				}
 			case "REACTION":
 				if notifData.PostID != nil {

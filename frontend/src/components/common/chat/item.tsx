@@ -19,8 +19,8 @@ const MessageItem = ({ message, isOwnMessage }: MessageItemProps) => (
     <div
       className={`w-[20px] h-[20px] absolute bottom-0 ${
         isOwnMessage
-          ? "right-[-5px] rotate-360 bg-[#08bada]"
-          : "bg-[#002a3d] left-[-5px] rotate-270"
+          ? "right-[-5px] rotate-360 bg-[var(--neon-color)]"
+          : "bg-[var(--msg-text)] left-[-5px] rotate-270"
       } clip-right-triangle`}
     ></div>
 
@@ -29,7 +29,7 @@ const MessageItem = ({ message, isOwnMessage }: MessageItemProps) => (
           px-3 py-1.5 rounded-lg sm:max-w-md 
           break-all overflow-wrap-anywhere word-break-break-all
           ${
-            isOwnMessage ? "bg-[#08bada] text-white" : "bg-[#002a3d] text-white"
+            isOwnMessage ? "bg-[var(--neon-color)] text-[var(--text2)]" : "bg-[var(--msg-text)] text-[var(--text)]"
           }
         `}
     >

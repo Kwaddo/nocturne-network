@@ -26,7 +26,7 @@ func CreatePostForGroup(post models.GroupPost) (int, error) {
 	return int(postID), nil
 }
 
-func GetAllGroupPosts(groupID, limit, offset int) ([]models.GroupPost, int, error) {
+func GetAllGroupPosts(groupID, userID, limit, offset int) ([]models.GroupPost, int, error) {
 	var totalCount int
 	countQuery := `SELECT COUNT(*) FROM group_posts WHERE group_id = ?`
 	err := database.DB.QueryRow(countQuery, groupID).Scan(&totalCount)
@@ -51,13 +51,14 @@ func GetAllGroupPosts(groupID, limit, offset int) ([]models.GroupPost, int, erro
 		(SELECT COUNT(*) FROM group_post_reactions WHERE post_id = p.id AND reaction = 'HAHA') AS haha_count,
 		(SELECT COUNT(*) FROM group_post_reactions WHERE post_id = p.id AND reaction = 'WOW') AS wow_count,
 		(SELECT COUNT(*) FROM group_post_reactions WHERE post_id = p.id AND reaction = 'SAD') AS sad_count,
-		(SELECT COUNT(*) FROM group_post_reactions WHERE post_id = p.id AND reaction = 'ANGRY') AS angry_count
+		(SELECT COUNT(*) FROM group_post_reactions WHERE post_id = p.id AND reaction = 'ANGRY') AS angry_count,
+		(SELECT reaction FROM group_post_reactions WHERE post_id = p.id AND user_id = ? LIMIT 1) AS viewer_reaction
 	FROM group_posts p
 	LEFT JOIN users u ON p.user_id = u.id
 	LEFT JOIN group_media m ON p.id = m.post_id
 	WHERE p.group_id = ?
 	ORDER BY p.created_at DESC
-	LIMIT ? OFFSET ?`, groupID, limit, offset)
+	LIMIT ? OFFSET ?`, userID, groupID, limit, offset)
 
 	if err != nil {
 		fmt.Println("Error executing query: ", err)
@@ -72,6 +73,7 @@ func GetAllGroupPosts(groupID, limit, offset int) ([]models.GroupPost, int, erro
 		var mediaURL sql.NullString
 		var cat string
 		var likeCount, loveCount, hahaCount, wowCount, sadCount, angryCount int
+		var viewerReaction sql.NullString
 
 		err := rows.Scan(
 			&post.PostID,
@@ -90,6 +92,7 @@ func GetAllGroupPosts(groupID, limit, offset int) ([]models.GroupPost, int, erro
 			&wowCount,
 			&sadCount,
 			&angryCount,
+			&viewerReaction,
 		)
 
 		if err != nil {
@@ -99,6 +102,10 @@ func GetAllGroupPosts(groupID, limit, offset int) ([]models.GroupPost, int, erro
 
 		if mediaURL.Valid {
 			post.Media = mediaURL.String
+		}
+
+		if viewerReaction.Valid {
+			post.ViewerReaction = viewerReaction.String
 		}
 
 		post.Categories = strings.Split(cat, ", ")

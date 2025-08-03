@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { useError } from "../contexts/ErrorContext";
 import HomePage from "../pages/Home";
 import ProfilePage from "../pages/Profile";
 import AuthPage from "../pages/Auth";
@@ -8,6 +9,7 @@ import ErrorPage from "../pages/Error";
 
 const AppRoutes = () => {
   const { isAuthenticated, isLoading } = useAuth();
+  const { isServerError } = useError();
   const location = useLocation();
 
   if (isLoading) {
@@ -38,19 +40,19 @@ const AppRoutes = () => {
         path="/auth"
         element={isAuthenticated ? <Navigate to="/" replace /> : <AuthPage />}
       />
-      {isAuthenticated && (
-        <>
-          <Route path="/profile" element={<div>Profile Page</div>} />
-          <Route path="/dashboard" element={<div>Dashboard</div>} />
-        </>
-      )}
+      <Route
+        path="/500"
+        element={
+          isServerError ? (
+            <ErrorPage status={500} message="Internal Server Error" />
+          ) : (
+            <Navigate to="/" replace />
+          )
+        }
+      />
       <Route
         path="*"
         element={<ErrorPage status={404} message="Page Not Found" />}
-      />
-      <Route
-        path="/500"
-        element={<ErrorPage status={500} message="Internal Server Error" />}
       />
     </Routes>
   );

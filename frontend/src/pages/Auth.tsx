@@ -37,7 +37,7 @@ const AuthPage = () => {
   return (
     <>
       {!isAuthenticated ? (
-        <div className="min-h-screen flex flex-col relative overflow-hidden bg-gradient-to-b from-[#00060a] via-[#001523] to-[#002535] text-center">
+        <div className="min-h-screen flex flex-col relative overflow-hidden bg-gradient-to-b from-[var(--from)] via-[var(--via)] to-[var(--to)] text-center">
           <Stars stars={stars600} topValue={600} />
           <motion.div
             className="flex-1 flex items-center justify-center p-4 z-10 relative"
@@ -105,7 +105,7 @@ const AuthPage = () => {
                   transition: { duration: 0.6, ease: "easeInOut" },
                 }}
               >
-                <div className="w-full h-full bg-gradient-to-t from-[#001a2e] via-[#003048] to-transparent opacity-80 blur-sm" />
+                <div className="w-full h-full bg-gradient-to-t from-[var(--from-fog)] via-[var(--via-fog)] to-transparent opacity-80 blur-sm" />
               </motion.div>
             )}
           </AnimatePresence>
@@ -199,7 +199,7 @@ const AuthPage = () => {
           </AnimatePresence>
         </div>
       ) : (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-[#00060a] via-[#001523] to-[#002535]"></div>
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-[var(--from)] via-[var(--via)] to-[var(--to)]"></div>
       )}
     </>
   );

@@ -14,7 +14,7 @@ const NotificationIcon = ({ type }: { type: string }) => {
     case "GROUP_JOIN_INVITE":
       return <Users size={16} className="text-purple-400" />;
     default:
-      return <Bell size={16} className="text-gray-400" />;
+      return <Bell size={16} className="text-whitesmoke" />;
   }
 };
 

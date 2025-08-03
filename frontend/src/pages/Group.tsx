@@ -16,7 +16,8 @@ import CreatePostPopup from "@/components/common/popups/createPostPopup";
 import PostContainer from "@/components/common/postContainer";
 import GroupContainer from "@/components/group/groupContainer";
 import { AnimatePresence, motion } from "framer-motion";
-import { FiMessageSquare, FiX } from "react-icons/fi";
+import { FiX } from "react-icons/fi";
+import { MessageCircle } from "lucide-react";
 
 const GroupPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -209,7 +210,7 @@ const GroupPage = () => {
   };
 
   return (
-    <div className="relative flex flex-col w-full min-h-screen bg-gradient-to-b from-[#00060a] via-[#000406] to-[#00131c] overflow-hidden">
+    <div className="relative flex flex-col w-full min-h-screen bg-gradient-to-b from-[var(--from-home)] via-[var(--via-home)] to-[var(--to-home)] overflow-hidden">
       <Stars topValue={600} stars={stars600} />
       <Stars topValue={1100} stars={stars1100} />
 
@@ -292,7 +293,7 @@ const GroupPage = () => {
                 </>
               ) : (
                 <>
-                  <FiMessageSquare className="w-5 h-5" />
+                  <MessageCircle className="w-5 h-5" />
                 </>
               )}
             </button>

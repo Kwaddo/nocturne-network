@@ -23,6 +23,7 @@ export const useMessaging = (
         return;
       }
 
+      const now = new Date();
       if (isGroup) {
         const message = {
           Type: "group_chat",
@@ -31,7 +32,7 @@ export const useMessaging = (
           To: to,
           Text: text.trim(),
           Avatar: user.avatar || "",
-          Timestamp: new Date().toISOString(),
+          Timestamp: now.toISOString(),
         };
 
         try {

@@ -1,7 +1,6 @@
 import { FC, ReactNode } from "react";
 import { notificationsClient } from "@/lib/api/clients";
 import { useQuery } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { NotificationObject } from "@/types/entities/notification.entity";
 import { useWebSocket } from "@/contexts/WebSocketContext";
 import { useGroups } from "@/contexts/GroupsContext";
@@ -11,6 +10,7 @@ import {
   NotificationContext,
   NotificationContextType,
 } from "@/contexts/NotificationContext";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface NotificationProviderProps {
   children: ReactNode;
@@ -28,6 +28,7 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
   } = useWebSocket();
   const { refreshGroups } = useGroups();
   const { refreshProfileData } = useProfile();
+  const queryClient = useQueryClient();
 
   const [hasInitialLoad, setHasInitialLoad] = useState(false);
   const [initialNotifications, setInitialNotifications] = useState<
@@ -68,7 +69,6 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
   const markAllAsSeenMutation = notificationsClient.markAllAsSeen.useMutation({
     onError: (error) => {
       console.error("Mark all as seen error:", error);
-      toast.error("Failed to mark all notifications as seen");
     },
   });
 
@@ -142,10 +142,13 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
   }, [initialNotifications, realtimeUnreadCount]);
 
   const refreshNotifications = useCallback(() => {
+    queryClient.invalidateQueries({
+      queryKey: ["notifications"],
+    });
     setHasInitialLoad(false);
     setInitialNotifications([]);
     refetch();
-  }, [refetch]);
+  }, [refetch, queryClient]);
 
   const value = useMemo<NotificationContextType>(
     () => ({
@@ -193,6 +196,27 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
     ) {
       refreshProfileData();
     }
+    if (
+      realtimeNotifications.some((notif) =>
+        ["COMMENT", "REACTION"].includes(notif.type)
+      )
+    ) {
+      queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["comments"] });
+
+      realtimeNotifications.forEach((notif) => {
+        if (notif.group_id) {
+          queryClient.invalidateQueries({
+            queryKey: ["groupPosts", notif.group_id],
+          });
+          if (notif.post_id) {
+            queryClient.invalidateQueries({
+              queryKey: ["groupComments", notif.group_id, notif.post_id],
+            });
+          }
+        }
+      });
+    }
     if (realtimeNotifications.some((notif) => notif.type === "UPDATE")) {
       setNotifications([]);
       refetch();
@@ -207,6 +231,7 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
     refetch,
     setNotifications,
     setUnreadNotificationCount,
+    queryClient,
   ]);
 
   return (

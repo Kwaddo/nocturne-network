@@ -2,11 +2,14 @@ package group
 
 import (
 	"encoding/json"
+	"fmt"
+	"log"
 	"net/http"
 	"socialnetwork/internal/database/dbFunctions/AUTH"
 	"socialnetwork/internal/database/dbFunctions/GROUP"
 	"socialnetwork/internal/utils"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -32,7 +35,11 @@ func CreateGroupEventHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if req.GroupID < 1 || req.Title == "" || req.Description == "" || req.Time.IsZero() {
+	req.Title = strings.TrimSpace(req.Title)
+	req.Description = strings.TrimSpace(req.Description)
+
+	if req.GroupID < 1 || req.Title == "" || req.Time.IsZero() {
+		log.Println("Invalid input:", req)
 		utils.WriteJSONError(w, "Invalid input", http.StatusBadRequest)
 		return
 	}
@@ -44,6 +51,20 @@ func CreateGroupEventHandler(w http.ResponseWriter, r *http.Request) {
 
 	if len(req.Description) > 500 {
 		utils.WriteJSONError(w, "Description must be 500 characters or less", http.StatusBadRequest)
+		return
+	}
+
+	inGroup, err := GROUP.IsUserInGroup(userID, req.GroupID)
+	if err != nil {
+		utils.WriteJSONError(w, "error checking if user in group: "+err.Error(), 500)
+		return
+	}
+	if !inGroup {
+		utils.WriteJSONError(w, "user is not a member of the group", 400)
+		return
+	}
+	if !req.Time.After(time.Now()) {
+		utils.WriteJSONError(w, "event time must be in the future", 400)
 		return
 	}
 
@@ -59,9 +80,15 @@ func GetGroupEventsHandler(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
-	groupID, _ := strconv.Atoi(r.URL.Query().Get("group_id"))
-	events, err := GROUP.GetGroupEvents(groupID)
+	userID, _, err := AUTH.GetUserFromSession(r)
 	if err != nil {
+		utils.WriteJSONError(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+	groupID, _ := strconv.Atoi(r.URL.Query().Get("group_id"))
+	events, err := GROUP.GetGroupEvents(userID, groupID)
+	if err != nil {
+		fmt.Println(err)
 		utils.WriteJSONError(w, "Failed to get events", http.StatusInternalServerError)
 		return
 	}
@@ -115,13 +142,16 @@ func ReactToGroupEventHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if req.GroupID < 1 || req.EventID < 1 || (req.Reaction != "YES" && req.Reaction != "NO" && req.Reaction != "FU") {
+	fmt.Println(req.Reaction)
+
+	if req.GroupID < 1 || req.EventID < 1 || (req.Reaction != "YES" && req.Reaction != "NO" && req.Reaction != "IDK") {
 		utils.WriteJSONError(w, "Invalid input", http.StatusBadRequest)
 		return
 	}
 
 	err = GROUP.AddOrRemoveReaction(req.GroupID, req.EventID, userID, req.Reaction)
 	if err != nil {
+		fmt.Println(err)
 		utils.WriteJSONError(w, "Failed to react to event", http.StatusInternalServerError)
 		return
 	}
