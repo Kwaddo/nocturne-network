@@ -74,7 +74,6 @@ const GroupPage = () => {
     setGroup(foundGroup || null);
   }, [id, groups, isLoading]);
 
-  // Handle no group found
   if (!isLoading && !error && !group) {
     return (
       <UniversalLayout
@@ -142,12 +141,24 @@ const GroupPage = () => {
                 }}
                 className="fixed inset-0 z-40 flex items-center justify-center"
                 style={{ background: "rgba(0,0,0,0.7)" }}
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) {
+                    setShowMobileGroupChat(false);
+                  }
+                }}
               >
-                <GroupContainer
-                  group={group}
-                  members={members}
-                  isLoading={isLoading}
-                />
+                <div
+                  className="max-w-md w-full mx-4"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                  }}
+                >
+                  <GroupContainer
+                    group={group}
+                    members={members}
+                    isLoading={isLoading}
+                  />
+                </div>
               </motion.div>
             )}
           </AnimatePresence>

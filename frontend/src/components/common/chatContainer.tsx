@@ -64,7 +64,6 @@ const ChatContainer = ({
     }
   }, [selectedUserId, users, user?.id, newUsername, newAvatar]);
 
-  // Set active chat user and mark messages as read when selecting a user
   useEffect(() => {
     setActiveChatUserId(selectedUserId);
     if (selectedUserId) {
@@ -72,7 +71,6 @@ const ChatContainer = ({
     }
   }, [selectedUserId, setActiveChatUserId, markMessagesAsRead]);
 
-  // Clear active chat when closing
   useEffect(() => {
     if (!isOpen) {
       setActiveChatUserId(null);
@@ -157,10 +155,9 @@ const ChatContainer = ({
     ? isTyping(selectedUserId)
     : false;
 
-  // Handle user selection and mark messages as read
   const handleUserSelect = (user: UserListEntry) => {
     setSelectedUserId(user.user_id);
-    // Mark messages as read when user is selected
+
     markMessagesAsRead(user.user_id);
   };
 
@@ -175,7 +172,7 @@ const ChatContainer = ({
   useEffect(() => {
     if (isOpen && startChatUserId !== undefined && startChatUserId !== null) {
       setSelectedUserId(startChatUserId);
-      // Mark messages as read when opening specific chat
+
       markMessagesAsRead(startChatUserId);
     }
     if (!isOpen) {
@@ -186,20 +183,22 @@ const ChatContainer = ({
     }
   }, [isOpen, startChatUserId, setActiveChatUserId, markMessagesAsRead]);
 
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || isMobile) return;
+
     function handleClickOutside(event: MouseEvent) {
       if (chatRef.current && !chatRef.current.contains(event.target as Node)) {
         onClose();
       }
     }
+
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [isOpen, onClose]);
-
-  const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+  }, [isOpen, onClose, isMobile]);
 
   return (
     <AnimatePresence>

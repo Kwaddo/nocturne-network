@@ -87,8 +87,10 @@ const UniversalLayout = ({
   };
 
   useEffect(() => {
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+
     const handleClickOutside = (event: MouseEvent) => {
-      if (!isChatOpen) return;
+      if (!isChatOpen || isMobile) return;
 
       const target = event.target as Node;
 
@@ -100,7 +102,7 @@ const UniversalLayout = ({
       }
     };
 
-    if (isChatOpen) {
+    if (isChatOpen && !isMobile) {
       document.addEventListener("mousedown", handleClickOutside);
     }
 
