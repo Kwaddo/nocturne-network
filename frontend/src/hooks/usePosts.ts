@@ -245,11 +245,25 @@ export const usePosts = (): UsePostsReturn => {
 
   const goToPage = useCallback(
     async (targetPage: number) => {
+      if (targetPage < 1) {
+        targetPage = 1;
+      }
+
       const existingPages = infiniteData?.pages || [];
       const pageNumbers = existingPages
         .map((page) => page?.pagination?.current_page)
         .filter(Boolean);
       const maxLoadedPage = Math.max(...pageNumbers, 0);
+
+      const latestPage = existingPages[existingPages.length - 1];
+      const totalPages = latestPage?.pagination?.total_pages;
+
+      if (totalPages && targetPage > totalPages) {
+        console.warn(
+          `Cannot navigate to page ${targetPage}. Total pages: ${totalPages}`
+        );
+        targetPage = totalPages;
+      }
 
       if (pageNumbers.includes(targetPage)) {
         return;
@@ -260,11 +274,23 @@ export const usePosts = (): UsePostsReturn => {
         return;
       }
 
-      if (targetPage > maxLoadedPage && targetPage <= maxLoadedPage + 5) {
+      if (
+        targetPage > maxLoadedPage &&
+        targetPage <= maxLoadedPage + 5 &&
+        hasNextPage
+      ) {
         let pagesNeeded = targetPage - maxLoadedPage;
         while (pagesNeeded > 0 && hasNextPage) {
           await fetchNextPage();
           pagesNeeded--;
+
+          const updatedPages = infiniteData?.pages || [];
+          const latestLoadedPage = updatedPages[updatedPages.length - 1];
+          const currentTotalPages = latestLoadedPage?.pagination?.total_pages;
+
+          if (currentTotalPages && targetPage > currentTotalPages) {
+            break;
+          }
         }
         return;
       }
@@ -273,22 +299,42 @@ export const usePosts = (): UsePostsReturn => {
       queryClient.removeQueries({ queryKey: ["posts"] });
 
       const allPages = [];
+      let actualTotalPages = targetPage;
+
       for (let page = 1; page <= targetPage; page++) {
         try {
           const response = await postsClient.getAllPosts.query({
             query: { page: page.toString() },
           });
+
           if (response.status === 200) {
             const responseBody = response.body;
+
+            if (responseBody.pagination?.total_pages) {
+              actualTotalPages = responseBody.pagination.total_pages;
+
+              if (page > actualTotalPages) {
+                break;
+              }
+            }
+
             if (!responseBody.pagination) {
               responseBody.pagination = {
-                has_next: page < targetPage,
+                has_next: page < actualTotalPages,
                 current_page: page,
-                total_pages: targetPage,
+                total_pages: actualTotalPages,
                 total_posts: responseBody.posts?.length || 0,
               };
             }
+
             allPages.push(responseBody);
+
+            if (responseBody.pagination && !responseBody.pagination.has_next) {
+              break;
+            }
+          } else {
+            console.warn(`Failed to fetch page ${page}: ${response.status}`);
+            break;
           }
         } catch (error) {
           console.error(`Failed to fetch page ${page}:`, error);
