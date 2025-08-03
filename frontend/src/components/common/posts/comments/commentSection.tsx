@@ -1,7 +1,6 @@
 import { useRef, useState, useEffect, ChangeEvent } from "react";
 import { usePosts } from "@/hooks/usePosts";
 import { useGroupPosts } from "@/hooks/useGroupPosts";
-import { useGroupComments } from "@/hooks/useGroupComments";
 import { useAuth } from "@/contexts/AuthContext";
 import CommentList from "./commentList";
 import CommentInput from "./commentInput";
@@ -28,19 +27,21 @@ const CommentSection = ({
 
   const groupPostsHooks = useGroupPosts(group_id);
   const postsHooks = usePosts();
-  const groupCommentsData = useGroupComments(group_id, post_id);
 
-  const { createComment, addReaction } = group_id
-    ? groupPostsHooks
-    : postsHooks;
+  const postHooks = group_id ? groupPostsHooks : postsHooks;
+  const useGetComments = postHooks.useGetComments;
+  const createComment = postHooks.createComment;
+  const addReaction = postHooks.addReaction;
 
   const {
     comments: commentsData,
     isLoading,
     isError,
-  } = group_id ? groupCommentsData : postsHooks.useGetComments(post_id);
-
-  const comments = Array.isArray(commentsData) ? commentsData : [];
+  } = useGetComments(post_id);
+  const comments =
+    Array.isArray(commentsData) && Array.isArray(commentsData[0])
+      ? commentsData[0]
+      : [];
 
   const [commentText, setCommentText] = useState("");
   const [commentMedia, setCommentMedia] = useState<File | undefined>();
