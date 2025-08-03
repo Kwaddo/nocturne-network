@@ -5,6 +5,11 @@ export const useModals = () => {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const [startChatUserId, setStartChatUserId] = useState<number | null>(null);
+  const [startChatUsername, setStartChatUsername] = useState<string | null>(
+    null
+  );
+  const [startChatAvatar, setStartChatAvatar] = useState<string | null>(null);
 
   const sliderRef = useRef<HTMLDivElement | null>(null);
   const profileBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -37,6 +42,16 @@ export const useModals = () => {
   const closePopup = () => setIsPopupOpen(false);
   const closeChat = () => setIsChatOpen(false);
   const closeNotification = () => setIsNotificationOpen(false);
+  const handleChatToggle = (
+    userId?: number,
+    username?: string,
+    avatar?: string
+  ) => {
+    setStartChatUserId(userId ?? null);
+    setStartChatUsername(username ?? null);
+    setStartChatAvatar(avatar ?? null);
+    toggleChat();
+  };
 
   return {
     isPopupOpen,
@@ -55,5 +70,9 @@ export const useModals = () => {
     closeChat,
     closeNotification,
     setIsProfileOpen,
+    handleChatToggle,
+    startChatUserId,
+    startChatUsername,
+    startChatAvatar,
   };
 };

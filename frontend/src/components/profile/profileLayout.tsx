@@ -18,7 +18,7 @@ interface ProfileLayoutProps {
   handleOptionClick: (option: null | "edit" | "reacted" | "posts") => void;
   optionRef: React.RefObject<HTMLDivElement | null>;
   username: string | undefined;
-  onChatToggle?: () => void;
+  onChatToggle?: (userId?: number, username?: string, avatar?: string) => void;
   chatBtnRef?: React.RefObject<HTMLButtonElement | null>;
 }
 

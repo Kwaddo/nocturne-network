@@ -1,4 +1,4 @@
-import { ReactNode, useState, useRef, useEffect } from "react";
+import { ReactNode, useRef, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Stars from "@/components/ui/stars";
 import Header from "@/components/ui/header";
@@ -56,29 +56,16 @@ const UniversalLayout = ({
     closePopup,
     closeChat,
     closeNotification,
+    handleChatToggle,
+    startChatUserId,
+    startChatUsername,
+    startChatAvatar,
   } = useModals();
 
   const { stars600, stars1100 } = useStars();
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
-
-  const [startChatUserId, setStartChatUserId] = useState<number | null>(null);
-  const [startChatUsername, setStartChatUsername] = useState<string | null>(
-    null
-  );
-  const [startChatAvatar, setStartChatAvatar] = useState<string | null>(null);
-
-  const handleChatToggle = (
-    userId?: number,
-    username?: string,
-    avatar?: string
-  ) => {
-    setStartChatUserId(userId ?? null);
-    setStartChatUsername(username ?? null);
-    setStartChatAvatar(avatar ?? null);
-    toggleChat();
-  };
 
   const handleCreatePost = async (formData: FormData) => {
     if (onCreatePost) {

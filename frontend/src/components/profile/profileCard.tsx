@@ -52,7 +52,6 @@ const ProfileCard = ({
   const location = useLocation();
 
   useEffect(() => {
-    // Whenever the route changes, close the list
     setListType(null);
   }, [location.pathname]);
 
@@ -297,12 +296,24 @@ const ProfileCard = ({
             )}
           </div>
         </div>
-        <div className={`w-full h-px bg-gradient-to-r from-transparent ${showFollowOption ? " mt-4" : "mt-6 max-xl:mt-9"} via-[var(--text)] to-transparent`} />
-        <span className={`h-px bg-gradient-to-r from-transparent ${showFollowOption ? "xl:mt-7" : "xl:mt-1"} via-[var(--text)] to-transparent`} />
+        <div
+          className={`w-full h-px bg-gradient-to-r from-transparent ${
+            showFollowOption ? " mt-4" : "mt-6 max-xl:mt-9"
+          } via-[var(--text)] to-transparent`}
+        />
+        <span
+          className={`h-px bg-gradient-to-r from-transparent ${
+            showFollowOption ? "xl:mt-7" : "xl:mt-1"
+          } via-[var(--text)] to-transparent`}
+        />
         <div className="flex flex-col items-center justify-between h-full">
           {user_info?.type !== "PRIVATE" ? (
             <div className="flex flex-col gap-5 items-center justify-between w-full h-full">
-              <div className={`w-full justify-start flex flex-col ${showFollowOption ? "max-xl:h-40" : "max-xl:h-45"} h-50 p-7 pt-6`}>
+              <div
+                className={`w-full justify-start flex flex-col ${
+                  showFollowOption ? "max-xl:h-40" : "max-xl:h-45"
+                } h-50 p-7 pt-6`}
+              >
                 <h3 className="text-xl mb-1">ABOUT ME</h3>
                 <p className="text-[0.75em] overflow-auto custom-scroll h-full max-xl:text-[0.65em] max-md:text-[0.62em] text-white/70 break-all overflow-wrap-anywhere word-break-break-all">
                   {userProfileInfo?.about_me

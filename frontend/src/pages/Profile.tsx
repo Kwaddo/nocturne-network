@@ -5,6 +5,7 @@ import { useModals } from "@/hooks/useModals";
 import { useIsMobile } from "@/hooks/useMobile";
 import ProfileLayout from "@/components/profile/profileLayout";
 import UniversalLayout from "@/components/layout/universalLayout";
+import ChatContainer from "@/components/common/chatContainer";
 
 const ProfilePage = () => {
   const { username } = useParams<{ username: string }>();
@@ -32,8 +33,15 @@ const ProfilePage = () => {
   };
 
   const { createPost } = usePosts();
-
-  const { chatBtnRef } = useModals();
+  const {
+    chatBtnRef,
+    handleChatToggle,
+    isChatOpen,
+    startChatUserId,
+    startChatUsername,
+    startChatAvatar,
+    closeChat,
+  } = useModals();
 
   const handleCreatePost = (formData: FormData) => {
     createPost(formData);
@@ -52,8 +60,16 @@ const ProfilePage = () => {
         handleOptionClick={handleOptionClick}
         optionRef={optionRef}
         username={username}
-        onChatToggle={() => {}}
+        onChatToggle={handleChatToggle}
         chatBtnRef={chatBtnRef}
+      />
+
+      <ChatContainer
+        isOpen={isChatOpen}
+        onClose={closeChat}
+        startChatUserId={startChatUserId}
+        newUsername={startChatUsername}
+        newAvatar={startChatAvatar}
       />
     </UniversalLayout>
   );
