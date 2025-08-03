@@ -1,8 +1,7 @@
 import PostDisplay from "../common/posts/postDisplay";
-import ViewPostPopup from "@/components/common/popups/viewPostPopup";
 import { Post } from "@/types/entities/posts.entity";
 import { useProfile } from "@/hooks/useProfile";
-import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 interface PostsProps {
   username: string | undefined;
@@ -10,19 +9,10 @@ interface PostsProps {
 
 export function PostsComponent({ username }: PostsProps) {
   const { createdPosts } = useProfile(username);
-  const [selectedPost, setSelectedPost] = useState<Post | null>(null);
-  const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const navigate = useNavigate();
 
   const handlePostClick = (post: Post) => {
-    setSelectedPost(post);
-    setIsPopupOpen(true);
-  };
-
-  const handleClosePopup = () => {
-    setIsPopupOpen(false);
-    setTimeout(() => {
-      setSelectedPost(null);
-    }, 400);
+    navigate(`/?post=${post.id}`);
   };
 
   return (
@@ -46,14 +36,6 @@ export function PostsComponent({ username }: PostsProps) {
           </div>
         )}
       </div>
-
-      {selectedPost && (
-        <ViewPostPopup
-          isOpen={isPopupOpen}
-          onClose={handleClosePopup}
-          post={selectedPost}
-        />
-      )}
     </div>
   );
 }

@@ -19,6 +19,7 @@ interface UsePostsReturn {
   error: string | null;
   hasNextPage: boolean;
   fetchNextPage: () => void;
+  goToPage: (targetPage: number) => Promise<void>;
   refreshPosts: () => void;
   createPost: (formData: FormData) => Promise<Post>;
   deletePost: (postId: number) => Promise<void>;
@@ -32,6 +33,7 @@ interface UsePostsReturn {
   isCreatingPost: boolean;
   isDeletingPost: boolean;
   isAddingReaction: boolean;
+  currentPage: number;
 }
 
 export const usePosts = (): UsePostsReturn => {
@@ -62,7 +64,8 @@ export const usePosts = (): UsePostsReturn => {
       if (!responseBody.pagination) {
         responseBody.pagination = {
           has_next: false,
-          current_page: pageParam,
+          current_page:
+            typeof pageParam === "number" ? pageParam : Number(pageParam),
           total_pages: 1,
           total_posts: responseBody.posts?.length || 0,
         };
@@ -240,6 +243,67 @@ export const usePosts = (): UsePostsReturn => {
     [createCommentMutation]
   );
 
+  const goToPage = useCallback(
+    async (targetPage: number) => {
+      const existingPages = infiniteData?.pages || [];
+      const pageNumbers = existingPages
+        .map((page) => page?.pagination?.current_page)
+        .filter(Boolean);
+      const maxLoadedPage = Math.max(...pageNumbers, 0);
+
+      if (pageNumbers.includes(targetPage)) {
+        return;
+      }
+
+      if (targetPage === maxLoadedPage + 1 && hasNextPage) {
+        await fetchNextPage();
+        return;
+      }
+
+      if (targetPage > maxLoadedPage && targetPage <= maxLoadedPage + 5) {
+        let pagesNeeded = targetPage - maxLoadedPage;
+        while (pagesNeeded > 0 && hasNextPage) {
+          await fetchNextPage();
+          pagesNeeded--;
+        }
+        return;
+      }
+
+      await queryClient.cancelQueries({ queryKey: ["posts"] });
+      queryClient.removeQueries({ queryKey: ["posts"] });
+
+      const allPages = [];
+      for (let page = 1; page <= targetPage; page++) {
+        try {
+          const response = await postsClient.getAllPosts.query({
+            query: { page: page.toString() },
+          });
+          if (response.status === 200) {
+            const responseBody = response.body;
+            if (!responseBody.pagination) {
+              responseBody.pagination = {
+                has_next: page < targetPage,
+                current_page: page,
+                total_pages: targetPage,
+                total_posts: responseBody.posts?.length || 0,
+              };
+            }
+            allPages.push(responseBody);
+          }
+        } catch (error) {
+          console.error(`Failed to fetch page ${page}:`, error);
+          break;
+        }
+      }
+
+      queryClient.setQueryData(["posts"], {
+        pages: allPages,
+        pageParams: Array.from({ length: allPages.length }, (_, i) => i + 1),
+      });
+    },
+    [queryClient, infiniteData, hasNextPage, fetchNextPage]
+  );
+
   const values = useMemo(
     () => ({
       posts,
@@ -257,6 +321,10 @@ export const usePosts = (): UsePostsReturn => {
       isCreatingPost: createPostMutation.isPending,
       isDeletingPost: deletePostMutation.isPending,
       isAddingReaction: addReactionMutation.isPending,
+      goToPage,
+      currentPage:
+        infiniteData?.pages?.[infiniteData.pages.length - 1]?.pagination
+          ?.current_page || 1,
     }),
     [
       posts,
@@ -274,6 +342,8 @@ export const usePosts = (): UsePostsReturn => {
       createPostMutation.isPending,
       deletePostMutation.isPending,
       addReactionMutation.isPending,
+      goToPage,
+      infiniteData,
     ]
   );
   return values;

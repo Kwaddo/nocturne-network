@@ -10,6 +10,7 @@ import UserSearchBar from "@/components/ui/userSearchBar";
 const Header = ({
   onProfileToggle,
   onChatToggle,
+  handleChatToggle,
   onNotificationToggle,
   isProfileOpen,
   isChatOpen,
@@ -20,6 +21,11 @@ const Header = ({
 }: {
   onProfileToggle: () => void;
   onChatToggle: () => void;
+  handleChatToggle?: (
+    userId?: number,
+    username?: string,
+    avatar?: string
+  ) => void;
   onNotificationToggle: () => void;
   isProfileOpen: boolean;
   isChatOpen: boolean;
@@ -54,6 +60,7 @@ const Header = ({
           <UserSearchBar
             showSearch={showSearch}
             setShowSearch={setShowSearch}
+            onChatToggle={handleChatToggle}
             searchValue={searchValue}
             setSearchValue={setSearchValue}
             searchResults={searchResults}

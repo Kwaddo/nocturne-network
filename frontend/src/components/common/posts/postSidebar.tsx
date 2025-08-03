@@ -14,6 +14,7 @@ import { useIsMobile } from "@/hooks/useMobile";
 
 type PostSidebarProps = {
   reactionEmojis: Record<string, string>;
+  currentPage: number;
   viewerReaction?: string;
   showReactions: boolean;
   isAddingReaction: boolean;
@@ -33,6 +34,7 @@ type PostSidebarProps = {
 
 const PostSidebar = ({
   reactionEmojis,
+  currentPage,
   viewerReaction,
   showReactions,
   isAddingReaction,
@@ -78,7 +80,9 @@ const PostSidebar = ({
 
   const handleCopy = async () => {
     if (!postId) return;
-    const url = `${window.location.origin}/?post=${postId}`;
+
+    const url = `${window.location.origin}/?post=${postId}&page=${currentPage}`;
+
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -135,7 +139,9 @@ const PostSidebar = ({
             <motion.button
               key="reaction-trigger"
               className={`w-11 h-11 pt-[0.25rem] flex items-center justify-center rounded-full outline-none transition-all cursor-pointer hover:text-[var(--neon-color)] ${
-                showReactions ? "text-[var(--neon-color)]" : "text-[var(--border-100)]"
+                showReactions
+                  ? "text-[var(--neon-color)]"
+                  : "text-[var(--border-100)]"
               }`}
               onClick={toggleReactions}
               disabled={isAddingReaction || !user}

@@ -36,6 +36,8 @@ interface PostContainerProps {
   hasNextPage: boolean;
   isLoadingMore: boolean;
   fetchNextPage: () => void;
+  goToPage?: (page: number) => Promise<void>;
+  currentPage?: number;
   sliderRef: RefObject<HTMLDivElement | null>;
   profileBtnRef: RefObject<HTMLButtonElement | null>;
   isProfileOpen: boolean;
@@ -51,6 +53,8 @@ const PostContainer = ({
   hasNextPage,
   isLoadingMore,
   fetchNextPage,
+  goToPage,
+  currentPage = 1,
   sliderRef,
   profileBtnRef,
   isProfileOpen,
@@ -91,10 +95,15 @@ const PostContainer = ({
     let cancelled = false;
     const params = new URLSearchParams(location.search);
     const postIdParam = params.get("post");
+    const pageParam = params.get("page");
+
     if (!postIdParam) return;
 
     const postIdNum = Number(postIdParam);
     if (isNaN(postIdNum)) return;
+
+    const targetPage = pageParam ? Number(pageParam) : 1;
+    const isValidPage = !isNaN(targetPage) && targetPage > 0;
 
     const postExists = posts.some((p) => p.id === postIdNum);
 
@@ -113,6 +122,7 @@ const PostContainer = ({
           });
         }
         params.delete("post");
+        params.delete("page");
         navigate(
           {
             pathname: location.pathname,
@@ -121,6 +131,10 @@ const PostContainer = ({
           { replace: true }
         );
       }, 300);
+    } else if (isValidPage && targetPage !== 1 && goToPage) {
+      goToPage(targetPage).then(() => {
+        if (cancelled) return;
+      });
     } else if (hasNextPage && fetchNextPage) {
       fetchNextPage();
     }
@@ -133,6 +147,7 @@ const PostContainer = ({
     posts,
     hasNextPage,
     fetchNextPage,
+    goToPage,
     navigate,
     location.pathname,
   ]);
@@ -271,6 +286,7 @@ const PostContainer = ({
                 <PostCard
                   key={post.id}
                   post={post}
+                  currentPage={currentPage}
                   groupId={groupId}
                   isFocused={isFocused}
                   canDeletePost={canDeletePost}
@@ -287,14 +303,14 @@ const PostContainer = ({
                   handleReactionClick={(postId, reactionType) =>
                     user
                       ? handleReactionClick(
-                        postId,
-                        reactionType,
-                        user,
-                        addReaction,
-                        addGroupPostReaction,
-                        groupId,
-                        setReactionsOpenMap
-                      )
+                          postId,
+                          reactionType,
+                          user,
+                          addReaction,
+                          addGroupPostReaction,
+                          groupId,
+                          setReactionsOpenMap
+                        )
                       : undefined
                   }
                   commentsOpenMap={commentsOpenMap}

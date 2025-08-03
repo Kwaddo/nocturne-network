@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect, ChangeEvent } from "react";
 import { usePosts } from "@/hooks/usePosts";
 import { useGroupPosts } from "@/hooks/useGroupPosts";
+import { useGroupComments } from "@/hooks/useGroupComments";
 import { useAuth } from "@/contexts/AuthContext";
 import CommentList from "./commentList";
 import CommentInput from "./commentInput";
@@ -19,7 +20,7 @@ const CommentSection = ({
   post_id,
   group_id,
   showComments,
-  onOpenChange
+  onOpenChange,
 }: CommentSectionProps) => {
   const { user } = useAuth();
   const backend_url = "https://localhost:8080";
@@ -27,21 +28,19 @@ const CommentSection = ({
 
   const groupPostsHooks = useGroupPosts(group_id);
   const postsHooks = usePosts();
+  const groupCommentsData = useGroupComments(group_id, post_id);
 
-  const postHooks = group_id ? groupPostsHooks : postsHooks;
-  const useGetComments = postHooks.useGetComments;
-  const createComment = postHooks.createComment;
-  const addReaction = postHooks.addReaction;
+  const { createComment, addReaction } = group_id
+    ? groupPostsHooks
+    : postsHooks;
 
   const {
     comments: commentsData,
     isLoading,
     isError,
-  } = useGetComments(post_id);
-  const comments =
-    Array.isArray(commentsData) && Array.isArray(commentsData[0])
-      ? commentsData[0]
-      : [];
+  } = group_id ? groupCommentsData : postsHooks.useGetComments(post_id);
+
+  const comments = Array.isArray(commentsData) ? commentsData : [];
 
   const [commentText, setCommentText] = useState("");
   const [commentMedia, setCommentMedia] = useState<File | undefined>();
@@ -141,7 +140,7 @@ const CommentSection = ({
   if (isMobile) {
     return (
       <Drawer open={showComments} onOpenChange={onOpenChange}>
-          <DrawerContent className="h-[60vh] max-h-[90vh]">
+        <DrawerContent className="h-[60vh] max-h-[90vh]">
           <div className="absolute inset-1 flex flex-col">
             <div className="mx-auto mt-2 h-1 w-1/3 rounded-full bg-[var(--text)]" />
             <div className="flex flex-col flex-1 overflow-hidden ml-3 pt-2 text-center">
