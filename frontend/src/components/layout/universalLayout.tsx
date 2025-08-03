@@ -1,4 +1,4 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useState, useRef, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Stars from "@/components/ui/stars";
 import Header from "@/components/ui/header";
@@ -60,6 +60,9 @@ const UniversalLayout = ({
 
   const { stars600, stars1100 } = useStars();
 
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+
   const [startChatUserId, setStartChatUserId] = useState<number | null>(null);
   const [startChatUsername, setStartChatUsername] = useState<string | null>(
     null
@@ -82,6 +85,29 @@ const UniversalLayout = ({
       await onCreatePost(formData);
     }
   };
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (!isChatOpen) return;
+
+      const target = event.target as Node;
+
+      const isClickInChatContainer = chatContainerRef.current?.contains(target);
+      const isClickOnChatButton = chatBtnRef?.current?.contains(target);
+
+      if (!isClickInChatContainer && !isClickOnChatButton) {
+        closeChat();
+      }
+    };
+
+    if (isChatOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isChatOpen, closeChat, chatBtnRef]);
 
   if (isLoading) {
     return (
@@ -182,18 +208,20 @@ const UniversalLayout = ({
         }}
         className="flex flex-col flex-1 w-full"
       >
-        <Header
-          onProfileToggle={toggleProfile}
-          onChatToggle={toggleChat}
-          handleChatToggle={handleChatToggle}
-          onNotificationToggle={toggleNotification}
-          profileBtnRef={profileBtnRef}
-          chatBtnRef={chatBtnRef}
-          notificationBtnRef={notificationBtnRef}
-          isProfileOpen={isProfileOpen}
-          isChatOpen={isChatOpen}
-          isNotificationOpen={isNotificationOpen}
-        />
+        <div ref={headerRef}>
+          <Header
+            onProfileToggle={toggleProfile}
+            onChatToggle={toggleChat}
+            handleChatToggle={handleChatToggle}
+            onNotificationToggle={toggleNotification}
+            profileBtnRef={profileBtnRef}
+            chatBtnRef={chatBtnRef}
+            notificationBtnRef={notificationBtnRef}
+            isProfileOpen={isProfileOpen}
+            isChatOpen={isChatOpen}
+            isNotificationOpen={isNotificationOpen}
+          />
+        </div>
 
         {showProfileSlider && (
           <AnimatePresence>
@@ -240,13 +268,15 @@ const UniversalLayout = ({
           </motion.div>
         )}
 
-        <ChatContainer
-          isOpen={isChatOpen}
-          onClose={closeChat}
-          startChatUserId={startChatUserId}
-          newUsername={startChatUsername}
-          newAvatar={startChatAvatar}
-        />
+        <div ref={chatContainerRef}>
+          <ChatContainer
+            isOpen={isChatOpen}
+            onClose={closeChat}
+            startChatUserId={startChatUserId}
+            newUsername={startChatUsername}
+            newAvatar={startChatAvatar}
+          />
+        </div>
 
         <NotificationContainer
           isOpen={isNotificationOpen}
