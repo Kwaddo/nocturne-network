@@ -34,19 +34,16 @@ export function InviteUserPopup({
   const [membersList, setMembersList] = useState<GroupMember[]>([]);
   const [invited, setInvited] = useState<{ [userId: number]: boolean }>({});
 
-  // Resolve the members Promise and store in state
   useEffect(() => {
     if (members) {
       members.then(setMembersList).catch(console.error);
     }
   }, [members]);
 
-  // Merge followers and following without duplicates, excluding existing members
   const combinedUsers: SimpleUser[] = useMemo(() => {
     const usersMap = new Map<number, SimpleUser>();
     const memberIds = new Set(membersList.map((member) => member.id));
 
-    // Process followers - these are users who follow the current user
     followersList.forEach((connection: FollowerList) => {
       if (connection.from_user_id && !memberIds.has(connection.from_user_id)) {
         usersMap.set(connection.from_user_id, {
@@ -58,7 +55,6 @@ export function InviteUserPopup({
       }
     });
 
-    // Process following - these are users the current user follows
     followingList.forEach((connection: FollowingList) => {
       if (connection.to_user_id && !memberIds.has(connection.to_user_id)) {
         usersMap.set(connection.to_user_id, {
@@ -72,7 +68,6 @@ export function InviteUserPopup({
     return Array.from(usersMap.values());
   }, [followersList, followingList, membersList]);
 
-  // Filter users based on search input - computed directly instead of using state
   const filteredUsers = useMemo(() => {
     if (searchInput.trim() === "") {
       return combinedUsers;
@@ -84,7 +79,6 @@ export function InviteUserPopup({
     }
   }, [searchInput, combinedUsers]);
 
-  // Reset search input when popup opens
   useEffect(() => {
     if (open) {
       setSearchInput("");
@@ -126,25 +120,31 @@ export function InviteUserPopup({
                 Invite Users
               </h3>
             </div>
-            <div className="mb-1">
-              <Input
-                id="search"
-                type="text"
-                name="search"
-                value={searchInput}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                  setSearchInput(e.target.value)
-                }
-                label="Search..."
-                className={`peer ${
-                  searchInput ? "border-[var(--neon-color)]" : "border-gray-600"
-                } focus:border-[var(--neon-color)] text-sm`}
-                labelClassName={`${
-                  searchInput ? "text-[var(--neon-color)]" : "text-gray-400"
-                } peer-placeholder-shown:text-gray-500 peer-focus:text-[var(--neon-color)]`}
-                required
-              />
-            </div>
+
+            {combinedUsers.length > 0 && (
+              <div className="mb-1">
+                <Input
+                  id="search"
+                  type="text"
+                  name="search"
+                  value={searchInput}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    setSearchInput(e.target.value)
+                  }
+                  label="Search..."
+                  className={`peer ${
+                    searchInput
+                      ? "border-[var(--neon-color)]"
+                      : "border-gray-600"
+                  } focus:border-[var(--neon-color)] text-sm`}
+                  labelClassName={`${
+                    searchInput ? "text-[var(--neon-color)]" : "text-gray-400"
+                  } peer-placeholder-shown:text-gray-500 peer-focus:text-[var(--neon-color)]`}
+                  required
+                />
+              </div>
+            )}
+
             <div className="space-y-2 overflow-y-auto scrollBar-Style2 flex-1">
               {filteredUsers.length === 0 ? (
                 <p className="text-sm text-gray-400 text-center py-4">
