@@ -301,10 +301,10 @@ const ProfileCard = ({
         <span className={`h-px bg-gradient-to-r from-transparent ${showFollowOption ? "xl:mt-7" : "xl:mt-1"} via-[var(--text)] to-transparent`} />
         <div className="flex flex-col items-center justify-between h-full">
           {user_info?.type !== "PRIVATE" ? (
-            <div className="flex flex-col gap-5 items-center justify-between h-full">
-              <div className={`w-full ${showFollowOption ? "max-xl:h-40" : "max-xl:h-45"} h-50 p-7 pt-6`}>
+            <div className="flex flex-col gap-5 items-center justify-between w-full h-full">
+              <div className={`w-full justify-start flex flex-col ${showFollowOption ? "max-xl:h-40" : "max-xl:h-45"} h-50 p-7 pt-6`}>
                 <h3 className="text-xl mb-1">ABOUT ME</h3>
-                <p className="text-[0.75em] overflow-auto scrollBar-Style2 h-full max-xl:text-[0.65em] max-md:text-[0.62em] text-white/70 break-all overflow-wrap-anywhere word-break-break-all">
+                <p className="text-[0.75em] overflow-auto custom-scroll h-full max-xl:text-[0.65em] max-md:text-[0.62em] text-white/70 break-all overflow-wrap-anywhere word-break-break-all">
                   {userProfileInfo?.about_me
                     ? userProfileInfo.about_me
                     : "User does not have an about me yet!"}

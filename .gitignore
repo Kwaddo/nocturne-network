@@ -33,6 +33,10 @@ backend/**/*.gif
 backend/**/*.bmp
 backend/**/*.webp
 backend/**/*.tiff
+backend/**/*.mp4
+backend/**/*.mov
+backend/**/*.avi
+
 
 # Editor files
 .vscode/

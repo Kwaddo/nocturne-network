@@ -51,12 +51,17 @@ const PostContent = ({
 
     if (isVideo(media)) {
       return (
-        <div className="relative w-full overflow-hidden rounded-lg bg-[var(--gray-900)] max-h-[80vh]">
+        <div className={`relative w-full overflow-hidden rounded-lg ${
+          isInProfile
+            ? "h-[100px] flex items-center justify-center"
+            : "max-h-[200px]"
+        }`}
+        style={!isInProfile ? { aspectRatio } : {}}>
           <video
             src={mediaUrl}
             controls
             preload="metadata"
-            className="w-full h-auto max-h-[56vh] rounded-lg"
+            className="w-full h-full"
             style={{ aspectRatio }}
           />
         </div>
