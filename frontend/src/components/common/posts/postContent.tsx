@@ -65,10 +65,11 @@ const PostContent = ({
 
     return (
       <div
-        className={`relative w-full overflow-hidden rounded-lg ${isInProfile
-          ? "h-[100px] flex items-center justify-center"
-          : "max-h-61" 
-          }`}
+        className={`relative w-full overflow-hidden rounded-lg ${
+          isInProfile
+            ? "h-[100px] flex items-center justify-center"
+            : "max-h-[200px]"
+        }`}
         style={!isInProfile ? { aspectRatio } : {}}
       >
         <div className="w-full h-full">
@@ -95,10 +96,14 @@ const PostContent = ({
   return (
     <div className={`relative flex flex-col min-h-full ${className}`}>
       <div className="flex-1 p-1">
-        {content && (
-          !isInProfile ? (
+        {content &&
+          (!isInProfile ? (
             <div
-              className={`max-h-[100px] px-1 ${media ? "overflow-y-auto custom-scroll" : "overflow-y-visible"}`}
+              className={`px-1 ${
+                media
+                  ? "max-h-[100px] overflow-y-auto custom-scroll"
+                  : "max-h-[300px] overflow-y-auto custom-scroll"
+              }`}
             >
               <p className="text-[var(--text)] text-base whitespace-pre-line break-words">
                 {content}
@@ -108,8 +113,7 @@ const PostContent = ({
             <p className="text-[var(--text)] text-[0.7em] px-1 h-[15px] truncate">
               {content}
             </p>
-          )
-        )}
+          ))}
         {renderMedia()}
       </div>
 

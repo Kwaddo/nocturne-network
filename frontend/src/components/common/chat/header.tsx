@@ -21,7 +21,7 @@ const ChatHeader = ({
       {selectedUser && (
         <button
           onClick={onBackClick}
-          className="text-[var(--text)]/90 hover:text-[var(--neon-color)] text-xl cursor-pointer"
+          className="text-[var(--text3)]/90 hover:text-[var(--neon-color)] text-xl cursor-pointer"
         >
           <ChevronLeft />
         </button>
@@ -29,10 +29,11 @@ const ChatHeader = ({
       <div className="flex flex-row gap-2 mr-2">
         {selectedUser && (
           <div
-            className={`w-8 h-8 ${selectedUser.avatar
+            className={`w-8 h-8 ${
+              selectedUser.avatar
                 ? "bg-none"
                 : "bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)]"
-              } rounded-full flex items-center justify-center`}
+            } rounded-full flex items-center justify-center`}
             onClick={() => navigate(`/profile/${selectedUser.username}`)}
           >
             {selectedUser.avatar ? (
@@ -48,7 +49,7 @@ const ChatHeader = ({
           </div>
         )}
         <div className="flex-1">
-          <div className="text-[var(--text)]/80 font-semibold text-lg">
+          <div className="text-[var(--text3)]/80 font-semibold text-lg">
             {selectedUser ? (
               <div className="flex gap-2">
                 <div className="truncate max-w-35">
@@ -71,7 +72,7 @@ const ChatHeader = ({
       <div className="flex space-x-2">
         <button
           onClick={onClose}
-          className="text-[var(--text)]/90 hover:text-red-500 cursor-pointer"
+          className="text-[var(--text3)]/90 hover:text-red-500 cursor-pointer"
         >
           ✕
         </button>

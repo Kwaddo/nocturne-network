@@ -1,7 +1,6 @@
 import { FC, ReactNode } from "react";
 import { notificationsClient } from "@/lib/api/clients";
 import { useQuery } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { NotificationObject } from "@/types/entities/notification.entity";
 import { useWebSocket } from "@/contexts/WebSocketContext";
 import { useGroups } from "@/contexts/GroupsContext";
@@ -70,7 +69,6 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
   const markAllAsSeenMutation = notificationsClient.markAllAsSeen.useMutation({
     onError: (error) => {
       console.error("Mark all as seen error:", error);
-      toast.error("Failed to mark all notifications as seen");
     },
   });
 
