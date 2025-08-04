@@ -1,4 +1,4 @@
-import { ReactNode, useRef, useEffect } from "react";
+import { ReactNode, useRef, RefObject } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Stars from "@/components/ui/stars";
 import Header from "@/components/ui/header";
@@ -17,7 +17,7 @@ interface LayoutProps {
     username?: string,
     avatar?: string
   ) => void;
-  profileMessageBtnRef: React.RefObject<HTMLButtonElement | null>;
+  profileMessageBtnRef: RefObject<HTMLButtonElement | null>;
 }
 
 interface UniversalLayoutProps {
@@ -59,6 +59,7 @@ const UniversalLayout = ({
     chatBtnRef,
     profileMessageBtnRef,
     notificationBtnRef,
+    chatContainerRef,
     toggleProfile,
     toggleChat,
     toggleNotification,
@@ -74,7 +75,6 @@ const UniversalLayout = ({
 
   const { stars600, stars1100 } = useStars();
 
-  const chatContainerRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
 
   const handleCreatePost = async (formData: FormData) => {
@@ -82,31 +82,6 @@ const UniversalLayout = ({
       await onCreatePost(formData);
     }
   };
-
-  useEffect(() => {
-    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
-
-    const handleClickOutside = (event: MouseEvent) => {
-      if (!isChatOpen || isMobile) return;
-
-      const target = event.target as Node;
-
-      const isClickInChatContainer = chatContainerRef.current?.contains(target);
-      const isClickOnChatButton = chatBtnRef?.current?.contains(target);
-
-      if (!isClickInChatContainer && !isClickOnChatButton) {
-        closeChat();
-      }
-    };
-
-    if (isChatOpen && !isMobile) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isChatOpen, closeChat, chatBtnRef]);
 
   const layoutProps: LayoutProps = {
     handleChatToggle,
