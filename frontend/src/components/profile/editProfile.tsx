@@ -218,6 +218,7 @@ export function EditComponent({ isMobile }: EditComponentProps) {
                 value={formData.email}
                 onChange={handleChange}
                 label="Email"
+                maxLength={64}
                 className={`${
                   formData.email
                     ? "border-[var(--neon-color)]"

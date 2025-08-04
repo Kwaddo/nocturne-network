@@ -153,20 +153,21 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
                     setPostData((prev) => {
                       const nextType =
                         prev.type === "PUBLIC"
+                          ? "ALMOST PRIVATE"
+                          : prev.type === "ALMOST PRIVATE"
                           ? "PRIVATE"
-                          : prev.type === "PRIVATE"
-                            ? "ALMOST PRIVATE"
-                            : "PUBLIC";
+                          : "PUBLIC";
                       return { ...prev, type: nextType };
                     });
                   }}
-                  className={`flex items-center gap-2 px-4 py-1.5 rounded-full transition-colors text-sm
-          ${postData.type === "PUBLIC"
-                      ? "bg-green-200 text-green-800"
-                      : postData.type === "PRIVATE"
-                        ? "bg-yellow-100 text-yellow-800"
-                        : "bg-red-200 text-red-800"
-                    }`}
+                  className={`flex cursor-pointer items-center gap-2 px-4 py-1.5 rounded-full transition-colors text-sm
+          ${
+            postData.type === "PUBLIC"
+              ? "bg-[var(--text)] text-green-700"
+              : postData.type === "PRIVATE"
+              ? "bg-[var(--text)] text-yellow-700"
+              : "bg-[var(--text)] text-red-700"
+          }`}
                 >
                   {postData.type === "PUBLIC" ? (
                     <>
@@ -193,7 +194,7 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
               <Button
                 onClick={handleSubmit}
                 disabled={isDisabled}
-                className="px-8 flex justify-center items-center gap-2 py-3 rounded-xl text-sm font-semibold bg-transparent text-white border border-[var(--neon-color)] hover:border-[var(--neon-color)] transition-all duration-300 shadow-lg transform hover:scale-105 hover:shadow-[0_0_20px_var(--neon-border)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none disabled:hover:shadow-none disabled:hover:scale-100"
+                className="px-8 flex justify-center items-center gap-2 py-3 rounded-xl text-sm font-semibold bg-transparent text-[var(--neon-color)] disabled:text-[var(--text)] border border-[var(--neon-color)] disabled:border-[var(--text)] hover:border-[var(--neon-color)] transition-all duration-300 shadow-lg transform hover:scale-105 hover:shadow-[0_0_20px_var(--neon-border)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none disabled:hover:shadow-none disabled:hover:scale-100"
               >
                 Submit
               </Button>

@@ -78,7 +78,7 @@ const GroupPage = () => {
     return (
       <UniversalLayout
         isLoading={false}
-        error="Group not found"
+        error=""
         showCreatePostButton={false}
       >
         <></>

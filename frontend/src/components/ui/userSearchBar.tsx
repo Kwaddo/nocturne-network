@@ -256,12 +256,12 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
         value={searchValue}
         onChange={handleDebouncedChange}
         placeholder="Search users..."
-        className="pl-10 py-2 rounded-lg border border-[var(--border-100)] bg-[var(--bg-primary)] outline-none text-whitesmoke transition-all duration-300 w-full focus:border-[var(--neon-color)] focus:shadow-[0_0_10px_var(--neon-border)]"
+        className="pl-10 py-2 rounded-lg border-b border-[var(--border-100)] bg-[var(--bg-primary)] outline-none text-whitesmoke transition-all duration-300 w-full focus:border-[var(--neon-color)] "
         onBlur={() => handleSearchClose(setShowSearch, setSearchValue)}
         style={{ minWidth: "180px" }}
       />
       {searchValue && (
-        <div className="absolute top-[2.5rem] left-0 w-full bg-[var(--bg-secondary)] border border-[var(--neon-color)] border-t-0 rounded-b-xl shadow-2xl z-50">
+        <div className="absolute top-[2.5rem] left-0 w-full bg-[var(--bg-secondary)] border-t border-[var(--neon-color)] rounded-t-xl shadow-2xl z-50">
           {isSearching ? (
             <div className="p-4 text-center text-whitesmoke text-sm">
               <motion.div

@@ -64,7 +64,9 @@ const PostContainer = ({
 }: PostContainerProps) => {
   const { user } = useAuth();
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const [focusedPostId, setFocusedPostId] = useState<number | null>(null);
+  const [focusedPostId, setFocusedPostId] = useState<number | null>(
+    posts.length > 0 ? posts[0].id : null
+  );
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<number | null>(
     null
   );
@@ -234,7 +236,7 @@ const PostContainer = ({
     >
       {posts.length === 0 ? (
         <div className="absolute inset-0 flex items-center justify-center">
-          <Globe className="mt-10"/>
+          <Globe className="mt-10" />
         </div>
       ) : (
         <>
