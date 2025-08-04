@@ -162,7 +162,7 @@ export function InviteUserPopup({
                       <div
                         className={`w-8 h-8 rounded-full ${
                           !user.avatar &&
-                          "bg-gradient-to-b from-[#003852] to-[#000F1A]"
+                          "bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-profile)]"
                         }  flex items-center justify-center`}
                       >
                         {user.avatar ? (

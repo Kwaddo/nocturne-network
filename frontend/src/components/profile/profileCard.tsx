@@ -298,7 +298,7 @@ const ProfileCard = ({
         </div>
         <div className="relative flex flex-col items-center justify-between h-full">
           <span
-            className={`absolute h-px w-full bg-gradient-to-r from-transparent ${
+            className={`absolute h-px w-full md:mt-5 bg-gradient-to-r from-transparent ${
               showFollowOption ? "xl:mt-5" : "my-5"
             } via-[var(--text)] to-transparent`}
           />
@@ -321,7 +321,7 @@ const ProfileCard = ({
               </div>
             </div>
           ) : (
-            <div className="flex gap-2 text-xl text-white">
+            <div className="flex gap-2  mt-20 text-xl text-white">
               <Lock width={26} height={26} />
               <span>{message}</span>
             </div>
