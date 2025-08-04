@@ -185,21 +185,6 @@ const ChatContainer = ({
 
   const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
 
-  useEffect(() => {
-    if (!isOpen || isMobile) return;
-
-    function handleClickOutside(event: MouseEvent) {
-      if (chatRef.current && !chatRef.current.contains(event.target as Node)) {
-        onClose();
-      }
-    }
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isOpen, onClose, isMobile]);
-
   return (
     <AnimatePresence>
       {isOpen &&

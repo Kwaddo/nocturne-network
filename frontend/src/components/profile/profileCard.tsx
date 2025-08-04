@@ -297,11 +297,11 @@ const ProfileCard = ({
           </div>
         </div>
         <div className="relative flex flex-col items-center justify-between h-full">
-        <span
-          className={`absolute h-px w-full bg-gradient-to-r from-transparent ${
-            showFollowOption ? "xl:mt-5" : "my-5"
-          } via-[var(--text)] to-transparent`}
-        />
+          <span
+            className={`absolute h-px w-full bg-gradient-to-r from-transparent ${
+              showFollowOption ? "xl:mt-5" : "my-5"
+            } via-[var(--text)] to-transparent`}
+          />
           {user_info?.type !== "PRIVATE" ? (
             <div className="flex flex-col gap-5 mt-2 items-center justify-between w-full h-full">
               <div

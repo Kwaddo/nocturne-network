@@ -11,8 +11,17 @@ import CreatePostPopup from "@/components/common/popups/createPostPopup";
 import { useModals } from "@/hooks/useModals";
 import { useStars } from "@/contexts/StarsContext";
 
+interface LayoutProps {
+  handleChatToggle: (
+    userId?: number,
+    username?: string,
+    avatar?: string
+  ) => void;
+  profileMessageBtnRef: React.RefObject<HTMLButtonElement | null>;
+}
+
 interface UniversalLayoutProps {
-  children: ReactNode;
+  children: ReactNode | ((props: LayoutProps) => ReactNode);
   groupId?: number;
   showCreatePostButton?: boolean;
   showBottomNav?: boolean;
@@ -48,6 +57,7 @@ const UniversalLayout = ({
     sliderRef,
     profileBtnRef,
     chatBtnRef,
+    profileMessageBtnRef,
     notificationBtnRef,
     toggleProfile,
     toggleChat,
@@ -97,6 +107,18 @@ const UniversalLayout = ({
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [isChatOpen, closeChat, chatBtnRef]);
+
+  const layoutProps: LayoutProps = {
+    handleChatToggle,
+    profileMessageBtnRef,
+  };
+
+  const renderChildren = () => {
+    if (typeof children === "function") {
+      return children(layoutProps);
+    }
+    return children;
+  };
 
   if (isLoading) {
     return (
@@ -231,7 +253,7 @@ const UniversalLayout = ({
           </AnimatePresence>
         )}
 
-        {children}
+        {renderChildren()}
 
         {showCreatePostButton && onCreatePost && (
           <CreatePostButton onClick={openPopup} />
