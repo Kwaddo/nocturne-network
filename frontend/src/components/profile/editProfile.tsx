@@ -24,7 +24,7 @@ export function EditComponent({ isMobile }: EditComponentProps) {
     avatar: user?.avatar,
   });
 
-  const { editProfile } = useProfile(); // Optional: pass username
+  const { editProfile } = useProfile();
 
   const [isPublic, setIsPublic] = useState(user?.type === "PUBLIC");
 
@@ -79,6 +79,16 @@ export function EditComponent({ isMobile }: EditComponentProps) {
 
     if (!formData.email || formData.email.trim() === "") {
       toast.error("Email cannot be empty.");
+      return;
+    }
+
+    const currentPasswordFilled = formData.current_password?.trim() !== "";
+    const newPasswordFilled = formData.new_password?.trim() !== "";
+
+    if (currentPasswordFilled !== newPasswordFilled) {
+      toast.error(
+        "Both current password and new password must be provided together."
+      );
       return;
     }
 

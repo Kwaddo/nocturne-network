@@ -160,9 +160,15 @@ func EditUserProfile(w http.ResponseWriter, r *http.Request) {
 
 	fmt.Println(req)
 
-	if strings.TrimSpace(req.CurrentPassword) != "" && strings.TrimSpace(req.NewPassword) != "" && len(req.NewPassword) < 8 && len(req.CurrentPassword) < 8 {
-		utils.WriteJSONError(w, "New password must be at least 8 characters", 400)
-		return
+	if strings.TrimSpace(req.CurrentPassword) != "" || strings.TrimSpace(req.NewPassword) != "" {
+		if strings.TrimSpace(req.CurrentPassword) == "" || strings.TrimSpace(req.NewPassword) == "" {
+			utils.WriteJSONError(w, "Both current password and new password are required when changing password", 400)
+			return
+		}
+		if len(req.NewPassword) < 8 || len(req.CurrentPassword) < 8 {
+			utils.WriteJSONError(w, "Passwords must be at least 8 characters", 400)
+			return
+		}
 	}
 	if len(req.CurrentPassword) > 64 || len(req.NewPassword) > 64 {
 		utils.WriteJSONError(w, "Password must be less than 64 characters", http.StatusBadRequest)
@@ -191,15 +197,13 @@ func EditUserProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if req.CurrentPassword != "" && req.NewPassword != "" {
+	var newPasswordHash string
+	if strings.TrimSpace(req.CurrentPassword) != "" && strings.TrimSpace(req.NewPassword) != "" {
 		if err := bcrypt.CompareHashAndPassword([]byte(GetUserPasswordHash), []byte(req.CurrentPassword)); err != nil {
 			utils.WriteJSONError(w, "Current password is incorrect", 403)
 			return
 		}
-	}
 
-	var newPasswordHash string
-	if req.NewPassword != "" {
 		hash, err := bcrypt.GenerateFromPassword([]byte(req.NewPassword), bcrypt.DefaultCost)
 		if err != nil {
 			utils.WriteJSONError(w, "Failed to hash new password", 500)
