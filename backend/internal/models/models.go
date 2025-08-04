@@ -145,6 +145,7 @@ type WSMessage struct {
 	Avatar    string `json:"avatar,omitempty"`
 	Username  string `json:"username,omitempty"`
 	IsTyping  bool   `json:"isTyping,omitempty"`
+	HasSent   bool   `json:"hasSent,omitempty"`
 }
 
 type Group struct {

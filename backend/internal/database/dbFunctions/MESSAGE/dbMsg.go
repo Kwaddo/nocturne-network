@@ -1,6 +1,7 @@
 package MESSAGE
 
 import (
+	"fmt"
 	"log"
 	"socialnetwork/internal/database"
 	"socialnetwork/internal/models"
@@ -8,13 +9,31 @@ import (
 )
 
 func SaveMessage(fromUserID, toUserID int, content string) error {
-	_, err := database.DB.Exec(
+	var connectionExists bool
+	connectionQuery := `
+        SELECT EXISTS(
+            SELECT 1 FROM connections 
+            WHERE (from_user_id = ? AND to_user_id = ? AND status = 'FOLLOWING')
+            OR (from_user_id = ? AND to_user_id = ? AND status = 'FOLLOWING')
+        )
+    `
+
+	err := database.DB.QueryRow(connectionQuery, fromUserID, toUserID, toUserID, fromUserID).Scan(&connectionExists)
+	if err != nil {
+		return fmt.Errorf("error checking connection status: %v", err)
+	}
+
+	if !connectionExists {
+		return fmt.Errorf("cannot send message: no following relationship exists between users")
+	}
+
+	_, err = database.DB.Exec(
 		`INSERT INTO messages (from_user_id, to_user_id, content, sent_at) 
          VALUES (?, ?, ?, ?)`,
 		fromUserID, toUserID, content, time.Now(),
 	)
 	if err != nil {
-		return err
+		return fmt.Errorf("error saving message: %v", err)
 	}
 
 	return nil

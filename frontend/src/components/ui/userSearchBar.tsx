@@ -1,5 +1,5 @@
 import { useRef, FC, useCallback, ChangeEvent } from "react";
-import { Search, CircleUserRound, X, MessageCircle } from "lucide-react";
+import { Search, CircleUserRound, X } from "lucide-react";
 import { SearchedUser } from "@/types/entities/profile.entity";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -21,7 +21,6 @@ interface UserSearchBarProps {
   setIsSearching: (v: boolean) => void;
   searchUsers: (query: string) => Promise<{ users: SearchedUser[] }>;
   isMobile: boolean;
-  onChatToggle?: (userId?: number, username?: string, avatar?: string) => void;
 }
 
 const UserSearchBar: FC<UserSearchBarProps> = ({
@@ -35,7 +34,6 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
   setIsSearching,
   searchUsers,
   isMobile,
-  onChatToggle,
 }) => {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
@@ -66,13 +64,6 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
     setShowSearch(false);
     setSearchValue("");
     setSearchResults([]);
-  };
-
-  const handleChatClick = (user: SearchedUser) => {
-    if (onChatToggle) {
-      onChatToggle(user.id, user.username, user.avatar || undefined);
-    }
-    handleCloseSearch();
   };
 
   if (isMobile) {
@@ -212,21 +203,6 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
                                     {user.username}
                                   </span>
                                 </button>
-                                {onChatToggle && (
-                                  <button
-                                    type="button"
-                                    onMouseDown={(e) => {
-                                      e.preventDefault();
-                                      e.stopPropagation();
-                                      handleChatClick(user);
-                                    }}
-                                    className="flex items-center justify-center p-1 hover:text-[var(--neon-color)] transition-all duration-200 cursor-pointer"
-                                    title={`Message ${user.username}`}
-                                    style={{ zIndex: 9999 }}
-                                  >
-                                    <MessageCircle size={24} />
-                                  </button>
-                                )}
                               </div>
                             </motion.li>
                           ))}
@@ -312,9 +288,7 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
                         />
                       ) : (
                         <div
-                          className={`w-8 rounded-full h-8 ${
-                            "bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)] flex items-center justify-center"
-                          }`}
+                          className={`w-8 rounded-full h-8 ${"bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)] flex items-center justify-center"}`}
                         >
                           <span className="text-[var(--border-100)] rounded-full text-[0.8em] font-semibold">
                             {user?.username.charAt(0).toUpperCase()}
@@ -325,21 +299,6 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
                         {user.username}
                       </span>
                     </button>
-                    {onChatToggle && (
-                      <button
-                        type="button"
-                        onMouseDown={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          handleChatClick(user);
-                        }}
-                        className="flex items-center justify-center p-1 hover:text-[var(--neon-color)] transition-all duration-200 cursor-pointer"
-                        title={`Message ${user.username}`}
-                        style={{ zIndex: 9999 }}
-                      >
-                        <MessageCircle size={24} />
-                      </button>
-                    )}
                   </div>
                 </li>
               ))}

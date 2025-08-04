@@ -111,6 +111,7 @@ const ProfileCard = ({
   }, [is_following, user?.type, userProfileInfo?.type]);
 
   const showFollowOption = username !== user?.username;
+  const showMessageButton = showFollowOption && followed; // Only show when following
 
   const handleFollowClick = async () => {
     if (!username) return;
@@ -227,7 +228,9 @@ const ProfileCard = ({
                 <motion.button
                   whileTap={{ scale: 0.95 }}
                   onClick={handleFollowClick}
-                  className={`overflow-hidden flex items-center justify-center cursor-pointer max-xl:w-20 w-24 px-4 py-2 rounded-full text-xs font-semibold transition-colors duration-300 bg-black text-white`}
+                  className={`overflow-hidden flex items-center justify-center cursor-pointer px-4 py-2 rounded-full text-xs font-semibold transition-colors duration-300 bg-black text-white ${
+                    showMessageButton ? "max-xl:w-20 w-24" : "max-xl:w-32 w-36"
+                  }`}
                   title={
                     followed
                       ? "Click to unfollow"
@@ -276,22 +279,25 @@ const ProfileCard = ({
                     )}
                   </AnimatePresence>
                 </motion.button>
-                <button
-                  ref={chatBtnRef}
-                  className="overflow-hidden flex items-center justify-center max-xl:w-20 w-24 px-4 py-2 rounded-full text-xs cursor-pointer bg-black text-white"
-                  onClick={() =>
-                    onChatToggle?.(
-                      userProfileInfo?.id,
-                      userProfileInfo?.username,
-                      userProfileInfo?.avatar
-                    )
-                  }
-                >
-                  <div className="flex items-center cursor-pointer gap-[5px] group">
-                    <MessageSquareText className="max-xl:w-3 max-xl:h-3 w-4 h-4" />
-                    Message
-                  </div>
-                </button>
+
+                {showMessageButton && (
+                  <button
+                    ref={chatBtnRef}
+                    className="overflow-hidden flex items-center justify-center max-xl:w-20 w-24 px-4 py-2 rounded-full text-xs cursor-pointer bg-black text-white"
+                    onClick={() =>
+                      onChatToggle?.(
+                        userProfileInfo?.id,
+                        userProfileInfo?.username,
+                        userProfileInfo?.avatar
+                      )
+                    }
+                  >
+                    <div className="flex items-center cursor-pointer gap-[5px] group">
+                      <MessageSquareText className="max-xl:w-3 max-xl:h-3 w-4 h-4" />
+                      Message
+                    </div>
+                  </button>
+                )}
               </div>
             )}
           </div>

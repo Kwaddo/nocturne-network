@@ -13,6 +13,7 @@ import {
 } from "@/types/dto/websocket.dto";
 import { NotificationObject } from "@/types/entities/notification.entity";
 import { isDuplicateMessage } from "@/lib/utils";
+import { toast } from "sonner";
 
 const WS_URL = "wss://localhost:8080/ws";
 const MAX_RECONNECT_ATTEMPTS = 5;
@@ -226,6 +227,9 @@ export const useWebSocketConnection = () => {
             break;
           case "chat":
             handleChatMessage(data);
+            break;
+          case "error":
+            toast.error(data.message || "An error occurred");
             break;
           case "group_chat":
             handleGroupChatMessage(data);

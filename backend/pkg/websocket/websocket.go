@@ -87,6 +87,13 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 			err := MESSAGE.SaveMessage(msg.From, msg.To, msg.Text)
 			if err != nil {
 				fmt.Printf("Error storing message: %v\n", err)
+				err = conn.WriteJSON(map[string]interface{}{
+					"type":  "error",
+					"error": "Failed to store message",
+				})
+				if err != nil {
+					fmt.Printf("Error sending to recipient: %v\n", err)
+				}
 				continue
 			}
 

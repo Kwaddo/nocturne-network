@@ -275,7 +275,6 @@ func GetProfileUserInfo(userID int) (*models.ProfileUserInfo, error) {
 	return &profile, nil
 }
 
-// GetUserPasswordHash returns the hashed password for a user
 func GetUserPasswordHash(userID int) (string, error) {
 	var hash string
 	err := database.DB.QueryRow("SELECT password FROM users WHERE id = ?", userID).Scan(&hash)
@@ -285,9 +284,8 @@ func GetUserPasswordHash(userID int) (string, error) {
 	return hash, nil
 }
 
-// UpdateUserProfile updates the user's profile fields
 func UpdateUserProfile(userID int, newPasswordHash, nickname, email, aboutMe, avatar, accType string) error {
-	// Fetch current values
+
 	var currentNickname, currentEmail, currentAboutMe, currentAvatar, currentType, currentPassword string
 	err := database.DB.QueryRow(`SELECT nickname, email, about_me, avatar, type, password FROM users WHERE id = ?`, userID).Scan(
 		&currentNickname, &currentEmail, &currentAboutMe, &currentAvatar, &currentType, &currentPassword,
@@ -313,8 +311,26 @@ func UpdateUserProfile(userID int, newPasswordHash, nickname, email, aboutMe, av
 		newPasswordHash = currentPassword
 	}
 
-	fmt.Println(currentNickname, currentEmail, currentAboutMe, currentAvatar, currentType, currentPassword)
-	fmt.Println(newPasswordHash, nickname, email, aboutMe, avatar, accType)
+	if currentType == "PRIVATE" && accType == "PUBLIC" {
+		_, err := database.DB.Exec(`
+        DELETE FROM notifications 
+        WHERE user_id = ? AND type = 'FOLLOW_REQUEST'
+    `, userID)
+		if err != nil {
+			fmt.Println("Error deleting follow request notifications:", err)
+
+		}
+
+		_, err = database.DB.Exec(`
+        UPDATE connections 
+        SET status = 'FOLLOWING' 
+        WHERE to_user_id = ? AND status = 'PENDING'
+    `, userID)
+		if err != nil {
+			fmt.Println("Error updating pending connections to following:", err)
+
+		}
+	}
 
 	_, err = database.DB.Exec(`UPDATE users SET password = ?, nickname = ?, email = ?, about_me = ?, avatar = ?, type = ? WHERE id = ?`,
 		newPasswordHash, nickname, email, aboutMe, avatar, accType, userID)

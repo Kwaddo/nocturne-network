@@ -33,12 +33,23 @@ func FetchAllUsersWithLastMessage(currentUserID int) ([]models.UserWithLastMessa
                   (m.from_user_id = u.id AND m.to_user_id = ?)
                   OR (m.from_user_id = ? AND m.to_user_id = u.id)
           )
+          AND (
+              EXISTS (
+                  SELECT 1 FROM connections c
+                  WHERE c.from_user_id = ? AND c.to_user_id = u.id AND c.status = 'FOLLOWING'
+              )
+              OR EXISTS (
+                  SELECT 1 FROM connections c
+                  WHERE c.from_user_id = u.id AND c.to_user_id = ? AND c.status = 'FOLLOWING'
+              )
+          )
     `
 	rows, err := database.DB.Query(
 		query,
 		currentUserID, currentUserID,
 		currentUserID, currentUserID,
 		currentUserID,
+		currentUserID, currentUserID,
 		currentUserID, currentUserID,
 	)
 	if err != nil {
