@@ -248,6 +248,8 @@ export function EditComponent({ isMobile }: EditComponentProps) {
                 name="new_password"
                 value={formData.new_password}
                 onChange={handleChange}
+                minLength={8}
+                maxLength={64}
                 label="New Password"
                 className={`${
                   formData.new_password
