@@ -311,10 +311,15 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
                           className="w-8 h-8 rounded-full object-cover"
                         />
                       ) : (
-                        <CircleUserRound
-                          size={32}
-                          className="text-[var(--border-100)]"
-                        />
+                        <div
+                          className={`w-8 rounded-full h-8 ${
+                            "bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)] flex items-center justify-center"
+                          }`}
+                        >
+                          <span className="text-[var(--border-100)] rounded-full text-[0.8em] font-semibold">
+                            {user?.username.charAt(0).toUpperCase()}
+                          </span>
+                        </div>
                       )}
                       <span className="font-medium text-base text-whitesmoke">
                         {user.username}
