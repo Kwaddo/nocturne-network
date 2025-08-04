@@ -119,14 +119,14 @@ export const useWebSocketConnection = () => {
         return newHistories;
       });
 
-      if (message.from !== user?.id) {
+      if (message.from !== user?.id && message.from !== activeChatUserId) {
         const messageId = `${message.from}-${
           message.to
         }-${message.timestamp.getTime()}`;
         setUnreadMessages((prev) => new Set(prev).add(messageId));
       }
     },
-    [user]
+    [user, activeChatUserId]
   );
 
   const handleGroupChatMessage = useCallback((data: GroupChatMessageDto) => {
