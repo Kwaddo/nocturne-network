@@ -46,6 +46,9 @@ func GetAllGroupMessagesHandler(w http.ResponseWriter, r *http.Request) {
 
 	groupMessages, totalCount, err := GROUP.GetAllGroupMessages(groupID, limit, offset)
 	if err != nil {
+		if err.Error() == "No previuos messages" {
+			return
+		}
 		utils.WriteJSONError(w, "Failed to retrieve username", http.StatusInternalServerError)
 		return
 	}

@@ -325,7 +325,7 @@ func InviteMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userID, _, err := AUTH.GetUserFromSession(r)
+	_, _, err := AUTH.GetUserFromSession(r)
 	if err != nil {
 		utils.WriteJSONError(w, "Unauthorized User", http.StatusUnauthorized)
 		return
@@ -343,12 +343,6 @@ func InviteMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 
 	if req.Group_id < 1 {
 		utils.WriteJSONError(w, "Invalid group id or userID", http.StatusBadRequest)
-		return
-	}
-
-	leaderID, err := GROUP.GetGroupLeader(req.Group_id)
-	if err != nil || leaderID != userID {
-		utils.WriteJSONError(w, "You are not the group leader", http.StatusBadRequest)
 		return
 	}
 

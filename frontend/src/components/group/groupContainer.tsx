@@ -202,18 +202,16 @@ const GroupContainer: FC<GroupContainerProps> = ({
           </div>
         </div>
         <div className="absolute items-center justify-center top-3 right-2 flex">
-          {user?.id === group.leader_id && (
-            <button
-              className="p-1.5 rounded-full transition"
-              title="Invite Users"
-              onClick={() => handleOpenInvitePopup(setIsInviteOpen)}
-            >
-              <UserRoundPlus
-                className="text-[var(--border-100)] hover:text-[var(--neon-color)] cursor-pointer"
-                size={20}
-              />
-            </button>
-          )}
+          <button
+            className="p-1.5 rounded-full transition"
+            title="Invite Users"
+            onClick={() => handleOpenInvitePopup(setIsInviteOpen)}
+          >
+            <UserRoundPlus
+              className="text-[var(--border-100)] hover:text-[var(--neon-color)] cursor-pointer"
+              size={20}
+            />
+          </button>
           <button
             className="p-1.5 rounded-full transition flex"
             title="Group Info"
@@ -227,16 +225,14 @@ const GroupContainer: FC<GroupContainerProps> = ({
         </div>
       </div>
 
-      {user?.id === group.leader_id && (
-        <InviteUserPopup
-          open={isInviteOpen}
-          members={members}
-          onClose={() => handleCloseInvitePopup(setIsInviteOpen)}
-          onInvite={(userId) => {
-            inviteToGroup(group.id, userId);
-          }}
-        />
-      )}
+      <InviteUserPopup
+        open={isInviteOpen}
+        members={members}
+        onClose={() => handleCloseInvitePopup(setIsInviteOpen)}
+        onInvite={(userId) => {
+          inviteToGroup(group.id, userId);
+        }}
+      />
 
       <GroupInfo
         group={selectedGroup}
@@ -248,7 +244,9 @@ const GroupContainer: FC<GroupContainerProps> = ({
         <div className="flex">
           <button
             className={`flex-1 flex justify-center py-2 text-sm font-semibold transition-colors duration-200 ${
-              activeTab === "chat" ? "text-[var(--neon-color)]" : "text-gray-400"
+              activeTab === "chat"
+                ? "text-[var(--neon-color)]"
+                : "text-gray-400"
             }`}
             onClick={() =>
               handleTabSwitch(
@@ -264,7 +262,9 @@ const GroupContainer: FC<GroupContainerProps> = ({
           </button>
           <button
             className={`flex-1 flex justify-center py-2 text-sm font-semibold transition-colors duration-200 ${
-              activeTab === "events" ? "text-[var(--neon-color)]" : "text-gray-400"
+              activeTab === "events"
+                ? "text-[var(--neon-color)]"
+                : "text-gray-400"
             }`}
             onClick={() =>
               handleTabSwitch(

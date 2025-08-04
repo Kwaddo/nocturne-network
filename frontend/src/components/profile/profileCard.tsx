@@ -69,7 +69,7 @@ const ProfileCard = ({
       return;
     }
 
-    if (user_info?.type !== "PRIVATE") {
+    if (user_info?.type !== "PRIVATE" || is_following === 'FOLLOWING') {
       setListType("following");
     }
   };
@@ -80,7 +80,7 @@ const ProfileCard = ({
       return;
     }
 
-    if (user_info?.type !== "PRIVATE") {
+    if (user_info?.type !== "PRIVATE" || is_following === 'FOLLOWING') {
       setListType("followers");
     }
   };
@@ -91,7 +91,9 @@ const ProfileCard = ({
       return;
     }
 
-    setListType("star");
+    if (user?.username === username) {
+      setListType("star");
+    }
   };
 
   useEffect(() => {
@@ -308,7 +310,7 @@ const ProfileCard = ({
               showFollowOption ? "xl:mt-5" : "my-5"
             } via-[var(--text)] to-transparent`}
           />
-          {user_info?.type !== "PRIVATE" ? (
+          {user_info?.type !== "PRIVATE" || is_following === 'FOLLOWING' || user?.username === username ? (
             <div className="flex flex-col gap-5 mt-2 items-center justify-between w-full h-full">
               <div
                 className={`w-full justify-start flex flex-col ${
@@ -335,7 +337,7 @@ const ProfileCard = ({
         </div>
       </div>
 
-      {user_info?.type !== "PRIVATE" && (
+      {user_info?.type !== "PRIVATE" && is_following !== 'FOLLOWING' && (
         <ProfileOptions
           visibleOption={visibleOption}
           handleOptionClick={handleOptionClick}
