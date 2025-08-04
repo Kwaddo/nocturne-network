@@ -170,6 +170,9 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	} else if strings.Contains(password, " ") {
 		utils.WriteJSONError(w, "Password cannot contain spaces", http.StatusBadRequest)
 		return
+	} else if len(password) > 64 {
+		utils.WriteJSONError(w, "Password must be less than 64 characters", http.StatusBadRequest)
+		return
 	}
 
 	if email != "" && !utils.IsValidEmail(email) {

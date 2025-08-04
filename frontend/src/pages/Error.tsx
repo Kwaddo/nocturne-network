@@ -2,10 +2,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import Stars from "@/components/ui/stars";
 import { useStars } from "@/contexts/StarsContext";
 import { getWavePath } from "@/lib/utils";
-import { waves } from "@/lib/constants";
+import { getWaves } from "@/lib/constants";
 import { useState, useRef, useEffect } from "react";
 import { useError } from "@/contexts/ErrorContext";
 
+const waves = getWaves();
 // Helper: get Y position of the main wave at a given X (px)
 function getMainWaveY(x: number, width: number) {
   // Match the main wave's amplitude, offset, and frequency

@@ -7,6 +7,7 @@ import Categories from "../create-post/categories";
 import MediaUpload from "../create-post/upload";
 import { Button } from "@/components/ui/button";
 import { Globe, Shield, Users } from "lucide-react";
+import { createPortal } from "react-dom";
 
 interface CreatePostPopupProps {
   isOpen: boolean;
@@ -94,7 +95,7 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
     postData.categories.length === 0 &&
     !postData.media;
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <motion.div
@@ -154,19 +155,18 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
                         prev.type === "PUBLIC"
                           ? "PRIVATE"
                           : prev.type === "PRIVATE"
-                          ? "ALMOST PRIVATE"
-                          : "PUBLIC";
+                            ? "ALMOST PRIVATE"
+                            : "PUBLIC";
                       return { ...prev, type: nextType };
                     });
                   }}
                   className={`flex items-center gap-2 px-4 py-1.5 rounded-full transition-colors text-sm
-          ${
-            postData.type === "PUBLIC"
-              ? "bg-green-200 text-green-800"
-              : postData.type === "PRIVATE"
-              ? "bg-yellow-100 text-yellow-800"
-              : "bg-red-200 text-red-800"
-          }`}
+          ${postData.type === "PUBLIC"
+                      ? "bg-green-200 text-green-800"
+                      : postData.type === "PRIVATE"
+                        ? "bg-yellow-100 text-yellow-800"
+                        : "bg-red-200 text-red-800"
+                    }`}
                 >
                   {postData.type === "PUBLIC" ? (
                     <>
@@ -201,7 +201,8 @@ const CreatePostPopup: FC<CreatePostPopupProps> = ({
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };
 

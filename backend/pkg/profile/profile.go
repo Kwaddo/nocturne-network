@@ -164,6 +164,10 @@ func EditUserProfile(w http.ResponseWriter, r *http.Request) {
 		utils.WriteJSONError(w, "New password must be at least 8 characters", 400)
 		return
 	}
+	if len(req.CurrentPassword) > 64 || len(req.NewPassword) > 64 {
+		utils.WriteJSONError(w, "Password must be less than 64 characters", http.StatusBadRequest)
+		return
+	}
 	if req.Nickname != "" && (len(req.Nickname) < 2 || len(req.Nickname) > 20) {
 		utils.WriteJSONError(w, "Nickname must be between 2 and 20 characters", 400)
 		return

@@ -3,7 +3,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import LoginForm from "@/components/auth/LoginForm";
 import RegisterForm from "@/components/auth/RegisterForm";
 import { getWavePath } from "@/lib/utils";
-import { waves, flipVariants } from "@/lib/constants";
+import { getWaves, flipVariants } from "@/lib/constants";
 import AuthHeader from "@/components/auth/authHeader";
 import AuthFooter from "@/components/auth/authFooter";
 import { motion, AnimatePresence } from "framer-motion";
@@ -33,6 +33,7 @@ const AuthPage = () => {
     setIsLogin((prev) => !prev);
   };
   const { stars600 } = useStars();
+  const waves = getWaves();
 
   return (
     <>

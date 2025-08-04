@@ -90,7 +90,7 @@ const GroupInfo: FC<GroupInfoProps> = ({ group, onClose, onRequestJoin }) => {
           style={{ backgroundColor: "rgba(0, 0, 0, 0.2)" }}
         >
           <motion.div
-            className="bg-black/20 border border-[var(--gray-700)] rounded-2xl p-6 w-[320px] shadow-lg flex flex-col items-center relative"
+            className="bg-[var(--to-post)] border border-[var(--gray-700)] rounded-2xl p-6 w-[320px] shadow-lg flex flex-col items-center relative"
             variants={popupVariants}
             initial="hidden"
             animate="visible"

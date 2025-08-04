@@ -107,7 +107,7 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
                 exit={{ scale: 0.9, opacity: 0 }}
                 transition={{ delay: 0.1, duration: 0.2 }}
               >
-                <div className="relative">
+                <div className="relative bg-[var(--to-post)] z-60">
                   <Search
                     size={20}
                     className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[var(--border-100)]"
@@ -118,7 +118,7 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
                     value={searchValue}
                     onChange={handleDebouncedChange}
                     placeholder="Search users..."
-                    className="pl-10 pr-10 py-2 rounded-lg border border-[var(--border-100)] bg-[var(--bg-primary)] outline-none text-whitesmoke transition-all duration-300 w-full focus:border-[var(--neon-color)] focus:shadow-[0_0_10px_rgba(0,255,255,0.3)]"
+                    className="pl-10 pr-10 py-2 rounded-lg border border-[var(--border-100)] bg-[var(--bg-primary)] outline-none text-whitesmoke transition-all duration-300 w-full focus:border-[var(--neon-color)] focus:shadow-[0_0_10px_var(--neon-border)]"
                     autoFocus
                     style={{ minWidth: "180px" }}
                   />
@@ -137,7 +137,7 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -10, scale: 0.95 }}
                       transition={{ duration: 0.2 }}
-                      className="absolute left-0 w-full bg-[var(--bg-secondary)] border border-[var(--border-100)] border-t-0 rounded-b-xl top-[2.5rem] shadow-2xl z-50 overflow-hidden"
+                      className="absolute left-0 w-full bg-[var(--to-post)] border border-[var(--neon-color)] border-t-0 rounded-b-xl top-[2.5rem] shadow-2xl z-50 overflow-hidden"
                     >
                       {isSearching ? (
                         <div className="p-4 text-center text-whitesmoke text-sm">
@@ -172,7 +172,7 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
                               <div
                                 className={`flex items-center w-full px-4 py-3 gap-3 hover:bg-[var(--neon-color)]/20 transition-all duration-200 ${
                                   idx !== (searchResults?.length || 0) - 1
-                                    ? "border-b border-[var(--border-100)]/30"
+                                    ? "border-b border-[var(--neon-color)]/30"
                                     : ""
                                 }`}
                               >
@@ -256,12 +256,12 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
         value={searchValue}
         onChange={handleDebouncedChange}
         placeholder="Search users..."
-        className="pl-10 py-2 rounded-lg border border-[var(--border-100)] bg-[var(--bg-primary)] outline-none text-whitesmoke transition-all duration-300 w-full focus:border-[var(--neon-color)] focus:shadow-[0_0_10px_rgba(0,255,255,0.3)]"
+        className="pl-10 py-2 rounded-lg border border-[var(--border-100)] bg-[var(--bg-primary)] outline-none text-whitesmoke transition-all duration-300 w-full focus:border-[var(--neon-color)] focus:shadow-[0_0_10px_var(--neon-border)]"
         onBlur={() => handleSearchClose(setShowSearch, setSearchValue)}
         style={{ minWidth: "180px" }}
       />
       {searchValue && (
-        <div className="absolute top-[2.5rem] left-0 w-full bg-[var(--bg-secondary)] border border-[var(--border-100)] border-t-0 rounded-b-xl shadow-2xl z-50">
+        <div className="absolute top-[2.5rem] left-0 w-full bg-[var(--bg-secondary)] border border-[var(--neon-color)] border-t-0 rounded-b-xl shadow-2xl z-50">
           {isSearching ? (
             <div className="p-4 text-center text-whitesmoke text-sm">
               <motion.div
@@ -283,7 +283,7 @@ const UserSearchBar: FC<UserSearchBarProps> = ({
             <ul>
               {searchResults?.map((user: SearchedUser) => (
                 <li key={user.id}>
-                  <div className="flex items-center w-full px-4 py-3 gap-3 hover:bg-[var(--neon-color)]/20 transition-all duration-200">
+                  <div className="flex items-center w-full px-4 py-3 gap-3 scale-90 hover:scale-95 transition-all duration-200">
                     <button
                       type="button"
                       className="flex items-center flex-1 gap-3 hover:text-[var(--neon-color)] transition-colors cursor-pointer"

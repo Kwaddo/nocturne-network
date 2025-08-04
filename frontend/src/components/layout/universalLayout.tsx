@@ -247,14 +247,9 @@ const UniversalLayout = ({
         )}
 
         {showBottomNav && (
-          <motion.div
-            className="flex justify-center"
-            initial={{ y: 200 }}
-            animate={{ y: 0 }}
-            transition={{ duration: 1 }}
-          >
+          <div>
             <BottomNav groupId={bottomNavGroupId} />
-          </motion.div>
+          </div>
         )}
 
         <div ref={chatContainerRef}>

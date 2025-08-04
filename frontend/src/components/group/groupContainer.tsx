@@ -162,11 +162,12 @@ const GroupContainer: FC<GroupContainerProps> = ({
       w-[95vw]
       max-w-xs
       h-[70vh]
-      bg-transparent
       rounded-2xl
       shadow-xl
       border
-      border-[var(--gray-700)]
+      border-x-[var(--neon-color)]
+      border-y-0
+      bg-[var(--to-post)]
       z-40
       flex
       flex-col

@@ -94,16 +94,16 @@ export function Globe({
       width: width * 2,
       height: width * 2,
       dark: isDark ? 1 : 0,
-      baseColor: isDark ? [0.08, 0.1, 0.16] : [0.95, 0.98, 1],
-      glowColor: isDark ? [0, 0.9176, 1] : [0.8, 0.9, 1],
+      baseColor: isDark ? [0.08, 0.1, 0.16] : [1.0, 0.85, 0.9],
+      glowColor: isDark ? [0, 0.9176, 1] : [1.0, 0.65, 0.85],
       onRender: (state) => {
         // Check theme on each render
         const currentTheme = getTheme();
         if (currentTheme !== isDark) {
           isDark = currentTheme;
           state.dark = isDark ? 1 : 0;
-          state.baseColor = isDark ? [0.1, 0.1, 0.15] : [1, 1, 1];
-          state.glowColor = isDark ? [0, 0.9176, 1] : [1, 1, 1];
+          state.baseColor = isDark ? [0.1, 0.1, 0.15] : [1.0, 0.85, 0.9];
+          state.glowColor = isDark ? [0, 0.9176, 1] : [1.0, 0.65, 0.85];
         }
         
         if (!pointerInteracting.current) phi += 0.005;

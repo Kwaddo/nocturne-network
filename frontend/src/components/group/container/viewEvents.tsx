@@ -118,12 +118,12 @@ const GroupEventsView: FC<GroupEventsViewProps> = ({ group }) => {
                 )}
                 <div className="flex gap-4 mt-3">
                   {(["YES", "NO", "IDK"] as const).map((reaction) => {
-                    // const isActive = event.viewer_reaction === reaction;
+                    const isActive = event.viewer_reaction === reaction;
 
                     return (
                       <Button
                         key={reaction}
-                        className="flex border-none items-center gap-1 px-2 py-1 rounded text-[var(--text2)] transition"
+                        className={`${isActive ? 'border border-[var(--neon-color)]' : 'border-none border-[var(--neon-color)]'} flex outline-none border-[var(--neon-color)] items-center gap-1 px-2 py-1 rounded text-[var(--text2)] transition`}
                         title={reactionLabels[reaction]}
                         onClick={() => handleReaction(event.id, reaction)}
                       >

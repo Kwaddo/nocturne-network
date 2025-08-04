@@ -165,7 +165,7 @@ const CreateGroupPopup: FC<CreateGroupPopupProps> = ({
                 onChange={handleInputChange}
                 placeholder="Describe your group..."
                 rows={4}
-                className={`w-full ${groupData.description ? 'border-[var(--neon-color)]' : 'border-[var(--border-100)]'} p-3 border rounded-md bg-transparent text-[var(--text)] placeholder-[var(--text)] outline-none focus:border-[var(--neon-color)] transition-all duration-200 resize-none`}
+                className={`w-full ${groupData.description ? 'border-[var(--neon-color)]' : 'border-[var(--border-100)]'} p-3 border rounded-md scrollBar-Style2 bg-transparent text-[var(--text)] placeholder-[var(--text)] outline-none focus:border-[var(--neon-color)] transition-all duration-200 resize-none`}
                 maxLength={200}
               />
               <div className="text-right text-xs text-[var(--text)] mt-1">

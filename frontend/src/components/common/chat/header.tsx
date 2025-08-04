@@ -77,7 +77,7 @@ const ChatHeader = ({
               <div className="flex items-center gap-2">
                 <span>Chat</span>
                 {unreadMessageCount > 0 && (
-                  <div className="bg-red-500 text-white text-xs rounded-full min-w-[20px] h-5 flex items-center justify-center px-1">
+                  <div className="p-[0.65rem] -top-1 -right-0 text-[var(--neon-color)] bg-white/10 text-sm rounded-full h-2 w-2 flex items-center justify-center">
                     {unreadMessageCount > 99 ? "99+" : unreadMessageCount}
                   </div>
                 )}

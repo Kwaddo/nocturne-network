@@ -31,7 +31,7 @@ const UserList = ({ users, currentUserId, onUserSelect }: UserListProps) => {
           >
             <div className="flex items-center space-x-3 w-full">
               <div
-                className={`w-6.5 rounded-full h-6.5 p-5 ${
+                className={`w-12 rounded-full h-10 ${
                   !chatUser.avatar &&
                   "bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)]"
                 }  flex items-center justify-center`}
@@ -39,7 +39,7 @@ const UserList = ({ users, currentUserId, onUserSelect }: UserListProps) => {
                 {chatUser.avatar ? (
                   <img
                     src={"https://localhost:8080" + chatUser.avatar}
-                    className="w-9 h-9 rounded-full object-cover"
+                    className="w-12 h-10 rounded-full object-cover"
                   />
                 ) : (
                   <span className="text-[var(--text)] font-semibold">

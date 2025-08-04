@@ -234,10 +234,7 @@ const PostContainer = ({
     >
       {posts.length === 0 ? (
         <div className="absolute inset-0 flex items-center justify-center">
-          <Globe />
-          <span className="text-3xl text-[var(--text)] z-10">
-            no posts available... sorgy :(
-          </span>
+          <Globe className="mt-10"/>
         </div>
       ) : (
         <>
