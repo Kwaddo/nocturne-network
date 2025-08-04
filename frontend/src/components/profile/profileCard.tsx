@@ -337,7 +337,7 @@ const ProfileCard = ({
         </div>
       </div>
 
-      {user_info?.type !== "PRIVATE" && is_following !== 'FOLLOWING' && (
+      {(user_info?.type !== "PRIVATE" || is_following !== 'FOLLOWING') && (
         <ProfileOptions
           visibleOption={visibleOption}
           handleOptionClick={handleOptionClick}

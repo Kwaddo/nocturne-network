@@ -52,7 +52,7 @@ export default function PostHeader({
           <div
             className={`rounded-full ${
               inReacted ? "w-8 h-8" : "w-15.5 h-15.5"
-            } flex items-center justify-center bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)]`}
+            } flex items-center justify-center bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-post)] cursor-pointer`}
             onClick={() => navigate(`/profile/${username}`)}
           >
             {avatar ? (
