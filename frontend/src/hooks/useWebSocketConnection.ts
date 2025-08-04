@@ -129,53 +129,43 @@ export const useWebSocketConnection = () => {
     [user]
   );
 
-  const handleGroupChatMessage = useCallback(
-    (data: GroupChatMessageDto) => {
-      const message: WSMessage = {
-        type: "group_chat",
-        from: data.from,
-        to: data.to,
-        text: data.text,
-        timestamp: new Date(data.timestamp),
-        username: data.username,
-        avatar: data.avatar,
+  const handleGroupChatMessage = useCallback((data: GroupChatMessageDto) => {
+    const message: WSMessage = {
+      type: "group_chat",
+      from: data.from,
+      to: data.to,
+      text: data.text,
+      timestamp: new Date(data.timestamp),
+      username: data.username,
+      avatar: data.avatar,
+    };
+
+    setGroupChatHistories((prev) => {
+      if (typeof message.to !== "number") {
+        return prev;
+      }
+      const newHistories = new Map(prev);
+      const currentHistory = newHistories.get(message.to) || {
+        messages: [],
+        currentPage: 1,
+        totalPages: 1,
+        hasMore: false,
+        isLoading: false,
+        hasInitialLoad: false,
       };
 
-      setGroupChatHistories((prev) => {
-        if (typeof message.to !== "number") {
-          return prev;
-        }
-        const newHistories = new Map(prev);
-        const currentHistory = newHistories.get(message.to) || {
-          messages: [],
-          currentPage: 1,
-          totalPages: 1,
-          hasMore: false,
-          isLoading: false,
-          hasInitialLoad: false,
-        };
+      const updatedHistory = {
+        ...currentHistory,
+        messages: [...currentHistory.messages, message].sort(
+          (a, b) =>
+            new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+        ),
+      };
+      newHistories.set(message.to, updatedHistory);
 
-        const updatedHistory = {
-          ...currentHistory,
-          messages: [...currentHistory.messages, message].sort(
-            (a, b) =>
-              new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-          ),
-        };
-        newHistories.set(message.to, updatedHistory);
-
-        return newHistories;
-      });
-
-      if (message.from !== user?.id) {
-        const messageId = `${message.from}-${
-          message.to
-        }-${message.timestamp.getTime()}`;
-        setUnreadMessages((prev) => new Set(prev).add(messageId));
-      }
-    },
-    [user?.id]
-  );
+      return newHistories;
+    });
+  }, []);
 
   const handleTypingMessage = useCallback(
     (data: TypingDto) => {

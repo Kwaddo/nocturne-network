@@ -2,8 +2,6 @@ import { FC, useEffect, useState } from "react";
 import { User } from "@/types/entities/auth.entity";
 import { GroupMember } from "@/types/entities/group.entity";
 import { FaCrown } from "react-icons/fa";
-import { BsCircleFill } from "react-icons/bs";
-import { useWebSocket } from "@/contexts/WebSocketContext";
 
 interface GroupMembersProps {
   members: Promise<GroupMember[]>;
@@ -12,7 +10,6 @@ interface GroupMembersProps {
 }
 
 const GroupMembers: FC<GroupMembersProps> = ({ members, user, inHeader }) => {
-  const { users } = useWebSocket();
   const [memberInfos, setMemberInfos] = useState<
     { avatar: string; username: string; isLeader: boolean }[]
   >([]);
@@ -45,10 +42,6 @@ const GroupMembers: FC<GroupMembersProps> = ({ members, user, inHeader }) => {
     };
   }, [members]);
 
-  const isOnline = (username: string) => {
-    return users.some((u) => u.username === username && u.online);
-  };
-
   const displayMembers = inHeader ? memberInfos.slice(0, 5) : memberInfos;
   const truncated = inHeader && memberInfos.length > 5;
 
@@ -60,9 +53,10 @@ const GroupMembers: FC<GroupMembersProps> = ({ members, user, inHeader }) => {
         const borderClass = isCurrentUser
           ? "border-[var(--neon-color)]"
           : "border-[var(--placeholder-600)]";
-        const sizeClass = inHeader ? "w-6 h-6 text-[0.6em]" : "w-7 h-7 text-[0.7em]";
+        const sizeClass = inHeader
+          ? "w-6 h-6 text-[0.6em]"
+          : "w-7 h-7 text-[0.7em]";
         const crownSize = inHeader ? 10 : 11;
-        const onlineSize = inHeader ? 6 : 8;
         return (
           <div key={idx} className="relative">
             {member.avatar ? (
@@ -89,15 +83,6 @@ const GroupMembers: FC<GroupMembersProps> = ({ members, user, inHeader }) => {
                   className="text-yellow-400"
                   size={crownSize}
                   title="Leader"
-                />
-              </span>
-            )}
-            {isOnline(member.username) && (
-              <span className="absolute -bottom-1 right-[0.6rem]">
-                <BsCircleFill
-                  className="text-green-400"
-                  size={onlineSize}
-                  title="Online"
                 />
               </span>
             )}

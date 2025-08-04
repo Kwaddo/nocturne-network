@@ -18,6 +18,7 @@ import { User } from "@/types/entities/auth.entity";
 import { getErrorMessage } from "@/lib/utils";
 import { toast } from "sonner";
 import { useApiErrorHandler } from "@/hooks/useApiErrorHandler";
+import { useNavigate } from "react-router-dom";
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -28,6 +29,7 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
   const [isLoading, setIsLoading] = useState(true);
   const queryClient = useQueryClient();
   const { handleApiError, toApiError } = useApiErrorHandler();
+  const navigate = useNavigate();
 
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [isRegistering, setIsRegistering] = useState(false);
@@ -43,6 +45,7 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
       if (body.user) {
         setUser(body.user);
         queryClient.invalidateQueries({ queryKey: ["user"] });
+        navigate("/");
         toast.success("Login successful!");
       }
     },
