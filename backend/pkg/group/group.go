@@ -348,7 +348,7 @@ func InviteMemberToGroupHandler(w http.ResponseWriter, r *http.Request) {
 
 	err = GROUP.SendInvite(req.UserId, req.Group_id)
 	if err != nil {
-		utils.WriteJSONError(w, err.Error(), http.StatusInternalServerError)
+		utils.WriteJSONError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
