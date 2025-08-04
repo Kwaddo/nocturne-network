@@ -14,9 +14,13 @@ export const useModals = () => {
   const sliderRef = useRef<HTMLDivElement | null>(null);
   const profileBtnRef = useRef<HTMLButtonElement | null>(null);
   const chatBtnRef = useRef<HTMLButtonElement | null>(null);
+  const profileMessageBtnRef = useRef<HTMLButtonElement | null>(null);
   const notificationBtnRef = useRef<HTMLButtonElement | null>(null);
+  const chatContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as Node;
 
@@ -29,11 +33,27 @@ export const useModals = () => {
       ) {
         setIsProfileOpen(false);
       }
+
+      if (isChatOpen && !isMobile) {
+        const isClickInChatContainer =
+          chatContainerRef.current?.contains(target);
+        const isClickOnHeaderChatButton = chatBtnRef.current?.contains(target);
+        const isClickOnProfileMessageButton =
+          profileMessageBtnRef.current?.contains(target);
+
+        if (
+          !isClickInChatContainer &&
+          !isClickOnHeaderChatButton &&
+          !isClickOnProfileMessageButton
+        ) {
+          setIsChatOpen(false);
+        }
+      }
     };
 
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isProfileOpen, sliderRef, profileBtnRef, setIsProfileOpen]);
+  }, [isProfileOpen, isChatOpen]);
 
   const toggleProfile = () => setIsProfileOpen((prev) => !prev);
   const toggleChat = () => setIsChatOpen((prev) => !prev);
@@ -42,6 +62,7 @@ export const useModals = () => {
   const closePopup = () => setIsPopupOpen(false);
   const closeChat = () => setIsChatOpen(false);
   const closeNotification = () => setIsNotificationOpen(false);
+
   const handleChatToggle = (
     userId?: number,
     username?: string,
@@ -61,7 +82,9 @@ export const useModals = () => {
     sliderRef,
     profileBtnRef,
     chatBtnRef,
+    profileMessageBtnRef,
     notificationBtnRef,
+    chatContainerRef,
     toggleProfile,
     toggleChat,
     toggleNotification,

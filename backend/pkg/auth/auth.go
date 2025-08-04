@@ -40,12 +40,12 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 
 	password, userInfo, err := AUTH.GetUserInfo(req.UsernameOrEmail)
 	if err != nil {
-		utils.WriteJSONError(w, "Invalid Username/Email", http.StatusNotFound)
+		utils.WriteJSONError(w, "Invalid Credentials", http.StatusNotFound)
 		return
 	}
 
 	if bcrypt.CompareHashAndPassword([]byte(password), []byte(req.Password)) != nil {
-		utils.WriteJSONError(w, "Invalid Password", http.StatusNotFound)
+		utils.WriteJSONError(w, "Invalid Credentials", http.StatusNotFound)
 		return
 	}
 
@@ -169,6 +169,9 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	} else if strings.Contains(password, " ") {
 		utils.WriteJSONError(w, "Password cannot contain spaces", http.StatusBadRequest)
+		return
+	} else if len(password) > 64 {
+		utils.WriteJSONError(w, "Password must be less than 64 characters", http.StatusBadRequest)
 		return
 	}
 

@@ -1,4 +1,4 @@
-import { ReactNode, useRef, useEffect } from "react";
+import { ReactNode, useRef, RefObject } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Stars from "@/components/ui/stars";
 import Header from "@/components/ui/header";
@@ -11,8 +11,17 @@ import CreatePostPopup from "@/components/common/popups/createPostPopup";
 import { useModals } from "@/hooks/useModals";
 import { useStars } from "@/contexts/StarsContext";
 
+interface LayoutProps {
+  handleChatToggle: (
+    userId?: number,
+    username?: string,
+    avatar?: string
+  ) => void;
+  profileMessageBtnRef: RefObject<HTMLButtonElement | null>;
+}
+
 interface UniversalLayoutProps {
-  children: ReactNode;
+  children: ReactNode | ((props: LayoutProps) => ReactNode);
   groupId?: number;
   showCreatePostButton?: boolean;
   showBottomNav?: boolean;
@@ -48,7 +57,9 @@ const UniversalLayout = ({
     sliderRef,
     profileBtnRef,
     chatBtnRef,
+    profileMessageBtnRef,
     notificationBtnRef,
+    chatContainerRef,
     toggleProfile,
     toggleChat,
     toggleNotification,
@@ -64,7 +75,6 @@ const UniversalLayout = ({
 
   const { stars600, stars1100 } = useStars();
 
-  const chatContainerRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
 
   const handleCreatePost = async (formData: FormData) => {
@@ -73,30 +83,17 @@ const UniversalLayout = ({
     }
   };
 
-  useEffect(() => {
-    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+  const layoutProps: LayoutProps = {
+    handleChatToggle,
+    profileMessageBtnRef,
+  };
 
-    const handleClickOutside = (event: MouseEvent) => {
-      if (!isChatOpen || isMobile) return;
-
-      const target = event.target as Node;
-
-      const isClickInChatContainer = chatContainerRef.current?.contains(target);
-      const isClickOnChatButton = chatBtnRef?.current?.contains(target);
-
-      if (!isClickInChatContainer && !isClickOnChatButton) {
-        closeChat();
-      }
-    };
-
-    if (isChatOpen && !isMobile) {
-      document.addEventListener("mousedown", handleClickOutside);
+  const renderChildren = () => {
+    if (typeof children === "function") {
+      return children(layoutProps);
     }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isChatOpen, closeChat, chatBtnRef]);
+    return children;
+  };
 
   if (isLoading) {
     return (
@@ -231,7 +228,7 @@ const UniversalLayout = ({
           </AnimatePresence>
         )}
 
-        {children}
+        {renderChildren()}
 
         {showCreatePostButton && onCreatePost && (
           <CreatePostButton onClick={openPopup} />
@@ -247,14 +244,9 @@ const UniversalLayout = ({
         )}
 
         {showBottomNav && (
-          <motion.div
-            className="flex justify-center"
-            initial={{ y: 200 }}
-            animate={{ y: 0 }}
-            transition={{ duration: 1 }}
-          >
+          <div>
             <BottomNav groupId={bottomNavGroupId} />
-          </motion.div>
+          </div>
         )}
 
         <div ref={chatContainerRef}>

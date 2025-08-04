@@ -24,7 +24,7 @@ export function EditComponent({ isMobile }: EditComponentProps) {
     avatar: user?.avatar,
   });
 
-  const { editProfile } = useProfile(); // Optional: pass username
+  const { editProfile } = useProfile();
 
   const [isPublic, setIsPublic] = useState(user?.type === "PUBLIC");
 
@@ -82,6 +82,16 @@ export function EditComponent({ isMobile }: EditComponentProps) {
       return;
     }
 
+    const currentPasswordFilled = formData.current_password?.trim() !== "";
+    const newPasswordFilled = formData.new_password?.trim() !== "";
+
+    if (currentPasswordFilled !== newPasswordFilled) {
+      toast.error(
+        "Both current password and new password must be provided together."
+      );
+      return;
+    }
+
     const formerData = new FormData();
 
     if (formData.nickname) formerData.append("nickname", formData.nickname);
@@ -100,7 +110,7 @@ export function EditComponent({ isMobile }: EditComponentProps) {
 
   return (
     <form onSubmit={handleSubmit} onReset={handleReset}>
-      <div className="p-4 border border-[var(--neon-border)] max-md:bg-transparent backdrop-blur-md rounded-2xl shadow w-135 h-115 border-t border-t-[var(--neon-border)] max-lg:w-100 max-md:w-full max-md:h-full max-md:border-none">
+      <div className="p-4 border border-[var(--neon-border)] bg-[var(--to-post)] backdrop-blur-md rounded-2xl shadow w-135 h-115 border-t border-t-[var(--neon-border)] max-lg:w-100 max-md:w-full max-md:h-full max-md:border-none">
         <h3 className="text-xl font-semibold mb-2">Edit Your Profile</h3>
         <div className="flex flex-col h-full justify-center max-md:overflow-y-auto ">
           <div className="flex max-sm:flex-col items-center justify-around ml-5 max-sm:ml-0 max-sm:gap-4">
@@ -172,7 +182,9 @@ export function EditComponent({ isMobile }: EditComponentProps) {
               onChange={handleChange}
               placeholder="About Me"
               className={`input border ${
-                formData.about_me ? "border-[var(--neon-color)]" : "border-[var(--about)]"
+                formData.about_me
+                  ? "border-[var(--neon-color)]"
+                  : "border-[var(--about)]"
               } focus:border-[var(--neon-color)] scrollBar-Style2 h-38 resize-none w-[210px] max-sm:w-full ml-8 max-sm:ml-0 rounded-xl p-2 text-sm bg-transparent text-[var(--border-100)] outline-0 placeholder-shown:text-[var(--text)]`}
             />
           </div>
@@ -185,12 +197,18 @@ export function EditComponent({ isMobile }: EditComponentProps) {
                 value={formData.nickname}
                 onChange={handleChange}
                 label="Nickname"
+                minLength={2}
+                maxLength={20}
                 className={`${
-                  formData.nickname ? "border-[var(--neon-color)]" : "border-gray-600"
+                  formData.nickname
+                    ? "border-[var(--neon-color)]"
+                    : "border-gray-600"
                 } focus:border-[var(--neon-color)]
                                     md:pb-2 md:w-[95%]`}
                 labelClassName={`${
-                  formData.nickname ? "text-[var(--neon-color)]" : "text-[var(--border-100)]"
+                  formData.nickname
+                    ? "text-[var(--neon-color)]"
+                    : "text-[var(--border-100)]"
                 } peer-placeholder-shown:text-[var(--text)] peer-focus:text-[var(--neon-color)] `}
               />
               <Input
@@ -200,11 +218,16 @@ export function EditComponent({ isMobile }: EditComponentProps) {
                 value={formData.email}
                 onChange={handleChange}
                 label="Email"
+                maxLength={64}
                 className={`${
-                  formData.email ? "border-[var(--neon-color)]" : "border-gray-600"
+                  formData.email
+                    ? "border-[var(--neon-color)]"
+                    : "border-gray-600"
                 } focus:border-[var(--neon-color)] md:pb-2 md:w-[95%]`}
                 labelClassName={`${
-                  formData.email ? "text-[var(--neon-color)]" : "text-[var(--text)]"
+                  formData.email
+                    ? "text-[var(--neon-color)]"
+                    : "text-[var(--text)]"
                 } peer-placeholder-shown:text-[var(--text)] peer-focus:text-[var(--neon-color)]`}
               />
             </div>
@@ -215,6 +238,8 @@ export function EditComponent({ isMobile }: EditComponentProps) {
                 name="current_password"
                 value={formData.current_password}
                 onChange={handleChange}
+                minLength={8}
+                maxLength={64}
                 label="Current Password"
                 className={`${
                   formData.current_password
@@ -223,7 +248,9 @@ export function EditComponent({ isMobile }: EditComponentProps) {
                 } focus:border-[var(--neon-color)]
                                      md:pb-2 md:w-[95%]`}
                 labelClassName={`${
-                  formData.current_password ? "text-[var(--neon-color)]" : "text-[var(--text)]"
+                  formData.current_password
+                    ? "text-[var(--neon-color)]"
+                    : "text-[var(--text)]"
                 } peer-placeholder-shown:text-[var(--text)] peer-focus:text-[var(--neon-color)]`}
               />
               <Input
@@ -232,13 +259,19 @@ export function EditComponent({ isMobile }: EditComponentProps) {
                 name="new_password"
                 value={formData.new_password}
                 onChange={handleChange}
+                minLength={8}
+                maxLength={64}
                 label="New Password"
                 className={`${
-                  formData.new_password ? "border-[var(--neon-color)]" : "border-gray-600"
+                  formData.new_password
+                    ? "border-[var(--neon-color)]"
+                    : "border-gray-600"
                 } focus:border-[var(--neon-color)]
                                      md:pb-2 md:w-[95%]`}
                 labelClassName={`${
-                  formData.new_password ? "text-[var(--neon-color)]" : "text-[var(--text)]"
+                  formData.new_password
+                    ? "text-[var(--neon-color)]"
+                    : "text-[var(--text)]"
                 } peer-placeholder-shown:text-[var(--text)] peer-focus:text-[var(--neon-color)]`}
               />
             </div>

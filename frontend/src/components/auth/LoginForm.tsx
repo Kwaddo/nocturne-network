@@ -42,8 +42,11 @@ const LoginForm = ({
           value={formData.email}
           onChange={handleChange}
           label="Enter email or username"
+          maxLength={64}
           className={`${
-            formData.email ? "border-[var(--neon-color)]" : "border-[var(--placeholder-500)]"
+            formData.email
+              ? "border-[var(--neon-color)]"
+              : "border-[var(--placeholder-500)]"
           } focus:border-[var(--neon-color)]`}
           labelClassName={`${
             formData.email ? "text-[var(--neon-color)]" : "text-[var(--text)]"
@@ -57,12 +60,18 @@ const LoginForm = ({
           name="password"
           value={formData.password}
           onChange={handleChange}
+          minLength={8}
+          maxLength={64}
           label="Enter password"
           className={`${
-            formData.password ? "border-[var(--neon-color)]" : "border-[var(--placeholder-500)]"
+            formData.password
+              ? "border-[var(--neon-color)]"
+              : "border-[var(--placeholder-500)]"
           } focus:border-[var(--neon-color)]`}
           labelClassName={`${
-            formData.password ? "text-[var(--neon-color)]" : "text-[var(--text)]"
+            formData.password
+              ? "text-[var(--neon-color)]"
+              : "text-[var(--text)]"
           } peer-placeholder-shown:text-[var(--placeholder-500)] peer-focus:text-[var(--neon-color)]`}
           required
         />

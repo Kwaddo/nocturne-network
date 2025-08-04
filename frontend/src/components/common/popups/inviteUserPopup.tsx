@@ -102,7 +102,7 @@ export function InviteUserPopup({
           onClick={(e) => e.target === e.currentTarget && onClose()}
         >
           <motion.div
-            className={`bg-profileBg backdrop-blur-xl w-full h-full rounded-2xl p-6 relative flex flex-col`}
+            className={`bg-gradient-to-b from-[var(--from-post)] to-[var(--to-post)] backdrop-blur-xl w-full h-full rounded-2xl p-6 relative flex flex-col`}
             variants={popupVariants}
             initial="hidden"
             animate="visible"
@@ -111,12 +111,12 @@ export function InviteUserPopup({
             <div className="flex items-center justify-between mb-6">
               <button
                 onClick={onClose}
-                className="absolute top-2 right-2 text-[var(--text)] hover:text-white text-xl"
+                className="absolute top-2 left-2 cursor-pointer text-[var(--text)] hover:text-[var(--neon-color)] text-xl"
                 aria-label="Close"
               >
                 <ChevronLeft />
               </button>
-              <h3 className="text-xl font-semibold text-[var(--neon-color)] mb-4">
+              <h3 className="text-xl font-semibold text-[var(--neon-color)] my-4">
                 Invite Users
               </h3>
             </div>

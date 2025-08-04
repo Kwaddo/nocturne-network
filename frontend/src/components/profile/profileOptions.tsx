@@ -32,7 +32,7 @@ const ProfileOptions = ({ visibleOption, handleOptionClick, username }: ProfileO
                 }`}
             />
             <Smile
-              className={`absolute w-4 h-4 top-[10px] right-[8px] bg-[var(--profile-bg)]/50 rounded-full ${visibleOption === "reacted"
+              className={`absolute w-4 h-4 top-[10px] right-[8px] bg-[var(--profile-bg)] rounded-full ${visibleOption === "reacted"
                   ? "text-[var(--neon-color)]"
                   : "text-[var(--text)] group-hover:text-[var(--neon-color)]"
                 }`}

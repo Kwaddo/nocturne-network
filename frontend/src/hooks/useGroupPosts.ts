@@ -145,7 +145,7 @@ export const useGroupPosts = (groupId?: number): UseGroupPostsReturn => {
 
       if (variables.body.type === "comment" && variables.body.post_id) {
         queryClient.invalidateQueries({
-          queryKey: ["groupComments", variables.body.post_id],
+          queryKey: ["groupComments", groupId, variables.body.post_id],
         });
       }
       if (

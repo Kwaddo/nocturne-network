@@ -1,5 +1,5 @@
 import { useAuth } from "@/contexts/AuthContext";
-import { LogOut, SunIcon, Moon, User, HomeIcon } from "lucide-react";
+import { LogOut, HomeIcon, Eclipse, Orbit, UserRound } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
@@ -27,10 +27,10 @@ const ProfileSlider = () => {
 
   const actions = [
     { icon: <HomeIcon size={22} />, label: "Home", path: "/" },
-    { icon: <User size={22} />, label: "Profile", path: `/profile/${user?.username}` },
+    { icon: <UserRound size={22} />, label: "Profile", path: `/profile/${user?.username}` },
     {
-      icon: theme === "light" ?  <SunIcon size={22} /> : <Moon size={22} />,
-      label: theme === "light" ? "Day" : "Night",
+      icon: theme === "light" ?  <Orbit size={22} /> : <Eclipse size={22} />,
+      label: theme === "light" ? "Pink" : "Blue",
       color: "text-[var(--border-100)] hover:text-[var(--neon-color)]",
     },
     {
@@ -77,7 +77,7 @@ const ProfileSlider = () => {
               onClick={
                 item.label === "Logout"
                   ? logout
-                  : item.label === "Day" || item.label === "Night"
+                  : item.label === "Pink" || item.label === "Blue"
                   ? toggleTheme
                   : undefined
               }

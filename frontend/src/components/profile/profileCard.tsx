@@ -132,7 +132,7 @@ const ProfileCard = ({
       initial={false}
       animate={!isMobile && isCardShifted ? { x: -20 } : { x: 0 }}
       transition={{ type: "spring", stiffness: 70, damping: 18 }}
-      className="relative flex flex-col justify-center items-center z-10"
+      className="relative flex flex-col justify-center items-center z-10 bg-[var(--to-post)] rounded-2xl"
       layout={!isMobile}
     >
       <div className="max-xl:w-80 max-xl:h-110 w-130 h-130 rounded-2xl flex flex-col backdrop-blur-md border border-[var(--neon-border)] backdrop-opacity-100">
@@ -296,19 +296,14 @@ const ProfileCard = ({
             )}
           </div>
         </div>
-        <div
-          className={`w-full h-px bg-gradient-to-r from-transparent ${
-            showFollowOption ? " mt-4" : "mt-6 max-xl:mt-9"
-          } via-[var(--text)] to-transparent`}
-        />
-        <span
-          className={`h-px bg-gradient-to-r from-transparent ${
-            showFollowOption ? "xl:mt-7" : "xl:mt-1"
-          } via-[var(--text)] to-transparent`}
-        />
-        <div className="flex flex-col items-center justify-between h-full">
+        <div className="relative flex flex-col items-center justify-between h-full">
+          <span
+            className={`absolute h-px w-full bg-gradient-to-r from-transparent ${
+              showFollowOption ? "xl:mt-5" : "my-5"
+            } via-[var(--text)] to-transparent`}
+          />
           {user_info?.type !== "PRIVATE" ? (
-            <div className="flex flex-col gap-5 items-center justify-between w-full h-full">
+            <div className="flex flex-col gap-5 mt-2 items-center justify-between w-full h-full">
               <div
                 className={`w-full justify-start flex flex-col ${
                   showFollowOption ? "max-xl:h-40" : "max-xl:h-45"

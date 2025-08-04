@@ -6,12 +6,14 @@ type BaseProps = {
   containerClassName?: string;
   labelClassName?: string;
   multiline?: boolean;
+  minLength?: number;
+  maxLength?: number;
 };
 
 export type InputProps = (InputHTMLAttributes<HTMLInputElement> | TextareaHTMLAttributes<HTMLTextAreaElement>) & BaseProps;
 
 const Input = forwardRef<HTMLInputElement | HTMLTextAreaElement, InputProps>(
-  ({ label, className, containerClassName, labelClassName, id, multiline, ...props }, ref) => {
+  ({ label, className, containerClassName, labelClassName, id, multiline, minLength, maxLength, ...props }, ref) => {
     const commonClasses = twMerge(
       "peer w-full bg-transparent text-[var(--text)] p-7 pb-3 pl-[1.2rem] border rounded-2xl focus:outline-none transition-all",
       className
@@ -33,6 +35,8 @@ const Input = forwardRef<HTMLInputElement | HTMLTextAreaElement, InputProps>(
             id={id}
             ref={ref as React.Ref<HTMLInputElement>}
             className={commonClasses}
+            minLength={minLength}
+            maxLength={maxLength}
             placeholder=" "
             {...(props as InputHTMLAttributes<HTMLInputElement>)}
           />

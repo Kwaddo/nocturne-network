@@ -154,7 +154,7 @@ const CommentSection = ({
   }
 
   return (
-    <div className="absolute z-9 text-center -translate-y-[100%] h-80 w-full bg-[var(--comment-area)]/50 border-t border-[var(--neon-border)] rounded-xl rounded-t-4xl p-2">
+    <div className="absolute z-9 text-center -translate-y-[100%] h-80 w-full bg-[var(--comment-area)]/90 border-t border-[var(--neon-border)] rounded-xl rounded-t-4xl p-2">
       {renderContent()}
     </div>
   );
