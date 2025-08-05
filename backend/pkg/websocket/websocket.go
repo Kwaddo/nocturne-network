@@ -24,7 +24,7 @@ var (
 	upgrader = websocket.Upgrader{
 		CheckOrigin: func(r *http.Request) bool { return true },
 	}
-	users      = make(map[int]*websocket.Conn)
+	users      = make(map[int][]*websocket.Conn)
 	usersMutex = sync.RWMutex{}
 )
 
@@ -44,15 +44,33 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 	defer conn.Close()
 
 	usersMutex.Lock()
-	if oldConn, exists := users[userID]; exists {
-		oldConn.Close()
+
+	if conns, exists := users[userID]; exists {
+		for _, oldConn := range conns {
+			logoutMsg := map[string]interface{}{
+				"type":   "force_logout",
+				"reason": "Multiple sessions detected",
+			}
+			oldConn.WriteJSON(logoutMsg)
+			oldConn.Close()
+		}
 	}
-	users[userID] = conn
+
+	users[userID] = []*websocket.Conn{conn}
 	usersMutex.Unlock()
 
 	defer func() {
 		usersMutex.Lock()
-		delete(users, userID)
+		conns := users[userID]
+		for i, c := range conns {
+			if c == conn {
+				users[userID] = append(conns[:i], conns[i+1:]...)
+				break
+			}
+		}
+		if len(users[userID]) == 0 {
+			delete(users, userID)
+		}
 		usersMutex.Unlock()
 		BroadCastUserStatus()
 	}()
