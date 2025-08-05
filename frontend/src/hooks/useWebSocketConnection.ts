@@ -20,7 +20,7 @@ const MAX_RECONNECT_ATTEMPTS = 5;
 const MAX_MESSAGES = 100;
 
 export const useWebSocketConnection = () => {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const ws = useRef<WebSocket | null>(null);
   const reconnectTimer = useRef<NodeJS.Timeout | undefined>(undefined);
   const reconnectAttempts = useRef(0);
@@ -230,6 +230,10 @@ export const useWebSocketConnection = () => {
           case "notification":
             handleNotificationMessage(data);
             break;
+          case "force_logout":
+            toast.error("You have been logged out due to inactivity.");
+            logout();
+            break;
           default:
         }
       } catch (error) {
@@ -241,6 +245,7 @@ export const useWebSocketConnection = () => {
       handleGroupChatMessage,
       handleTypingMessage,
       handleNotificationMessage,
+      logout,
     ]
   );
 

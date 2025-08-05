@@ -110,23 +110,21 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 					"error": "Failed to store message",
 				})
 				if err != nil {
-					fmt.Printf("Error sending to recipient: %v\n", err)
+					fmt.Printf("Error sending error to sender: %v\n", err)
 				}
 				continue
 			}
 
 			usersMutex.RLock()
-			if recipientConn, ok := users[msg.To]; ok {
-				err = recipientConn.WriteJSON(msg)
-				if err != nil {
-					fmt.Printf("Error sending to recipient: %v\n", err)
+			if recipientConns, ok := users[msg.To]; ok {
+				for _, recipientConn := range recipientConns {
+					err = recipientConn.WriteJSON(msg)
+					if err != nil {
+						fmt.Printf("Error sending to recipient: %v\n", err)
+					}
 				}
 			}
 			usersMutex.RUnlock()
-
-			if err != nil {
-				fmt.Printf("Error sending confirmation to sender: %v\n", err)
-			}
 
 			BroadCastUserStatus()
 
@@ -156,11 +154,13 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 
 			for _, memberID := range members {
 				usersMutex.RLock()
-				if memberConn, ok := users[memberID]; ok {
-					err = memberConn.WriteJSON(msg)
-					log.Println(msg)
-					if err != nil {
-						fmt.Printf("Error sending group message to member %d: %v\n", memberID, err)
+				if memberConns, ok := users[memberID]; ok {
+					for _, memberConn := range memberConns {
+						err = memberConn.WriteJSON(msg)
+						log.Println(msg)
+						if err != nil {
+							fmt.Printf("Error sending group message to member %d: %v\n", memberID, err)
+						}
 					}
 				}
 				usersMutex.RUnlock()
@@ -274,7 +274,7 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 							notifData.GroupID,
 						)
 					}
-					groupNotification = false
+					groupNotification = true
 				}
 			default:
 				fmt.Printf("Unknown notification type: %s\n", notifData.NotificationType)
@@ -304,8 +304,10 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 			}
 
 			usersMutex.RLock()
-			if recipientConn, ok := users[msg.To]; ok {
-				recipientConn.WriteJSON(msg)
+			if recipientConns, ok := users[msg.To]; ok {
+				for _, rc := range recipientConns {
+					rc.WriteJSON(msg)
+				}
 			}
 			usersMutex.RUnlock()
 		}
@@ -316,7 +318,7 @@ func BroadCastUserStatus() {
 	usersMutex.RLock()
 	defer usersMutex.RUnlock()
 
-	for targetUserID, conn := range users {
+	for targetUserID, conns := range users {
 		userList, err := BuildSortedUserList(targetUserID)
 		if err != nil {
 			fmt.Println("Error building user list for user", targetUserID, ":", err)
@@ -331,7 +333,10 @@ func BroadCastUserStatus() {
 		if err != nil {
 			continue
 		}
-		conn.WriteMessage(websocket.TextMessage, messageBytes)
+
+		for _, conn := range conns {
+			conn.WriteMessage(websocket.TextMessage, messageBytes)
+		}
 	}
 }
 
@@ -375,7 +380,7 @@ func SendNotificationToUser(userID int, notificationType string, fromUserID int,
 	usersMutex.RLock()
 	defer usersMutex.RUnlock()
 
-	if conn, ok := users[userID]; ok {
+	if conns, ok := users[userID]; ok {
 
 		fromUsername := ""
 		if fromUserID > 0 {
@@ -404,9 +409,11 @@ func SendNotificationToUser(userID int, notificationType string, fromUserID int,
 			return
 		}
 
-		err = conn.WriteMessage(websocket.TextMessage, messageBytes)
-		if err != nil {
-			fmt.Printf("Error sending notification to user %d: %v\n", userID, err)
+		for _, conn := range conns {
+			err = conn.WriteMessage(websocket.TextMessage, messageBytes)
+			if err != nil {
+				fmt.Printf("Error sending notification to user %d: %v\n", userID, err)
+			}
 		}
 	}
 }
