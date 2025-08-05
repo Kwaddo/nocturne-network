@@ -43,6 +43,7 @@ export const useWebSocketConnection = () => {
   const [activeGroupChatId, setActiveGroupChatId] = useState<number | null>(
     null
   );
+  const [forcedLogout, setForcedLogout] = useState(false);
 
   const unreadMessageCount = useMemo(() => {
     return unreadMessages.size;
@@ -231,7 +232,8 @@ export const useWebSocketConnection = () => {
             handleNotificationMessage(data);
             break;
           case "force_logout":
-            toast.error("You have been logged out due to inactivity.");
+            setForcedLogout(true);
+            toast.error("Multiple sessions detected. Please log in again.");
             logout();
             break;
           default:
@@ -264,7 +266,8 @@ export const useWebSocketConnection = () => {
     if (
       !isAuthenticated ||
       !user ||
-      ws.current?.readyState === WebSocket.OPEN
+      ws.current?.readyState === WebSocket.OPEN ||
+      forcedLogout
     ) {
       return;
     }
@@ -299,7 +302,7 @@ export const useWebSocketConnection = () => {
     } catch (error) {
       console.error("WebSocket connection failed:", error);
     }
-  }, [isAuthenticated, user, processMessage]);
+  }, [isAuthenticated, user, processMessage, forcedLogout]);
 
   const reconnect = useCallback(() => {
     reconnectAttempts.current = 0;
@@ -308,7 +311,7 @@ export const useWebSocketConnection = () => {
   }, [cleanup, connect]);
 
   useEffect(() => {
-    if (isAuthenticated && user) {
+    if (isAuthenticated && user && !forcedLogout) {
       connect();
     } else {
       cleanup();
@@ -322,8 +325,12 @@ export const useWebSocketConnection = () => {
       setUnreadMessages(new Set());
     }
 
+    if (!isAuthenticated) {
+      setForcedLogout(false);
+    }
+
     return cleanup;
-  }, [isAuthenticated, connect, cleanup, user]);
+  }, [isAuthenticated, connect, cleanup, user, forcedLogout]);
 
   return {
     ws,
