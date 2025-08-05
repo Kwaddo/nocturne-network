@@ -24,7 +24,7 @@ var (
 	upgrader = websocket.Upgrader{
 		CheckOrigin: func(r *http.Request) bool { return true },
 	}
-	users      = make(map[int]*websocket.Conn)
+	users      = make(map[int]map[string]*websocket.Conn)
 	usersMutex = sync.RWMutex{}
 )
 
@@ -36,6 +36,11 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	agent := strings.TrimSpace(r.Header.Get("User-Agent"))
+	if agent == "" {
+		agent = "unknown"
+	}
+
 	conn, err := upgrader.Upgrade(w, r, nil)
 	if err != nil {
 		fmt.Println("WebSocket upgrade error:", err)
@@ -43,16 +48,26 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 	}
 	defer conn.Close()
 
+	log.Printf("User %d connected with agent: %s\n", userID, agent)
+
 	usersMutex.Lock()
-	if oldConn, exists := users[userID]; exists {
-		oldConn.Close()
+	if _, exists := users[userID]; !exists {
+		users[userID] = make(map[string]*websocket.Conn)
 	}
-	users[userID] = conn
+	if old, exists := users[userID][agent]; exists {
+		old.Close()
+	}
+	users[userID][agent] = conn
 	usersMutex.Unlock()
 
 	defer func() {
 		usersMutex.Lock()
-		delete(users, userID)
+		if m, ok := users[userID]; ok {
+			delete(m, agent)
+			if len(m) == 0 {
+				delete(users, userID)
+			}
+		}
 		usersMutex.Unlock()
 		BroadCastUserStatus()
 	}()
