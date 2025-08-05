@@ -272,6 +272,11 @@ export const useWebSocketConnection = () => {
       return;
     }
 
+    if (ws.current) {
+      ws.current.close();
+      ws.current = null;
+    }
+
     try {
       ws.current = new WebSocket(WS_URL);
 
@@ -282,15 +287,18 @@ export const useWebSocketConnection = () => {
 
       ws.current.onmessage = processMessage;
 
-      ws.current.onclose = () => {
+      ws.current.onclose = (event) => {
         setIsConnected(false);
         setTypingUsers(new Set());
 
         if (
+          !forcedLogout &&
           reconnectAttempts.current < MAX_RECONNECT_ATTEMPTS &&
-          isAuthenticated
+          isAuthenticated &&
+          event.code !== 1000
         ) {
           reconnectAttempts.current++;
+          console.log(`Reconnecting... attempt ${reconnectAttempts.current}`);
           reconnectTimer.current = setTimeout(
             connect,
             1000 * reconnectAttempts.current
@@ -298,7 +306,10 @@ export const useWebSocketConnection = () => {
         }
       };
 
-      ws.current.onerror = () => setIsConnected(false);
+      ws.current.onerror = (error) => {
+        console.error("WebSocket error:", error);
+        setIsConnected(false);
+      };
     } catch (error) {
       console.error("WebSocket connection failed:", error);
     }

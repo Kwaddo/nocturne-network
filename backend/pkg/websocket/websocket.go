@@ -47,13 +47,32 @@ func HandleWebSocket(w http.ResponseWriter, r *http.Request) {
 
 	if conns, exists := users[userID]; exists {
 		for _, oldConn := range conns {
-			logoutMsg := map[string]interface{}{
-				"type":   "force_logout",
-				"reason": "Multiple sessions detected",
+			// Check if connection is still open before sending message
+			if oldConn != nil {
+				logoutMsg := map[string]interface{}{
+					"type":   "force_logout",
+					"reason": "Multiple sessions detected",
+				}
+				// Use goroutine to avoid blocking and handle errors gracefully
+				go func(conn *websocket.Conn) {
+					defer func() {
+						if r := recover(); r != nil {
+							fmt.Printf("Recovered from panic when sending force_logout: %v\n", r)
+						}
+					}()
+
+					conn.SetWriteDeadline(time.Now().Add(5 * time.Second))
+					err := conn.WriteJSON(logoutMsg)
+					if err != nil {
+						fmt.Printf("Error sending force_logout: %v\n", err)
+					}
+
+					time.Sleep(50 * time.Millisecond) // Increase delay slightly
+					conn.Close()
+				}(oldConn)
 			}
-			oldConn.WriteJSON(logoutMsg)
-			oldConn.Close()
 		}
+		users[userID] = nil
 	}
 
 	users[userID] = []*websocket.Conn{conn}
