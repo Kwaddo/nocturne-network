@@ -146,7 +146,7 @@ const CommentList = ({
             )}
 
             {/* Avatar + Content */}
-            <div className="size-8 shrink-0 flex items-center justify-center rounded-full bg-gradient-to-b from-[#003852] to-[#000F1A]">
+            <div className="size-8 shrink-0 flex items-center justify-center rounded-full bg-gradient-to-b from-[var(--from-profile)] to-[var(--to-profile)]">
               {comment.avatar ? (
                 <img
                   src={`${backend_url}${comment.avatar}`}
